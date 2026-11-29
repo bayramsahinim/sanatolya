@@ -604,7 +604,7 @@ function makeShots() {
     s => rl('suleiman', 'Süleyman the Magnificent — workshop of Titian, c. 1530', { fy: .3 }),
     // 56 map: Mohács
     s => mp({ v: [19.5, 45.5, 11], year: '1526', terr: [{ y: '1500', t: s.t0 }], pins: [{ p: LL.mohacs, battle: true, text: 'MOHÁCS', sub: '1526', t: s.t0 + .4 }],
-      el: [{ type: 'stamp', text: '~2 HOURS', x: .32, y: .2, size: 90, col: PAL.red, t: s.at('two') }, { type: 'img', key: 'mohacs', x: .78, y: .5, h: .5, t: s.at('drowned') - .4, cap: 'Death of King Louis II' }] }),
+      el: [{ type: 'stamp', text: '~2 HOURS', x: .32, y: .2, size: 90, col: PAL.red, t: s.at('two') }, { type: 'img', key: 'mohacs', x: .78, y: .5, h: .5, t: s.at('drowned') - .4, cap: 'Mohács — German woodcut, 1526' }] }),
     // 57 map: Vienna 1529
     s => mp({ v: [17.5, 47, 10], year: '1529', terr: [{ y: '1600', t: s.t0 }], arrows: [{ pts: [LL.budapest, [17, 47.9]], t: s.t0 + .2, d: 1.2, w: 9, col: '#ffd070' }], pins: [{ p: LL.vienna, text: 'VIENNA', t: s.at('Vienna') }] }),
     // 58 rain and mud
