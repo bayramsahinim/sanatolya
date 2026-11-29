@@ -24,7 +24,10 @@ for poly in json.load(open(os.path.join(D, '..', 'territories.json')))['1600']:
     d.polygon([P(*p) for p in poly], fill=255)
 emp = (np.asarray(terr) > 127) & ~sea
 SEA, LAND, RED = (38, 112, 214), (245, 196, 30), (222, 36, 46)
-out = np.zeros((H, W, 3), 'uint8'); out[:] = LAND; out[sea] = SEA; out[emp] = RED
+out = np.zeros((H, W, 3), 'uint8'); out[:] = LAND; out[sea] = SEA
+sh = np.zeros_like(emp); sh[16:, 12:] = emp[:-16, :-12]          # drop shadow of the empire onto land and sea
+sh = np.asarray(Image.fromarray((sh * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(6))) / 255.0
+out = (out * (1 - .38 * sh[..., None])).astype('uint8'); out[emp] = RED
 # wavy dashes on sea like the reference
 img = Image.fromarray(out); d = ImageDraw.Draw(img)
 rng = np.random.default_rng(3)

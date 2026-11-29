@@ -9,12 +9,20 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#f5c41e}
 .lab{position:absolute;font-family:Anton;color:#fff;font-size:34px;letter-spacing:.5px;
  -webkit-text-stroke:9px #0d0d0d;paint-order:stroke fill}
 .pin{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;border:6px solid #0d0d0d;transform:translate(-50%,-50%)}
-.por{position:absolute;right:-60px;bottom:-30px;height:740px;filter:drop-shadow(0 0 0 #000) drop-shadow(8px 0 0 rgba(0,0,0,.0))}
+.por{position:absolute;right:-60px;bottom:-40px;height:780px;filter:drop-shadow(-16px 14px 14px rgba(0,0,0,.5))}
+.glow{position:absolute;right:-180px;top:-60px;width:900px;height:900px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,240,190,.75) 0%,rgba(255,220,120,.35) 35%,rgba(255,220,120,0) 68%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.38) 100%)}
+.box{box-shadow:9px 9px 0 rgba(0,0,0,.35)}
+.lab{text-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.pin{box-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.map{filter:saturate(1.08)}
 </style></head><body>
 <img class="map" src="map.png">
 <div class="pin" style="left:533px;top:341px"></div>
 <div class="lab" style="left:450px;top:358px">ISTANBUL</div>
-<img class="por" src="suleiman_birefnet-portrait.png">
+<div class="vig"></div>
+<img class="por" src="suleiman_sticker.png">
 <div class="box t1">THE OTTOMAN EMPIRE</div>
 <div class="box t2">1299 – 1924</div>
 </body></html>
