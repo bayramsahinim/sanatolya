@@ -734,7 +734,7 @@ function makeShots() {
     // 105 real: Gallipoli
     s => rl('gallipoli', 'Gallipoli, 1915', { fill: true }),
     // 106 real: Mustafa Kemal
-    s => rl('kemal1915', 'Mustafa Kemal at Gallipoli, 1915', { fy: .35 }),
+    s => rl('kemal1915', 'Mustafa Kemal (later Atatürk)', { fy: .35 }),
     // 107 host: the dark chapter
     s => hs({ pose: narrPose('worried'), bg: '#d8d0c4', el: [{ type: 'text', text: 'the darkest chapter', x: .64, y: .45, size: 60, t: s.t0 + .3 }] }),
     // 108 map: the deportations (serious, no jokes)
