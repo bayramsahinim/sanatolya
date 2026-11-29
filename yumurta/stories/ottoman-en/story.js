@@ -572,7 +572,7 @@ function makeShots() {
     // 43 the final assault
     s => sc({ set: 'walls', mode: 'breach', cam: [[3, 1.4, 6], [-1, 2.2, -8], 52], stage(t, put) { dyn.wallOuter.position.y = 0; dyn.rubble.visible = true; assault(t, put, s); }, labels: [[s.at('May') - .2, s.t1, 'May 29, 1453']] }),
     // 44 real: Zonaro
-    s => rl('zonaro', 'Mehmed II enters Constantinople — Fausto Zonaro, 1903', { fill: true }),
+    s => rl('zonaro', 'Siege of Constantinople, 1453 — Le Tavernier', { fill: true }),
     // 45 host: Rome is gone
     s => hs({ pose: narrPose('worried'), el: [{ type: 'bar', x: .4, y: .4, w: .5, t: s.t0 + .2, dur: 1.6, col: PAL.purple }, { type: 'text', text: 'ROMAN EMPIRE', x: .65, y: .33, size: 46, t: s.t0 + .2 },
       { type: 'count', to: 1500, x: .65, y: .62, size: 100, post: ' years', t: s.t0 + .4, dur: 1.6 }, { type: 'cross', x: .65, y: .45, r: .14, t: s.at('gone') }] }),

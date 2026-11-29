@@ -4,7 +4,7 @@
   "file": "mehmed2.jpg",
   "license": "Public domain",
   "artist": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Gentile_Bellini\" class=\"extiw\" title=\"w:en:Gentile Bellini\"><span title=\"",
-  "date": "1480\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:Fil"
+  "date": "1480 <span class=\"mw-valign-text-top noprint\" typeof=\"mw:Fil"
  },
  "hurrem": {
   "title": "File:A portrait of Roxelana (Haseki Hurrem Sultan, 1506-58), follower of Titian, Italy, Venetian School, 16th century.jpg",
@@ -28,7 +28,7 @@
   "date": "16<sup>th</sup> century<div style=\"display: none;\">date QS:P"
  },
  "bayezid": {
-  "title": "File:The_accession_of_Sultan_Bayezid_I_(enthroned)._Ahmed\u00ee,_Iskendername,_VBNM,_circa_1460.,_Cod._Or._XC_(57),_y._240b.jpg",
+  "title": "File:The_accession_of_Sultan_Bayezid_I_(enthroned)._Ahmedî,_Iskendername,_VBNM,_circa_1460.,_Cod._Or._XC_(57),_y._240b.jpg",
   "file": "bayezid.jpg",
   "license": "Public domain",
   "artist": "1460 artist",
@@ -38,7 +38,7 @@
   "title": "File:Anonym_Entsatz_Wien_1683.jpg",
   "file": "vienna.jpg",
   "license": "Public domain",
-  "artist": "Anonymer, zeitgen\u00f6ssischer Maler",
+  "artist": "Anonymer, zeitgenössischer Maler",
   "date": "1683"
  },
  "mahmud2": {
@@ -73,11 +73,11 @@
   "title": "File:Portrait_Caliph_Abdulmecid_II.jpg",
   "file": "abdulmejid2.jpg",
   "license": "Public domain",
-  "artist": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Jean_Pascal_S%C3%A9bah\" class=\"extiw\" title=\"w:en:Jean Pascal S\u00e9bah\"><spa",
+  "artist": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Jean_Pascal_S%C3%A9bah\" class=\"extiw\" title=\"w:en:Jean Pascal Sébah\"><spa",
   "date": "1923<div style=\"display: none;\">date QS:P571,+1923-00-00T00:"
  },
  "mohacs": {
-  "title": "File:A_moh\u00e1csi_csata_(Des_T\u00fcrckischen_Keysers_Solymon_schlacht_-_So_mit_dem_K\u00fcnig_von_Hungern_gethan,_Bamberg,_1526).jpg",
+  "title": "File:A_mohácsi_csata_(Des_Türckischen_Keysers_Solymon_schlacht_-_So_mit_dem_Künig_von_Hungern_gethan,_Bamberg,_1526).jpg",
   "file": "mohacs.jpg",
   "license": "Public domain",
   "artist": "<div class=\"fn value\">\nunknown</div>",
@@ -96,5 +96,19 @@
   "license": "Public domain",
   "artist": "Ottoman miniature painting",
   "date": "1579/80"
+ },
+ "zonaro": {
+  "title": "File:Le_siège_de_Constantinople_(1453)_by_Jean_Le_Tavernier_after_1455.jpg",
+  "file": "zonaro.jpg",
+  "license": "Public domain",
+  "artist": "",
+  "date": ""
+ },
+ "suleymaniye": {
+  "title": "File:SüleymaniyeMosqueIstanbul_(cropped).jpg",
+  "file": "suleymaniye.jpg",
+  "license": "CC0",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Hunanuk&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:H",
+  "date": "2022-07-16 11:42:00"
  }
 }
