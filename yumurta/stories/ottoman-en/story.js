@@ -926,7 +926,7 @@ export async function setup(ctx) {
     for (const [t, p2, l2, f2, d, mv] of sh.keys || []) keys.push({ t: t + (d || 0), dur: d || 1, move: mv || 'glide', pos: [p2[0] + x0, p2[1], p2[2]], look: [l2[0] + x0, l2[1], l2[2]], fov: f2, creep: .05, drift: .03 }); }
   keys.sort((a, b) => a.t - b.t);
   dyn.cam = new CamPath(keys, { fps: FPS, creep: .05, drift: .03 });
-  window.__shots = SHOTS.map(s => [s.i, s.k, s.set || s.key || '', +s.t0.toFixed(2), +s.t1.toFixed(2)]);
+  window.__shots = SHOTS.map(s => [s.i, s.k, s.set || s.key || '', +s.t0.toFixed(2), +s.t1.toFixed(2), (s.el || []).filter(e => e.type === 'img').map(e => e.key)]);
 }
 
 // ---------------------------------------------------------------- PER FRAME

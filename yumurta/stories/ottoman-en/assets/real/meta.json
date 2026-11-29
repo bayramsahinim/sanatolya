@@ -82,5 +82,19 @@
   "license": "Public domain",
   "artist": "<div class=\"fn value\">\nunknown</div>",
   "date": "1526<div style=\"display: none;\">date QS:P571,+1526-00-00T00:"
+ },
+ "patrona": {
+  "title": "File:Patrona_khalil_calkoen.jpeg",
+  "file": "patrona.jpg",
+  "license": "Public domain",
+  "artist": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Jean_Baptiste_Vanmour\" class=\"extiw\" title=\"w:en:Jean Baptiste Vanmour\"><",
+  "date": "1817<div style=\"display: none;\">date QS:P571,+1817-00-00T00:"
+ },
+ "osman1": {
+  "title": "File:I_Osman.jpg",
+  "file": "osman1.jpg",
+  "license": "Public domain",
+  "artist": "Ottoman miniature painting",
+  "date": "1579/80"
  }
 }
