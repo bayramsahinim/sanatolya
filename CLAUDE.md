@@ -60,6 +60,21 @@ Don't add extra characters the original doesn't have: the user had Dave (a man h
 from `text-en`. When the user says "remove X", remove it from the whole video, not only the part being discussed.
 To change only part of a finished render: delete those `out/frames/fNNNNN.png` and rerun `render_resumable.sh`.
 
+## Long-form history videos (16:9)
+
+The user also wants 20–30 min YouTube history videos in the style analysed from "The Entire History of DUTCH in 39
+minutes". First one: `yumurta/stories/ottoman-en/`, which is the reference to copy. What it does:
+
+- **Frame and audio.** `SIZE = [1920, 1080]`, `FPS = 24`, no running captions.
+- **Picture mix.** About 38 % 3D scenes, 26 % narrator cards (2D), 24 % satellite maps (2D), 11 % real paintings or
+  photos. Flat shots return `{ skip3d: true }` from `frame()`, so they cost no WebGL.
+- **Shot list.** It follows the `# KIND` notes in `voice/script_src.txt`. 2D drawing is in `flat.js`.
+- **Narration.** Chunked TTS: `make_voice.py`, then `build_voice.py`, then `declick.py`.
+- **Real images.** Wikimedia Commons, public-domain files only, downloaded slowly because of 429s. Check each one by
+  eye.
+- **Render.** Use `FRAME_EXT=jpg` (PNG frames would fill the disk):
+  `FRAME_EXT=jpg nohup setsid yumurta/tools/render_resumable.sh <story> ...`
+
 ## Rendering in the cloud container
 
 - The container may restart about every 30 min. Use the resumable renderer:
