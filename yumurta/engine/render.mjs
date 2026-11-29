@@ -41,10 +41,11 @@ if (args.stills) {
   for (const t of times) { const f = path.join(dir, `s_${t.toFixed(2)}.png`); fs.writeFileSync(f, await grab(t)); files.push(f); }
   const cols = Math.min(files.length, +(args.cols || 5)), rows = Math.ceil(files.length / cols);
   const inputs = files.flatMap(f => ['-i', f]);
-  const lay = files.map((_, i) => `${(i % cols) * 360}_${Math.floor(i / cols) * 640}`).join('|');
+  const [tw, th] = meta.W > meta.H ? [640, 360] : [360, 640];
+  const lay = files.map((_, i) => `${(i % cols) * tw}_${Math.floor(i / cols) * th}`).join('|');
   const sheet = path.join(OUT, args.name || 'stills.jpg');
-  const scaleF = files.map((_, i) => `[${i}:v]scale=360:640[v${i}]`).join(';');
-  const filt = files.length === 1 ? `[0:v]scale=360:640` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
+  const scaleF = files.map((_, i) => `[${i}:v]scale=${tw}:${th}[v${i}]`).join(';');
+  const filt = files.length === 1 ? `[0:v]scale=${tw}:${th}` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filt, '-q:v', '3', sheet]);
   console.log('sheet', sheet);
 } else {

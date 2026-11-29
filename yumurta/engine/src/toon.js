@@ -258,6 +258,26 @@ function hat(g, kind, w, h, look, lit) {
     g.fillStyle = gold; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.roundRect(-w * .24, -h * .66, w * .48, h * .12, 8); g.fill(); g.stroke();
     g.beginPath(); g.roundRect(-5, -h * .98, 10, 34, 3); g.fill(); g.stroke(); g.beginPath(); g.roundRect(-14, -h * .93, 28, 9, 3); g.fill(); g.stroke();
     g.fillStyle = '#4ac0e8'; for (const x of [-.14, 0, .14]) { g.beginPath(); g.arc(w * x, -h * .6, 7, 0, 6.29); g.fill(); g.stroke(); }
+  } else if (kind === 'fez') {                         // a red felt fez (late Ottoman): a truncated cone with a black tassel
+    const col = look.hatColor || '#c8283a';
+    const cone = () => { g.beginPath(); g.moveTo(-w * .34, -h * .42); g.lineTo(-w * .26, -h * .98); g.quadraticCurveTo(0, -h * 1.03, w * .26, -h * .98); g.lineTo(w * .34, -h * .42); g.quadraticCurveTo(0, -h * .36, -w * .34, -h * .42); g.closePath(); };
+    shaded(g, cone, { cx: 0, cy: -h * .7, w: w * .68, h: h * .6 }, shade(col, 1.12), shade(col, .66), { lit, blur: 12, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; cone(); g.stroke();
+    g.strokeStyle = PLUM; g.lineWidth = 7; g.beginPath(); g.moveTo(0, -h * 1.0); g.quadraticCurveTo(w * .2, -h * .98, w * .27, -h * .7); g.stroke();
+    g.fillStyle = '#1e1a24'; g.beginPath(); g.ellipse(w * .28, -h * .66, 11, 22, -.2, 0, 6.29); g.fill();
+  } else if (kind === 'bork') {                        // the Janissary börk: a tall white felt cap folding back, a brass spoon-holder in front
+    const col = look.hatColor || '#f4f0e8';
+    const flap = () => { g.beginPath(); g.moveTo(-w * .3, -h * .5); g.quadraticCurveTo(-w * .32, -h * 1.15, w * .05, -h * 1.35); g.quadraticCurveTo(w * .6, -h * 1.45, w * .62, -h * .95); g.quadraticCurveTo(w * .5, -h * .75, w * .3, -h * .5); g.closePath(); };
+    shaded(g, flap, { cx: w * .1, cy: -h * .95, w: w, h: h * .9 }, '#ffffff', look.hatShade || '#cfc8dc', { lit, blur: 14, push: .12, lift: .1 });
+    g.strokeStyle = PLUM; flap(); g.stroke();
+    g.fillStyle = '#d9a441'; g.beginPath(); g.roundRect(-w * .38, -h * .56, w * .76, h * .13, 10); g.fill(); g.stroke();
+    g.fillStyle = '#e8b84a'; g.beginPath(); g.ellipse(0, -h * .72, w * .07, h * .16, 0, 0, 6.29); g.fill(); g.lineWidth = 5; g.stroke();
+  } else if (kind === 'kalpak') {                      // a tall astrakhan fur kalpak (1920s Anatolia)
+    const col = look.hatColor || '#3a3038';
+    const kp = () => { g.beginPath(); g.moveTo(-w * .42, -h * .4); g.lineTo(-w * .38, -h * 1.0); g.quadraticCurveTo(0, -h * 1.06, w * .38, -h * 1.0); g.lineTo(w * .42, -h * .4); g.quadraticCurveTo(0, -h * .34, -w * .42, -h * .4); g.closePath(); };
+    shaded(g, kp, { cx: 0, cy: -h * .7, w: w * .84, h: h * .62 }, shade(col, 1.3), shade(col, .7), { lit, blur: 12, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; kp(); g.stroke();
+    g.strokeStyle = shade(col, 1.7); g.lineWidth = 3; for (let k = 0; k < 18; k++) { const x = -w * .34 + (k % 6) * w * .136, y = -h * (.5 + Math.floor(k / 6) * .16); g.beginPath(); g.arc(x, y, 7, 0, 4); g.stroke(); }
   } else if (kind === 'cook') {                        // a toque: puffy top, straight band
     const o = -h * .1;
     const puff = () => { g.beginPath(); g.moveTo(-w * .3, o - h * .5); g.bezierCurveTo(-w * .62, o - h * .62, -w * .46, o - h * 1.12, -w * .12, o - h * .98);

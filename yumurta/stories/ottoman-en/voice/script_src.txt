@@ -1,0 +1,370 @@
+# The Entire History of the OTTOMAN EMPIRE — source script.
+# Lines starting with "#" are shot notes (not spoken). Every other non-empty line is one spoken line.
+# "== N Title" marks a chapter (voice chunk boundary + chapter card).
+
+== 0 Opening
+# SCENE palace night corridor, small shadows, cord
+In 1595, a new sultan took the throne in Istanbul.
+That same night, nineteen of his brothers were strangled.
+Some of them were just little boys.
+And it wasn't a crime. It was the law.
+# MAP empire grows over three continents
+This is the Ottoman Empire.
+One family that ruled for over six hundred years, across three continents.
+# SCENE ships over hill (teaser)
+They dragged warships over a hill to take a city that had stood for a thousand years.
+# SCENE village boys taken (teaser)
+They took boys from Christian villages and turned them into the most feared soldiers in Europe.
+# SCENE kafes (teaser)
+They locked their own princes in a cage. For decades.
+# HOST tulip heart
+And they fell madly in love with a flower.
+# HOST narrator question
+So how did one tiny tribe on the edge of nowhere end up ruling half the known world?
+And how did it all end, with the last caliph put on a train, never allowed to come back?
+To understand that, we need to go back to around the year 1300.
+To a dream.
+
+== 1 A Dream and a Beylik
+# MAP anatolia beyliks 1300, pin Sogut
+Around 1300, Anatolia, today's Turkey, looked like a broken plate.
+The great Seljuk state had been crushed by the Mongols, and dozens of little Turkish princedoms, called beyliks, were fighting over the pieces.
+One of the smallest belonged to a man named Osman.
+A few villages around a town called Söğüt.
+# MAP byzantine border glows
+But it had one big advantage: location.
+It sat right on the border of the Byzantine Empire. The last piece of ancient Rome. Old, tired, and broke.
+# SCENE house night, Osman sleeps, moon, tree
+There's a famous legend about Osman.
+One night, he was staying at the house of a wise sheikh named Edebali, and he had a dream.
+A moon rose from the sheikh's chest and sank into Osman's.
+Then a giant tree grew out of Osman's belly button, and its branches covered the whole world.
+# SCENE dialogue Osman / Edebali
+"Sheikh, I had the strangest dream. A tree came out of my belly button."
+"That's not strange. That's a promise. Your sons will rule the world."
+"Great. Can I marry your daughter?"
+"Fine."
+# HOST LEGEND stamp
+Historians think the story was written down much later, to make the family look chosen by God.
+But it worked.
+# MAP raid arrows to Nicomedia
+Osman raided Byzantine lands again and again.
+Around 1302, near the city of Nicomedia, his horsemen beat a Byzantine army.
+A small battle, with a huge message: the Romans could be beaten.
+# HOST Osman -> Osmanli -> Ottoman
+His followers took his name. They became the Osmanlı, the people of Osman.
+Europeans twisted that into the Ottomans.
+# MAP Bursa first capital
+After Osman died, his son Orhan captured the big city of Bursa and made it the first capital.
+Now the Ottomans had a capital, an army, and a dream.
+What they needed next was a way into Europe.
+And in 1354, the ground itself opened the door.
+
+== 2 Into Europe
+# MAP straits, Gallipoli pin
+In March 1354, a powerful earthquake hit Gallipoli, a Byzantine fortress town on the European side of the Dardanelles.
+# SCENE walls crumble
+The walls came crashing down. The people ran away.
+# SCENE Suleyman Pasha walks in
+And Orhan's son, Süleyman Pasha, simply walked in.
+Within weeks, Turkish families were moving in from Anatolia.
+The Byzantines begged for the town back. The Ottomans said no.
+# HOST foot in the door
+They had their foot in Europe, and they were never taking it out.
+# MAP Balkans fill in 1400
+Over the next decades, they swallowed the Balkans, piece by piece.
+# HOST manpower problem
+But conquering is easy compared to the real problem: who's going to hold all this land?
+# SCENE village, officials pick boys
+The Ottomans came up with one of the strangest systems in history.
+It was called the devshirme. The collection.
+Officials would visit Christian villages in the Balkans and choose some of the strongest boys.
+The boys were taken to the capital, converted to Islam, and trained for years.
+# SCENE janissary barracks, training
+The best ones became palace officials, even grand viziers.
+The rest became Janissaries, the sultan's personal infantry.
+They were not allowed to marry. They had no family except the army.
+# HOST janissary card
+Their whole life belonged to the sultan.
+And for two hundred years, they were the most feared soldiers in Europe.
+# REAL janissary painting
+# HOST thunderbolt Bayezid
+By 1400, the sultan was Bayezid the First. His nickname was Yıldırım. The Thunderbolt.
+He was fast, he was proud, and he was about to meet someone even scarier.
+
+== 3 Four Brothers, One Throne
+# MAP Timur from the east
+From Central Asia came Timur, a warlord who had already built pyramids of skulls across half of Asia.
+# SCENE Timur letter dialogue
+"Bayezid, bow to me."
+"I am the Thunderbolt. I bow to no one."
+"Okay. See you in Ankara."
+# MAP Ankara 1402 battle
+In 1402, near Ankara, the two armies met.
+Bayezid's army fell apart, and the Thunderbolt himself was captured.
+# REAL Bayezid in captivity painting
+European stories later claimed that Timur carried him around in a cage. That's probably a legend.
+But the sultan died as a prisoner the next year.
+# HOST four brothers
+And the empire? It broke into pieces.
+Four of Bayezid's sons each grabbed a piece and declared himself the rightful ruler.
+# SCENE four brothers argue
+For eleven years, brother fought brother.
+# MAP Camurlu 1413
+In 1413, only one was left standing: Mehmed the First.
+He put the empire back together.
+# HOST lesson
+But the family learned a terrible lesson.
+Two brothers and one throne means war.
+Remember that. It's going to matter.
+
+== 4 The City of the World's Desire
+# MAP Constantinople alone, surrounded
+Fifty years later, there was one city the Ottomans still didn't have.
+Constantinople. The capital of the Byzantine Empire. The city of the world's desire.
+It was completely surrounded by Ottoman land, like a hole in the middle of a donut.
+And it was protected by the greatest walls ever built.
+# SCENE Theodosian walls
+For a thousand years, nobody had broken through them.
+# REAL Mehmed II portrait Bellini
+In 1451, a new sultan took the throne. Mehmed the Second. He was nineteen.
+The old men at court thought he was just a kid.
+He had other plans.
+# SCENE Orban pitches cannon
+That year, a cannon maker named Orban showed up.
+He had first offered his services to the Byzantine emperor, who couldn't pay him.
+"I can build you a cannon that will smash any wall."
+"Even the walls of Constantinople?"
+"Even the walls of Babylon."
+"You're hired."
+# SCENE the giant cannon, oxen
+Orban built a monster. A bronze cannon over eight meters long.
+It needed dozens of oxen to pull it, and it could only fire a few times a day.
+But every shot shook the city.
+# MAP siege, chain across Golden Horn
+In April 1453, the siege began.
+The Byzantines had a trick: a giant iron chain across the harbor called the Golden Horn, so no Ottoman ships could get in.
+# HOST chain blocks ships
+Mehmed looked at the chain. Then he looked at the hill next to it.
+# SCENE ships on rails over hill
+He built a road of greased logs over the hill, and his men dragged around seventy ships over land.
+# SCENE Byzantine guards see ships
+One morning, the Byzantines woke up and saw Ottoman warships floating inside their harbor.
+# SCENE final assault
+After fifty-three days, on May 29, 1453, the walls were finally broken.
+# REAL Zonaro / entry painting
+The last Roman emperor, Constantine the Eleventh, died fighting. His body was never clearly identified.
+# HOST 1000 years -> gone
+The Roman Empire, which had existed in some form for about fifteen hundred years, was gone.
+# SCENE Mehmed enters Hagia Sophia
+Mehmed rode into the city, went to the great church of Hagia Sophia, and turned it into a mosque.
+He was twenty-one. And from that day on, they called him Fatih. The Conqueror.
+# MAP Istanbul capital
+Constantinople became the new Ottoman capital. Today we call it Istanbul.
+
+== 5 The Law of the Brothers
+# HOST Mehmed remembers 1402
+Mehmed remembered the lesson of the four brothers.
+# SCENE scroll law
+So he wrote a law. Whichever of my sons takes the throne, it is acceptable for him to kill his brothers, for the order of the world.
+# HOST horror
+Read that again. It's not a suggestion. It's permission.
+# SCENE corridor night, mutes
+For more than a century, this was how the throne worked.
+When a sultan died, his sons raced to the capital.
+The winner became sultan. The losers were strangled, usually with a silk cord, because royal blood was not supposed to be spilled.
+# HOST 19 counter
+The worst came in 1595, when Mehmed the Third killed all nineteen of his brothers.
+# SCENE nineteen small coffins
+When their small coffins were carried out of the palace, people in the streets of Istanbul cried.
+# HOST rule 1 brutal
+It was brutal. But it kept the empire in one piece.
+And it was about to rule over the greatest era the Ottomans would ever see.
+
+== 6 The Magnificent
+# REAL Suleiman portrait
+In 1520, Süleyman took the throne. In Europe they called him the Magnificent.
+At home they called him Kanuni. The Lawgiver.
+# MAP Mohacs 1526
+In 1526, at the Battle of Mohács, his army destroyed the Hungarian army in about two hours. The young Hungarian king drowned in a stream as he fled.
+# MAP Vienna 1529
+Three years later, Süleyman was at the gates of Vienna, the heart of Europe.
+# SCENE rain, mud, cannons stuck
+But it rained. And rained. His heavy cannons got stuck in the mud and had to be left behind.
+He turned back. Vienna survived. For now.
+# MAP Mediterranean, Barbarossa
+At sea, his admiral was a former pirate called Barbarossa, Red Beard.
+In 1538, at Preveza, he beat a much bigger Christian fleet, and for decades the Mediterranean was almost an Ottoman lake.
+# MAP empire at its peak
+The empire now stretched from Hungary to Baghdad, from Algeria to the Persian Gulf.
+# REAL Suleymaniye mosque
+His architect, Mimar Sinan, built mosques that still dominate Istanbul's skyline today.
+# HOST Hurrem enters
+But the most powerful person in Süleyman's life wasn't a general.
+It was a woman called Hürrem.
+# REAL Hurrem portrait
+She came to the palace as an enslaved girl from what is today Ukraine.
+And she did something nobody in the harem had managed for centuries.
+# SCENE Suleiman frees and marries Hurrem
+Süleyman freed her and married her. Officially.
+The court was shocked. Sultans hadn't married for generations.
+# SCENE palace, Mustafa popular
+But Süleyman already had an older son from another woman. Prince Mustafa.
+Brave, popular, and loved by the Janissaries.
+And if Mustafa became sultan, the law of the brothers meant Hürrem's sons would die.
+# SCENE tent at Eregli
+In 1553, during a military campaign, Mustafa was called to his father's tent.
+"Father, you called for me?"
+# HOST tent goes dark
+He walked in. He never walked out.
+# HOST who's to blame
+Süleyman had his own son strangled, believing Mustafa was planning to overthrow him.
+Many people blamed Hürrem. Historians still argue about how much she really did.
+# HOST golden age ending
+The Golden Age was at its peak. But inside the palace, something was starting to rot.
+
+== 7 The Cage
+# SCENE palace, Ahmed I spares Mustafa
+In 1603, a new sultan, Ahmed the First, did something new. He didn't kill his brother.
+# HOST hooray? no
+Problem solved? Not exactly.
+# SCENE kafes room
+Instead of killing their brothers, sultans now locked them up, in a part of the harem called the Kafes. The Cage.
+No lessons in ruling. No army. No contact with the world. Sometimes for decades.
+# SCENE Ibrahim afraid to come out
+In 1640, the throne passed to a prince named Ibrahim.
+When the officials came to tell him he was the new sultan, he refused to open the door. He thought it was a trick to kill him.
+"Your brother is dead. You're the sultan now."
+"That's exactly what an assassin would say."
+# SCENE they show the body
+They had to show him his brother's dead body before he would come out.
+# HOST Ibrahim reign
+He was not a great sultan. He was later deposed and executed.
+# HOST Sultanate of Women
+With weak sultans on the throne, real power moved to the women of the palace: the mothers of the sultans.
+Historians call this period the Sultanate of Women.
+# REAL Kosem
+The most powerful was Kösem Sultan, who ruled from behind the throne for her sons, and then for her grandson.
+Until, in 1651, she was strangled in the palace too.
+# HOST big army, sick head
+The empire was still huge. But the head was getting sick.
+And in 1683, it made one more grab for the big prize.
+
+== 8 Vienna and the Tulips
+# MAP 1683 army to Vienna
+In 1683, the grand vizier, Kara Mustafa Pasha, marched on Vienna with one of the biggest Ottoman armies ever assembled.
+# SCENE siege camp, tunnels
+They surrounded the city and started digging tunnels under the walls to blow them up.
+# HOST Vienna nearly falls
+The city was days away from falling.
+# SCENE hussars on the hill
+Then, on September 12, an army led by the Polish king Jan Sobieski appeared on the hills above the city.
+And in the late afternoon, around eighteen thousand horsemen charged down the hill.
+# REAL Battle of Vienna painting
+It's often called the largest cavalry charge in history.
+# SCENE Ottoman camp flees
+The Ottoman army broke and ran.
+Kara Mustafa was executed a few months later in Belgrade, on the sultan's orders.
+# MAP losing Hungary 1699
+For the first time, the Ottoman Empire started losing big pieces of land. And it never really stopped.
+# HOST then... flowers
+So what do you do after a disaster like that?
+If you're the Ottoman elite in the 1720s, you throw a garden party.
+# SCENE tulip garden, turtles with candles
+This was the Tulip Era. Palace gardens filled with tulips, the rarest bulbs worth a fortune.
+At night, they held tulip festivals where turtles walked through the flowerbeds with candles on their backs.
+# HOST printing press
+It wasn't just parties. The first Ottoman printing press for Turkish books opened in this era.
+# SCENE Patrona Halil mob
+But ordinary people in Istanbul were poor and angry.
+In 1730, a former Janissary named Patrona Halil started a revolt.
+# HOST the bill
+The mob demanded the grand vizier. The sultan handed him over and he was executed.
+It didn't save the sultan. He lost his throne anyway.
+The party was over.
+
+== 9 The Sick Man of Europe
+# MAP Russia pushes south
+In the 1700s and 1800s, the Ottomans lost war after war, mostly to Russia.
+# HOST Janissaries old
+And the Janissaries, once the best soldiers in the world, had become a problem.
+They had families, businesses, and a habit of overthrowing any sultan who tried to change anything.
+# REAL Mahmud II portrait
+In 1826, Sultan Mahmud the Second decided enough was enough.
+# SCENE Janissaries flip pots
+When the Janissaries rebelled against his new army, he didn't negotiate.
+# SCENE cannons on barracks
+He turned the cannons on their barracks.
+In a single day, the Janissary corps was destroyed. Thousands were killed.
+# HOST Auspicious Incident
+The palace officially called it the Auspicious Incident.
+# SCENE Tanzimat proclamation
+After that came reforms. New schools, new laws, a new army, a parliament, even railways and telegraphs.
+# HOST loans
+But reforms cost money. So the empire borrowed. And borrowed. And borrowed.
+# HOST bankrupt 1875
+In the 1870s, the Ottoman Empire could no longer pay its debts.
+A few years later, European bankers were running a big part of the empire's tax system.
+# MAP Balkans break away
+Meanwhile, Greece, Serbia, Romania and Bulgaria broke free one by one.
+# HOST sick man
+The Russian tsar reportedly called the empire the sick man of Europe.
+And everyone was waiting to divide up the body.
+
+== 10 The Last War
+# MAP 1914 alliances
+In 1914, the First World War began, and the Ottomans joined on the side of Germany.
+# MAP Dardanelles 1915
+In 1915, British and French warships tried to force their way through the Dardanelles to take Istanbul.
+# SCENE trenches Gallipoli
+When the ships failed, they landed troops on the Gallipoli peninsula. Yes, the same Gallipoli where the Ottomans first stepped into Europe.
+# REAL Gallipoli photo
+For eight months, both sides fought in trenches, sometimes only a few meters apart.
+# REAL Mustafa Kemal photo
+One of the Ottoman commanders there was a young officer named Mustafa Kemal.
+In the end, the Allies gave up and left. It was a huge Ottoman victory.
+# HOST dark side
+But the war also brought the darkest chapter of the empire's last years.
+# REAL deportation photo
+From 1915, the Ottoman government deported its Armenian population from Anatolia toward the Syrian desert.
+Hundreds of thousands of Armenians, by many estimates more than a million, died in massacres, on death marches, and from starvation.
+Today, most historians and many countries call it the Armenian Genocide.
+# MAP 1918 collapse
+By 1918, the war was lost. British troops had taken Baghdad and Jerusalem. Arab tribes had revolted.
+# MAP Sevres 1920
+In 1920, the Allies forced the sultan to sign the Treaty of Sèvres. It gave away huge parts of the empire, even big pieces of Anatolia, to other countries.
+# HOST nothing left
+The Ottoman Empire was being carved up like a cake. And the sultan said yes.
+
+== 11 The Last Sultan
+# SCENE Ankara assembly
+But in Anatolia, people refused.
+Mustafa Kemal organized a new government in Ankara and fought a war of independence.
+# MAP 1922 victory
+By 1922, his forces had won. The treaty was dead.
+# HOST two governments
+Now Turkey had two governments: a new one in Ankara, and an old sultan in Istanbul.
+# SCENE assembly votes
+On November 1, 1922, the assembly in Ankara abolished the sultanate.
+# SCENE Mehmed VI boards British warship
+Two weeks later, the last sultan, Mehmed the Sixth, quietly left the palace and boarded a British warship.
+He never came back.
+# REAL Republic proclaimed
+In 1923, the Republic of Turkey was declared, with Mustafa Kemal as its first president.
+# SCENE train station, caliph boards
+One title was left: caliph. In March 1924, that was abolished too.
+The last caliph, Abdülmecid the Second, was put on a train and sent into exile, along with the members of the Ottoman family.
+For decades, the law didn't even let them set foot in Turkey.
+# HOST callback list
+One family. Six hundred years.
+They began with a dream about a tree that would cover the world.
+# MAP empire grows and shrinks timelapse
+They dragged ships over a hill and took the city of the world's desire.
+They built an empire on three continents, with soldiers who were taken from their families as boys.
+They killed their brothers to keep the throne safe. Then they locked them in a cage.
+# SCENE empty throne
+They were brilliant. They were brutal. They were magnificent.
+And in the end, the throne they had killed brothers to protect was ended with a single vote.
+# HOST final
+The empire was gone.
+But walk through Istanbul today, and you can still see it everywhere.

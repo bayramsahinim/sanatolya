@@ -13,6 +13,7 @@ const args = Object.fromEntries(process.argv.slice(3).map(a => a.replace(/^--/, 
 const story = process.argv[2];
 const SD = path.join(here, '..', 'stories', story), FR = path.join(SD, 'out', 'frames'); fs.mkdirSync(FR, { recursive: true });
 const scale = +(args.scale || 1), K = +(args.worker || 0), NW = +(args.workers || 1);
+const EXT = process.env.FRAME_EXT || 'png', MIME = EXT === 'jpg' ? 'image/jpeg' : 'image/png';   // jpg: ~5x smaller on disk (long videos)
 
 const { server, port } = await startServer();
 const browser = await puppeteer.launch({ executablePath: findChrome(), headless: 'new', protocolTimeout: 0,
@@ -27,9 +28,9 @@ const N = Math.round(meta.DUR * meta.FPS);
 fs.writeFileSync(path.join(FR, 'meta.json'), JSON.stringify({ N, FPS: meta.FPS, DUR: meta.DUR }));
 const t1 = Date.now(); let done = 0;
 for (let i = K; i < N; i += NW) {
-  const f = path.join(FR, `f${String(i).padStart(5, '0')}.png`);
+  const f = path.join(FR, `f${String(i).padStart(5, '0')}.${EXT}`);
   if (fs.existsSync(f)) continue;
-  const url = await page.evaluate(t => { window.render(t); return document.getElementById('out').toDataURL('image/png'); }, i / meta.FPS);
+  const url = await page.evaluate((t, m) => { window.render(t); return document.getElementById('out').toDataURL(m, .94); }, i / meta.FPS, MIME);
   fs.writeFileSync(f + '.tmp', Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
   fs.renameSync(f + '.tmp', f);
   if (++done % 10 === 0) console.log(`w${K} frame ${i}/${N} ${done} new in ${((Date.now() - t1) / 1000).toFixed(0)} s`);
