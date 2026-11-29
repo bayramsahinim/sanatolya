@@ -84,7 +84,7 @@ const BED = { x: BR - .1, z: -1.05, w: 1.7, d: 2.0, top: .55 };
 function screenDraw(mode, t) {                         // the 3D phone's screen texture (360 x 720)
   const g = dyn.scrG, W2 = 360, H2 = 720;
   if (mode === 'off') { g.fillStyle = '#05060a'; g.fillRect(0, 0, W2, H2); dyn.scrTex.needsUpdate = true; return; }
-  const gr = g.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, mode === 'alarm' ? '#3a4a8a' : '#141a3a'); gr.addColorStop(1, mode === 'alarm' ? '#d88a6a' : '#3a2a5a');
+  const gr = g.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, mode === 'alarm' ? '#f0a050' : '#4a5ad0'); gr.addColorStop(1, mode === 'alarm' ? '#f06a8a' : '#f09ab0');
   g.fillStyle = gr; g.fillRect(0, 0, W2, H2);
   g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
   if (mode === 'lock' || mode === 'portrait') {
@@ -113,12 +113,12 @@ function makePhone(scene) {
 function buildBed(scene) {
   const X = BR, g = new THREE.Group(); scene.add(g);
   floor(g, 9, 9, X, 1.5, painted(woodTex({ base: '#a88a6a', rep: [5, 5] })));
-  const wall = painted(wallTex2('#c8c8d8', 6));
+  const wall = painted(wallTex2('#d8c8e8', 6));
   plane(g, 9, 3, X, 1.5, -2.2, wall); plane(g, 9, 3, X - 3, 1.5, 2, wall, Math.PI / 2); plane(g, 9, 3, X + 3, 1.5, 2, wall, -Math.PI / 2);
   // the bed: frame, mattress, duvet, pillows, headboard
   box(g, BED.w + .1, .3, BED.d + .1, BED.x, .15, BED.z, flat('#7a5a3a'));
   box(g, BED.w, .18, BED.d, BED.x, .39, BED.z, flat('#f4f0ea'));
-  box(g, BED.w + .04, .08, BED.d * .68, BED.x, .5, BED.z + BED.d * .16, flat('#6a7ab8'));
+  box(g, BED.w + .04, .08, BED.d * .68, BED.x, .5, BED.z + BED.d * .16, flat('#e8846a'));
   for (const s of [-1, 1]) ball(g, .26, BED.x + s * .42, .55, BED.z - BED.d / 2 + .25, flat('#ffffff'), [1.2, .4, .7]);
   box(g, BED.w + .1, 1.1, .08, BED.x, .55, BED.z - BED.d / 2 - .04, flat('#7a5a3a'));
   // the nightstand and its lamp
@@ -132,7 +132,8 @@ function buildBed(scene) {
   box(g, .04, 1.16, .03, X - 1.3, 1.7, -2.11, flat('#f4f0e6'));
   box(g, .5, .62, .03, X + 1.6, 1.6, -2.18, flat('#5a4a3a')); box(g, .42, .54, .03, X + 1.6, 1.6, -2.16, flat('#d8c8a8'));
   const L = rigOf(scene, 'bed');
-  dyn.bHemi = new THREE.HemisphereLight('#a8b8f0', '#3a3a5a', .6); L.add(dyn.bHemi);
+  dyn.bHemi = new THREE.HemisphereLight('#a8b8f0', '#5a4a6a', .9); L.add(dyn.bHemi);
+  { const p = new THREE.PointLight('#ffb060', 3.2, 4.5, 1.3); p.position.set(NS.x - .14, NS.y + .45, NS.z + .1); L.add(p); dyn.bLamp = p; }
   dyn.bKey = spot(L, '#b8c8ff', 10, [X - 1.8, 3.4, 2.4], [X, .5, -1], .8);
   dyn.bSun = spot(L, '#ffd8a0', 0, [X - 1.3, 2.6, -1.5], [X + .5, 0, .5], .9);
   sets.bed = { g }; shadows(g);
@@ -150,23 +151,23 @@ function buildLiv(scene) {
     g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, .008, 6), flat('#f4f4f4'))); }
   for (const [x, y] of [[-1.2, 1.7], [-.4, 1.85], [.6, 1.75]]) { box(g, .5, .4, .03, X + x, y, -2.38, flat('#4a3a2a')); box(g, .42, .32, .03, X + x, y, -2.36, flat(['#c8b898', '#a8b8c8', '#c8a8a0'][(x + 1.2) * 2 | 0] || '#c8b898')); }
   const L = rigOf(scene, 'liv');
-  L.add(new THREE.HemisphereLight('#c0b8e8', '#3a3040', .75));
+  L.add(new THREE.HemisphereLight('#d8c8f0', '#5a4050', 1.0));
   spot(L, '#ffd8a8', 12, [X + 1.6, 2.8, 1.4], [X, .4, -1.2], .9);
   { const p = new THREE.PointLight('#ffc070', 2.2, 4, 1.4); p.position.set(SIDE.x + .14, 1.2, SIDE.z); L.add(p); }
   sets.liv = { g }; shadows(g);
 }
 function buildVoid(scene) {
   const X = VD, g = new THREE.Group(); scene.add(g);
-  const [c, cg] = cvs(512, 512); const gr = cg.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#2a2e44'); gr.addColorStop(1, '#07080e'); cg.fillStyle = gr; cg.fillRect(0, 0, 512, 512);
+  const [c, cg] = cvs(512, 512); const gr = cg.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#8a6ab8'); gr.addColorStop(1, '#3a2a6a'); cg.fillStyle = gr; cg.fillRect(0, 0, 512, 512);
   floor(g, 30, 30, X, -4, new THREE.MeshLambertMaterial({ map: ctex(c) }));
-  backdrop(g, 40, 24, X, 10, -12, (() => { const [c2, g2] = cvs(64, 256); const q = g2.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#05060a'); q.addColorStop(1, '#1a1c2c'); g2.fillStyle = q; g2.fillRect(0, 0, 64, 256); return ctex(c2); })());
+  backdrop(g, 40, 24, X, 10, -12, (() => { const [c2, g2] = cvs(64, 256); const q = g2.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#2a2a7a'); q.addColorStop(.6, '#8a5aa8'); q.addColorStop(1, '#f09a8a'); g2.fillStyle = q; g2.fillRect(0, 0, 64, 256); return ctex(c2); })());
   // the glass cube of locked words
   const cube = new THREE.Group(); cube.position.set(X + .6, 1.15, -.4); g.add(cube); { const p = new THREE.PointLight('#a8c8ff', 2.5, 3, 1.5); cube.add(p); }
   const gm = new THREE.MeshBasicMaterial({ color: '#6a88d8', transparent: true, opacity: .16, depthWrite: false }); const cb = box(cube, .9, .9, .9, 0, 0, 0, gm); cb.userData.noShadow = true;
   cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.9, .9, .9)), new THREE.LineBasicMaterial({ color: '#cfe0ff' })));
   dyn.cube = cube;
   const L = rigOf(scene, 'void');
-  L.add(new THREE.HemisphereLight('#8a9ad8', '#10121c', .7));
+  L.add(new THREE.HemisphereLight('#ffd8e8', '#5a3a8a', 1.4));
   spot(L, '#c8d4ff', 16, [X + .5, 4.5, 2.5], [X, 0, 0], .55);
   sets.void = { g }; shadows(g);
 }
@@ -209,7 +210,7 @@ function cameraPath() {
     { t: SC.option, dur: .3, move: 'whip', pos: [VD, 1.3, 3.2], look: [VD, 1.2, 0], fov: 50, creep: .08, drift: .02 },
     { t: SC.plug, dur: .3, move: 'whip', pos: [LV + .3, 1.4, 3.5], look: [LV + .35, .9, -1.3], fov: 50, creep: .08, drift: .02 },
     { t: SC.contacts, dur: .3, move: 'whip', pos: [VD, 1.3, 3.2], look: [VD, 1.2, 0], fov: 50, creep: .08, drift: .02 },
-    { t: SC.locks, dur: .3, move: 'whip', pos: [VD - .1, 1.3, 3.6], look: [VD - .1, 1.2, 0], fov: 50, creep: .08, drift: .02 },
+    { t: SC.locks, dur: .3, move: 'whip', pos: [VD - .1, 1.45, 3.9], look: [VD - .1, 1.35, 0], fov: 50, creep: .08, drift: .02 },
     { t: SC.end, dur: .3, move: 'whip', pos: [NS.x + .1, .85, -.3], look: [NS.x + .1, .7, NS.z], fov: 50, creep: .04, drift: 0 },
   ];
   const cp = new CamPath(k, { fps: FPS });
@@ -225,7 +226,7 @@ export async function setup(ctx) {
   dyn.lineT = []; let i = 0; for (const n of lines) { dyn.lineT.push(ctx.words[i].start); i += n; }
   scenes();
   const { scene } = ctx;
-  scene.background = new THREE.Color('#07080e');
+  scene.background = new THREE.Color('#3a2a6a');
   buildBed(scene); buildLiv(scene); buildVoid(scene); makePhone(scene);
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   dyn.cam = cameraPath();
@@ -249,7 +250,7 @@ export function frame(t, ctx) {
     if (alpha < 1) { c.shadow.visible = false; c.caster.visible = false; }
     return c;
   };
-  const look = { sat: .95, lift: [.04, .045, .07], bloom: .5, vignette: .34, tint: [.97, .99, 1.05] };
+  const look = { sat: 1.12, lift: [.05, .05, .06], bloom: .45, vignette: .26, tint: [1.02, 1.0, .99] };
   dyn.marks = {};
   const P3 = dyn.phone3; P3.visible = false; dyn.scrGlow.intensity = 0;
   const showPhone = (pos, ry, mode, glow = 1.2) => {
@@ -260,7 +261,7 @@ export function frame(t, ctx) {
   const morning = t >= SC.morning && t < SC.code;
   if (where === 'bed') {
     dyn.bwMat.map = morning ? dyn.bwDay : dyn.bwNight;
-    dyn.bHemi.intensity = morning ? 1.5 : .55; dyn.bHemi.color.set(morning ? '#fff0e0' : '#8a9ae0'); dyn.bKey.intensity = morning ? 2.2 : .8; dyn.bSun.intensity = morning ? 3.2 : 0;
+    dyn.bHemi.intensity = morning ? 1.6 : .95; dyn.bHemi.color.set(morning ? '#fff0e0' : '#9aa8f0'); dyn.bKey.intensity = morning ? 2.4 : 1.2; dyn.bLamp.intensity = morning ? 0 : (t >= SC.me ? 1.4 : 2.4); dyn.bSun.intensity = morning ? 3.2 : 0;
     if (morning) look.tint = [1.05, 1.0, .95];
   }
 
@@ -330,11 +331,11 @@ function frameP(g, Wd, Ht, sc, k, out = 0) {              // the floating phone;
   g.strokeStyle = '#4a4e66'; g.lineWidth = 3 * sc; g.stroke(); g.restore();
   const s = { x: x0 + 20 * sc, y: y0 + 20 * sc, w: pw - 40 * sc, h: ph - 40 * sc };
   g.save(); g.beginPath(); g.roundRect(s.x, s.y, s.w, s.h, 60 * sc); g.clip();
-  const gr = g.createLinearGradient(0, s.y, 0, s.y + s.h); gr.addColorStop(0, '#141a3a'); gr.addColorStop(1, '#2a2048'); g.fillStyle = gr; g.fillRect(s.x, s.y, s.w, s.h);
+  const gr = g.createLinearGradient(0, s.y, 0, s.y + s.h); gr.addColorStop(0, '#4a5ad0'); gr.addColorStop(.55, '#9a6ac8'); gr.addColorStop(1, '#f09ab0'); g.fillStyle = gr; g.fillRect(s.x, s.y, s.w, s.h);
   return s;
 }
 function card(g, x, y, w2, h2, sc, k = 1) { if (k <= 0) return false; g.save(); const kk = backOut(k); g.translate(x + w2 / 2, y + h2 / 2); g.scale(kk, kk); g.translate(-(x + w2 / 2), -(y + h2 / 2));
-  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(x, y, w2, h2, 28 * sc); g.fill(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2 * sc; g.stroke(); return true; }
+  g.fillStyle = 'rgba(255,255,255,.24)'; g.beginPath(); g.roundRect(x, y, w2, h2, 28 * sc); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2 * sc; g.stroke(); return true; }
 function notif(g, s, y, who, msg, sc, k, icon = 'msg') {
   if (!card(g, s.x + 22 * sc, y, s.w - 44 * sc, 112 * sc, sc, k)) return;
   const ix = s.x + 72 * sc, iy = y + 56 * sc; g.fillStyle = icon === 'call' ? '#5ad07a' : '#5a8ae8'; g.beginPath(); g.roundRect(ix - 26 * sc, iy - 26 * sc, 52 * sc, 52 * sc, 12 * sc); g.fill();
@@ -495,15 +496,15 @@ export function overlay(g, t, ctx) {
     g.restore();
   }
   if (t >= SC.locks && t < SC.end && M.hero) {        // a lock on everything, but not on goodbye
-    const c = P(M.hero); if (c) { const pts = [[-330, -420], [300, -470], [-380, -60], [360, -120], [-300, 280], [330, 230], [0, -620]];
+    const c = P(M.hero); if (c) { const pts = [[-330, -420], [300, -470], [-380, -60], [360, -120], [-300, 280], [330, 230], [-40, -330]];
       pts.forEach(([dx, dy], i) => padlock(g, c[0] + dx * sc, c[1] + dy * sc + Math.sin(t * 1.5 + i) * 10 * sc, 40 * sc * backOut(pop(SC.locks + .2 + i * .18)), '#cfe0ff', 0, .85));
-      const gk = pop(W('goodbye') - .15, .5); if (gk > 0) { g.save(); g.globalAlpha = gk; const bx = c[0] - 150 * sc, by = c[1] + 470 * sc; g.fillStyle = 'rgba(255,255,255,.14)'; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3 * sc; g.beginPath(); g.roundRect(bx, by, 300 * sc, 90 * sc, 45 * sc); g.fill(); g.stroke(); txt(g, 'Goodbye', c[0], by + 46 * sc, 38 * sc, '#ffffff', 600); g.restore(); } }
+      const gk = pop(W('goodbye') - .15, .5); if (gk > 0) { g.save(); g.globalAlpha = gk; const bx = c[0] - 150 * sc, by = c[1] - 640 * sc; g.fillStyle = 'rgba(30,20,60,.55)'; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3 * sc; g.beginPath(); g.roundRect(bx, by, 300 * sc, 90 * sc, 45 * sc); g.fill(); g.stroke(); txt(g, 'Goodbye', c[0], by + 46 * sc, 38 * sc, '#ffffff', 600); g.restore(); } }
   }
   if (t >= SC.end) {                                  // the end: the unsent draft, still waiting
-    const k = pop(W('kept') - .1, .4); if (k > 0) { g.save(); g.globalAlpha = k * (1 - pop(W('Why', 2) - .3, .4)); ['Mom: Where are you?', 'Dad: Call me', 'Sister: please', 'Family: Good morning', 'Mom: Good night'].forEach((m, i) => txt(g, m, Wd / 2, Ht * .12 + i * 56 * sc, 30 * sc, '#cfd8f4', 500)); g.restore(); }
-    if (t >= W('searched') - .1 && t < W('kept') - .1) { const sk = pop(W('searched') - .1); g.save(); g.globalAlpha = sk; g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(Wd / 2 - 330 * sc, Ht * .14, 660 * sc, 90 * sc, 45 * sc); g.fill();
+    const k = pop(W('kept') - .1, .4); if (k > 0) { g.save(); g.globalAlpha = k * (1 - pop(W('Why', 2) - .3, .4)); g.fillStyle = 'rgba(24,18,48,.6)'; g.beginPath(); g.roundRect(Wd / 2 - 300 * sc, Ht * .12 - 40 * sc, 600 * sc, 300 * sc, 30 * sc); g.fill(); ['Mom: Where are you?', 'Dad: Call me', 'Sister: please', 'Family: Good morning', 'Mom: Good night'].forEach((m, i) => txt(g, m, Wd / 2, Ht * .12 + i * 56 * sc, 30 * sc, '#cfd8f4', 500)); g.restore(); }
+    if (t >= W('searched') - .1 && t < W('kept') - .1) { const sk = pop(W('searched') - .1); g.save(); g.globalAlpha = sk; g.fillStyle = 'rgba(24,18,48,.72)'; g.beginPath(); g.roundRect(Wd / 2 - 330 * sc, Ht * .14, 660 * sc, 90 * sc, 45 * sc); g.fill();
       txt(g, 'why ' + 'didn\'t you send it'.slice(0, Math.floor(lin(t, W('searched'), W('thought') + .8) * 19)), Wd / 2 - 290 * sc, Ht * .14 + 46 * sc, 32 * sc, '#ffffff', 500, 'left'); g.restore(); }
-    const dk = pop(W('Why', 2) - .2, .5); if (dk > 0) { g.save(); g.globalAlpha = dk; const y = Ht * .16; g.fillStyle = 'rgba(255,255,255,.14)'; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3 * sc; g.beginPath(); g.roundRect(Wd / 2 - 360 * sc, y, 720 * sc, 110 * sc, 30 * sc); g.fill(); g.stroke();
+    const dk = pop(W('Why', 2) - .2, .5); if (dk > 0) { g.save(); g.globalAlpha = dk; const y = Ht * .16; g.fillStyle = 'rgba(24,18,48,.72)'; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3 * sc; g.beginPath(); g.roundRect(Wd / 2 - 360 * sc, y, 720 * sc, 110 * sc, 30 * sc); g.fill(); g.stroke();
       txt(g, "I'm sorry. That day" + ((t * 2) % 1 < .55 ? '|' : ''), Wd / 2 - 320 * sc, y + 55 * sc, 36 * sc, '#ffffff', 600, 'left');
       const p2 = .5 + .5 * Math.sin(t * 3); g.fillStyle = `rgba(90,138,232,${.6 + .4 * p2})`; g.shadowColor = '#5a8ae8'; g.shadowBlur = 30 * sc * p2; g.beginPath(); g.arc(Wd / 2 + 290 * sc, y + 55 * sc, 36 * sc, 0, 6.29); g.fill(); g.shadowBlur = 0;
       g.strokeStyle = '#ffffff'; g.lineWidth = 6 * sc; g.lineCap = 'round'; const bx = Wd / 2 + 290 * sc, by = y + 55 * sc; g.beginPath(); g.moveTo(bx, by + 14 * sc); g.lineTo(bx, by - 14 * sc); g.moveTo(bx - 12 * sc, by - 2 * sc); g.lineTo(bx, by - 14 * sc); g.lineTo(bx + 12 * sc, by - 2 * sc); g.stroke(); g.restore(); }
