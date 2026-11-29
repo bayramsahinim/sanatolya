@@ -33,5 +33,26 @@
   "license": "Public domain",
   "artist": "1460 artist",
   "date": "1460"
+ },
+ "vienna": {
+  "title": "File:Anonym_Entsatz_Wien_1683.jpg",
+  "file": "vienna.jpg",
+  "license": "Public domain",
+  "artist": "Anonymer, zeitgen\u00f6ssischer Maler",
+  "date": "1683"
+ },
+ "mahmud2": {
+  "title": "File:II._Mahmud_(Bilinmeyen_Ressam).jpg",
+  "file": "mahmud2.jpg",
+  "license": "Public domain",
+  "artist": "<div class=\"fn value\">\nUnknown author<span style=\"display: none;\">Unknown author</span></div>",
+  "date": "1839<div style=\"display: none;\">date QS:P571,+1839-00-00T00:"
+ },
+ "gallipoli": {
+  "title": "File:G.C._18_March_1915_Gallipoli_Campaign_Article.jpg",
+  "file": "gallipoli.jpg",
+  "license": "Public domain",
+  "artist": "<a href=\"https://en.wikipedia.org/wiki/en:User:LoudHmen\" class=\"extiw\" title=\"w:en:User:LoudHmen\">LoudHmen</a>",
+  "date": "2009-03-08"
  }
 }
