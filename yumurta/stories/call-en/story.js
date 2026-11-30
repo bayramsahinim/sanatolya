@@ -181,7 +181,7 @@ export function frame(t, ctx) {
   const ring = ringing(t), flash = ring && (t * 5) % 1 < .5, missed = t >= W('stops') + .05 && !cong;
   const scr = flash ? '#6ae07a' : missed ? '#8a8a96' : '#bfe0ff';
   const shake = ring ? Math.sin(t * 60) * 4 : 0, raise = ramp(t, W('Pick') - .1, W('phone'));
-  const onTable = t < W('Pick') - .05; dyn.tphone.visible = onTable; dyn.tscr.color.set(scr);
+  const onTable = t < W('Pick') - .1; dyn.tphone.visible = onTable; dyn.tscr.color.set(scr);
   dyn.tphone.position.y = .56 + (onTable && ring ? Math.abs(Math.sin(t * 40)) * .012 : 0); dyn.tphone.rotation.y = .3 + (onTable && ring ? Math.sin(t * 50) * .06 : 0);
   const hp = cong ? { expr: 'proud', look: 0, blink: bl(4, W('answered')), armL: [150, 20], armR: [150, 20], propR: 'phone', screen: '#bfe0ff', bob: Math.abs(Math.sin(t * 8)) * 6 }
            : t >= W('Do') - .12 ? { expr: missed ? 'neutral' : 'surprised', look: .1, lookY: .1, gazeX: .5, gazeY: .2, blink: bl(5, W('stops')), armR: [90, 0], armL: [14, 10], propR: 'phone', screen: scr, bob: shake }
@@ -189,7 +189,7 @@ export function frame(t, ctx) {
            : { expr: 'neutral', look: .3, lookY: -.2, gazeX: .6, gazeY: -.5, blink: bl(3), armR: [14, 10], armL: [14, 10] };
   const H = put('hero', X, .2, hp);
   dyn.marks.hero = H.toWorld(0, 200);
-  dyn.marks.hand = t < W('Pick') - .05 ? dyn.tphone.position.clone().add(V(0, .06, 0)) : H.hand(1, 0, -45);
+  dyn.marks.hand = t < W('Pick') - .1 ? dyn.tphone.position.clone().add(V(0, .06, 0)) : H.hand(1, 0, -45);
 
   if (phoneMode) { look.blur = 10; look.focus = .4; look.coc = 4; look.range = .3; }
   else { look.focus = cam.position.distanceTo(V(X, 1.3, .2)); look.coc = 2.4; look.range = 2.6; }
