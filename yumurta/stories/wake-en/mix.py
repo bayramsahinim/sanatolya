@@ -90,8 +90,9 @@ music(TW, DUR, 'room', .45)                                       # asleep again
 add(sfx, bell(660, .6, k=.15), 0.0, .5)                           # the short quiet bell at 0 s
 
 # ---- SFX: sparse and soft, pinned to words
-add(sfx, beeps(W('Step', 2) - .2 - .3), .3, .05)                  # the alarm, quiet, until the card comes in
-add(sfx, beeps(W('off') - W('Step', 2) + .1), W('Step', 2) - .15, .05)
+# user: the constant beeping was annoying (viewers swipe away) -> no beep bed; the ringing is shown, not heard.
+# One short soft two-note chime at the hook, nothing else until he presses OFF.
+add(sfx, np.concatenate([A.glock(88, .22)[:int(.12 * SR)], A.glock(84, .35)]), .35, .07)
 S('click', W('off') - .05, .25)                                   # OFF
 S('pop', W('snooze') - .1, .14)                                   # the red cross
 S('whoosh', W('Stand') - .1, .16)
