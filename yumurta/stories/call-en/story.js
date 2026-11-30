@@ -1,6 +1,6 @@
 // How to answer a phone call (English) — a deadpan "how to adult" tutorial, same format as text-en.
 // One set: the living room. Hook: the phone rings in his hand and he holds it away from himself like a bomb.
-// Steps three and four play on a full-screen phone (2D overlay); step five shows the truth: missed calls piling up.
+// Steps two and three play on a full-screen phone (2D overlay); step four shows the truth: missed calls piling up.
 // Every cue is pinned to a word of voice/words.json: W('word', n).
 import * as THREE from 'three';
 import { stoneTex, woodTex, painted, flat, rng, D, shade } from '/engine/src/paint.js';
@@ -122,21 +122,19 @@ export const LOOK = {
 // ---------------------------------------------------------------- CAMERA (every key pinned to a word)
 function cameraPath() {
   const keys = [
-    // "How to answer a phone call.": the room, the phone ringing at arm's length
-    { t: 0, pos: [.25, 1.5, 4.0], look: [.3, 1.5, -.6], fov: 50, creep: .45, drift: .03 },
-    // "Step one: Your phone rings.": closer
-    { t: W('Step') - .12, dur: .28, move: 'whip', pos: [.35, 1.45, 2.9], look: [.35, 1.4, -.2], fov: 50, creep: .3 },
-    // "Step two: Don't throw it.": tight on him, arm wound back
-    { t: W('Step', 2) - .12, dur: .28, move: 'whip', pos: [-.05, 1.65, 3.1], look: [.1, 1.7, -.2], fov: 50, creep: .3 },
-    // "Step three .. four": the phone, full screen (the room soft behind)
-    { t: W('Step', 3) - .18, dur: .3, move: 'whip', pos: [.05, 1.42, 1.5], look: [.05, 1.35, 0], fov: 50, creep: .25 },
+    // "How to answer a phone call.": the room, the phone ringing on the little table, him staring at it
+    { t: 0, pos: [.35, 1.4, 3.8], look: [.4, 1.2, -.6], fov: 50, creep: .45, drift: .03 },
+    // "Step one: Pick up your phone.": closer
+    { t: W('Step') - .12, dur: .28, move: 'whip', pos: [.55, 1.3, 3.0], look: [.5, 1.0, -.2], fov: 50, creep: .3 },
+    // "Step two .. three": the phone, full screen (the room soft behind)
+    { t: W('Step', 2) - .18, dur: .3, move: 'whip', pos: [.05, 1.42, 1.5], look: [.05, 1.35, 0], fov: 50, creep: .25 },
     // "Do this before it stops ringing.": wide, him frozen, the missed calls pile up
     { t: W('Do') - .12, dur: .28, move: 'whip', pos: [.2, 1.5, 3.7], look: [.35, 1.5, -1.0], fov: 50, creep: .35 },
     // "Congratulations, you have answered a phone call."
     { t: W('Congratulations') - .1, dur: .3, move: 'whip', pos: [.3, 1.45, 3.6], look: [.35, 1.55, -.6], fov: 50, creep: .35, drift: .03 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(.02, .5); cp.kick(W('throw') + .02, .4); cp.kick(W('stops') + .02, .35); cp.kick(W('Congratulations') + .02, .6);
+  cp.kick(.02, .5); cp.kick(W('stops') + .02, .35); cp.kick(W('Congratulations') + .02, .6);
   return cp;
 }
 
@@ -147,12 +145,17 @@ export async function setup(ctx) {
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
   buildRoom(scene);
+  { const g = new THREE.Group(); scene.add(g); const wd = flat('#a8784a');                     // a little side table, the phone on it
+    box(g, .5, .04, .4, X + .8, .52, .45, wd); for (const [dx, dz] of [[-.2, -.15], [.2, -.15], [-.2, .15], [.2, .15]]) box(g, .04, .5, .04, X + .8 + dx, .25, .45 + dz, wd);
+    const ph = new THREE.Group(); g.add(ph); dyn.tphone = ph; box(ph, .1, .015, .2, 0, 0, 0, flat('#1c1c24'));
+    dyn.tscr = new THREE.MeshBasicMaterial({ color: '#bfe0ff' }); const sm = new THREE.Mesh(new THREE.PlaneGeometry(.085, .18), dyn.tscr); sm.rotation.x = -Math.PI / 2; sm.position.y = .009; ph.add(sm);
+    ph.position.set(X + .8, .56, .45); shadows(g); }
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   dyn.cam = cameraPath();
 }
 
-// ringing: in the hook / step one / step two, and again in step five until "stops"
-const ringing = t => t < W('Step', 3) - .18 || (t >= W('Do') - .12 && t < W('stops') + .05);
+// ringing: from the hook to the card (step two), and again in step four until "stops"
+const ringing = t => t < W('Step', 2) - .18 || (t >= W('Do') - .12 && t < W('stops') + .05);
 
 // ---------------------------------------------------------------- PER FRAME
 export function frame(t, ctx) {
@@ -174,17 +177,19 @@ export function frame(t, ctx) {
   const n = cong ? 1 : 0; if (n !== dyn.calN) { dyn.calN = n; calDraw(n); }
   dyn.winMat.map = dyn.winDay;
 
-  const phoneMode = t >= W('Step', 3) - .18 && t < W('Do') - .12;
+  const phoneMode = t >= W('Step', 2) - .18 && t < W('Do') - .12;
   const ring = ringing(t), flash = ring && (t * 5) % 1 < .5, missed = t >= W('stops') + .05 && !cong;
   const scr = flash ? '#6ae07a' : missed ? '#8a8a96' : '#bfe0ff';
-  const shake = ring ? Math.sin(t * 60) * 4 : 0;
+  const shake = ring ? Math.sin(t * 60) * 4 : 0, raise = ramp(t, W('Pick') - .1, W('phone'));
+  const onTable = t < W('Pick') - .05; dyn.tphone.visible = onTable; dyn.tscr.color.set(scr);
+  dyn.tphone.position.y = .56 + (onTable && ring ? Math.abs(Math.sin(t * 40)) * .012 : 0); dyn.tphone.rotation.y = .3 + (onTable && ring ? Math.sin(t * 50) * .06 : 0);
   const hp = cong ? { expr: 'proud', look: 0, blink: bl(4, W('answered')), armL: [150, 20], armR: [150, 20], propR: 'phone', screen: '#bfe0ff', bob: Math.abs(Math.sin(t * 8)) * 6 }
            : t >= W('Do') - .12 ? { expr: missed ? 'neutral' : 'surprised', look: .1, lookY: .1, gazeX: .5, gazeY: .2, blink: bl(5, W('stops')), armR: [90, 0], armL: [14, 10], propR: 'phone', screen: scr, bob: shake }
-           : t >= W('Step', 2) - .12 ? { expr: 'angry', look: .2, gazeX: .6, gazeY: -.3, blink: bl(6, W('Step', 2) - .3), armR: [125, -60], armL: [40, 30], propR: 'phone', screen: scr, bob: shake }
-           : { expr: 'surprised', look: .2, gazeX: .7, blink: bl(3, W('rings')), armR: [90, 0], armL: [30, 40], lean: -.15, propR: 'phone', screen: scr, bob: shake };
+           : t >= W('Pick') - .1 ? { expr: 'neutral', look: 0, lookY: .25 * raise, gazeY: .6 * raise, blink: bl(6, W('Pick')), armR: [lerp(14, 40, raise), lerp(10, -110, raise)], armL: [14, 10], propR: 'phone', screen: scr }
+           : { expr: 'neutral', look: .3, lookY: -.2, gazeX: .6, gazeY: -.5, blink: bl(3), armR: [14, 10], armL: [14, 10] };
   const H = put('hero', X, .2, hp);
   dyn.marks.hero = H.toWorld(0, 200);
-  dyn.marks.hand = H.hand(1, 0, -45);
+  dyn.marks.hand = t < W('Pick') - .05 ? dyn.tphone.position.clone().add(V(0, .06, 0)) : H.hand(1, 0, -45);
 
   if (phoneMode) { look.blur = 10; look.focus = .4; look.coc = 4; look.range = .3; }
   else { look.focus = cam.position.distanceTo(V(X, 1.3, .2)); look.coc = 2.4; look.range = 2.6; }
@@ -218,7 +223,7 @@ function callerTag(g, x, y, sc, k) {
   g.restore();
 }
 function phone(g, t, Wd, Ht, sc) {
-  const t0 = W('Step', 3) - .18, k = backOut(lin(t, t0, t0 + .35)), out = lin(t, W('Do') - .3, W('Do') - .12);
+  const t0 = W('Step', 2) - .18, k = backOut(lin(t, t0, t0 + .35)), out = lin(t, W('Do') - .3, W('Do') - .12);
   const pw = 640 * sc, ph = 1100 * sc, px0 = (Wd - pw) / 2, py0 = 185 * sc + (1 - k) * Ht * .8 + out * Ht;
   g.save(); g.fillStyle = `rgba(14,10,24,${.45 * Math.min(1, k) * (1 - out)})`; g.fillRect(0, 0, Wd, Ht);
   g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 60 * sc; g.shadowOffsetY = 20 * sc;
@@ -234,14 +239,14 @@ function phone(g, t, Wd, Ht, sc) {
   g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `500 ${36 * sc}px "Poppins", sans-serif`;
   if (on) { const s2 = Math.floor(t - ta); g.fillText(`00:0${Math.min(9, s2)}`, sx + sw / 2, sy + 570 * sc); }
   else g.fillText('incoming call…', sx + sw / 2, sy + 570 * sc);
-  if (!on) {                                       // the swipe slider
-    const ty = sy + sh - 200 * sc, tw = sw - 100 * sc, tx = sx + 50 * sc;
-    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.roundRect(tx, ty - 60 * sc, tw, 120 * sc, 60 * sc); g.fill();
-    g.fillStyle = `rgba(255,255,255,${.7 * (1 - lin(t, W('Swipe') - .05, W('Swipe') + .2))})`; g.font = `600 ${32 * sc}px "Poppins", sans-serif`; g.fillText('slide to answer', sx + sw / 2 + 40 * sc, ty);
-    const sk = S(lin(t, W('Swipe') - .05, W('button'))), bx = tx + 60 * sc + sk * (tw - 120 * sc);
-    g.fillStyle = '#34c759'; g.beginPath(); g.arc(bx, ty, 52 * sc, 0, 6.29); g.fill();
-    g.save(); g.translate(bx, ty); g.rotate(-2.3); g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(-26 * sc, -9 * sc, 52 * sc, 18 * sc, 9 * sc); g.fill();
-    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(s * 22 * sc - 9 * sc, -9 * sc, 18 * sc, 28 * sc, 6 * sc); g.fill(); } g.restore();
+  if (!on) {                                       // decline / accept; he presses the green one
+    const by = sy + sh - 170 * sc, press = t >= W('green') && t < W('button') + .15 ? 1 : 0;
+    g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(sx + sw * .28, by, 62 * sc, 0, 6.29); g.fill();
+    g.fillStyle = '#34c759'; g.beginPath(); g.arc(sx + sw * .72, by, (62 - 6 * press) * sc, 0, 6.29); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `500 ${28 * sc}px "Poppins", sans-serif`; g.fillText('Decline', sx + sw * .28, by + 100 * sc); g.fillText('Accept', sx + sw * .72, by + 100 * sc);
+    const tap = lin(t, W('button') - .1, W('button') + .2); if (tap > 0 && tap < 1) { g.strokeStyle = `rgba(52,199,89,${1 - tap})`; g.lineWidth = 7 * sc; g.beginPath(); g.arc(sx + sw * .72, by, 70 * sc + 60 * sc * tap, 0, 6.29); g.stroke(); }
+    const hk = S(lin(t, W('Press') - .1, W('green'))); if (hk > 0) { const hx = sx + sw * .72 + (1 - hk) * 260 * sc, hy = by + 20 * sc + (1 - hk) * 260 * sc;
+      g.fillStyle = '#2a1a2c'; g.beginPath(); g.ellipse(hx + 10 * sc, hy + 40 * sc, 44 * sc, 58 * sc, -.4, 0, 6.29); g.fill(); g.beginPath(); g.roundRect(hx - 10 * sc, hy + 70 * sc, 120 * sc, 600 * sc, 50 * sc); g.fill(); }
   } else {                                         // in call: the buttons, "hello"
     const by = sy + sh - 150 * sc; g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(sx + sw / 2, by, 62 * sc, 0, 6.29); g.fill();
     const hk = backOut(lin(t, W('hello') - .05, W('hello') + .25));
@@ -268,12 +273,12 @@ export function overlay(g, t, ctx) {
   const hp = proj(dyn.marks.hand, Wd, Ht);
   if (!dyn.phoneMode && hp && ringing(t)) { waves(g, hp[0], hp[1], t, sc); callerTag(g, hp[0], hp[1] - 190 * sc, sc, lin(t, .1, .4)); }
   if (dyn.phoneMode) phone(g, t, Wd, Ht, sc);
-  // step five: the truth — missed calls pile up
+  // step four: the truth — missed calls pile up
   if (t >= W('stops') + .05 && t < W('Congratulations') - .1) {
     const n = t >= W('ringing') + .75 ? 3 : t >= W('ringing') + .3 ? 2 : 1, t1 = [W('stops') + .05, W('ringing') + .3, W('ringing') + .75][n - 1];
     pill(g, `Missed call: Mom (${n})`, Wd / 2, Ht * .2, 54 * sc * pop(t1, .2), 1, '#ff3b30', '#ffffff');
   }
-  let cur = -1; for (let i = 0; i < 5; i++) if (t >= W('Step', i + 1) - .1) cur = i;
+  let cur = -1; for (let i = 0; i < 4; i++) if (t >= W('Step', i + 1) - .1) cur = i;
   if (cur >= 0 && t < W('Congratulations') - .1) pill(g, 'STEP ' + (cur + 1), Wd / 2, 120 * sc, 58 * sc * pop(W('Step', cur + 1) - .1), 1);
   if (t >= W('Congratulations') - .1) {
     confetti(g, t, W('Congratulations') - .05, Wd, Ht, sc);
