@@ -92,10 +92,10 @@ music(W('Congratulations') - .1, DUR, 'warm', .6)
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
 # ---- SFX: sparse and soft, pinned to words
-add(sfx, ringtone(W('Step', 3) - .2 - .25, 1), .25, .12)   # the phone rings from the hook to step three
+add(sfx, ringtone(W('Step') - .25 - .2, 1), .25, .05)      # user: the ring was too loud -> only the hook, quiet
 S('whoosh', W('Swipe') - .05, .2)                           # the swipe
 S('pop', W('hello') - .05, .16)
-add(sfx, ringtone(W('stops') - W('Do') + .05, 2), W('Do') - .1, .12)   # ringing again ... until it stops
+add(sfx, ringtone(W('stops') - W('Do') + .05, 2), W('Do') - .1, .05)   # ringing again ... until it stops
 S('ding', W('stops') + .05, .16)                            # missed call
 S('tada', W('Congratulations') - .05, .2)
 
