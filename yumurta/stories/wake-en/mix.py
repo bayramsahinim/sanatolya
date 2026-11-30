@@ -85,6 +85,7 @@ def beeps(d):
 TW = W('awake') + .95                                             # the cut back to bed (story.js twist())
 music(.4, W('Congratulations') - .1, 'quirky', .5)
 music(W('Congratulations') - .1, TW, 'warm', .6)
+music(TW, DUR, 'room', .45)                                       # asleep again: a sleepy bed
 
 add(sfx, bell(660, .6, k=.15), 0.0, .5)                           # the short quiet bell at 0 s
 

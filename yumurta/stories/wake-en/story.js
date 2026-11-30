@@ -174,7 +174,7 @@ export function frame(t, ctx) {
     H.draw({ shade: '#e8e0dc', lit: -1, expr: asleep ? 'smile' : 'neutral', look: .3, gazeX: awake ? .3 : 0, blink: awake ? bl(1, W('alarm')) : 1, armR: [20, 10], armL: [20, 10] });
   } else if (sitting) {
     const k = S(lin(t, W('Sit') - .05, W('Sit') + .3));
-    H.place(BED.x0 + .45, BED.top - .62 + .1 * k, BED.z - .12, cam, [1, 1, 1], .92); H.mesh.rotation.z = (1 - k) * .6;
+    H.place(BED.x0 + .45 + .25 * k, BED.top - .62 + .1 * k, BED.z - .12, cam, [1, 1, 1], .92); H.mesh.rotation.z = (1 - k) * .6;
     H.draw({ shade: '#e8e0dc', lit: -1, expr: 'neutral', look: 0, blink: bl(2, W('Sit')), armR: [20, 10], armL: [20, 10] });
   } else {
     // feet on the floor (hunched, by the bed), then standing tall; the congratulations: arms up
