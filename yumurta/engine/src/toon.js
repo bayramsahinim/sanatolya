@@ -467,7 +467,8 @@ export class Toon {
   // p: { mouth, blink, expr, look, lookY, gazeX, gazeY, lid, brow, lean, bob, tilt, armL:[a,b], armR:[a,b], propL, propR, flip,
   //      sweat, soot, laughMarks,
   //      lit (-1 / 1: the side the key light is on), shade (hex of the head's shade), rim: { color, a, w } (lamp light on the lit edge),
-  //      noArmL, noArmR (leave that arm out: it is drawn in 3D by an Arm3D so the hand can touch a 3D object) }
+  //      noArmL, noArmR (leave that arm out: it is drawn in 3D by an Arm3D so the hand can touch a 3D object),
+  //      back (seen from behind: no face, the head covered in hair) }
   draw(p = {}) {
     const key = JSON.stringify(p, (k, v) => typeof v === 'number' ? Math.round(v * 40) / 40 : v);
     if (key === this.key) return; this.key = key;
@@ -592,7 +593,9 @@ export class Toon {
       g.lineWidth = 7; g.strokeStyle = PLUM;
       for (const s of [-1, 1]) { g.beginPath(); g.roundRect(s * hw * .5 - 26, -hh * .12, 52, hh * .4, 22); g.fill(); g.stroke(); }
     }
-    face(g, hw, hh, p, L);                                                     // after the hat: raised brows stay visible on its edge
+    if (p.back) {                                                              // seen from behind: no face, the back of the head is hair, a bit of nape below
+      g.save(); hp(); g.clip(); g.fillStyle = L.hairColor || L.hair || '#3a2a24'; g.fillRect(-hw, -hh, 2 * hw, hh * 1.45); g.restore(); ink(g, hp);
+    } else face(g, hw, hh, p, L);                                              // after the hat: raised brows stay visible on its edge
     if (p.sweat) { g.globalAlpha = Math.min(1, p.sweat); g.fillStyle = '#9fd4ff'; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.moveTo(hw * .44, -hh * .3); g.quadraticCurveTo(hw * .58, -hh * .08, hw * .47, -hh * .04); g.quadraticCurveTo(hw * .35, -hh * .08, hw * .44, -hh * .3); g.fill(); g.stroke(); g.globalAlpha = 1; }
     if (p.laughMarks) { g.strokeStyle = PLUM; g.lineWidth = 6; g.lineCap = 'round'; g.globalAlpha = p.laughMarks; for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = (-40 + k * 25) * D2R; g.beginPath(); g.moveTo(s * (hw * .62 + 6), -hh * .1 + Math.sin(a) * 60); g.lineTo(s * (hw * .62 + 36), -hh * .1 + Math.sin(a) * 80); g.stroke(); } g.globalAlpha = 1; }
     g.restore();

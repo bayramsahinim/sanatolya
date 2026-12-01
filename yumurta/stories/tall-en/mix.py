@@ -75,10 +75,9 @@ def music(a, b, name, g):
     env[:k] = np.linspace(0, 1, k); env[-k:] = np.linspace(1, 0, k); add(mus, seg * env, a0, g)
 
 
-# ---- music: quirky all through; a tense hush for the teacher who can't reach; warm for the call to share
-music(.4, W('teacher') - .3, 'quirky', .55)
-music(W('teacher') - .3, W('Goodbye') - .1, 'suspense', .5)
-music(W('Goodbye') - .1, W('Send') - .1, 'quirky', .55)
+# ---- music: quirky; a festival bed for the concert; warm for the call to share
+music(.4, W('Three') - .1, 'quirky', .55)
+music(W('Three') - .1, W('Send') - .1, 'festival', .5)
 music(W('Send') - .1, DUR, 'warm', .6)
 
 # ---- the bell: the same short quiet "tin" at frame 0
@@ -94,8 +93,8 @@ S('whoosh', W('Two') - .15, .2)
 S('boing', W('bun'), .2)
 S('click', W('time') - .02, .25)
 S('whoosh', W('Three') - .15, .2)
-S('scratch', W('eraser'), .18)
-S('poof', W('math'), .22)
+S('boing', W('back', 2), .2)
+S('sparkle', W('Front-row'), .2)
 S('ding', W('friend') + .3, .2)
 
 mus_d = mus * 10 ** (-0 / 20)

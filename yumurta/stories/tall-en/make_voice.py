@@ -9,7 +9,7 @@ NOTES = ("Narrator of a witty YouTube Shorts / Instagram Reels animation channel
          "lightly sarcastic and clever, a knowing smile in the voice. The first line is the hook: punchy, intriguing, a little proud. "
          "Each number ('One:', 'Two:', 'Three:') is a quick upbeat title. "
          "'Short people need a chair... and a plan.' like a heist; 'Tall people? They just reach.' effortless, smug; "
-         "'Just a bun.' deadpan; 'The teacher can't reach the top...' a tense hush; 'Goodbye, math.' dramatic, like a movie trailer; "
+         "'Just a bun.' deadpan; 'Short people see... someone's back.' tragic; 'Front-row view, from the back row.' smug and proud; "
          "the last line warm and cheeky, a call to action. "
          "Not deep, not booming, never shouting. Leave only short pauses between lines (about a quarter of a second).\n"
          "Speak only the transcript below, nothing else.")

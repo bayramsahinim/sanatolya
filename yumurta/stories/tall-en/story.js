@@ -1,8 +1,9 @@
 // 3 secret advantages of being tall (English) — the follow-up to short-en (130K views in a day), same sets and kids.
 // Hook: the tall kid is off the height chart. 01 the top shelf (bedroom at night: she needs a chair and a plan, he just
-// reaches), 02 photos (back row: she is just a bun behind a front-row kid, he is the whole face), 03 the board (the
-// teacher can't reach the top, the tallest kid gets the eraser: goodbye, math), and the call to share.
-// Sets: GYM (x = 0), BED (x = 100), CLASS (x = 200), built as in short-en, plus a high shelf, a chair and a blank board.
+// reaches), 02 photos (back row: she is just a bun behind a front-row kid, he is the whole face), 03 concerts (she sees
+// someone's back; he has a front-row view from the back row), and the call to share.
+// Sets: GYM (x = 0), BED (x = 100), as in short-en plus a high shelf and a chair; CONCERT (x = 300): a stage, beams, a crowd
+// seen from behind (Toon draw option back: true). CLASS (x = 200) is still built but no longer shot (step 3 was the board).
 // Every cue is pinned to a word of voice/words.json: W('word', n) = start of the n-th match.
 import * as THREE from 'three';
 import { stoneTex, woodTex, painted, flat, rng, D, shade } from '/engine/src/paint.js';
@@ -26,7 +27,8 @@ const backOut = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * (x - 1) ** 3 + 1.70
 
 let C, W;
 const cast = {}, sets = {}, dyn = {};
-const SETX = { gym: 0, bed: 100, cls: 200 };
+const SETX = { gym: 0, bed: 100, cls: 200, con: 300 };
+const CN = SETX.con;
 const GY = SETX.gym, BD = SETX.bed, CL = SETX.cls;
 
 function wordTimes(words) {
@@ -292,6 +294,35 @@ function buildClass(scene) {
   sets.cls = { g }; shadows(g);
 }
 
+// ---------------------------------------------------------------- CONCERT (x = 300): a stage, beams, the crowd
+const CROWD = [['k1', -1.2, -1.7], ['k2', -.5, -1.55], ['k3', .1, -1.25], ['k4', .75, -1.6], ['k5', 1.4, -1.75], ['k6', -1.6, -1.15]];
+function screenTex() {
+  const [c, g] = cvs(1024, 512), gr = g.createLinearGradient(0, 0, 1024, 512); gr.addColorStop(0, '#ff3a8a'); gr.addColorStop(.5, '#7a3aff'); gr.addColorStop(1, '#2ad8ff');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 512); g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 0; y < 512; y += 8) g.fillRect(0, y, 1024, 3);
+  g.fillStyle = '#ffffff'; g.font = '800 220px Poppins, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LIVE', 512, 270); return ctex(c);
+}
+function buildCon(scene) {
+  const X = CN, g = new THREE.Group(); scene.add(g);
+  box(g, 16, .1, 14, X, -.05, 0, flat('#2a2236'));
+  const wall = flat('#1a1428'); plane(g, 16, 7, X, 3.5, -5.6, wall); for (const s of [-1, 1]) plane(g, 14, 7, X + s * 6, 3.5, 0, wall, -s * Math.PI / 2);
+  box(g, 16, .2, 14, X, 6.5, 0, flat('#120e1c'));
+  // the stage, its lip, the screen, the truss
+  box(g, 6, .8, 2.4, X, .4, -4.4, flat('#3a2e48')); box(g, 6, .08, .1, X, .8, -3.2, flat('#ffd23a'));
+  dyn.screenMat = new THREE.MeshBasicMaterial({ map: screenTex() }); const sc = plane(g, 5, 2.4, X, 2.8, -5.5, dyn.screenMat); sc.layers.set(1); sc.userData.noShadow = true;
+  box(g, 6.4, .12, .12, X, 4.6, -4.2, flat('#5a5a68')); for (const s of [-1, 1]) box(g, .12, 4.6, .12, X + s * 3.1, 2.3, -4.2, flat('#5a5a68'));
+  // speakers
+  for (const s of [-1, 1]) { box(g, .7, 1.4, .6, X + s * 2.6, 1.5, -4.0, flat('#1a1a22')); for (const y of [1.2, 1.8]) cyl(g, .2, .2, .02, X + s * 2.6, y, -3.69, flat('#3a3a48'), [Math.PI / 2, 0, 0], 20); }
+  // light beams from the truss, swung every frame
+  const cols = ['#ff4aa8', '#4ad8ff', '#ffd23a', '#9a6aff'];
+  dyn.beams = cols.map((c, i) => { const piv = new THREE.Group(); g.add(piv); piv.position.set(X - 2.4 + i * 1.6, 4.5, -4.2);
+    const b = beam(scene, [0, 0, 0], [0, -4.6, 0], { r0: .05, r1: .7, color: c, strength: .7 }); scene.remove(b); piv.add(b); return piv; });
+  const L = rigOf(scene, 'con');
+  L.add(new THREE.HemisphereLight('#a890ff', '#2a1a3a', 1.4));
+  spot(L, '#ffb8e8', 30, [X - 2, 4.4, -3.6], [X, 0, -1.4], .9); spot(L, '#9ad8ff', 26, [X + 2, 4.4, -3.6], [X + .5, 0, -1.0], .9);
+  spot(L, '#fff0d8', 22, [X, 3.5, 3.5], [X, 1, -2], .7);
+  sets.con = { g }; shadows(g);
+}
+
 // ---------------------------------------------------------------- CAST
 const KID = { bodyW: 186, limb: 15, collar: false };
 export const LOOK = {
@@ -333,19 +364,19 @@ function cameraPath() {
     { t: W('Just', 2) - .1, dur: .26, move: 'whip', pos: [GY - .3, 1.95, 2.2], look: [GY - .32, 1.95, -2.0], fov: 30, creep: .4 },
     // "Tall people: the whole face, every time.": slide over to him
     { t: W('Tall', 3) - .08, dur: .3, move: 'whip', pos: [GY + .32, 2.2, 2.4], look: [GY + .32, 2.2, -2.0], fov: 34, creep: .4 },
-    // "Three: the board.": the blackboard
-    { t: W('Three') - .1, dur: .34, move: 'whip', pos: [CL - .2, 1.7, .1], look: [CL - .2, 1.75, FRONTZ], fov: 52, creep: .4 },
-    // "The teacher can't reach the top...": on her, arm up, on tiptoe
-    { t: W('teacher') - .2, dur: .3, move: 'whip', pos: [CL - .55, 1.6, .9], look: [CL - .55, 1.75, FRONTZ], fov: 50, creep: .35 },
-    // "so the tallest kid gets the eraser.": wider, he steps in
-    { t: W('so') - .1, dur: .3, move: 'whip', pos: [CL - .1, 1.65, .3], look: [CL - .1, 1.7, FRONTZ], fov: 54, creep: .3 },
-    // "Goodbye, math.": a slow dramatic push on the clean board
-    { t: W('Goodbye') - .1, dur: .6, move: 'glide', pos: [CL - .1, 1.75, 1.0], look: [CL - .1, 1.8, FRONTZ], fov: 50, creep: .5 },
-    // "Send this to your tallest friend.": he turns to us and waves
-    { t: W('Send') - .1, dur: .3, move: 'whip', pos: [CL + .3, 1.6, -.2], look: [CL + .3, 1.5, FRONTZ], fov: 50, creep: .35, drift: .05 },
+    // "Three: concerts.": the hall from the back, over the crowd, the stage blazing
+    { t: W('Three') - .1, dur: .34, move: 'whip', pos: [CN, 2.5, 3.4], look: [CN, 1.7, -4.5], fov: 54, creep: .35, drift: .05 },
+    // "Short people see... someone's back.": her eye line: a back, filling the frame
+    { t: W('Short', 3) - .1, dur: .28, move: 'whip', pos: [CN + .1, 1.05, -.72], look: [CN + .1, 1.15, -4], fov: 52, creep: .3 },
+    // "Tall people?": his eye line: over every head, the whole stage
+    { t: W('Tall', 4) - .1, dur: .28, move: 'whip', pos: [CN + .85, 2.2, -1.08], look: [CN + .3, 1.8, -4.5], fov: 52, creep: .3, drift: .03 },
+    // "Front-row view, from the back row.": from the stage, looking back: one head way above the crowd
+    { t: W('Front-row') - .1, dur: .3, move: 'whip', pos: [CN + .6, 1.75, -4.7], look: [CN + .7, 1.7, 0], fov: 46, creep: .35, drift: .03 },
+    // "Send this to your tallest friend.": push in on him waving
+    { t: W('Send') - .1, dur: .5, move: 'glide', pos: [CN + .7, 1.95, -4.7], look: [CN + .85, 2.05, -.9], fov: 26, creep: .35, drift: .04 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(W('plan') + .02, .4); cp.kick(W('reach') + .02, .5); cp.kick(W('bun') + .02, .5); cp.kick(W('time') + .02, .5); cp.kick(W('math') + .02, .7);
+  cp.kick(W('plan') + .02, .4); cp.kick(W('reach') + .02, .5); cp.kick(W('bun') + .02, .5); cp.kick(W('time') + .02, .5); cp.kick(W('back', 2) + .02, .5); cp.kick(W('Front-row') + .02, .5);
   return cp;
 }
 
@@ -355,7 +386,7 @@ export async function setup(ctx) {
   DUR = Math.ceil((ctx.words[ctx.words.length - 1].end + 1.7) * FPS) / FPS;
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
-  buildGym(scene); buildBed(scene); buildClass(scene);
+  buildGym(scene); buildBed(scene); buildClass(scene); buildCon(scene);
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   dyn.flash = glow(scene, [0, 0, 0], '#ffffff', .6, 1); dyn.flash.visible = false;
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
@@ -364,10 +395,10 @@ export async function setup(ctx) {
 }
 
 // ---------------------------------------------------------------- PER FRAME
-const FACE = { gym: [1, .99, .97], bed: [.98, .98, 1], cls: [1, .99, .97] };
-const SHADE = { gym: '#e6dce8', bed: '#d8d4f0', cls: '#e6dce4' };
-const GRADE = { gym: [1.03, 1.0, .97], bed: [.97, .98, 1.05], cls: [1.02, 1.0, .98] };
-const KEYPOS = { gym: V(GY + .6, 4.7, -.6), bed: V(BED.x0 - .55, 1.1, BED.z + .2), cls: V(CL - 6, 3.6, -.6) };
+const FACE = { gym: [1, .99, .97], bed: [.98, .98, 1], cls: [1, .99, .97], con: [1, .98, 1] };
+const SHADE = { gym: '#e6dce8', bed: '#d8d4f0', cls: '#e6dce4', con: '#d8c8f0' };
+const GRADE = { gym: [1.03, 1.0, .97], bed: [.97, .98, 1.05], cls: [1.02, 1.0, .98], con: [1.02, .97, 1.06] };
+const KEYPOS = { gym: V(GY + .6, 4.7, -.6), bed: V(BED.x0 - .55, 1.1, BED.z + .2), cls: V(CL - 6, 3.6, -.6), con: V(CN, 4.0, -4.2) };
 
 export function frame(t, ctx) {
   const { cam } = ctx;
@@ -441,24 +472,26 @@ export function frame(t, ctx) {
     focus = t >= W('Tall', 2) - .08 ? V(CHAIR.x - .3, 1.6, CHAIR.z) : t >= W('Short') - .08 ? V(CHAIR.x, 1.5, CHAIR.z) : V(SHELF.x, SHELF.y, -2.1);
   }
 
-  // ================= CLASS (the board) =================
-  if (where === 'cls') {
-    dyn.clsHemi.intensity = 1.7; dyn.clsWin.intensity = 2.2; for (const p of dyn.clsLamps) p.intensity = 3.4;
-    const wiped = t >= W('math') - .05; dyn.boardMat.map = dyn.boardTex[wiped ? 1 : 0];
-    // the teacher on tiptoe, arm up, the eraser not even close; then she hands it over and steps aside
-    const tReach = t >= W('teacher') - .2, gave = t >= W('eraser') - .05, aside = ramp(t, W('eraser'), W('eraser') + .4);
-    if (tReach) put('teacher', BOARD.x - .55 - .55 * aside, BOARD.z - .5, { expr: gave ? 'smile' : 'worried', look: gave ? .4 : 0, gazeY: gave ? 0 : .9, lookY: gave ? 0 : .5, gazeX: gave ? .6 : 0, blink: bl(14, W('can\'t')),
-      armR: gave ? [20, 10] : [172 + Math.sin(t * 10) * 5, 0], armL: [30, 20], propR: gave ? null : 'brush', bob: gave ? 0 : Math.abs(Math.sin(t * 9)) * 10, sweat: gave ? 0 : 1 });
-    // the tallest kid steps in, takes the eraser and wipes the whole board; on "Send" he turns to us and waves
-    if (t >= W('so') - .1) {
-      const wk = S(lin(t, W('so') - .1, W('tallest') + .2)), send = t >= W('Send') - .1, wipe = t >= W('gets') && !send;
-      const x = lerp(BOARD.x + 1.6, BOARD.x + .05, wk);
-      put('tall', send ? BOARD.x + .3 : x, BOARD.z - .5, { expr: send ? 'grin' : wipe ? 'focused' : 'smug', look: send ? 0 : wk < 1 ? -.6 : 0, gazeY: wipe ? .6 : 0, lookY: wipe ? .3 : 0, blink: bl(15, W('math'), W('Send')),
-        armR: send ? [150 + Math.sin(t * 12) * 18, 20] : wipe ? [150 + Math.sin(t * 14) * 15, Math.cos(t * 14) * 20] : [14, 10], armL: [14, 10], propR: !send && t >= W('eraser') - .05 ? 'brush' : null,
-        bob: wk > 0 && wk < 1 ? Math.abs(Math.sin(t * 14)) * 10 : 0 });
-      if (wipe) dyn.zzz.wisps.push({ n: 30, size: .07, alpha: .5, speed: .6, seed: 8, path: (u, tt, i) => [BOARD.x + Math.sin(i * 3.1 + tt) * 1.0, BOARD.y + .5 - u * 1.4, BOARD.z - .2 - u * .3] });
-    }
-    focus = t >= W('so') - .1 ? V(BOARD.x, 1.7, BOARD.z - .5) : null;
+  // ================= CONCERT =================
+  if (where === 'con') {
+    // the beams sweep; the screen pulses on the beat
+    dyn.beams.forEach((b, i) => { const a = Math.sin(t * (1.1 + i * .3) + i * 2) * .5; b.rotation.z = a; b.rotation.x = .25 + Math.sin(t * .9 + i) * .15; });
+    dyn.screenMat.color.copy(HDR(1.2 + .5 * Math.abs(Math.sin(t * 4.2)), 1.2, 1.4));
+    const fromStage = cam.position.z < -2;                      // the reverse shot: we see faces
+    const backOf = z => cam.position.z > z;
+    // the singer on the stage
+    put('teacher', CN - .2, -4.3, { expr: 'grin', look: 0, back: false, blink: bl(30), armR: [150 + Math.sin(t * 8) * 15, 20], armL: [40 + Math.sin(t * 8) * 20, 30], propR: 'stick', bob: Math.abs(Math.sin(t * 8)) * 8 }, { y: .8 });
+    // the crowd, jumping a little, arms up now and then
+    for (const [n, x, z] of CROWD) { const ph = n.charCodeAt(1) * 1.7, up = Math.sin(t * 3 + ph) > .3;
+      put(n, CN + x, z, { expr: 'grin', look: 0, back: backOf(z), blink: bl(40 + n.charCodeAt(1)), armL: up ? [160, 10] : [20, 10], armR: up ? [150, 20] : [20, 10], bob: Math.abs(Math.sin(t * 6 + ph)) * 8 }, { scale: .8 }); }
+    // her: right behind the tallest back in the crowd, hopping in vain
+    const hop = Math.abs(Math.sin(t * 7)) * 14;
+    put('short', CN + .1, -.55, { expr: 'worried', look: 0, back: backOf(-.55), blink: bl(50), armL: [150, 20], armR: [20, 10], bob: hop, brow: .6 });
+    // him: back row, the whole stage in view; from the stage he is the one head above the crowd, arms up; then he waves
+    const send = t >= W('Send') - .1;
+    put('tall', CN + .85, -.9, { expr: 'grin', look: send ? 0 : .1, back: backOf(-.9), blink: bl(51, W('Send')), armL: [160, 10], armR: send ? [150 + Math.sin(t * 12) * 18, 20] : [150, 20], bob: Math.abs(Math.sin(t * 6)) * 6 });
+    focus = fromStage ? V(CN + .85, 2.0, -.9) : null;
+    look.bloom = .8; look.vignette = .38;
   }
 
   for (const k of ['sparkle', 'zzz']) dyn[k].update(t);
@@ -537,15 +570,16 @@ export function overlay(g, t, ctx) {
     else if (t < W('Tall', 3) - .08) { label(g, 'JUST A BUN', Wd / 2, Ht * .16, 110 * sc * pop(W('bun') - .1), '#ffd60a'); const p = proj(cast.short.toWorld(0, 0), Wd, Ht); if (p) arrow(g, Wd * .78, Ht * .22, p[0] + 60 * sc, p[1] - 20 * sc, sc, lin(t, W('bun') - .05, W('bun') + .25)); }
     else { label(g, 'WHOLE FACE', Wd / 2, Ht * .15, 100 * sc * pop(W('whole') - .1), '#ffffff'); if (t >= W('every') - .05) label(g, 'EVERY TIME ✓', Wd / 2, Ht * .15 + 110 * sc, 90 * sc * pop(W('every') - .05, .3), '#ffd60a'); }
   }
-  // CLASS: the board
-  if (where === 'cls') {
-    if (t < W('teacher') - .1) title(g, '03', 'THE BOARD', Wd, Ht, lin(t, W('Three') - .05, W('Three') + .3), sc);
-    else if (t < W('so') - .1) { label(g, "CAN'T REACH", Wd / 2, Ht * .13, 100 * sc * pop(W('can\'t') - .1), '#ffffff'); }
-    else if (t < W('Goodbye') - .1) { label(g, 'TALLEST KID', Wd / 2, Ht * .13, 90 * sc * pop(W('tallest') - .1), '#ffd60a'); if (t >= W('eraser') - .1) label(g, '+ ERASER', Wd / 2, Ht * .13 + 100 * sc, 80 * sc * pop(W('eraser') - .1), '#ffffff'); }
-    else if (t < W('Send') - .1) { label(g, 'GOODBYE,', Wd / 2, Ht * .13, 90 * sc * pop(W('Goodbye') - .05), '#ffffff'); label(g, 'MATH 👋', Wd / 2, Ht * .13 + 110 * sc, 130 * sc * pop(W('math') - .05, .3), '#ffd60a'); }
+  // CONCERT
+  if (where === 'con') {
+    if (t < W('Short', 3) - .1) title(g, '03', 'CONCERTS', Wd, Ht, lin(t, W('Three') - .05, W('Three') + .3), sc);
+    else if (t < W('Tall', 4) - .1) { label(g, 'SHORT PEOPLE SEE:', Wd / 2, Ht * .13, 64 * sc * pop(W('see') - .1), '#ffffff'); if (t >= W('someone\'s') - .05) label(g, "SOMEONE'S BACK", Wd / 2, Ht * .13 + 96 * sc, 92 * sc * pop(W('back', 2) - .1, .3), '#ffd60a'); }
+    else if (t < W('Front-row') - .1) label(g, 'TALL PEOPLE SEE:', Wd / 2, Ht * .13, 64 * sc * pop(W('Tall', 4) - .05), '#ffffff');
+    else if (t < W('Send') - .1) { label(g, 'FRONT-ROW VIEW', Wd / 2, Ht * .13, 84 * sc * pop(W('Front-row') - .05), '#ffd60a'); if (t >= W('from') - .05) label(g, 'FROM THE BACK ROW', Wd / 2, Ht * .13 + 96 * sc, 64 * sc * pop(W('from') - .05), '#ffffff');
+      const p = proj(cast.tall.toWorld(0, 40), Wd, Ht); if (p && t >= W('back', 3) - .1) arrow(g, Wd * .2, Ht * .3, p[0] - 90 * sc, p[1] - 10 * sc, sc, lin(t, W('back', 3) - .1, W('back', 3) + .2)); }
     else {
       label(g, 'SEND THIS TO YOUR', Wd / 2, Ht * .13, 64 * sc * pop(W('Send') - .05), '#ffffff');
-      label(g, 'TALLEST FRIEND', Wd / 2, Ht * .13 + 96 * sc, 92 * sc * pop(W('tallest', 2) - .05, .3), '#ffd60a');
+      label(g, 'TALLEST FRIEND', Wd / 2, Ht * .13 + 96 * sc, 92 * sc * pop(W('tallest') - .05, .3), '#ffd60a');
       plane2(g, Wd * .8, Ht * .3, 64 * sc, lin(t, W('friend') - .05, W('friend') + .25));
     }
   }
