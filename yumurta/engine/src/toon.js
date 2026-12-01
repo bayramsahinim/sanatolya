@@ -93,6 +93,11 @@ const PROPS = {
   phone(g, x, y, s, p) { g.save(); g.translate(x, y); g.rotate(-.12 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';
     g.fillStyle = '#2a2a34'; g.beginPath(); g.roundRect(-30, -96, 60, 108, 12); g.fill(); g.stroke();
     g.fillStyle = p.screen || '#bfe0ff'; g.beginPath(); g.roundRect(-22, -86, 44, 86, 6); g.fill(); g.restore(); },
+  racket(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(-.35 * s); g.strokeStyle = PLUM; g.lineWidth = 6;      // a tennis racket, head up
+    g.fillStyle = '#2a2a34'; g.beginPath(); g.roundRect(-6, -40, 12, 56, 5); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(0, -96, 34, 48, 0, 0, 6.29); g.fill();
+    g.strokeStyle = 'rgba(42,26,44,.5)'; g.lineWidth = 2; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 12, -140); g.lineTo(k * 12, -52); g.stroke(); g.beginPath(); g.moveTo(-32, -96 + k * 16); g.lineTo(32, -96 + k * 16); g.stroke(); }
+    g.strokeStyle = '#e8483a'; g.lineWidth = 9; g.beginPath(); g.ellipse(0, -96, 34, 48, 0, 0, 6.29); g.stroke(); g.strokeStyle = PLUM; g.lineWidth = 3; g.stroke(); g.restore(); },
   brush(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(-.5 * s); g.fillStyle = '#9a6a3a'; g.strokeStyle = PLUM; g.lineWidth = 6;
     g.beginPath(); g.roundRect(-6, -70, 12, 90, 5); g.fill(); g.stroke(); g.fillStyle = '#f2e6c8'; g.beginPath(); g.roundRect(-14, -112, 28, 46, 8); g.fill(); g.stroke(); g.restore(); },
   trowel(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.9 * s); g.fillStyle = '#7a5a3a'; g.strokeStyle = PLUM; g.lineWidth = 6;
