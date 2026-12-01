@@ -1,7 +1,7 @@
 // 3 secret advantages of being left-handed (English) — third in the series after short-en and tall-en, same kids and sets.
 // Hook: a class writing, every hand a right hand but one. 01 dinner (the right-handers bump elbows; the lefty in the corner
-// seat eats in peace), 02 tests (a 2D desk card: the neighbour tries to copy, the lefty's hand covers the paper: copy risk
-// zero), 03 sports (tennis in the gym: everyone trains against right-handers, a lefty shows up, nobody knows what to do).
+// seat eats in peace), 02 the mouse (a 2D desk card, top-down: right-handers click with the snack hand so the chips wait;
+// the lefty clicks with the right and eats with the left: zero breaks), 03 sports (tennis in the gym: everyone trains against right-handers, a lefty shows up, nobody knows what to do).
 // Sets: GYM (0) + a tennis net, CLASS (200), DINNER (400, new). BED (100) and CONCERT (300) are built but not shot.
 // Every cue is pinned to a word of voice/words.json: W('word', n) = start of the n-th match.
 import * as THREE from 'three';
@@ -388,21 +388,21 @@ function cameraPath() {
     // "Lefties? They take the corner seat... and eat in peace.": the corner
     { t: W('Lefties') - .1, dur: .3, move: 'whip', pos: [DN + 1.45, 1.3, 1.35], look: [DN + 1.6, 1.1, DINZ], fov: 46, creep: .3 },
     { t: W('eat') - .2, dur: .6, move: 'glide', pos: [DN + 1.55, 1.25, 1.05], look: [DN + 1.6, 1.1, DINZ], fov: 46, creep: .35 },
-    // "Two: tests.": the class again, the lefty and his neighbour (the desk card plays over it)
+    // "Two: the mouse.": the class again (the desk card plays over it)
     { t: W('Two') - .1, dur: .34, move: 'whip', pos: [CL + .5, 1.5, 1.8], look: [CL + .5, 1.0, -.6], fov: 50, creep: .3 },
     // "Three: sports.": the gym, a tennis court
     { t: W('Three') - .1, dur: .34, move: 'whip', pos: [GY + .7, 1.7, 4.2], look: [GY, 1.1, -1.0], fov: 58, creep: .3, drift: .03 },
     // "Everyone trains against right-handers.": the opponent, confident
     { t: W('Everyone') - .1, dur: .3, move: 'whip', pos: [GY + 1.0, 1.45, 1.4], look: [GY + 1.25, 1.2, -1.0], fov: 48, creep: .3 },
     // "So when a lefty shows up...": the lefty walks on court
-    { t: W('So') - .1, dur: .3, move: 'whip', pos: [GY - 1.0, 1.45, 1.4], look: [GY - 1.25, 1.2, -1.0], fov: 48, creep: .3 },
+    { t: W('So', 2) - .1, dur: .3, move: 'whip', pos: [GY - 1.0, 1.45, 1.4], look: [GY - 1.25, 1.2, -1.0], fov: 48, creep: .3 },
     // "nobody knows what to do.": wide, the ball flies past
     { t: W('nobody') - .12, dur: .28, move: 'whip', pos: [GY + .7, 1.6, 4.2], look: [GY, 1.1, -1.0], fov: 58, creep: .3 },
     // "Send this to your left-handed friend."
     { t: W('Send') - .1, dur: .3, move: 'whip', pos: [GY - 1.05, 1.5, 1.2], look: [GY - 1.2, 1.25, -1.0], fov: 46, creep: .35, drift: .04 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(W('bump') + .02, .5); cp.kick(W('peace') + .02, .3); cp.kick(W('zero') + .02, .6); cp.kick(W('nobody') + .25, .5);
+  cp.kick(W('bump') + .02, .5); cp.kick(W('peace') + .02, .3); cp.kick(W('Zero') + .02, .6); cp.kick(W('nobody') + .25, .5);
   return cp;
 }
 
@@ -456,16 +456,14 @@ export function frame(t, ctx) {
     dyn.clsHemi.intensity = 1.7; dyn.clsWin.intensity = 2.2; for (const p of dyn.clsLamps) p.intensity = 3.4;
     const wr = Math.sin(t * 14) * 6, hook = t < W('One');
     for (const [n, seat] of Object.entries(LSEATS)) {
-      const P = seatPos(seat), lefty = n === 'lefty', nb = n === 'k2' && !hook;
+      const P = seatPos(seat), lefty = n === 'lefty';
       // facing us, a character's right hand is on screen-left (armL), the left hand on screen-right (armR). The hook: hands up
       const up = hook ? S(lin(t, .1 + (n.charCodeAt(1) % 4) * .06, .4 + (n.charCodeAt(1) % 4) * .06)) : 0;
       let p = { expr: hook ? 'smile' : ['focused', 'neutral', 'focused'][n.charCodeAt(1) % 3], look: 0, gazeY: hook ? 0 : .6, lookY: hook ? 0 : .3, blink: bl(n.charCodeAt(1) + 3),
         armL: hook ? [lerp(18, 160, up), lerp(30, -20, up)] : [WRITE[0] + wr, WRITE[1]], armR: [18, 30] };
       if (lefty) p = { expr: hook && t >= W('secret') - .1 ? 'smug' : hook ? 'smile' : 'focused', look: 0, gazeY: hook ? 0 : .6, lookY: hook ? 0 : .3, blink: bl(2, W('secret')),
         armR: hook ? [lerp(18, 160, up), lerp(30, -20, up)] : [WRITE[0] - wr, WRITE[1]], armL: [18, 30] };
-      if (nb) { const peek = ramp(t, W('copy') - .3, W('copy')), foiled = t >= W('way') - .1;
-        p = { expr: foiled ? 'angry' : 'smug', look: -.6 * peek, gazeX: -.8 * peek, gazeY: .5, lean: -.25 * peek, blink: bl(7, W('way')), armR: [18, 30], armL: [18, 30], sweat: foiled ? 1 : 0 }; }
-      put(n, P.x - (nb ? .25 * ramp(t, W('copy') - .3, W('copy')) : 0), P.z, p, { y: seatY(n) });
+      put(n, P.x, P.z, p, { y: seatY(n) });
     }
     dyn.marks.lefty = cast.lefty.toWorld(0, 40);
     focus = hook ? (t >= W('secret') - .1 ? seatPos(LSEATS.lefty).setY(1.1) : null) : seatPos(LSEATS.lefty).setY(1.1);
@@ -492,25 +490,25 @@ export function frame(t, ctx) {
   // ================= GYM (tennis) =================
   if (where === 'gym') {
     dyn.tripod.visible = false;
-    const lIn = S(lin(t, W('So') - .1, W('lefty') + .3)), shot = lin(t, W('nobody') - .05, W('nobody') + .45), lost = t >= W('nobody') + .2;
+    const lIn = S(lin(t, W('So', 2) - .1, W('lefty') + .3)), shot = lin(t, W('nobody') - .05, W('nobody') + .45), lost = t >= W('nobody') + .2;
     // the opponent: practising forehands, sure of himself; then lost
-    put('k3', COURT.R.x, COURT.R.z, { expr: lost ? 'surprised' : t >= W('So') - .1 ? 'worried' : 'smug', look: -.4, gazeX: lost ? .6 : -.5, blink: bl(8, W('nobody')),
-      armL: lost ? [100, 40] : [60 + Math.sin(t * 6) * 40, -20], armR: lost ? [100, 40] : [16, 10], propL: 'racket', brow: lost ? 1 : 0, sweat: t >= W('So') ? 1 : 0, bob: lost ? 0 : Math.abs(Math.sin(t * 6)) * 5 });
+    put('k3', COURT.R.x, COURT.R.z, { expr: lost ? 'surprised' : t >= W('So', 2) - .1 ? 'worried' : 'smug', look: -.4, gazeX: lost ? .6 : -.5, blink: bl(8, W('nobody')),
+      armL: lost ? [100, 40] : [60 + Math.sin(t * 6) * 40, -20], armR: lost ? [100, 40] : [16, 10], propL: 'racket', brow: lost ? 1 : 0, sweat: t >= W('So', 2) ? 1 : 0, bob: lost ? 0 : Math.abs(Math.sin(t * 6)) * 5 });
     // the lefty walks on court, racket in the left hand; swings on "nobody"; waves on "Send"
-    if (t >= W('So') - .1) {
+    if (t >= W('So', 2) - .1) {
       const send = t >= W('Send') - .1, swing = shot > 0 && shot < 1;
       put('lefty', lerp(COURT.L.x - 1.4, COURT.L.x, lIn), COURT.L.z, { expr: send ? 'grin' : 'smug', look: send ? 0 : .4, gazeX: send ? 0 : .5, blink: bl(9, W('Send')),
         armR: send ? [150 + Math.sin(t * 12) * 18, 20] : swing ? [lerp(40, 150, shot), 10] : [60, -10], armL: [16, 10], propR: 'racket', bob: lIn > 0 && lIn < 1 ? Math.abs(Math.sin(t * 14)) * 10 : 0 });
     }
     dyn.ball.visible = shot > 0 && shot < 1;
     if (dyn.ball.visible) dyn.ball.position.set(lerp(COURT.L.x + .3, COURT.R.x + 1.6, shot), 1.3 + Math.sin(shot * Math.PI) * .4, lerp(COURT.L.z, COURT.R.z + .4, shot));
-    focus = t >= W('Send') - .1 ? V(COURT.L.x, 1.2, COURT.L.z) : t >= W('So') - .1 && t < W('nobody') - .12 ? V(COURT.L.x, 1.2, COURT.L.z) : t >= W('Everyone') - .1 && t < W('So') - .1 ? V(COURT.R.x, 1.2, COURT.R.z) : null;
+    focus = t >= W('Send') - .1 ? V(COURT.L.x, 1.2, COURT.L.z) : t >= W('So', 2) - .1 && t < W('nobody') - .12 ? V(COURT.L.x, 1.2, COURT.L.z) : t >= W('Everyone') - .1 && t < W('So', 2) - .1 ? V(COURT.R.x, 1.2, COURT.R.z) : null;
   }
 
   for (const k of ['sparkle', 'zzz']) dyn[k].update(t);
   if (focus) Object.assign(look, { focus: cam.position.distanceTo(focus), coc: 3.2, range: 2.5 });
   look.blur = cp.moving > .15 ? 16 : 0;
-  if (t >= W('Your') - .15 && t < W('Three') - .1) { look.blur = 10; }
+  if (t >= W('Right-handers') - .15 && t < W('Three') - .1) { look.blur = 10; }
   look.flash = flash;
   dyn.where = where;
   return look;
@@ -556,40 +554,76 @@ function plane2(g, x, y, s, k) {
   g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, -s * .7); g.lineTo(s * .2, s * .75); g.lineTo(-s * .05, s * .1); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#d8dcec'; g.beginPath(); g.moveTo(-s * .05, s * .1); g.lineTo(s, -s * .7); g.lineTo(-s * .05, s * .55); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
-function deskCard(g, t, Wd, Ht, sc) {                // the test, top-down: the paper, the neighbour peeking, the lefty's arm over it
-  const t0 = W('Your') - .15, t1 = W('Three') - .1, k = backOut(lin(t, t0, t0 + .35)), out = lin(t, t1 - .25, t1);
+function arm(g, sx, sy, hx, hy, w, col, sc) {           // a sleeve from the card's bottom edge to a dark toon hand
+  g.save(); g.lineCap = 'round'; g.strokeStyle = '#2a1a2c'; g.lineWidth = w + 16 * sc; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx, (sy + hy) / 2, hx, hy + 40 * sc); g.stroke();
+  g.strokeStyle = col; g.lineWidth = w; g.stroke(); g.fillStyle = '#2a1a2c'; g.beginPath(); g.ellipse(hx, hy, 62 * sc, 56 * sc, 0, 0, 6.29); g.fill(); g.restore();
+}
+function chips(g, x, y, sc, sad = 0, open = 0) {      // a red chip bag; sad = a frown and a sweat drop
+  g.save(); g.translate(x, y); g.fillStyle = '#e8323a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 7 * sc; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-110 * sc, -140 * sc); for (let i = 0; i <= 8; i++) g.lineTo(-110 * sc + i * 27.5 * sc, (-140 - (i % 2) * 14) * sc); g.lineTo(100 * sc, 150 * sc); g.quadraticCurveTo(0, 170 * sc, -100 * sc, 150 * sc); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#ffd60a'; g.beginPath(); g.ellipse(0, -10 * sc, 78 * sc, 50 * sc, 0, 0, 6.29); g.fill(); g.stroke();
+  g.fillStyle = '#e8323a'; g.font = `800 ${38 * sc}px Poppins`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CHIPS', 0, -8 * sc);
+  if (open > 0) { g.fillStyle = '#f2c14e'; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse((-70 + i * 35) * sc, (-150 - (i % 2) * 18) * sc, 24 * sc, 16 * sc, i, 0, 6.29); g.fill(); g.stroke(); } }
+  if (sad > 0) { g.globalAlpha = sad; g.fillStyle = '#2a1a2c'; for (const dx of [-30, 30]) { g.beginPath(); g.arc(dx * sc, 70 * sc, 9 * sc, 0, 6.29); g.fill(); }
+    g.lineWidth = 6 * sc; g.lineCap = 'round'; g.beginPath(); g.arc(0, 118 * sc, 26 * sc, 3.6, 5.8); g.stroke();
+    g.fillStyle = '#9fd4ff'; g.beginPath(); g.ellipse(80 * sc, 30 * sc, 12 * sc, 18 * sc, 0, 0, 6.29); g.fill(); g.stroke(); }
+  g.restore();
+}
+function mouseCard(g, t, Wd, Ht, sc) {               // "the mouse": a gaming desk seen from above, the player at the bottom edge
+  const t0 = W('Right-handers') - .15, t1 = W('Three') - .1, tL = W('Lefties', 2) - .1;
+  const k = backOut(lin(t, t0, t0 + .35)), out = lin(t, t1 - .25, t1);
   if (k <= 0 || out >= 1) return;
+  const L = t >= tL, flip = L ? backOut(lin(t, tL, tL + .3)) : 1;
   g.save(); g.translate(0, (1 - k) * Ht + out * Ht);
   g.fillStyle = 'rgba(14,10,24,.45)'; g.fillRect(0, -Ht, Wd, Ht * 3);
-  const cx = Wd / 2, cy = Ht * .47, dw = 900 * sc, dh = 1000 * sc;
-  g.fillStyle = '#c8945a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 8 * sc; g.beginPath(); g.roundRect(cx - dw / 2, cy - dh / 2, dw, dh, 30 * sc); g.fill(); g.stroke();
-  g.strokeStyle = 'rgba(90,50,20,.25)'; g.lineWidth = 4 * sc; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(cx - dw / 2 + 20 * sc, cy - dh / 2 + i * dh / 8); g.lineTo(cx + dw / 2 - 20 * sc, cy - dh / 2 + i * dh / 8 + 8 * sc); g.stroke(); }
-  // the paper with answers
-  const pw = 560 * sc, ph = 760 * sc, px = cx - pw / 2 + 40 * sc, py = cy - ph / 2;
-  g.save(); g.translate(px + pw / 2, py + ph / 2); g.rotate(-.04); g.fillStyle = '#fbfbf6'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 6 * sc; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.strokeRect(-pw / 2, -ph / 2, pw, ph);
-  g.fillStyle = '#2a1a2c'; g.font = `800 ${46 * sc}px Poppins`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('MATH TEST', -pw / 2 + 40 * sc, -ph / 2 + 70 * sc);
-  for (let i = 0; i < 5; i++) { const y = -ph / 2 + 170 * sc + i * 115 * sc; g.font = `600 ${38 * sc}px Poppins`; g.fillStyle = '#2a1a2c'; g.fillText(`${i + 1}.`, -pw / 2 + 40 * sc, y);
-    g.fillStyle = '#2f5aa8'; g.font = `700 ${40 * sc}px "Comic Sans MS", Poppins`; g.fillText(['x = 4', '12', 'B', '3/4', '27'][i], -pw / 2 + 110 * sc, y); }
+  const cx = Wd / 2, cy = Ht * .47, dw = 940 * sc, dh = 1000 * sc;
+  g.save(); g.translate(cx, cy); g.scale(1, flip); g.translate(-cx, -cy);
+  g.fillStyle = L ? '#b98a5e' : '#8c6a4c'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 8 * sc; g.beginPath(); g.roundRect(cx - dw / 2, cy - dh / 2, dw, dh, 30 * sc); g.fill(); g.stroke();
+  // the monitor (seen from the front, at the far edge) with a little runner game
+  const mx = cx - 360 * sc, my = cy - dh / 2 + 40 * sc, mw = 720 * sc, mh = 330 * sc;
+  g.fillStyle = '#1c1830'; g.beginPath(); g.roundRect(mx, my, mw, mh, 18 * sc); g.fill(); g.stroke();
+  g.save(); g.beginPath(); g.rect(mx + 18 * sc, my + 18 * sc, mw - 36 * sc, mh - 36 * sc); g.clip();
+  g.fillStyle = L ? '#2b6f4a' : '#2a3f7a'; g.fillRect(mx, my, mw, mh);
+  g.fillStyle = '#5fd07a'; g.fillRect(mx, my + mh - 70 * sc, mw, 60 * sc);
+  for (let i = 0; i < 6; i++) { const x = mx + ((i * 170 - t * 260) % (mw + 100) + mw + 100) % (mw + 100) - 50 * sc; g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(x, my + mh - 130 * sc - (i % 2) * 40 * sc, 16 * sc, 0, 6.29); g.fill(); }
+  const jy = Math.abs(Math.sin(t * 5)) * 60 * sc; g.fillStyle = '#e8508a'; g.strokeStyle = '#140c1c'; g.lineWidth = 5 * sc; g.beginPath(); g.roundRect(mx + 140 * sc, my + mh - 130 * sc - jy, 50 * sc, 60 * sc, 12 * sc); g.fill(); g.stroke();
+  g.fillStyle = '#ffffff'; g.font = `800 ${34 * sc}px Poppins`; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('SCORE ' + String(Math.floor(Math.max(0, t - t0) * (L ? 900 : 300)) * 10).padStart(5, '0'), mx + 40 * sc, my + 50 * sc);
   g.restore();
-  // the neighbour peeking in from the right edge
-  const peek = S(lin(t, W('copy') - .3, W('copy'))), foiled = t >= W('way') - .1;
-  if (peek > 0) { const ex = Wd + 60 * sc - 260 * sc * peek, ey = cy - 120 * sc;
-    g.fillStyle = '#ffffff'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 10 * sc; g.beginPath(); g.ellipse(ex, ey, 200 * sc, 185 * sc, 0, 0, 6.29); g.fill(); g.stroke();
-    g.fillStyle = '#2a1a2c'; for (const dx of [-80, -10]) { g.beginPath(); g.ellipse(ex + dx * sc - 20 * sc, ey - 10 * sc, 18 * sc, 26 * sc, 0, 0, 6.29); g.fill(); }
-    g.lineWidth = 9 * sc; g.lineCap = 'round'; g.beginPath(); if (foiled) { g.moveTo(ex - 120 * sc, ey + 80 * sc); g.quadraticCurveTo(ex - 60 * sc, ey + 50 * sc, ex, ey + 80 * sc); } else { g.moveTo(ex - 120 * sc, ey + 70 * sc); g.quadraticCurveTo(ex - 60 * sc, ey + 100 * sc, ex, ey + 70 * sc); } g.stroke();
-    if (foiled) { g.fillStyle = '#9fd4ff'; g.beginPath(); g.ellipse(ex + 60 * sc, ey - 110 * sc, 18 * sc, 28 * sc, 0, 0, 6.29); g.fill(); g.stroke(); } }
-  // the lefty's arm: in from the left, the hand writing; on "way" it lies right across the answers
-  const cover = S(lin(t, W('but') - .1, W('way'))), wob = Math.sin(t * 16) * 10 * sc;
-  const hx = cx - dw / 2 - 120 * sc + (320 + 260 * cover) * sc + wob, hy = cy + 260 * sc - 260 * cover * sc;
-  g.strokeStyle = '#2a1a2c'; g.lineWidth = 8 * sc; g.fillStyle = '#e8508a';
-  g.beginPath(); g.moveTo(-40 * sc, cy + 520 * sc); g.lineTo(-40 * sc, cy + 300 * sc); g.quadraticCurveTo(hx - 220 * sc, hy - 20 * sc, hx - 60 * sc, hy - 70 * sc); g.lineTo(hx - 40 * sc, hy + 90 * sc); g.quadraticCurveTo(hx - 260 * sc, hy + 160 * sc, 0, cy + 620 * sc); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#2a1a2c'; g.beginPath(); g.ellipse(hx, hy, 72 * sc, 64 * sc, -.3, 0, 6.29); g.fill();
-  g.save(); g.translate(hx + 50 * sc, hy - 40 * sc); g.rotate(.7); g.fillStyle = '#f4c040'; g.fillRect(-10 * sc, -90 * sc, 20 * sc, 110 * sc); g.strokeRect(-10 * sc, -90 * sc, 20 * sc, 110 * sc); g.restore();
-  // "Copy risk: zero." — a red stamp
-  const st = lin(t, W('Copy', 2) - .05, W('zero') + .1);
-  if (st > 0) { const s2 = 1 + 1.5 * (1 - backOut(Math.min(1, st * 1.6))); g.save(); g.translate(cx, cy - 330 * sc); g.rotate(-.18); g.scale(s2, s2); g.globalAlpha = Math.min(1, st * 3);
-    g.strokeStyle = '#e8323a'; g.lineWidth = 14 * sc; g.strokeRect(-330 * sc, -80 * sc, 660 * sc, 160 * sc); g.fillStyle = '#e8323a'; g.font = `800 ${88 * sc}px Poppins`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(t >= W('zero') - .05 ? 'COPY RISK: 0' : 'COPY RISK:', 0, 6 * sc); g.restore(); }
+  // the keyboard
+  g.fillStyle = '#d8dcec'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 6 * sc; const kx = cx - 330 * sc, ky = cy - 60 * sc;
+  g.beginPath(); g.roundRect(kx, ky, 470 * sc, 150 * sc, 14 * sc); g.fill(); g.stroke();
+  g.fillStyle = '#9aa0b8'; for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) g.fillRect(kx + 22 * sc + c * 49 * sc, ky + 18 * sc + r * 42 * sc, 38 * sc, 30 * sc);
+  // the mouse on the right
+  const click = Math.max(0, Math.sin(t * 22)) * 6 * sc, ox = cx + 290 * sc, oy = cy + 40 * sc;
+  g.fillStyle = '#f4f4f8'; g.beginPath(); g.ellipse(ox, oy, 56 * sc, 84 * sc, 0, 0, 6.29); g.fill(); g.stroke(); g.beginPath(); g.moveTo(ox, oy - 84 * sc); g.lineTo(ox, oy - 20 * sc); g.stroke();
+  const bot = cy + dh / 2 + 140 * sc;
+  if (!L) {
+    // right-hander: one hand, on the mouse; the chips sit to the right, untouched
+    const wait = S(lin(t, W('so') - .1, W('wait')));
+    chips(g, cx + 60 * sc, cy + 300 * sc, sc * .9, wait);
+    arm(g, cx + 340 * sc, bot, ox + Math.sin(t * 9) * 8 * sc, oy + 30 * sc - click, 110 * sc, '#5b8def', sc);
+    arm(g, cx - 300 * sc, bot, cx - 250 * sc, cy + 300 * sc, 110 * sc, '#5b8def', sc);       // the other hand: idle on the desk
+    if (wait > 0) pill(g, '⏳ WAITING...', cx + 60 * sc, cy + 130 * sc, 40 * sc, '#ffffff', '#2a1a2c', wait);
+  } else {
+    // the lefty: right hand on the mouse, left hand in the chips, nonstop
+    const eat = t >= W('chips', 2) - .2, cyc = eat ? .5 - .5 * Math.cos((t - W('chips', 2)) * 7) : 0;
+    const bx = cx - 290 * sc, by = cy + 300 * sc;
+    chips(g, bx, by, sc * .9, 0, 1);
+    arm(g, cx + 340 * sc, bot, ox + Math.sin(t * 9) * 8 * sc, oy + 30 * sc - click, 110 * sc, '#e8508a', sc);
+    arm(g, cx - 130 * sc, bot, lerp(bx + 10 * sc, cx - 150 * sc, cyc), lerp(by - 120 * sc, cy + dh / 2 + 60 * sc, cyc), 110 * sc, '#e8508a', sc);
+    if (eat) { g.fillStyle = '#f2c14e'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 4 * sc; for (let i = 0; i < 6; i++) { const u = (t * 1.7 + i / 6) % 1; g.beginPath(); g.arc(bx + (i - 2.5) * 40 * sc, by - 150 * sc + u * 380 * sc, 9 * sc, 0, 6.29); g.fill(); g.stroke(); } }
+  }
+  g.restore();
+  // labels above the card
+  if (!L) label(g, 'RIGHT-HANDER', cx, Ht * .11, 84 * sc * backOut(lin(t, t0, t0 + .3)), '#ffffff');
+  else label(g, 'LEFTY', cx, Ht * .11, 110 * sc * backOut(lin(t, tL, tL + .3)), '#e8508a');
+  // "Zero breaks." — a red stamp
+  const st = lin(t, W('Zero') - .05, W('Zero') + .25);
+  if (st > 0) { const s2 = 1 + 1.5 * (1 - backOut(Math.min(1, st * 1.6))); g.save(); g.translate(cx, cy - 10 * sc); g.rotate(-.14); g.scale(s2, s2); g.globalAlpha = Math.min(1, st * 3);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-320 * sc, -80 * sc, 640 * sc, 160 * sc);
+    g.strokeStyle = '#e8323a'; g.lineWidth = 14 * sc; g.strokeRect(-320 * sc, -80 * sc, 640 * sc, 160 * sc); g.fillStyle = '#e8323a'; g.font = `800 ${92 * sc}px Poppins`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('BREAKS: 0', 0, 6 * sc); g.restore(); }
   g.restore();
 }
 function bumpMark(g, x, y, sc, k) { if (k <= 0) return; g.save(); g.translate(x, y); g.scale(backOut(k), backOut(k)); g.fillStyle = '#ffd60a'; g.strokeStyle = '#140c1c'; g.lineWidth = 6 * sc;
@@ -615,13 +649,13 @@ export function overlay(g, t, ctx) {
   }
   // TESTS
   if (where === 'cls' && t >= W('One')) {
-    if (t < W('Your') - .15) badge(g, Wd / 2, Ht * .24, 180 * sc, lin(t, W('Two') - .05, W('Two') + .3), '02', 'TESTS', sc);
-    deskCard(g, t, Wd, Ht, sc);
+    if (t < W('Right-handers') - .15) badge(g, Wd / 2, Ht * .24, 180 * sc, lin(t, W('Two') - .05, W('Two') + .3), '02', 'MOUSE', sc);
+    mouseCard(g, t, Wd, Ht, sc);
   }
   // SPORTS
   if (where === 'gym') {
     if (t < W('Everyone') - .1) title(g, '03', 'SPORTS', Wd, Ht, lin(t, W('Three') - .05, W('Three') + .3), sc);
-    else if (t < W('So') - .1) { label(g, 'TRAINED FOR:', Wd / 2, Ht * .13, 64 * sc * pop(W('trains') - .1), '#ffffff'); label(g, 'RIGHT-HANDERS ✓', Wd / 2, Ht * .13 + 96 * sc, 80 * sc * pop(W('right-handers') - .1), '#ffd60a'); }
+    else if (t < W('So', 2) - .1) { label(g, 'TRAINED FOR:', Wd / 2, Ht * .13, 64 * sc * pop(W('trains') - .1), '#ffffff'); label(g, 'RIGHT-HANDERS ✓', Wd / 2, Ht * .13 + 96 * sc, 80 * sc * pop(W('right-handers', 2) - .1), '#ffd60a'); }
     else if (t < W('nobody') - .12) label(g, 'A LEFTY?!', Wd / 2, Ht * .14, 120 * sc * pop(W('lefty') - .1, .3), '#e8508a');
     else if (t < W('Send') - .1) { label(g, '? ? ?', Wd / 2, Ht * .14, 140 * sc * pop(W('nobody') + .1, .3), '#ffffff'); if (t >= W('do') - .05) pill(g, '15 – 0', Wd / 2, Ht * .14 + 140 * sc, 60 * sc, '#e8508a', '#ffffff', lin(t, W('do') - .05, W('do') + .2)); }
     else {

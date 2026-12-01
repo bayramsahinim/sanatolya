@@ -76,8 +76,8 @@ def music(a, b, name, g):
 
 
 # ---- music: quirky; a short tense bed as the lefty walks on court; warm for the call to share
-music(.4, W('So') - .1, 'quirky', .55)
-music(W('So') - .1, W('nobody') + .3, 'suspense', .5)
+music(.4, W('So', 2) - .1, 'quirky', .55)
+music(W('So', 2) - .1, W('nobody') + .3, 'suspense', .5)
 music(W('nobody') + .3, W('Send') - .1, 'quirky', .55)
 music(W('Send') - .1, DUR, 'warm', .6)
 
@@ -90,7 +90,7 @@ S('whoosh', W('One') - .15, .2)
 S('bonk' if 'bonk' in A.SFX else 'boing', W('bump'), .2)
 S('sparkle', W('peace'), .18)
 S('whoosh', W('Two') - .15, .2)
-S('pop', W('zero') - .05, .25)
+S('pop', W('Zero') - .05, .25)
 S('whoosh', W('Three') - .15, .2)
 S('swish', W('nobody') - .05, .25)
 S('ding', W('do'), .2)

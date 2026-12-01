@@ -8,7 +8,7 @@ NOTES = ("Narrator of a witty YouTube Shorts / Instagram Reels animation channel
          "Voice: young adult American male, energetic but natural, clean and bright, fast pace like a well-edited Short, "
          "lightly sarcastic and clever, a knowing smile in the voice. The first line is the hook: punchy, intriguing, a little proud. "
          "Each number ('One:', 'Two:', 'Three:') is a quick upbeat title. "
-         "'Right-handed people bump elbows all night.' chaotic; 'and eat in peace.' blissful; 'Copy risk: zero.' deadpan; 'So when a lefty shows up...' building suspense; 'nobody knows what to do.' smug punchline; "
+         "'Right-handed people bump elbows all night.' chaotic; 'and eat in peace.' blissful; 'so the chips wait.' sad and deadpan; 'Zero breaks.' smug and satisfied; 'So when a lefty shows up...' building suspense; 'nobody knows what to do.' smug punchline; "
          "the last line warm and cheeky, a call to action. "
          "Not deep, not booming, never shouting. Leave only short pauses between lines (about a quarter of a second).\n"
          "Speak only the transcript below, nothing else.")
