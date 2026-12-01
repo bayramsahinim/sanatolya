@@ -84,7 +84,7 @@ music(W('Send') - .1, DUR, 'warm', .6)
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
 # ---- SFX: sparse and soft, on key beats only
-S('crash_wood' if 'crash_wood' in A.SFX else 'thud', .6, .18)
+S('crash_wood' if 'crash_wood' in A.SFX else 'thud', .74, .2)
 S('whoosh', W('One') - .15, .2)
 S('pop', W('grounded'), .22)
 S('whoosh', W('Two') - .15, .2)

@@ -136,6 +136,14 @@ function stripeTex() {               // living-room wallpaper: warm stripes
   g.fillStyle = shade(base, .85); for (let x = 14; x < 512; x += 64) g.fillRect(x, 0, 3, 512);
   return ctex(c, [6, 1.5]);
 }
+function vaseTex() {                // porcelain: white, cobalt bands, a flower vine and waves
+  const [c, g] = cvs(512, 256); g.fillStyle = '#f6f4ee'; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = '#2a5ab8'; for (const y of [18, 228]) g.fillRect(0, y, 512, 14); g.fillRect(0, 108, 512, 6);
+  g.strokeStyle = '#2a5ab8'; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= 512; x += 4) g.lineTo(x, 70 + Math.sin(x / 512 * 6.283 * 4) * 22); g.stroke();
+  g.fillStyle = '#2a5ab8'; for (let x = 32; x < 512; x += 64) { g.beginPath(); g.arc(x, 70 + Math.sin(x / 512 * 6.283 * 4) * 22, 11, 0, 6.29); g.fill(); }
+  g.lineWidth = 4; for (let x = 0; x < 512; x += 32) { g.beginPath(); g.arc(x + 16, 190, 14, Math.PI, 0); g.stroke(); g.beginPath(); g.arc(x + 16, 200, 8, Math.PI, 0); g.stroke(); }
+  return ctex(c);
+}
 function frameTex() {               // a picture on the wall: a family portrait, two egg heads
   const [c, g] = cvs(256, 200); g.fillStyle = '#9ad0e8'; g.fillRect(0, 0, 256, 200); g.fillStyle = '#7ac07a'; g.fillRect(0, 140, 256, 60);
   for (const [x, col] of [[90, '#3aa87a'], [170, '#f4c430']]) { g.fillStyle = col; g.fillRect(x - 26, 110, 52, 70); g.fillStyle = '#ffffff'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 5; g.beginPath(); g.ellipse(x, 85, 30, 34, 0, 0, 6.29); g.fill(); g.stroke(); }
@@ -145,6 +153,7 @@ function frameTex() {               // a picture on the wall: a family portrait,
 // ---------------------------------------------------------------- LIVING ROOM (x = 500)
 const COUCH = { x: LV - .55, z: -1.72, seat: .5 }, PED = V(LV - 2.15, 0, -1.75), SIDE = V(LV + 1.85, 0, -1.55), DOOR = { x: LV + 1.05, z: -2.4 };
 const CJAR = V(LV - .35, .45, -.72);
+const IMP = .75;                                   // the vase hits the floor
 function buildLiving(scene) {
   const X = LV, g = new THREE.Group(); scene.add(g);
   box(g, 12, .1, 10, X, -.05, 1, painted(woodTex({ base: '#b8865a', rep: [6, 5] })));
@@ -178,11 +187,24 @@ function buildLiving(scene) {
   for (let i = 0; i < 6; i++) ball(g, .012, CJAR.x - .15 + i * .07, CJAR.y + .01, CJAR.z + .12 + (i % 2) * .05, flat('#c8884a'));
   // the pedestal and the vase (it falls in the hook), the shards
   box(g, .36, .9, .36, PED.x, .45, PED.z, flat('#f4ece0'));
+  // a tall porcelain vase (white, blue pattern) with red flowers; on the hit it becomes real curved shards
+  const prof = [[0, 0], [.075, 0], [.11, .04], [.14, .13], [.15, .22], [.13, .31], [.085, .39], [.06, .45], [.062, .5], [.08, .54]].map(([r, y]) => new THREE.Vector2(r, y));
+  const pm = new THREE.MeshLambertMaterial({ map: vaseTex(), side: THREE.DoubleSide });
   dyn.vase = new THREE.Group(); g.add(dyn.vase);
-  const vm = flat('#3a7ad8'); ball(dyn.vase, .15, 0, .16, 0, vm, [1, 1.1, 1]); cyl(dyn.vase, .06, .09, .16, 0, .36, 0, vm, [0, 0, 0], 16); cyl(dyn.vase, .08, .06, .03, 0, .45, 0, flat('#f4c040'), [0, 0, 0], 16);
-  dyn.shards = new THREE.Group(); g.add(dyn.shards); const R = rng(4);
-  for (let i = 0; i < 9; i++) { const m = box(dyn.shards, .06 + R() * .07, .02, .05 + R() * .06, (R() - .5) * .7, .01, (R() - .5) * .5, i % 3 ? vm : flat('#f4c040'), [0, R() * 3, 0]); m.userData.noShadow = true; }
-  dyn.shards.position.set(PED.x + .05, 0, PED.z + .75);
+  dyn.vase.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 40), pm));
+  const stem = flat('#3a9a4a'), petal = [flat('#e8323a'), flat('#ff6a8a'), flat('#f4c040')];
+  const mkFlower = (par, i) => { const f = new THREE.Group(); par.add(f); cyl(f, .008, .008, .36, 0, .18, 0, stem, [0, 0, 0], 5); ball(f, .055, 0, .38, 0, petal[i % 3], [1, .7, 1]); ball(f, .022, 0, .41, 0, flat('#f4e04a')); return f; };
+  dyn.vFlowers = [[-.03, .5, -.25], [.03, .5, .2], [0, .52, 0]].map(([x, y, r], i) => { const f = mkFlower(dyn.vase, i); f.position.set(x, y - .1, 0); f.rotation.z = r; return f; });
+  // the shards: patches of the same lathe, each centred so it spins about itself; a precomputed throw each
+  const R = rng(7); dyn.shards = [];
+  for (let i = 0; i < 14; i++) {
+    const j = Math.floor(R() * 7), sub = prof.slice(j, j + 3 + Math.floor(R() * 2));
+    const geo = new THREE.LatheGeometry(sub, 3, R() * 6.28, .7 + R() * .9); geo.center();
+    const m = new THREE.Mesh(geo, pm); g.add(m); m.visible = false; m.userData.noShadow = true;
+    const a = R() * 6.28, sp = .7 + R() * 1.1;
+    dyn.shards.push({ m, v: [Math.cos(a) * sp, 1.0 + R() * 1.4, Math.sin(a) * sp * .6 + .25], spin: [(R() - .5) * 24, (R() - .5) * 24, (R() - .5) * 24], rest: [R() * 6.28, R() * 6.28] });
+  }
+  dyn.fFlowers = [0, 1, 2].map(i => { const f = mkFlower(g, i); f.visible = false; const a = 1.2 + i * 1.3; return { m: f, v: [Math.cos(a) * .9, 1.4 + i * .3, Math.sin(a) * .5 + .3], spin: [0, 0, (i - 1) * 9 + 4] }; });
   // the side table with the remote, far from the couch
   box(g, .5, .05, .45, SIDE.x, .6, SIDE.z, flat('#8a5a34')); box(g, .06, .6, .06, SIDE.x, .3, SIDE.z, flat('#5a3a24')); box(g, .36, .03, .3, SIDE.x, .02, SIDE.z, flat('#5a3a24'));
   dyn.remote = new THREE.Group(); g.add(dyn.remote);
@@ -236,6 +258,7 @@ export const LOOK = {
   sis: { ...KID, cloth: '#f4c430', hairStyle: 'bun', hairColor: '#8a5230', height: 1.75 },
   mom: { ...KID, cloth: '#a83a5a', hairStyle: 'long', hairColor: '#3a2a24', height: 2.05, bodyW: 200, buttons: '#f4d860', collar: true },
 };
+const IMPP = V(PED.x + .1, 0, PED.z + .5);
 const BRO0 = V(LV - 1.65, 0, -1.25), SIS0 = V(LV - .95, 0, -1.15), MOM = V(LV - 2.4, 0, -.55);
 const BROCOUCH = V(COUCH.x + .55, 0, COUCH.z + .05);
 const BROK = V(KT - .15, 0, -.95), SISK = V(KT + .7, 0, -1.0);
@@ -244,8 +267,8 @@ const BROK = V(KT - .15, 0, -.95), SISK = V(KT + .7, 0, -1.0);
 function cameraPath() {
   const keys = [
     // HOOK: he knocks the vase over, and points at her
-    { t: 0, pos: [LV - 1.55, 1.4, 2.7], look: [LV - 1.55, 1.0, -1.5], fov: 56, creep: .3, drift: .03 },
-    { t: W('secret') - .1, dur: .26, move: 'whip', pos: [LV - 1.4, 1.45, 1.6], look: [LV - 1.4, 1.2, -1.4], fov: 52, creep: .35 },
+    { t: 0, pos: [PED.x + .75, 1.4, 1.45], look: [PED.x + .4, 1.05, PED.z], fov: 56, creep: .25 },
+    { t: IMP + .38, dur: .26, move: 'whip', pos: [LV - 1.5, 1.42, 2.4], look: [LV - 1.45, 1.05, -1.4], fov: 56, creep: .3, drift: .03 },
     // "One: the scapegoat.": the shards on the floor
     { t: W('One') - .1, dur: .34, move: 'whip', pos: [PED.x + .2, 1.05, .9], look: [PED.x + .05, .2, PED.z + .75], fov: 48, creep: .35 },
     // "Missing cookies?": the empty jar
@@ -269,7 +292,7 @@ function cameraPath() {
     { t: W('Send') - .1, dur: .5, move: 'glide', pos: [KT + .25, 1.5, 2.5], look: [KT + .25, 1.25, -1.0], fov: 56, creep: .3 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(.62, .5); cp.kick(W('grounded') + .02, .5); cp.kick(W('Safe') + .02, .4); cp.kick(W('you') + .02, .4);
+  cp.kick(IMP + .01, .45); cp.kick(W('grounded') + .02, .5); cp.kick(W('Safe') + .02, .4); cp.kick(W('you') + .02, .4);
   return cp;
 }
 
@@ -282,6 +305,7 @@ export async function setup(ctx) {
   buildLiving(scene); buildKitchen(scene);
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
+  dyn.water = new Smoke(scene, { color: '#9ad8ff', maxPoints: 80, H: ctx.H });
   dyn.goo = new Smoke(scene, { color: '#8af05a', maxPoints: 120, H: ctx.H, additive: true });
   dyn.cam = cameraPath();
 }
@@ -302,7 +326,7 @@ export function frame(t, ctx) {
   for (const [k, L] of Object.entries(dyn.rigs)) L.visible = k === where;
   ctx.scene.fog = new THREE.Fog('#2a2a34', 30, 80);
   for (const c of Object.values(cast)) { c.hide(); c.mesh.rotation.z = 0; }
-  for (const k of ['sparkle', 'goo']) dyn[k].wisps.length = 0;
+  for (const k of ['sparkle', 'goo', 'water']) dyn[k].wisps.length = 0;
 
   const tint = FACE[where].map((v, i) => v / GRADE[where][i]), shadeC = SHADE[where];
   const bl = (seed, ...sw) => blinkAt(t, seed, sw, FPS);
@@ -320,15 +344,24 @@ export function frame(t, ctx) {
   if (where === 'liv') {
     const step2 = t >= W('Two') - .1;
     // the vase: on the pedestal, knocked at .32, on the floor at .62
-    const fall = lin(t, .32, .62);
-    dyn.vase.visible = fall < 1; dyn.shards.visible = fall >= 1 && !step2;
-    if (fall < 1) { dyn.vase.position.set(PED.x + .25 * fall, .9 + .05 * Math.sin(fall * 3) - .9 * fall * fall, PED.z + .5 * fall); dyn.vase.rotation.set(fall * 1.2, 0, -fall * 1.9); }
+    // the vase: nudged at .22, tips, falls toward us, smashes at IMP; then the shards and flowers fly and settle
+    const top = .9, tip = S(lin(t, .22, .42)), fall = lin(t, .42, IMP);
+    dyn.vase.visible = t < IMP;
+    if (t < IMP) { const y = fall > 0 ? top - (top - .02) * fall * fall : top; dyn.vase.position.set(PED.x + .1 * fall, y, PED.z + .5 * fall);
+      dyn.vase.rotation.set(tip * .45 + fall * 1.15, 0, -tip * .15 - fall * .4); }
+    const fly = (o, t2, y0) => { const G = 7, [vx, vy, vz] = o.v, tl = (vy + Math.sqrt(vy * vy + 2 * G * y0)) / G, tt = Math.min(t2, tl);
+      o.m.position.set(IMPP.x + vx * tt, Math.max(.012, y0 + vy * tt - G * tt * tt / 2), IMPP.z + vz * tt); return [tt, tt >= tl]; };
+    for (const o of dyn.shards) { o.m.visible = t >= IMP && !step2; if (!o.m.visible) continue;
+      const [tt, landed] = fly(o, t - IMP, .1); o.m.rotation.set(landed ? Math.PI / 2 + o.rest[0] * .1 : o.spin[0] * tt, landed ? o.rest[1] : o.spin[1] * tt, landed ? 0 : o.spin[2] * tt); }
+    for (const o of dyn.fFlowers) { o.m.visible = t >= IMP && !step2; if (!o.m.visible) continue;
+      const [tt, landed] = fly(o, t - IMP, .2); o.m.rotation.set(0, o.v[0], landed ? Math.PI / 2 : o.spin[2] * tt); if (landed) o.m.position.y = .03; }
+    if (t >= IMP && t < IMP + .5) dyn.water.wisps.push({ n: 26, size: .03, alpha: .9 * (1 - lin(t, IMP + .25, IMP + .5)), speed: 0, seed: 9, path: (u, tt, i) => { const a = i * 2.4, sp = .5 + (i % 5) * .2, k = t - IMP; return [IMPP.x + Math.cos(a) * sp * k, .08 + (1.6 + (i % 3) * .5) * k - 3.5 * k * k, IMPP.z + Math.sin(a) * sp * k * .6]; } });
     if (!step2) {
       const evid = t >= W('One') - .1 && t < W('One', 2) - .1;
-      const pointing = (t >= .7 && t < W('One') - .1) || t >= W('One', 2) - .1, grounded = t >= W('grounded') - .05, momOn = t >= W('One', 2) - .1;
-      put('bro', BRO0.x, BRO0.z, { expr: t < .62 ? 'neutral' : t < .7 ? 'surprised' : (grounded ? 'smug' : pointing ? 'smug' : 'worried'), look: pointing ? .3 : 0, gazeX: pointing ? .6 : 0, blink: bl(2, .7),
-        armR: pointing ? [92, 0] : [20, 10], armL: t < .5 ? [lerp(20, 70, lin(t, .2, .32)), 10] : [20, 10] });
-      put('sis', SIS0.x, SIS0.z, { expr: grounded ? 'worried' : t >= .7 ? 'surprised' : 'neutral', look: -.3, gazeX: -.5, blink: bl(4, .7), brow: grounded ? .8 : 0, sweat: grounded ? 1 : 0, armL: [20, 10], armR: [20, 10] });
+      const pointing = (t >= IMP + .2 && t < W('One') - .1) || t >= W('One', 2) - .1, grounded = t >= W('grounded') - .05, momOn = t >= W('One', 2) - .1;
+      put('bro', BRO0.x, BRO0.z, { expr: t < IMP ? (t > .3 ? 'worried' : 'neutral') : t < IMP + .2 ? 'surprised' : (grounded ? 'smug' : pointing ? 'smug' : 'worried'), look: pointing ? .3 : 0, gazeX: pointing ? .6 : 0, blink: bl(2, IMP),
+        armR: pointing ? [92, 0] : [20, 10], armL: t < .45 ? [lerp(20, 75, lin(t, .08, .22)), 10] : [20, 10], gazeX: t > .3 && t < IMP + .2 ? -.7 : (pointing ? .6 : 0), gazeY: t > .3 && t < IMP + .2 ? .6 : 0 });
+      put('sis', SIS0.x, SIS0.z, { expr: grounded ? 'worried' : t >= IMP ? 'surprised' : 'neutral', look: -.3, gazeX: -.5, blink: bl(4, IMP), brow: grounded ? .8 : 0, sweat: grounded ? 1 : 0, armL: [20, 10], armR: [20, 10] });
       if (momOn) put('mom', MOM.x, MOM.z, { expr: 'angry', look: .3, gazeX: .6, blink: bl(6), armL: [40, -70], armR: [40, -70], brow: 1 });
       dyn.marks.sis = cast.sis.toWorld(0, 0); dyn.marks.bro = cast.bro.toWorld(0, 0);
       dyn.door.rotation.y = 0;
@@ -384,7 +417,7 @@ export function frame(t, ctx) {
     if (twist) { look.vignette = .3 + .25 * lin(t, W('Oh'), W('They')); look.sat = 1.15 - .2 * lin(t, W('Oh'), W('They')); }
   }
 
-  for (const k of ['sparkle', 'goo']) dyn[k].update(t);
+  for (const k of ['sparkle', 'goo', 'water']) dyn[k].update(t);
   if (focus) Object.assign(look, { focus: cam.position.distanceTo(focus), coc: 3.2, range: 2.5 });
   look.blur = cp.moving > .15 ? 16 : 0;
   dyn.where = where;
@@ -433,6 +466,9 @@ function plane2(g, x, y, s, k) {
   g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, -s * .7); g.lineTo(s * .2, s * .75); g.lineTo(-s * .05, s * .1); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#d8dcec'; g.beginPath(); g.moveTo(-s * .05, s * .1); g.lineTo(s, -s * .7); g.lineTo(-s * .05, s * .55); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
+function burst(g, s, x, y, sc, k, col = '#ffd60a') { if (k <= 0) return; g.save(); g.translate(x, y); g.scale(backOut(k), backOut(k)); g.fillStyle = col; g.strokeStyle = '#140c1c'; g.lineWidth = 7 * sc;
+  g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, r = (i % 2 ? 70 : 140) * sc; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.restore();
+  label(g, s, x, y, 60 * sc * backOut(k), '#ffffff'); }
 function stamp(g, s, x, y, sc, k, col = '#e8323a', w = 600, rot = -.16) {
   if (k <= 0) return; const s2 = 1 + 1.5 * (1 - backOut(Math.min(1, k * 1.6))); g.save(); g.translate(x, y); g.rotate(rot); g.scale(s2, s2); g.globalAlpha = Math.min(1, k * 3);
   g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-w / 2 * sc, -70 * sc, w * sc, 140 * sc);
@@ -468,7 +504,8 @@ export function overlay(g, t, ctx) {
     if (t < W('One') - .1) {
       label(g, 'HAVING A SIBLING', Wd / 2, Ht * .08, 78 * sc * pop(0, .3), '#ffffff');
       if (t >= W('3') - .05) { label(g, '3', Wd / 2, Ht * .08 + 125 * sc, 170 * sc * pop(W('3') - .05, .3), '#ffd60a'); label(g, 'SECRET ADVANTAGES', Wd / 2, Ht * .08 + 235 * sc, 70 * sc * pop(W('secret') - .05), '#ffd60a'); }
-      const ps = P('sis'); if (ps && t >= .72) pill(g, 'IT WAS HER!', ps[0], ps[1] - 150 * sc, 40 * sc, '#ffffff', '#e8323a', lin(t, .72, .9));
+      const ps = P('sis'); const pb0 = P('bro'); if (ps && pb0 && t >= IMP + .5) pill(g, 'IT WAS HER!', (ps[0] + pb0[0]) / 2, ps[1] + 110 * sc, 40 * sc, '#ffffff', '#e8323a', lin(t, IMP + .5, IMP + .65));
+      const pi = proj(V(IMPP.x, .3, IMPP.z), Wd, Ht); if (pi && t >= IMP - .02 && t < IMP + .2) burst(g, 'CRASH!', pi[0] + 60 * sc, pi[1] - 260 * sc, sc, lin(t, IMP - .02, IMP + .08));
     } else if (t < W('Two') - .1) {
       if (t < W('Broken') - .1) title(g, '01', 'THE SCAPEGOAT', Wd, Ht, lin(t, W('One') - .05, W('One') + .3), sc);
       else if (t < W('One', 2) - .1) { label(g, 'BROKEN VASE ✓', Wd / 2, Ht * .13, 80 * sc * pop(W('Broken') - .05), '#ffffff'); if (t >= W('Missing') - .05) label(g, 'MISSING COOKIES ✓', Wd / 2, Ht * .13 + 100 * sc, 76 * sc * pop(W('Missing') - .05), '#ffd60a'); }
