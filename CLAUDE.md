@@ -32,6 +32,13 @@ lists the steps.
   export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22 };
   ```
   On-screen labels use `800 Poppins` too.
+- **Look ("cilalı", user picked option 2, Dec 2026).** Same 2D egg-head characters, polished:
+  - Characters get a warm rim light (`rim: { color: '#ffd8a0', a: .75, w: .36 }` in every `draw`) and collars / pockets.
+  - Every set gets real dressing (curtains, shelves with books, plants, a pendant lamp, cushions, trims, wall pictures)
+    and a second rim/back light.
+  - Turn on the engine's ambient occlusion in `frame()`: `look.ao = .6; look.aoRadius = .4; look.sat = 1.06`.
+  - Reference: `stories/sib-en/` (`POLISH`). The 3D egg-head prototype (`engine/src/toon3d.js`, `--variant=3d`) was
+    rejected for now; don't use it unless the user asks.
 - **Sound.** Music bed about 14 dB under the voice. **SFX sparse and soft** (user, Nov 2026: "çok fazla ses efekti var"):
   about one every 3–4 s, gain about .2, only on key beats, pinned to words — see `stories/cham-en/mix.py`. **No crowd
   murmur / "rabarba" beds** (user removed them). No "dun" hits.

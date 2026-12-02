@@ -12,9 +12,10 @@ import { CamPath, smoother } from '/engine/src/camera.js';
 import { Smoke, glow, beam } from '/engine/src/fx.js';
 
 export const NAME = 'sib-en';
-// look variants for the comparison (render.mjs --variant=polish | 3d): polish = AO, more set dressing, a rim light; 3d = also 3D egg-heads
-const VARIANT = new URLSearchParams(location.search).get('variant') || '';
-const POLISH = VARIANT !== '', TOON3D = VARIANT === '3d';
+// the look: polish (the user's standard since Dec 2026: AO, set dressing, rim light, collars) unless --variant=none;
+// --variant=3d swaps in the 3D egg-head prototype (comparison only)
+const VARIANT = new URLSearchParams(location.search).get('variant') || 'polish';
+const POLISH = VARIANT !== 'none', TOON3D = VARIANT === '3d';
 export const FPS = 30;
 export let DUR = 31;
 export const CUES = [];
@@ -278,7 +279,23 @@ function buildKitchen(scene) {
   dyn.tub = new THREE.Group(); g.add(dyn.tub);
   cyl(dyn.tub, .1, .085, .12, 0, 0, 0, new THREE.MeshLambertMaterial({ color: '#dff0ff', transparent: true, opacity: .8 }), [0, 0, 0], 20);
   cyl(dyn.tub, .092, .092, .02, 0, .055, 0, new THREE.MeshBasicMaterial({ color: HDR(.7, 1.8, .4) }), [0, 0, 0], 20);
+  if (POLISH) {                                   // set dressing: a window, a clock, fridge magnets, fruit, pots, a plant
+    const wz = -2.35;
+    box(g, 1.2, 1.0, .05, X + 1.0, 2.15, wz, flat('#f4f0e6'));
+    const w = plane(g, 1.05, .85, X + 1.0, 2.15, wz + .03, new THREE.MeshBasicMaterial({ color: HDR(1.6, 1.9, 2.3) })); w.layers.set(1); w.userData.noShadow = true;
+    box(g, .04, .85, .04, X + 1.0, 2.15, wz + .05, flat('#f4f0e6'));
+    box(g, 2.4, .7, .35, X + 1.0, 2.3, -2.2, flat('#7ab0c8')).visible = false;
+    cyl(g, .2, .2, .04, X - .05, 2.55, wz + .02, flat('#fbf8f0'), [Math.PI / 2, 0, 0], 24); box(g, .015, .13, .01, X - .05, 2.6, wz + .05, flat('#2a1a2c')); box(g, .1, .015, .01, X - .01, 2.55, wz + .05, flat('#2a1a2c'));
+    for (const [dx, y, c] of [[-.25, 1.6, '#e8483a'], [.2, 1.4, '#3a7ad8'], [-.1, 1.25, '#f4c040']]) box(g, .08, .08, .02, FRIDGE.x + .5 + dx * .2, y, FRIDGE.z + .75 + dx, flat(c));
+    cyl(g, .2, .12, .1, X + .55, .98, -2.0, flat('#f4ece0'), [0, 0, 0], 20);
+    for (const [dx, dz, c, r] of [[-.06, 0, '#e8483a', .07], [.07, .03, '#f4c040', .065], [0, -.06, '#7ac040', .06], [.02, .05, '#e88a3a', .06]]) ball(g, r, X + .55 + dx, 1.06, -2.0 + dz, flat(c));
+    cyl(g, .13, .13, .14, X + 1.35, 1.03, -2.05, flat('#c8ccd8'), [0, 0, 0], 20); cyl(g, .015, .015, .2, X + 1.5, 1.08, -2.05, flat('#2a2a34'), [0, 0, Math.PI / 2], 6);
+    cyl(g, .1, .08, .2, X + 1.95, 1.05, -2.1, flat('#c8643a'), [0, 0, 0], 16);
+    const leaf = flat('#3a9a4a'); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; const m = ball(g, .07, X + 1.95 + Math.cos(a) * .07, 1.25 + (i % 2) * .08, -2.1 + Math.sin(a) * .05, leaf, [.45, 1.1, .12]); m.rotation.set(Math.sin(a) * .6, a, Math.cos(a) * .6); }
+    for (let i = 0; i < 4; i++) { cyl(g, .008, .008, .25, X + .3 + i * .12, 1.55, -2.32, flat('#8a8a98'), [0, 0, 0], 6); ball(g, .035, X + .3 + i * .12, 1.42, -2.32, flat('#8a8a98'), [1, 1.3, .4]); }
+  }
   const L = rigOf(scene, 'kit');
+  if (POLISH) spot(L, '#ffe8c8', 12, [X + 1.0, 2.2, -2.2], [X + .3, 1.2, -.6], .9, 1024);
   L.add(new THREE.HemisphereLight('#eef6ff', '#8a8070', 1.5));
   spot(L, '#fff0dc', 22, [X + 1.0, 3.2, 2.6], [X, .4, -1.4], .9);
   for (const p of dyn.kitLights) L.add(p);
