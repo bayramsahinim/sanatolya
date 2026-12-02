@@ -337,7 +337,7 @@ export async function setup(ctx) {
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
   buildLiving(scene); buildKitchen(scene);
-  for (const [k, l] of Object.entries(LOOK)) cast[k] = TOON3D ? new Egg3D(l, scene) : new Toon(l, scene);
+  for (const [k, l] of Object.entries(LOOK)) cast[k] = TOON3D ? new Egg3D(l, scene) : new Toon(POLISH ? { ...l, collar: k !== 'mom' ? true : l.collar, pocket: k === 'sis' || l.pocket } : l, scene);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
   dyn.water = new Smoke(scene, { color: '#9ad8ff', maxPoints: 80, H: ctx.H });
   dyn.goo = new Smoke(scene, { color: '#8af05a', maxPoints: 120, H: ctx.H, additive: true });
@@ -367,7 +367,7 @@ export function frame(t, ctx) {
   const keyPos = KEYPOS[where];
   const put = (name, x, z, p, { y = 0, scale = 1, pitch = 0 } = {}) => {
     const c = cast[name]; c.show(); c.place(x, y, z, cam, tint, scale, pitch);
-    c.draw({ shade: shadeC, lit: -1, ...p }); c.castFrom(keyPos); return c;
+    c.draw({ shade: shadeC, lit: -1, ...(POLISH && !TOON3D ? { rim: { color: '#ffd8a0', a: .75, w: .36 } } : {}), ...p }); c.castFrom(keyPos); return c;
   };
   let focus = null;
   const look = { sat: 1.15, lift: [.06, .05, .09], bloom: .5, vignette: .3, tint: GRADE[where] };
