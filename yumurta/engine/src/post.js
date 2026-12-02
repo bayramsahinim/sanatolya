@@ -29,6 +29,7 @@ varying vec2 vUv;
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tNormal;
 uniform vec2 res; uniform vec3 inkColor; uniform float inkNear; uniform float inkFar; uniform float inkStrength;
 uniform float depthThresh; uniform float normalThresh; uniform float fogInk;
+uniform float aoStrength; uniform float aoRadius; uniform float tanHalf;
 ${DEPTH_FN}
 void main(){
   vec3 c = texture2D(tColor, vUv).rgb;
@@ -49,6 +50,21 @@ void main(){
     e = max(e, smoothstep(normalThresh, normalThresh + 0.25, 1.0 - dot(nc, nn)) * 0.85);
   }
   float far01 = clamp((z - 30.0) / 90.0, 0.0, 1.0);
+  // ambient occlusion (off unless look.ao > 0): nearer depth around this pixel, within aoRadius metres, darkens it;
+  // corners, the floor under furniture and the creases between objects get the soft contact shade of a 3D render
+  if (aoStrength > 0.0) {
+    float rpx = aoRadius / (z * tanHalf * 2.0) * res.y;          // the radius in pixels at this depth
+    float occ = 0.0;
+    for (int i = 0; i < 16; i++) {
+      float fi = float(i); float a = fi * 2.39996;
+      float rr = sqrt((fi + 0.5) / 16.0) * rpx;
+      vec2 o = vec2(cos(a), sin(a)) * rr / res;
+      float zs = linZ(texture2D(tDepth, vUv + o).x);
+      float d = z - zs;                                            // > 0: the sample is in front of us (an occluder)
+      occ += smoothstep(0.02, 0.12, d) * (1.0 - smoothstep(aoRadius, aoRadius * 2.5, d));
+    }
+    c *= 1.0 - aoStrength * clamp(occ / 16.0 * 1.6, 0.0, 1.0);
+  }
   float k = e * inkStrength * (1.0 - far01 * fogInk);
   gl_FragColor = vec4(mix(c, inkColor, k), 1.0);
 }`;
@@ -164,6 +180,7 @@ export class Post {
       near: { value: .1 }, far: { value: 400 }, inkColor: { value: new THREE.Color('#0b0a0c') },
       inkNear: { value: 3.4 * W / 1080 }, inkFar: { value: 2.2 * W / 1080 }, inkStrength: { value: .95 },
       depthThresh: { value: .022 }, normalThresh: { value: .3 }, fogInk: { value: .45 },
+      aoStrength: { value: 0 }, aoRadius: { value: .35 }, tanHalf: { value: .45 },
     });
     this.lens = quad(LENS_FRAG, {
       tColor: { value: null }, tDepth: { value: null }, res: { value: res }, near: { value: .1 }, far: { value: 400 },
@@ -202,6 +219,7 @@ export class Post {
     iu.tColor.value = this.rtWorld.texture; iu.tDepth.value = this.rtWorld.depthTexture; iu.tNormal.value = this.rtNormal.texture;
     iu.near.value = cam.near; iu.far.value = cam.far;
     if (look.ink != null) iu.inkStrength.value = look.ink;
+    iu.aoStrength.value = look.ao ?? 0; iu.aoRadius.value = look.aoRadius ?? .35; iu.tanHalf.value = Math.tan(cam.fov * Math.PI / 360);
     r.setRenderTarget(this.rtInk); r.render(this.ink.s, this.fsCam);
 
     const lu = this.lens.m.uniforms;

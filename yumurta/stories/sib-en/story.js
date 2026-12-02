@@ -7,10 +7,14 @@
 import * as THREE from 'three';
 import { stoneTex, woodTex, painted, flat, rng, D, shade } from '/engine/src/paint.js';
 import { Toon, flap, blinkAt } from '/engine/src/toon.js';
+import { Egg3D } from '/engine/src/toon3d.js';
 import { CamPath, smoother } from '/engine/src/camera.js';
 import { Smoke, glow, beam } from '/engine/src/fx.js';
 
 export const NAME = 'sib-en';
+// look variants for the comparison (render.mjs --variant=polish | 3d): polish = AO, more set dressing, a rim light; 3d = also 3D egg-heads
+const VARIANT = new URLSearchParams(location.search).get('variant') || '';
+const POLISH = VARIANT !== '', TOON3D = VARIANT === '3d';
 export const FPS = 30;
 export let DUR = 31;
 export const CUES = [];
@@ -212,12 +216,42 @@ function buildLiving(scene) {
   // a floor lamp
   cyl(g, .02, .02, 1.6, LV - 3.0, .8, -1.9, flat('#3a3a48'), [0, 0, 0], 8); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.16, .26, .3, 20, 1, true), new THREE.MeshLambertMaterial({ color: '#f4e0a8', side: THREE.DoubleSide })); sh.position.set(LV - 3.0, 1.65, -1.9); g.add(sh);
   lamp(g, new THREE.SphereGeometry(.07, 12, 8), LV - 3.0, 1.58, -1.9, HDR(3.2, 2.6, 1.5));
+  if (POLISH) polishLiving(g);
   const L = rigOf(scene, 'liv');
+  if (POLISH) { spot(L, '#ffe2b8', 16, [X - .6, 2.5, DOOR.z + .4], [X - 1.2, 1.1, .2], .9, 1024); spot(L, '#c8d8ff', 9, [X - 3.2, 2.6, 3.2], [X - .8, .8, -1.4], .8, 1024); }
   L.add(new THREE.HemisphereLight('#fff0dc', '#7a5a48', 1.5));
   spot(L, '#ffe4c0', 22, [X + 1.0, 3.2, 2.8], [X - .4, .4, -1.4], .9);
   { const p = new THREE.PointLight('#ffc880', 2.6, 7, 1.3); p.position.set(LV - 3.0, 1.6, -1.6); L.add(p); }
   spot(L, '#cfe0ff', 10, [X - .6, 3.0, -4.0], [X, 0, 0], .8, 1024);
   sets.liv = { g }; shadows(g);
+}
+
+function polishLiving(g) {               // set dressing for the polished look: trims, curtains, a bookcase, a plant, a pendant, cushions
+  const X = LV, wz = DOOR.z + .06, white = flat('#f6efe4');
+  box(g, 12, .13, .03, X, .065, wz + .01, white); box(g, 12, .1, .1, X, 3.32, wz + .04, white);
+  for (const s of [-1, 1]) box(g, .03, .13, 10, X + s * 3.57, .065, 1, white);
+  // curtains: folded cloth (a plane rippled in depth), a rod
+  const fold = (w, h) => { const geo = new THREE.PlaneGeometry(w, h, 24, 1), P = geo.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, Math.sin(P.getX(i) / w * Math.PI * 7) * .035); geo.computeVertexNormals(); return geo; };
+  const cm = new THREE.MeshLambertMaterial({ color: '#4a6ab8', side: THREE.DoubleSide });
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(fold(.42, 2.1), cm); m.position.set(X - .6 + s * .82, 1.86, wz + .1); g.add(m); }
+  cyl(g, .015, .015, 2.2, X - .6, 2.92, wz + .1, flat('#a8703a'), [0, 0, Math.PI / 2], 8);
+  // a bookcase on the right wall, full of books
+  const BX = X + 3.05, bw = .9, bh = 1.9, wood = flat('#7a4a2a');
+  box(g, bw, bh, .04, BX, bh / 2, wz + .02, wood); for (const s of [-1, 1]) box(g, .04, bh, .32, BX + s * bw / 2, bh / 2, wz + .17, wood);
+  const R = rng(11), cols = ['#e8483a', '#3a7ad8', '#f4c040', '#3aa87a', '#8a6ad8', '#f4ece0', '#e88a3a'];
+  for (let k = 0; k < 4; k++) { const y = .05 + k * .46; box(g, bw, .035, .32, BX, y, wz + .17, wood); let x = BX - bw / 2 + .05;
+    while (x < BX + bw / 2 - .08) { const w = .035 + R() * .04, h = .24 + R() * .14, lean = R() < .1 ? .25 : 0; box(g, w, h, .22, x + w / 2, y + .02 + h / 2, wz + .18, flat(cols[Math.floor(R() * cols.length)]), [0, 0, lean]); x += w + .006 + lean * .1; } }
+  // a plant between the couch and the door
+  cyl(g, .16, .12, .32, X + .78, .16, -2.0, flat('#c8643a'), [0, 0, 0], 20); cyl(g, .15, .15, .02, X + .78, .32, -2.0, flat('#4a3020'), [0, 0, 0], 20);
+  const leaf = flat('#3a9a4a'); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, t = .5 + (i % 3) * .25;
+    const m = ball(g, .12, X + .78 + Math.cos(a) * .14, .55 + t * .45, -2.0 + Math.sin(a) * .12, leaf, [.45, 1.1, .12]); m.rotation.set(Math.sin(a) * .6, a, Math.cos(a) * .6); }
+  // a pendant lamp over the coffee table
+  cyl(g, .006, .006, .55, X - .45, 3.05, -.95, flat('#2a2a34'), [0, 0, 0], 6);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.08, .28, .22, 24, 1, true), new THREE.MeshLambertMaterial({ color: '#f4c040', side: THREE.DoubleSide })); sh.position.set(X - .45, 2.68, -.95); g.add(sh);
+  lamp(g, new THREE.SphereGeometry(.07, 12, 8), X - .45, 2.6, -.95, HDR(3.4, 2.8, 1.8));
+  // cushions on the couch, two more pictures over it
+  ball(g, .2, COUCH.x - .72, .72, COUCH.z - .12, flat('#3a9ab8'), [1, .85, .42]).rotation.z = .2; ball(g, .18, COUCH.x + .1, .7, COUCH.z - .15, flat('#f4ece0'), [1, .85, .42]).rotation.z = -.15;
+  for (const [dx, w, h] of [[-.4, .45, .55], [.25, .55, .4]]) { box(g, w + .06, h + .06, .03, COUCH.x + dx, 1.75, wz + .02, flat('#a8703a')); plane(g, w, h, COUCH.x + dx, 1.75, wz + .04, painted(frameTex())); }
 }
 
 // ---------------------------------------------------------------- KITCHEN (x = 600)
@@ -303,7 +337,7 @@ export async function setup(ctx) {
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
   buildLiving(scene); buildKitchen(scene);
-  for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
+  for (const [k, l] of Object.entries(LOOK)) cast[k] = TOON3D ? new Egg3D(l, scene) : new Toon(l, scene);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
   dyn.water = new Smoke(scene, { color: '#9ad8ff', maxPoints: 80, H: ctx.H });
   dyn.goo = new Smoke(scene, { color: '#8af05a', maxPoints: 120, H: ctx.H, additive: true });
@@ -420,6 +454,7 @@ export function frame(t, ctx) {
   for (const k of ['sparkle', 'goo', 'water']) dyn[k].update(t);
   if (focus) Object.assign(look, { focus: cam.position.distanceTo(focus), coc: 3.2, range: 2.5 });
   look.blur = cp.moving > .15 ? 16 : 0;
+  if (POLISH) { look.ao = .6; look.aoRadius = .4; look.sat = 1.06; }
   dyn.where = where;
   return look;
 }
