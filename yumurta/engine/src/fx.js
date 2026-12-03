@@ -123,3 +123,16 @@ export function beam(scene, from, to, { r0 = .4, r1 = 1.6, color = '#bcd0ff', st
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.clone().sub(b).normalize());
   m.layers.set(1); m.renderOrder = 4; scene.add(m); return m;
 }
+
+// --- flyers: loose flat things (newspapers, leaves, banknotes) tumbling along paths.
+//     path(i, t) -> { pos:[x,y,z], rot:[x,y,z], on } per sheet per frame; on=false hides it.
+export class Flyers {
+  constructor(scene, map, { n = 12, w = .3, h = .4 } = {}) {
+    const mat = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide });
+    this.m = []; for (let i = 0; i < n; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); p.castShadow = true; p.visible = false; scene.add(p); this.m.push(p); }
+  }
+  update(t, path) {
+    this.m.forEach((p, i) => { const r = path ? path(i, t) : null; p.visible = !!(r && r.on !== false); if (!p.visible) return; p.position.set(...r.pos); p.rotation.set(...r.rot); });
+  }
+  hide() { this.m.forEach(p => p.visible = false); }
+}

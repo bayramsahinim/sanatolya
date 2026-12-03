@@ -28,7 +28,7 @@ const groups = story.CAPTION && story.CAPTION.mode === 'phrase' ? groupPhrases(w
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(50, W / H, .1, 400);
 const ctx = { THREE, scene, cam, renderer, W, H, words: words.words, env, fps: story.FPS || 30 };
-try { await document.fonts.load('900 74px Montserrat'); await document.fonts.load('800 74px Poppins'); } catch (e) {}
+try { await document.fonts.load('900 74px Montserrat'); await document.fonts.load('800 74px Poppins'); await document.fonts.load('900 74px Nunito'); } catch (e) {}
 await story.setup(ctx);
 const post = new Post(renderer, W, H);
 
@@ -37,25 +37,48 @@ function one(t) {
   post.render(scene, cam, look);
   return look;
 }
-window.render = (t) => {
+// --- transitions (reference style): at every time in story.CUTS the last frame of the old shot is frozen, scaled up a
+// little and faded out over the new one (a zoom-dissolve), BEFORE the captions, so no caption ever ghosts.
+// story.CUTS: [t] or [{ t, frames, zoom }]. Split screen: look.split = { other: () => lookB, gap } renders the shot,
+// then calls other() (which moves the camera / sets) and renders that; the middle half of each goes top / bottom.
+const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+const bufA = mk(), gA = bufA.getContext('2d'), bufP = mk(), gP = bufP.getContext('2d');
+let prevKey = null;
+function shot(t, gg) {                                   // the picture alone (no captions / overlay) into gg
   const look = story.frame(t, ctx) || {};
-  if (look.skip3d) {                                      // a flat 2D shot (map, host card, photo): no WebGL work at all
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = look.bg || '#000'; g.fillRect(0, 0, W, H);
-    if (story.overlay) story.overlay(g, t, ctx);
-    return;
+  if (look.skip3d) {
+    gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalAlpha = 1; gg.fillStyle = look.bg || '#000'; gg.fillRect(0, 0, W, H);
+    if (story.card) story.card(gg, t, ctx, look);
+    return look;
   }
   const n = look.blur ? Math.max(2, Math.round(look.blur)) : 1;
-  if (n === 1) { post.render(scene, cam, look); g.globalAlpha = 1; g.drawImage(glc, 0, 0); }
+  if (n === 1) { post.render(scene, cam, look); gg.globalAlpha = 1; gg.drawImage(glc, 0, 0); }
   else {
-    // motion blur: average sub-frames across the shutter (180°)
-    for (let k = 0; k < n; k++) {
-      const tk = t + ((k + .5) / n - .5) * (.5 / ctx.fps);
-      one(tk); g.globalAlpha = 1 / (k + 1); g.drawImage(glc, 0, 0);
-    }
-    g.globalAlpha = 1;
+    for (let k = 0; k < n; k++) { const tk = t + ((k + .5) / n - .5) * (.5 / ctx.fps); one(tk); gg.globalAlpha = 1 / (k + 1); gg.drawImage(glc, 0, 0); }
+    gg.globalAlpha = 1;
   }
-  if (!q.has('nocap') && look.captions !== false) drawCaption(g, groups, t, W, H, story.CAPTION || {});
-  if (story.overlay) story.overlay(g, t, ctx);
+  if (look.split) {                                       // split screen: this shot on top, the other below
+    gA.globalAlpha = 1; gA.drawImage(gg.canvas, 0, 0);
+    const lb = look.split.other() || {}; post.render(scene, cam, lb);
+    const k = look.split.k ?? 1, hh = H / 2, gap = Math.round((look.split.gap ?? .006) * H);
+    gg.globalAlpha = 1; gg.fillStyle = '#fff8ea'; gg.fillRect(0, 0, W, H);
+    gg.drawImage(bufA, 0, H * .25, W, hh, -W * (1 - k), 0, W, hh - gap);
+    gg.drawImage(glc, 0, H * .25, W, hh, W * (1 - k), hh + gap, W, hh - gap);
+  }
+  return look;
+}
+window.render = (t) => {
+  const fps = ctx.fps, cuts = (story.CUTS || []).map(c => typeof c === 'number' ? { t: c } : c);
+  const cut = cuts.find(c => t >= c.t - .5 / fps && t < c.t + (c.frames || 8) / fps);
+  if (cut && prevKey !== cut.t) { shot(cut.t - 1.5 / fps, gP); prevKey = cut.t; }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const look = shot(t, g);
+  if (cut) {
+    const x = Math.min(1, Math.max(0, (t - cut.t) / ((cut.frames || 8) / fps))), e = x * x * (3 - 2 * x), z = 1 + (cut.zoom ?? .07) * e;
+    g.globalAlpha = 1 - e; g.drawImage(bufP, W * (1 - z) / 2, H * (1 - z) / 2, W * z, H * z); g.globalAlpha = 1;
+  }
+  if (!q.has('nocap') && look.captions !== false && !(look.skip3d && !story.card)) drawCaption(g, groups, t, W, H, story.CAPTION || {});
+  if (story.overlay) story.overlay(g, t, ctx, look);
 };
 window.__meta = { DUR: story.DUR, FPS: story.FPS || 30, NAME: story.NAME || STORY, W, H, CUES: story.CUES || [] };
 window.__ready = true;
