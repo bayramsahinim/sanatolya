@@ -211,6 +211,42 @@ function hat(g, kind, w, h, look, lit) {
     g.fillStyle = shade(col, .55); g.beginPath(); g.roundRect(-w * .5, -h * .5, w * 1.0, h * .1, 10); g.fill(); g.stroke();
     g.fillStyle = '#1e1a24'; g.beginPath(); g.moveTo(-w * .46, -h * .41); g.quadraticCurveTo(0, -h * .27, w * .52, -h * .41); g.quadraticCurveTo(0, -h * .36, -w * .46, -h * .41); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#f0c040'; g.beginPath(); g.moveTo(0, -h * .78); g.lineTo(w * .07, -h * .7); g.lineTo(0, -h * .6); g.lineTo(-w * .07, -h * .7); g.closePath(); g.fill(); g.lineWidth = 5; g.stroke();
+  } else if (kind === 'kepi') {                       // a French kepi: a stiff round crown leaning back, a flat top, a band, a black visor
+    const col = look.hatColor || '#2a3a6a', band = look.hatBand || '#c8323a';
+    const crown = () => { g.beginPath(); g.moveTo(-w * .42, -h * .42); g.lineTo(-w * .36, -h * .98); g.quadraticCurveTo(w * .04, -h * 1.04, w * .46, -h * .96); g.lineTo(w * .46, -h * .42); g.closePath(); };
+    shaded(g, crown, { cx: 0, cy: -h * .7, w: w * .9, h: h * .6 }, shade(col, 1.15), shade(col, .68), { lit, blur: 12, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; crown(); g.stroke();
+    g.fillStyle = band; g.beginPath(); g.moveTo(-w * .43, -h * .6); g.lineTo(w * .46, -h * .6); g.lineTo(w * .46, -h * .44); g.lineTo(-w * .43, -h * .44); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#1e1a24'; g.beginPath(); g.moveTo(-w * .48, -h * .42); g.quadraticCurveTo(0, -h * .26, w * .5, -h * .42); g.quadraticCurveTo(0, -h * .36, -w * .48, -h * .42); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#f0c040'; g.beginPath(); g.arc(w * .02, -h * .52, w * .045, 0, 6.29); g.fill(); g.lineWidth = 4; g.stroke();
+  } else if (kind === 'bowler') {                     // a bowler hat: a round dome, a ribbon, a narrow curled brim
+    const col = look.hatColor || '#26222c';
+    const dome = () => { g.beginPath(); g.moveTo(-w * .4, -h * .44); g.bezierCurveTo(-w * .44, -h * 1.08, w * .44, -h * 1.08, w * .4, -h * .44); g.closePath(); };
+    shaded(g, dome, { cx: 0, cy: -h * .7, w: w * .85, h: h * .55 }, shade(col, 1.6), shade(col, .8), { lit, blur: 12, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; dome(); g.stroke();
+    g.fillStyle = shade(col, 1.8); g.beginPath(); g.roundRect(-w * .41, -h * .56, w * .82, h * .1, 6); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, -h * .43, w * .6, h * .07, 0, 0, 6.29); g.fill(); g.stroke();
+  } else if (kind === 'beret') {                      // a painter's beret: a soft flat disc tipped to one side, a little stalk
+    const col = look.hatColor || '#2a2a34';
+    const disc = () => { g.beginPath(); g.ellipse(-w * .06, -h * .56, w * .58, h * .2, -.12, 0, 6.29); };
+    shaded(g, disc, { cx: -w * .06, cy: -h * .56, w: w * 1.1, h: h * .4 }, shade(col, 1.35), shade(col, .75), { lit, blur: 10, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; disc(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.roundRect(-w * .03, -h * .8, w * .07, h * .09, 4); g.fill(); g.stroke();
+  } else if (kind === 'flatcap') {                    // a worker's flat cap: a soft wide crown pulled forward, a short peak
+    const col = look.hatColor || '#6a6458';
+    const crown = () => { g.beginPath(); g.moveTo(-w * .5, -h * .42); g.quadraticCurveTo(-w * .54, -h * .8, -w * .05, -h * .84); g.quadraticCurveTo(w * .52, -h * .86, w * .6, -h * .5); g.lineTo(w * .5, -h * .42); g.closePath(); };
+    shaded(g, crown, { cx: 0, cy: -h * .62, w: w * 1.1, h: h * .45 }, shade(col, 1.15), shade(col, .7), { lit, blur: 12, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; crown(); g.stroke();
+    g.fillStyle = shade(col, .7); g.beginPath(); g.moveTo(-w * .42, -h * .43); g.quadraticCurveTo(0, -h * .3, w * .56, -h * .44); g.quadraticCurveTo(0, -h * .38, -w * .42, -h * .43); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = shade(col, .6); g.lineWidth = 4; g.beginPath(); g.moveTo(-w * .3, -h * .5); g.quadraticCurveTo(0, -h * .58, w * .4, -h * .52); g.stroke();
+  } else if (kind === 'ladyhat') {                    // an Edwardian lady's hat: a wide brim, a low crown, a ribbon and a flower
+    const col = look.hatColor || '#f2e6d0', rib = look.hatBand || '#c84a6a';
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, -h * .46, w * .82, h * .12, 0, 0, 6.29); g.fill(); g.stroke();
+    const crown = () => { g.beginPath(); g.moveTo(-w * .36, -h * .48); g.bezierCurveTo(-w * .38, -h * .86, w * .38, -h * .86, w * .36, -h * .48); g.closePath(); };
+    shaded(g, crown, { cx: 0, cy: -h * .64, w: w * .75, h: h * .4 }, shade(col, 1.08), shade(col, .78), { lit, blur: 10, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; crown(); g.stroke();
+    g.fillStyle = rib; g.beginPath(); g.roundRect(-w * .37, -h * .6, w * .74, h * .09, 5); g.fill(); g.stroke();
+    for (const [dx, c] of [[.22, '#ff8ab0'], [.33, '#f4d040']]) { g.fillStyle = c; g.beginPath(); g.arc(w * dx, -h * .62, w * .07, 0, 6.29); g.fill(); g.lineWidth = 4; g.stroke(); }
   } else if (kind === 'kulah') {                       // short felt cap of a builder
     const col = look.hatColor || '#8a5a3a';
     const cap = () => { g.beginPath(); g.moveTo(-w * .44, -h * .4); g.quadraticCurveTo(-w * .4, -h * .92, 0, -h * .94); g.quadraticCurveTo(w * .4, -h * .92, w * .44, -h * .4); g.closePath(); };
@@ -531,6 +567,7 @@ export class Toon {
     under(g, bodyPath, lit, .8);
     shaded(g, bodyPath, bb, cloth, L.clothDark || shade(cloth, .62), { lit, blur: 18, push: .2, lift: .1 });   // the torso's gradient is strong: 1 -> 0.6
     g.save(); bodyPath(); g.clip();
+    if (L.pattern === 'breton') { g.save(); g.fillStyle = L.stripe || '#23305a'; for (let y = bodyTop + 26; y < bodyBot; y += 34) g.fillRect(cx - 170, y, 340, 13); g.restore(); }
     if (L.pattern === 'stripes') { g.strokeStyle = shade(cloth, .6); g.lineWidth = 6; g.globalAlpha = .55; for (let x = cx - 160; x < cx + 160; x += 24) { g.beginPath(); g.moveTo(x, bodyTop); g.lineTo(x, bodyBot); g.stroke(); } g.globalAlpha = 1; }
     if (L.trim) {
       g.fillStyle = L.trim; g.fillRect(cx - 10, bodyTop, 20, bodyBot - bodyTop);
@@ -621,6 +658,12 @@ export class Toon {
     if (p.back) {                                                              // seen from behind: no face, the back of the head is hair, a bit of nape below
       g.save(); hp(); g.clip(); g.fillStyle = L.hairColor || L.hair || '#3a2a24'; g.fillRect(-hw, -hh, 2 * hw, hh * 1.45); g.restore(); ink(g, hp);
     } else face(g, hw, hh, p, L);                                              // after the hat: raised brows stay visible on its edge
+    if (L.glasses && !p.back) {                                               // round wire spectacles over the eyes
+      const turn = Math.max(-1, Math.min(1, p.look || 0)), fx = turn * hw * .1, ey = hh * -.045 - hw * .02 + (L.hat ? hh * .035 : 0);
+      g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = 'rgba(220,235,255,.18)';
+      for (const sx of [-1, 1]) { g.beginPath(); g.arc(fx + sx * hw * .14, ey, hw * .095, 0, 6.29); g.fill(); g.stroke(); }
+      g.beginPath(); g.moveTo(fx - hw * .05, ey - hw * .01); g.quadraticCurveTo(fx, ey - hw * .04, fx + hw * .05, ey - hw * .01); g.stroke();
+    }
     if (p.sweat) { g.globalAlpha = Math.min(1, p.sweat); g.fillStyle = '#9fd4ff'; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.moveTo(hw * .44, -hh * .3); g.quadraticCurveTo(hw * .58, -hh * .08, hw * .47, -hh * .04); g.quadraticCurveTo(hw * .35, -hh * .08, hw * .44, -hh * .3); g.fill(); g.stroke(); g.globalAlpha = 1; }
     if (p.laughMarks) { g.strokeStyle = PLUM; g.lineWidth = 6; g.lineCap = 'round'; g.globalAlpha = p.laughMarks; for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = (-40 + k * 25) * D2R; g.beginPath(); g.moveTo(s * (hw * .62 + 6), -hh * .1 + Math.sin(a) * 60); g.lineTo(s * (hw * .62 + 36), -hh * .1 + Math.sin(a) * 80); g.stroke(); } g.globalAlpha = 1; }
     g.restore();
