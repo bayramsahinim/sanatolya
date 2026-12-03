@@ -143,6 +143,15 @@ function bagel(par, r = .075) {
   const R = rng(3), seed = flat('#fbf1d8'); for (let i = 0; i < 22; i++) { const a = R() * 6.283, rr = r + (R() - .5) * r * .6; const s = ball(g, .006, Math.cos(a) * rr, r * .4, Math.sin(a) * rr, seed, [1, .5, 1.6]); s.rotation.y = R() * 3; s.userData.noShadow = true; }
   return g;
 }
+const ICING = ['#ff8ab8', '#6a3a24', '#fbf4e8', '#ffd84a', '#8ad8ff', '#b88aff', '#ff6a5a', '#8af08a'];
+function donut(par, r, k) {                    // the window display: glazed doughnuts in every colour, with sprinkles
+  const g = new THREE.Group(); par.add(g);
+  const d = new THREE.Mesh(new THREE.TorusGeometry(r, r * .48, 14, 32), bagelMat()); d.rotation.x = Math.PI / 2; d.scale.z = .8; g.add(d);
+  const ice = new THREE.Mesh(new THREE.TorusGeometry(r * 1.01, r * .44, 12, 32), flat(ICING[k % ICING.length])); ice.rotation.x = Math.PI / 2; ice.scale.z = .55; ice.position.y = r * .14; g.add(ice);
+  const R = rng(k + 7), cols = ['#ffffff', '#ff4a6a', '#4ad8ff', '#ffe04a', '#6af06a', '#b86aff'];
+  if (k % 3 !== 2) for (let i = 0; i < 16; i++) { const a = R() * 6.283, rr = r + (R() - .5) * r * .55; const sp = box(g, .016, .006, .006, Math.cos(a) * rr, r * .4, Math.sin(a) * rr, new THREE.MeshBasicMaterial({ color: cols[Math.floor(R() * cols.length)] })); sp.rotation.y = R() * 3; sp.userData.noShadow = true; }
+  return g;
+}
 function halfBagel(par, r = .075, side = 1) {
   const g = new THREE.Group(); par.add(g);
   const m = new THREE.Mesh(new THREE.TorusGeometry(r, r * .48, 14, 20, Math.PI), bagelMat()); m.rotation.x = Math.PI / 2; m.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2; m.scale.z = .8; g.add(m);
@@ -160,7 +169,7 @@ function buildShop(scene) {
   box(g, 6.2, .9, .14, X, .45, WZ, green); box(g, 6.2, .08, .2, X, .92, WZ + .02, dark);
   const win = glowPlane(g, 3.8, 1.5, X - .8, 1.72, WZ - .02, textTex([], 8, 8, '#f8e8c8', '#000'), 1.05);
   for (let k = 0; k < 3; k++) { const y = 1.12 + k * .48; box(g, 3.8, .04, .3, X - .8, y, WZ + .02, flat('#8a5a34'));
-    for (let i = 0; i < 14; i++) { const b = bagel(g, .085); b.position.set(X - 2.55 + i * .26 + (k % 2) * .1, y + .06, WZ + .05 + (i % 2) * .05); b.rotation.x = -1.1; } }
+    for (let i = 0; i < 14; i++) { const b = (i + k) % 4 === 3 ? bagel(g, .085) : donut(g, .085, i * 3 + k * 5); b.position.set(X - 2.55 + i * .26 + (k % 2) * .1, y + .06, WZ + .05 + (i % 2) * .05); b.rotation.x = 1.15; } }
   for (const dx of [-2.75, -.8, 1.15]) box(g, .1, 1.6, .16, X + dx, 1.72, WZ + .05, green);
   box(g, 4.0, .1, .16, X - .8, 2.52, WZ + .05, green);
   // the door on the right, with a little window
