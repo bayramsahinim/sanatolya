@@ -121,6 +121,33 @@ S('click', W('made') + .5, .14)
 S('sparkle', W('superstar'), .18)
 S('ding', W('Follow') + .3, .18)
 
+# ---- v3: more presence (user: hook and overall felt thin), still soft and pinned to the picture
+S('clank', .32, .12)                                   # painting comes off the hooks
+for k, tt in enumerate((1.15, 1.6, 2.05, 2.5, 2.95, 3.4)):   # his walk out with her
+    S('step', tt, .07 + .02 * (k % 2))
+S('creak', W('reason') - .05, .12)                     # the door
+S('sparkle', W('name.') - .05, .1)
+S('clank', W('hooks,') + .05, .1)
+S('swish', W('wraps') - .05, .13)
+S('creak', W('door.') - .1, .1)
+for k in range(4): S('step', W('walks') + .75 + k * .4, .06)
+S('swish', W('Vincenzo') - .15, .1)
+S('click', W('glass') + .05, .1)
+S('gasp', W('Empty') + .1, .12)                        # the painter's jump
+S('boing', W('shrug.') - .05, .08)
+S('flap', W('newspapers') - .05, .12)
+S('flap', W('everywhere.') + .1, .08)
+for k in range(3): S('click', W('reopens') + .4 + k * .5, .07)
+S('ooh', W('stare') - .05, .07)
+S('cart', W('sell') - .05, .06)
+for k in range(5): S('step_heavy', W('Florence,') + .3 + k * .22, .07)  # carabinieri run in
+S('poof', W('caught') + .4, .12)
+for k in range(5): S('click', W('made') + .9 + k * .35, .06 + .02 * (k % 2))  # flashbulbs
+S('tada', W('disappearing.') - .1, .09)
+# very quiet ambience: pigeons outside the Louvre, a far bell in Florence
+S('coo', W('Louvre', 2) - .1, .06)
+add(sfx, bell(523, 1.6, bright=.6, k=.5), W('dealer') - .2, .05)
+
 mus_d = mus * 10 ** (-0 / 20)
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)
 mus_d = mus * 10 ** (-9 * np.clip(env * 3, 0, 1) / 20)

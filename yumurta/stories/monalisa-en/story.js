@@ -13,6 +13,7 @@ import { Toon, Arm3D, blinkAt } from '/engine/src/toon.js';
 import { CamPath, smoother } from '/engine/src/camera.js';
 import { Smoke, beam, Flyers } from '/engine/src/fx.js';
 import { blueprintPaper, penLine, penRect, dimension, note } from '/engine/src/cards.js';
+import { toonify, REF_LOOK } from '/engine/src/toonworld.js';
 
 export const NAME = 'monalisa-en';
 export const FPS = 30;
@@ -133,12 +134,12 @@ function gilt(g, w, h, map, { x = 0, y = 0, z = 0, ry = 0, d = .07 } = {}) {
 const WALLZ = -2.6, MW = .53, MH = .77, MONA = V(GX, 1.6, WALLZ + .07), DOOR = V(GX + 3.9, 0, -1.0);
 function buildGallery(scene) {
   const X = GX, g = new THREE.Group(); scene.add(g);
-  box(g, 14, .1, 10, X, -.05, 1, painted(woodTex({ base: '#9a6438', rep: [10, 8], plank: 40 })));
+  box(g, 14, .1, 10, X, -.05, 1, painted(woodTex({ base: '#e0a868', rep: [10, 8], plank: 40 })));
   // a long runner carpet down the middle of the room
   const [rc, rg] = cvs(256, 512); rg.fillStyle = '#7a2228'; rg.fillRect(0, 0, 256, 512); rg.strokeStyle = '#d8a840'; rg.lineWidth = 10; rg.strokeRect(14, -10, 228, 540); rg.strokeStyle = '#4a141a'; rg.lineWidth = 4; rg.strokeRect(30, -10, 196, 540);
   for (let y = 40; y < 512; y += 120) { rg.fillStyle = '#b8803a'; rg.beginPath(); rg.moveTo(128, y); rg.lineTo(170, y + 40); rg.lineTo(128, y + 80); rg.lineTo(86, y + 40); rg.fill(); }
   box(g, 1.6, .012, 9, X, .006, 1.4, painted(ctex(rc, [1, 4])));
-  const wall = painted(damaskTex('#7a262c')), wallS = painted(damaskTex('#6e2428', [5, 2]));
+  const wall = painted(damaskTex('#c98f84')), wallS = painted(damaskTex('#c0867c', [5, 2]));
   box(g, 14, 4.6, .12, X, 2.3, WALLZ - .06, wall);
   for (const s of [-1, 1]) box(g, .12, 4.6, 10, X + s * 4.2, 2.3, 1, wallS);
   // mouldings: a tall dark skirting, a dado rail, a gilt picture rail, a deep cove into the ceiling
@@ -205,7 +206,7 @@ function buildGallery(scene) {
   dyn.rope = new THREE.Group(); g.add(dyn.rope);
   for (const dx of [-1.4, 0, 1.4]) { cyl(dyn.rope, .03, .03, .9, X + dx, .45, -1.5, dyn.gold); ball(dyn.rope, .05, X + dx, .92, -1.5, dyn.gold); cyl(dyn.rope, .14, .14, .03, X + dx, .015, -1.5, dyn.gold); }
   for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.7, .025, 8, 24, Math.PI), flat('#b8283a')); r.position.set(X + s * .7, .88, -1.5); r.rotation.z = Math.PI; dyn.rope.add(r); }
-  const L = rig(scene, 'gallery', X, { hemi: ['#fff2dc', '#7a5048', 1.55], key: ['#ffe8c8', 22], rim: '#ffd8a0' });
+  const L = rig(scene, 'gallery', X, { hemi: ['#fffaf0', '#b08a70', 1.9], key: ['#fff2dc', 20], rim: '#ffe0b0', fillK: 10 });
   dyn.galSun = spot(L, '#ffdca8', 16, [X - .4, 4.4, -.4], [X + .2, 0, -2.2], .55);
   dyn.dust = new Smoke(scene, { color: '#ffe6b0', maxPoints: 400, H: C.H, additive: true });
   sets.gallery = { g }; shadows(g);
@@ -221,7 +222,7 @@ function skyTex(top, bottom, sun = null) {
 }
 function buildOutside(scene) {
   const X = OX, g = new THREE.Group(); scene.add(g);
-  box(g, 22, .1, 14, X, -.05, 1, painted(stoneTex({ base: '#a8a094', seam: '#7a7268', bw: 48, bh: 48, rep: [24, 16] })));
+  box(g, 22, .1, 14, X, -.05, 1, painted(stoneTex({ base: '#c8c0b4', seam: '#9a9288', bw: 48, bh: 48, rep: [24, 16] })));
   box(g, 22, .14, 1.2, X, .07, FAC + .9, painted(stoneTex({ base: '#d8ccb4', seam: '#b0a490', bw: 256, bh: 64, rep: [10, 1] })));
   const stone = painted(stoneTex({ base: '#e8dcc4', seam: '#c4b498', bw: 128, bh: 48, rep: [12, 6] }));
   box(g, 22, 6, .4, X, 3.0, FAC - .2, stone);
@@ -263,23 +264,23 @@ function buildOutside(scene) {
   box(g, 1.4, .06, .4, X - 2.2, .45, -.2, flat('#3a5a3a')); box(g, 1.4, .4, .05, X - 2.2, .7, -.38, flat('#3a5a3a')); for (const s of [-.6, .6]) box(g, .06, .45, .4, X - 2.2 + s, .22, -.2, flat('#2a2a2a'));
   for (const [px, pz] of [[-1.2, .6], [-.9, .9], [-.5, .5], [1.4, 1.2]]) { ball(g, .07, X + px, .07, pz, flat('#7a7a8a'), [1.3, 1, 1]); ball(g, .04, X + px + .08, .13, pz, flat('#5a5a6a')); }
   dyn.outSun = beam(g, [X + 6, 6, -4], [X - 1, 0, 1], { r0: 1.0, r1: 2.6, color: '#ffd8a0', strength: .1 });
-  rig(scene, 'outside', X, { hemi: ['#fff6e8', '#8a8070', 1.8], key: ['#fff0d8', 26], fill: '#cfe0ff' });
+  rig(scene, 'outside', X, { hemi: ['#fffaf0', '#a89880', 1.7], key: ['#fff6e0', 18], fill: '#dceaff', fillK: 8 });
   sets.outside = { g }; shadows(g);
 }
 
 // ---------------------------------------------------------------- OFFICE (x = 200): the police question Picasso, at night
 function buildOffice(scene) {
   const X = FX, g = new THREE.Group(); scene.add(g);
-  box(g, 12, .1, 10, X, -.05, 1, painted(woodTex({ base: '#6a4a32', rep: [6, 5] })));
-  const WZ = -2.3; box(g, 12, 3.6, .1, X, 1.8, WZ - .05, painted(damaskTex('#5a6a5a', [5, 2])));
-  box(g, 12, 1.0, .06, X, .5, WZ + .01, painted(woodTex({ base: '#4a3020', rep: [6, 1], vertical: true }))); box(g, 12, .06, .1, X, 1.0, WZ + .03, flat('#3a2418'));
+  box(g, 12, .1, 10, X, -.05, 1, painted(woodTex({ base: '#c88a52', rep: [6, 5] })));
+  const WZ = -2.3; box(g, 12, 3.6, .1, X, 1.8, WZ - .05, painted(damaskTex('#4aa8a0', [5, 2])));
+  box(g, 12, 1.0, .06, X, .5, WZ + .01, painted(woodTex({ base: '#8a5a32', rep: [6, 1], vertical: true }))); box(g, 12, .06, .1, X, 1.0, WZ + .03, flat('#3a2418'));
   // a night window: Paris roofs, lit windows, the moon; a blind half down
-  const [wc, wg] = cvs(512, 420); const sk = wg.createLinearGradient(0, 0, 0, 420); sk.addColorStop(0, '#0e1430'); sk.addColorStop(1, '#2a3a6a'); wg.fillStyle = sk; wg.fillRect(0, 0, 512, 420);
+  const [wc, wg] = cvs(512, 420); const sk = wg.createLinearGradient(0, 0, 0, 420); sk.addColorStop(0, '#5aa8f0'); sk.addColorStop(1, '#bfe2ff'); wg.fillStyle = sk; wg.fillRect(0, 0, 512, 420);
   wg.fillStyle = '#f6f0d8'; wg.beginPath(); wg.arc(400, 80, 34, 0, 6.29); wg.fill(); wg.fillStyle = '#101428';
   const R = rng(5); for (let x = 0; x < 512; x += 64) { const hh = 160 + R() * 110; wg.fillStyle = '#141a34'; wg.fillRect(x, 420 - hh, 58, hh); wg.fillRect(x + 20, 420 - hh - 30, 10, 30); wg.fillStyle = '#ffcf70'; for (let k = 0; k < 5; k++) if (R() > .45) wg.fillRect(x + 8 + (k % 2) * 26, 420 - hh + 24 + Math.floor(k / 2) * 40, 14, 20); }
   box(g, 1.4, 1.3, .06, X + 1.9, 2.0, WZ + .02, flat('#2a1a14')); glowPlane(g, 1.25, 1.15, X + 1.9, 2.0, WZ + .06, ctex(wc), 1.0);
   box(g, .05, 1.15, .05, X + 1.9, 2.0, WZ + .1, flat('#2a1a14')); box(g, 1.25, .05, .05, X + 1.9, 2.0, WZ + .1, flat('#2a1a14')); box(g, 1.3, .35, .03, X + 1.9, 2.45, WZ + .12, flat('#c8b890'));
-  dyn.moon = beam(g, [X + 1.9, 2.1, WZ + .1], [X + .6, 0, -.2], { r0: .5, r1: 1.2, color: '#9ab8ff', strength: .12 });
+  dyn.moon = beam(g, [X + 1.9, 2.1, WZ + .1], [X + .6, 0, -.2], { r0: .5, r1: 1.2, color: '#9ab8ff', strength: .0 });
   // a bookcase full of files, a filing cabinet, a coat stand with a hat and coat
   const bx = X - 2.3; box(g, 1.2, 2.4, .4, bx, 1.2, WZ + .25, flat('#3a2418'));
   for (let r = 0; r < 4; r++) { box(g, 1.1, .04, .36, bx, .35 + r * .55, WZ + .27, flat('#4a2e1c')); let x = bx - .5; const R2 = rng(r + 30); while (x < bx + .48) { const w = .05 + R2() * .05, h = .3 + R2() * .15; box(g, w, h, .26, x + w / 2, .37 + r * .55 + h / 2, WZ + .3, flat(['#7a2a2a', '#2a4a6a', '#4a5a3a', '#8a6a3a', '#3a3a4a'][Math.floor(R2() * 5)])); x += w + .008; } }
@@ -304,7 +305,7 @@ function buildOffice(scene) {
   cyl(dyn.pend, .006, .006, 1.6, 0, -.8, 0, flat('#1a1a1a'), [0, 0, 0], 4);
   const sh = new THREE.Mesh(new THREE.CylinderGeometry(.08, .28, .2, 24, 1, true), new THREE.MeshLambertMaterial({ color: '#2a5a3a', side: THREE.DoubleSide })); sh.position.y = -1.65; dyn.pend.add(sh);
   lamp(dyn.pend, new THREE.SphereGeometry(.06, 12, 8), 0, -1.7, 0, HDR(3.4, 3.0, 2.0));
-  const L = rig(scene, 'office', X, { hemi: ['#a8b0d0', '#2a2030', .7], key: ['#ffd8a0', 6], fill: '#6a80c0', rim: '#ffd8a0', fillK: 4 });
+  const L = rig(scene, 'office', X, { hemi: ['#f4f8ff', '#8a7a70', 2.0], key: ['#fff0d8', 20], fill: '#dce8ff', rim: '#ffd8a0', fillK: 10 });
   dyn.pendLight = new THREE.SpotLight('#ffcf8a', 3.2, 0, 1.0, .5, 0); dyn.pendLight.castShadow = true; dyn.pendLight.shadow.mapSize.set(1024, 1024); dyn.pendLight.shadow.bias = -.0004; L.add(dyn.pendLight); L.add(dyn.pendLight.target);
   dyn.pendBeam = beam(g, [desk.x, 1.8, desk.z], [desk.x, 0, desk.z], { r0: .25, r1: 1.0, color: '#ffd8a0', strength: .12 });
   dyn.smoke = new Smoke(scene, { color: '#c8c0d0', maxPoints: 300, H: C.H });
@@ -315,9 +316,9 @@ function buildOffice(scene) {
 function buildShop(scene) {
   const X = DX, g = new THREE.Group(); scene.add(g);
   box(g, 12, .1, 10, X, -.05, 1, painted(stoneTex({ base: '#c87a50', seam: '#a85a38', bw: 96, bh: 96, rep: [9, 7] })));
-  const WZ = -2.4; box(g, 12, 3.8, .1, X, 1.9, WZ - .05, painted(stoneTex({ base: '#e8c890', seam: '#d8b880', bw: 512, bh: 512, rep: [3, 2] })));
+  const WZ = -2.4; box(g, 12, 3.8, .1, X, 1.9, WZ - .05, painted(stoneTex({ base: '#f2d27a', seam: '#e6c46a', bw: 512, bh: 512, rep: [3, 2] })));
   box(g, 12, .3, .12, X, .15, WZ + .02, flat('#7a4a2a')); box(g, 12, .14, .16, X, 3.5, WZ + .03, flat('#d8a860'));
-  for (const s of [-1, 1]) box(g, .12, 3.8, 10, X + s * 4.0, 1.9, 1, painted(stoneTex({ base: '#e0bc84', seam: '#d0ac74', bw: 512, bh: 512, rep: [3, 2] })));
+  for (const s of [-1, 1]) box(g, .12, 3.8, 10, X + s * 4.0, 1.9, 1, painted(stoneTex({ base: '#eccb72', seam: '#e0bc62', bw: 512, bh: 512, rep: [3, 2] })));
   // a ceiling with dark beams, a brass chandelier
   box(g, 12, .2, 10, X, 3.9, 1, flat('#d8b880')); for (let i = -4; i <= 4; i++) box(g, .16, .2, 10, X + i * .9, 3.75, 1, flat('#5a3a24'));
   cyl(g, .01, .01, .9, X - .6, 3.3, -1.0, flat('#2a2a2a'), [0, 0, 0], 4); const ring = new THREE.Mesh(new THREE.TorusGeometry(.32, .025, 8, 24), dyn.gold); ring.position.set(X - .6, 2.85, -1.0); ring.rotation.x = Math.PI / 2; g.add(ring);
@@ -332,7 +333,7 @@ function buildShop(scene) {
   glowPlane(g, 1.3, 1.6, X + 1.6, 1.9, WZ + .02, ctex(fc), 1.15);
   box(g, .1, 1.7, .12, X + .9, 1.85, WZ + .04, flat('#5a3a24')); box(g, .1, 1.7, .12, X + 2.3, 1.85, WZ + .04, flat('#5a3a24')); box(g, .04, 1.6, .06, X + 1.6, 1.9, WZ + .08, flat('#5a3a24'));
   const arch = new THREE.Mesh(new THREE.TorusGeometry(.7, .06, 8, 24, Math.PI), flat('#5a3a24')); arch.position.set(X + 1.6, 2.7, WZ + .04); g.add(arch);
-  dyn.shopSun = beam(g, [X + 1.6, 2.0, WZ + .1], [X - .6, 0, .4], { r0: .55, r1: 1.5, color: '#ffb870', strength: .2 });
+  dyn.shopSun = beam(g, [X + 1.6, 2.0, WZ + .1], [X - .6, 0, .4], { r0: .55, r1: 1.5, color: '#ffd8a0', strength: .08 });
   // the shop sign, frames, a marble bust, shelves of vases, a hanging carpet
   plane(g, 1.7, .36, X - 1.1, 3.05, WZ + .02, painted(textTex([['ANTICHITÀ · FIRENZE', 56, 64, '#f2d080', '900 X "Times New Roman", serif']], 1024, 128, '#3a2a20', '#000', { border: '#d8b060' })));
   gilt(g, .6, .8, img.rocks2, { x: X - 2.4, y: 1.95, z: WZ + .02 }); gilt(g, .8, .6, img.concert2, { x: X - 1.4, y: 2.05, z: WZ + .02 }); gilt(g, .5, .7, img.cana2, { x: X - .45, y: 1.95, z: WZ + .02 });
@@ -346,15 +347,15 @@ function buildShop(scene) {
   box(g, 1.5, .07, .75, T0.x, T0.y - .035, T0.z, flat('#6a4428')); for (const [dx, dz] of [[-.68, -.3], [.68, -.3], [-.68, .3], [.68, .3]]) cyl(g, .035, .03, .72, T0.x + dx, .36, T0.z + dz, flat('#4a2e1c'), [0, 0, 0], 8);
   box(g, .3, .03, .4, T0.x - .5, T0.y + .015, T0.z + .1, flat('#7a2a2a'));
   box(g, .7, .32, .45, T0.x + 1.25, .16, T0.z + .4, flat('#5a4030')); box(g, .72, .05, .47, T0.x + 1.25, .33, T0.z + .4, flat('#3a2a20')); for (const s of [-.3, .3]) box(g, .04, .33, .47, T0.x + 1.25 + s, .165, T0.z + .4, flat('#8a8070'));
-  rig(scene, 'shop', X, { hemi: ['#ffe0c0', '#8a4a30', 1.5], key: ['#ffc890', 26], rim: '#ffb070' });
+  rig(scene, 'shop', X, { hemi: ['#fff8f0', '#a8806a', 1.7], key: ['#fff4e4', 18], rim: '#ffd8b0', fillK: 8 });
   sets.shop = { g }; shadows(g);
 }
 
 // ---------------------------------------------------------------- PHOTO (x = 400): the photo studio, an empty easel
 function buildPhoto(scene) {
   const X = PX, g = new THREE.Group(); scene.add(g);
-  box(g, 12, .1, 10, X, -.05, 1, painted(woodTex({ base: '#5a3e2c', rep: [6, 5] })));
-  const WZ = -2.4; box(g, 12, 3.6, .1, X, 1.8, WZ - .05, painted(damaskTex('#3a3a4e', [5, 2])));
+  box(g, 12, .1, 10, X, -.05, 1, painted(woodTex({ base: '#c08a5a', rep: [6, 5] })));
+  const WZ = -2.4; box(g, 12, 3.6, .1, X, 1.8, WZ - .05, painted(damaskTex('#8a7ae0', [5, 2])));
   // a painted backdrop (columns and a sky) on a roller, the big wooden camera with bellows on its tripod, an empty easel
   const [bc, bg2] = cvs(512, 512); const bgr = bg2.createLinearGradient(0, 0, 0, 512); bgr.addColorStop(0, '#8a9ab0'); bgr.addColorStop(1, '#c8c0b0'); bg2.fillStyle = bgr; bg2.fillRect(0, 0, 512, 512);
   bg2.fillStyle = 'rgba(240,232,214,.75)'; for (const x of [80, 400]) { bg2.fillRect(x - 30, 80, 60, 432); bg2.fillRect(x - 44, 60, 88, 30); }
@@ -374,7 +375,7 @@ function buildPhoto(scene) {
   box(g, .45, .06, .45, X - 1.6, .46, -1.1, flat('#6a2a2a')); box(g, .45, .6, .05, X - 1.6, .78, -1.32, flat('#6a2a2a')); for (const [dx, dz] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) cyl(g, .02, .02, .46, X - 1.6 + dx, .23, -1.1 + dz, flat('#3a2418'), [0, 0, 0], 6);
   box(g, .8, .05, .5, X + 2.3, .8, -2.0, flat('#4a2e1c')); for (let i = 0; i < 4; i++) box(g, .2, .02, .25, X + 2.05 + i * .17, .84 + i * .02, -2.0, flat('#2a2a34'));
   dyn.studioBeam = beam(g, [X + 2.4, 2.1, -1.3], [X - .3, 0, -1.4], { r0: .2, r1: 1.2, color: '#e8eeff', strength: .12 });
-  rig(scene, 'photo', X, { hemi: ['#d8d8f0', '#2a2438', 1.1], key: ['#f0f0ff', 24], fill: '#8898ff', rim: '#ffe0b0' });
+  rig(scene, 'photo', X, { hemi: ['#f8f8ff', '#8a80a0', 2.0], key: ['#ffffff', 20], fill: '#dce0ff', rim: '#ffe0b0', fillK: 10 });
   dyn.puff = new Smoke(scene, { color: '#f0f0f4', maxPoints: 300, H: C.H });
   sets.photo = { g }; shadows(g);
 }
@@ -447,7 +448,8 @@ function cameraPath() {
   const keys = [
     // HOOK: dawn, gold shafts; he lifts her off the wall and carries her to the side door (the camera follows)
     { t: 0, move: 'cut', pos: [GX - .3, 1.15, 1.5], look: [GX + .25, 1.4, WALLZ], fov: 54, creep: .3, roll: .06 },
-    g(T.reason + .4, [GX + 1.5, 1.3, 1.9], [GX + 3.2, 1.2, -1.0], 54, 2.9, { roll: -.04 }),
+    c(T.walked, [GX + 2.5, .38, .4], [GX + 1.2, 1.25, -1.3], 64, { roll: -.08, creep: .5 }),
+    c(W('reason') - .1, [GX + 2.4, 1.3, 1.2], [DOOR.x - .2, 1.1, DOOR.z], 50, { roll: .05 }),
     // the Louvre's front at dawn, closed (a Monday): low and wide, then the sign
     c(T.monday, [OX - .8, .7, 3.8], [OX + .3, 2.8, FAC], 60, { roll: -.05, creep: .45 }),
     // the act, slowly: the smock and the wall, the four hooks, the wrap, out the door
@@ -471,6 +473,7 @@ function cameraPath() {
     c(T.shuts, [OX + .2, 1.1, 3.0], [OX, 1.6, FAC], 56, { creep: .4 }),
     c(T.face, [OX + 1.2, 1.4, 2.6], [OX + 2.1, 1.35, -.7], 50, { roll: -.05 }),
     // the police question Picasso, at night
+    c(W('newspapers') - .05, [OX + 1.95, 1.3, .35], [OX + 1.85, 1.2, -.4], 36, { creep: .6 }),
     c(T.police, [FX - .4, 1.45, 2.1], [FX, 1.1, -1.2], 52),
     c(T.picasso, [FX + .95, 1.4, 1.0], [FX + .6, 1.4, -.6], 46, { creep: .5 }),
     // it reopens: the queue, the crowd at the empty wall, Kafka
@@ -481,15 +484,16 @@ function cameraPath() {
     c(T.kafka, [GX + 1.2, 1.6, 2.3], [GX + .35, 1.45, -.8], 52, { creep: .5 }),
     // Florence at sunset: the dealer; caught
     c(T.two, [DX - .9, 1.3, 1.9], [DX + .1, 1.2, -1.3], 52, { roll: -.04 }),
+    c(W('Peruggia', 2) - .05, [DX + .95, 1.5, .25], [DX + .8, 1.55, -1.55], 40, { creep: .6 }),
     c(T.dealer, [DX - .2, 1.25, .8], [DX - .2, 1.15, -1.25], 46, { creep: .5 }),
-    c(T.caught, [DX + .4, 1.4, 2.8], [DX + .4, 1.15, -1.3], 58),
+    c(T.caught, [DX + .5, .45, 2.3], [DX + .6, 1.45, -1.3], 62, { roll: -.05 }),
     // the twist: before 1911 nobody looked at her... the split screen... today, the flashes
     wh(T.twist + .3, [GX + 1.2, 1.4, 2.6], [GX, 1.3, -1.6], 56),
     g(T.before + 1.0, [GX + .2, 1.3, 2.2], [GX, 1.4, -1.6], 54, 1.2),
     c(T.made, [GX, 1.75, 3.4], [GX, 1.45, WALLZ], 34),
     c(T.became, [GX, 1.6, -.4], [GX, 1.6, WALLZ], 46, { creep: .9 }),
   ];
-  CUTS = keys.filter(k => k.move === 'cut' && k.t > .1).map(k => ({ t: k.t, frames: 8, zoom: .07 }));
+  CUTS = keys.filter(k => k.move === 'cut' && k.t > .1).map(k => ({ t: k.t, frames: 5, zoom: .06 }));
   CUTS.push({ t: T.every, frames: 8 });
   const cp = new CamPath(keys, { fps: FPS, creep: .35, drift: .14 });
   cp.kick(T.empty1 + .1, .25); cp.kick(T.wasnt + .3, .3); cp.kick(T.shuts + .45, .3); cp.kick(T.caught + .5, .4);
@@ -519,6 +523,7 @@ export async function setup(ctx) {
   dyn.handPaper = new THREE.Mesh(new THREE.PlaneGeometry(.3, .4), new THREE.MeshLambertMaterial({ map: dyn.paper, side: THREE.DoubleSide })); scene.add(dyn.handPaper);
   dyn.flyers = new Flyers(scene, dyn.paper, { n: 14, w: .3, h: .4 }); dyn.flyers2 = new Flyers(scene, dyn.paper2, { n: 10, w: .3, h: .4 });
   dyn.cam = cameraPath();
+  toonify(scene);
 }
 
 // ---------------------------------------------------------------- the blueprint card (flat): the glass case he helped build
@@ -548,8 +553,8 @@ export function card(g, t, ctx) {
 }
 
 // ---------------------------------------------------------------- PER FRAME
-const GRADE = { gallery: [1.03, 1.0, .95], outside: [1.0, 1.0, 1.0], office: [.96, .98, 1.06], shop: [1.08, .99, .88], photo: [.96, .98, 1.06] };
-const SHADE = { gallery: '#e6dce4', outside: '#e4e0e8', office: '#c8c8e0', shop: '#ecd8c8', photo: '#d8d8ec' };
+const GRADE = { gallery: [1, 1, 1], outside: [1, 1, 1], office: [1, 1, 1], shop: [1, 1, 1], photo: [1, 1, 1] };
+const SHADE = { gallery: '#ece2e8', outside: '#e8e4ee', office: '#e2e4f0', shop: '#f0e2d4', photo: '#e2e2f2' };
 const walkTo = (t, t0, t1, a, b) => { const k = S(lin(t, t0, t1)); return [lerp(a.x, b.x, k), lerp(a.z, b.z, k), t > t0 && t < t1]; };
 
 export function frame(t, ctx) {
@@ -557,7 +562,7 @@ export function frame(t, ctx) {
   if (t >= T.helped && t < T.every) return { skip3d: true, bg: '#0f3772' };
   const cp = dyn.cam.apply(cam, t);
   const where = setFor(cam.position.x);
-  const look = { sat: 1.12, lift: [.05, .045, .08], bloom: .65, vignette: .34, tint: GRADE[where], ao: .6, aoRadius: .4, contrast: 1.07 };
+  const look = { ...REF_LOOK, inkWidth: 1.45 };
   reset();
   const split = where === 'gallery' && t >= T.made && t < T.became;
   let focus = scene(where, t, cam, look, split ? 'before' : null);
@@ -595,6 +600,8 @@ function scene(where, t, cam, look, force = null) {
   const walkP = (on, ph = 0, sp = 9) => on ? { bob: Math.abs(Math.sin(t * sp + ph)) * 9, armL: [18 + Math.sin(t * sp + ph) * 18, 10], armR: [18 - Math.sin(t * sp + ph) * 18, 10] } : {};
   const runP = (ph = 0, dir = 1) => ({ bob: Math.abs(Math.sin(t * 16 + ph)) * 16, lean: 9 * dir, armL: [40 + Math.sin(t * 16 + ph) * 45, 40], armR: [40 - Math.sin(t * 16 + ph) * 45, 40] });
   const idle = (ph = 0) => ({ bob: Math.abs(Math.sin(t * 2.2 + ph)) * 3 });
+  const jumpAt = t0 => { const u = (t - t0) / .4; return u > 0 && u < 1 ? { bob: -Math.sin(Math.PI * u) * 46 } : {}; };
+  const poof = (p, t0, size = .35) => { const u = t - t0; if (u < 0 || u > .9) return; dyn.puff.wisps.push({ n: 18, size, alpha: .6 * (1 - u / .9), speed: .0, seed: 4, path: (uu, tt, i) => { const a = i * 2.4; const r = .15 + u * .9; return [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * .7, p.z + .2]; } }); };
   let focus = null;
 
   // ================= GALLERY =================
@@ -603,10 +610,8 @@ function scene(where, t, cam, look, force = null) {
     const dawn = ['hook', 'act', 'every'].includes(mode), modern = mode === 'modern';
     dyn.rope.visible = modern; dyn.glassCase.visible = modern || mode === 'see';
     dyn.beams[0].visible = dyn.beams[1].visible = !modern;
-    dyn.beams[0].material.uniforms.uStrength.value = dawn ? .22 : .1; dyn.beams[0].material.uniforms.uT.value = t;
-    dyn.galSun.intensity = dawn ? 2.4 : 1.4; dyn.galSun.color.set(dawn ? '#ffc888' : '#fff0d8');
-    dyn.hemi_gallery.intensity = dawn ? 1.0 : modern ? 1.75 : 1.5; dyn.hemi_gallery.color.set(dawn ? '#b8c8f0' : '#fff2dc');
-    look.tint = dawn ? [.94, .96, 1.06] : GRADE.gallery; if (dawn) { look.vignette = .44; look.bloom = .8; }
+    dyn.beams[0].material.uniforms.uStrength.value = .08; dyn.beams[0].material.uniforms.uT.value = t;
+    dyn.galSun.intensity = 1.6;
     if (!modern) dyn.dust.wisps.push({ n: 70, size: .012, alpha: .7, speed: .05, seed: 2, path: (u, tt, i) => { const a = i * 2.39996; return [GX - .3 + Math.sin(a) * .7 + Math.sin(tt * .3 + i) * .1, .3 + ((i * .137 + tt * .02) % 1) * 3.8, -1.6 + Math.cos(a) * .6]; } });
     dyn.monaWink.visible = t >= T.follow + .3 && !force; dyn.monaFace.visible = !dyn.monaWink.visible;
     let monaOn = !['empty', 'crowd'].includes(mode), bundle = false;
@@ -614,7 +619,7 @@ function scene(where, t, cam, look, force = null) {
     const P0 = V(GX + .5, 0, WALLZ + .7);
     if (mode === 'hook') {                                     // lift, then carry to the door
       const lift = S(lin(t, .05, .6)), [x, z, w] = walkTo(t, T.walked, T.reason + .4, P0, V(DOOR.x - .25, 0, DOOR.z + .2));
-      const P = put('peru', x, z, { expr: 'focused', look: t < T.walked ? 0 : .7, gazeX: .5, blink: bl(1), ...(w ? walkP(true) : idle()), noArmL: true, noArmR: true });
+      const P = put('peru', x, z, { expr: t < .7 ? 'focused' : 'grin', look: t < T.walked ? 0 : .7, gazeX: .5, blink: bl(1), ...(w ? walkP(true) : idle()), noArmL: true, noArmR: true });
       const held = t < T.walked ? MONA.clone().add(V(.35 * lift, .02 * lift, .5 * lift)) : P.toWorld(0, 470).add(V(0, 0, .12));
       dyn.mona.position.copy(held);
       dyn.armL.toon = dyn.armR.toon = cast.peru;
@@ -645,8 +650,9 @@ function scene(where, t, cam, look, force = null) {
       focus = V(GX - 1.6, 1.2, -1.0);
     } else if (mode === 'empty') {                             // the painter finds four hooks; the guard shrugs
       const [x, z, w] = walkTo(t, T.next, T.next + 1.4, V(GX + 2.6, 0, .3), V(GX + .55, 0, -1.2));
-      put('painter', x, z, { expr: t >= T.empty1 ? 'surprised' : 'smile', look: -.4, gazeX: -.5, blink: bl(9, T.empty1), ...(w ? walkP(true) : idle()), armL: w ? undefined : [40, 60], propR: undefined, sweat: t >= T.empty1 + .3 ? .7 : 0 });
+      put('painter', x, z, { expr: t >= T.empty1 ? 'surprised' : 'smile', ...jumpAt(T.empty1), look: -.4, gazeX: -.5, blink: bl(9, T.empty1), ...(w ? walkP(true) : t >= T.empty1 ? { bob: jumpAt(T.empty1).bob } : idle()), armL: w ? undefined : t >= T.empty1 ? [150, 40] : [40, 60], armR: t >= T.empty1 && !w ? [150, 40] : undefined, sweat: t >= T.empty1 + .3 ? .7 : 0 });
       if (t >= T.guards) put('guard', GX - .5, -1.0, { expr: 'neutral', look: .5, gazeX: .5, blink: bl(10), armL: [125, 70], armR: [125, 70], lid: .15, bob: Math.abs(Math.sin((t - T.guards) * 5)) * 6 * (t < T.guards + 1 ? 1 : 0) });
+      poof(MONA.clone().add(V(0, 0, .1)), T.empty1 - .05, .3);
       focus = t >= T.empty1 && t < T.guards ? V(GX, 1.6, WALLZ) : V(GX + .2, 1.4, -1.1);
     } else if (mode === 'crowd') {                             // reopened: a crowd stares at four hooks; Kafka among them
       const crowd = [['m1', -1.25, -.75], ['w1', -.6, -.9], ['kafka', .35, -.8], ['m2', 1.05, -.7], ['w4', 1.7, -.8], ['m4', -1.8, -.6],
@@ -676,9 +682,7 @@ function scene(where, t, cam, look, force = null) {
   // ================= OUTSIDE =================
   if (where === 'outside') {
     const dawn = t < T.shuts, open = t >= T.reopens + .4;
-    dyn.sky.material.map = dawn ? dyn.skyDawn : dyn.skyDay; dyn.outSun.material.uniforms.uStrength.value = dawn ? .18 : .08;
-    dyn.hemi_outside.intensity = dawn ? 1.2 : 1.8; dyn.keys.outside.color.set(dawn ? '#ffc890' : '#fff0d8');
-    if (dawn) { look.tint = [1.05, .97, .95]; look.vignette = .42; }
+    dyn.sky.material.map = dyn.skyDay; dyn.outSun.material.uniforms.uStrength.value = .05;
     dyn.sign.material.map = open ? dyn.signOpen : dyn.signClosed; dyn.sign.material.needsUpdate = true;
     const doorK = t >= T.reopens ? S(lin(t, T.reopens + .1, T.reopens + .8)) : t >= T.shuts ? 1 - S(lin(t, T.shuts + .1, T.shuts + .45)) : 0;
     dyn.doorL.position.x = OX - .4 - doorK * .55; dyn.doorR.position.x = OX + .4 + doorK * .55;
@@ -717,7 +721,6 @@ function scene(where, t, cam, look, force = null) {
     const pipe = I.toWorld(60, 230);
     dyn.smoke.wisps.push({ n: 30, size: .05, alpha: .2, speed: .12, seed: 3, path: (u, tt, i) => [pipe.x + Math.sin(u * 5 + tt) * .08 * u, pipe.y + u * 1.0, pipe.z + .05] });
     focus = t >= T.picasso ? cast.picassoS.toWorld(0, 200) : V(d.x, 1.1, d.z);
-    look.vignette = .5; look.bloom = .8;
   }
 
   // ================= SHOP: Florence at sunset, the dealer, caught =================
@@ -726,25 +729,25 @@ function scene(where, t, cam, look, force = null) {
     dyn.mona.parent !== sets.shop.g && sets.shop.g.add(dyn.mona);
     dyn.mona.visible = true; dyn.monaFace.visible = true; dyn.monaWink.visible = false; dyn.mona.position.set(T0.x - .05, T0.y + .5, T0.z - .1); dyn.mona.rotation.set(-.25, 0, 0);
     put('dealer', T0.x - .6, T0.z - .5, { expr: caught ? 'smug' : 'surprised', look: .4, gazeX: .4, blink: bl(60, T.dealer), armR: [90, 20], armL: [20, 10], lean: t >= T.dealer && !caught ? 6 : 0 });
-    put('peruSuit', T0.x + .8, T0.z - .3, { expr: caught ? 'worried' : 'proud', look: -.4, gazeX: -.5, blink: bl(61, T.caught), armL: caught ? [160, -20] : [20, 10], armR: caught ? [160, -20] : [20, 10], sweat: caught ? 1 : 0 });
+    put('peruSuit', T0.x + .8, T0.z - .3, { ...jumpAt(T.caught + .3), expr: caught ? 'worried' : t >= W('Peruggia', 2) ? 'grin' : 'proud', look: -.4, gazeX: -.5, blink: bl(61, T.caught), armL: caught ? [160, -20] : [20, 10], armR: caught ? [160, -20] : [20, 10], sweat: caught ? 1 : 0 });
     if (t >= T.caught) {
       const k = S(lin(t, T.caught, T.caught + .55));
       put('cara1', lerp(DX + 2.7, T0.x + 1.5, k), T0.z + .2, { expr: 'angry', look: -.5, gazeX: -.6, blink: bl(62), ...(k < 1 ? runP(0, -1) : { armR: [80, 0], armL: [20, 10] }) });
       put('cara2', lerp(DX + 3.3, T0.x + 2.15, k), T0.z + .55, { expr: 'angry', look: -.5, gazeX: -.6, blink: bl(63), ...(k < 1 ? runP(1, -1) : { armR: [60, 0], armL: [20, 10] }) });
     }
     dyn.dust.wisps.push({ n: 50, size: .012, alpha: .7, speed: .05, seed: 7, path: (u, tt, i) => { const a = i * 2.39996; return [DX + .5 + Math.sin(a) * .8, .4 + ((i * .137 + tt * .02) % 1) * 2.2, -.6 + Math.cos(a) * .6 + Math.sin(tt * .3 + i) * .1]; } });
-    focus = V(T0.x, 1.2, T0.z); look.bloom = .8;
+    poof(V(T0.x + 1.1, 1.3, T0.z), T.caught + .45, .4);
+    focus = V(T0.x, 1.2, T0.z);
   } else if (dyn.mona.parent !== sets.gallery.g) { sets.gallery.g.add(dyn.mona); dyn.mona.rotation.set(0, 0, 0); }
 
   // ================= PHOTO: she wasn't there =================
   if (where === 'photo') {
     const u = t - T.wasnt;
-    put('photog', dyn.stand.x + .9, dyn.stand.z + .3, { expr: 'surprised', look: -.6, gazeX: -.7, blink: bl(70, T.wasnt + .2), armL: [130, 40], armR: [20, 10], sweat: .8 });
+    put('photog', dyn.stand.x + .9, dyn.stand.z + .3, { ...jumpAt(T.wasnt + .25), expr: 'surprised', look: -.6, gazeX: -.7, blink: bl(70, T.wasnt + .2), armL: [130, 40], armR: [20, 10], sweat: .8 });
     const k = S(lin(u, .5, 1.4));
     put('guard', lerp(dyn.stand.x - .9, dyn.stand.x - 3.2, k), dyn.stand.z + .4, { expr: 'surprised', look: -.6, gazeX: -.5, blink: bl(71, T.wasnt + .2), sweat: .7, ...(k > 0 && k < 1 ? runP(0, -1) : { armL: [150, 30], armR: [150, 30] }) });
     if (u < 1.2) dyn.puff.wisps.push({ n: 40, size: .2, alpha: .25 * (1 - u / 1.2), speed: .2, seed: 9, path: (uu, tt, i) => [dyn.camPos.x + .3 + Math.sin(i) * .3 * uu, 2.25 + uu * .6, dyn.camPos.z + .1 + Math.cos(i) * .2] });
     focus = V(dyn.stand.x, 1.3, dyn.stand.z);
-    look.vignette = .45;
   }
   return focus;
 }

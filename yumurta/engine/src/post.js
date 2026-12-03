@@ -219,6 +219,7 @@ export class Post {
     iu.tColor.value = this.rtWorld.texture; iu.tDepth.value = this.rtWorld.depthTexture; iu.tNormal.value = this.rtNormal.texture;
     iu.near.value = cam.near; iu.far.value = cam.far;
     if (look.ink != null) iu.inkStrength.value = look.ink;
+    const iw = look.inkWidth ?? 1; iu.inkNear.value = 3.4 * iw * this.W / 1080; iu.inkFar.value = 2.2 * iw * this.W / 1080;
     iu.aoStrength.value = look.ao ?? 0; iu.aoRadius.value = look.aoRadius ?? .35; iu.tanHalf.value = Math.tan(cam.fov * Math.PI / 360);
     r.setRenderTarget(this.rtInk); r.render(this.ink.s, this.fsCam);
 
