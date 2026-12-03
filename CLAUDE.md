@@ -37,6 +37,10 @@ lists the steps.
   - Every set gets real dressing (curtains, shelves with books, plants, a pendant lamp, cushions, trims, wall pictures)
     and a second rim/back light.
   - Turn on the engine's ambient occlusion in `frame()`: `look.ao = .6; look.aoRadius = .4; look.sat = 1.06`.
+  - **Clothes match the character (user, Dec 2026).** Men and boys wear men's clothes: `pants: '<colour>'` (trousers and
+    shoes) on every male look, and `body: 'seat'` when they sit (never `'sit'`, which draws a bell that reads as a dress).
+    Women and girls wear women's clothes: a dress (the plain pill or `body: 'robe'`), long hair or a bun, no trousers.
+    Reference: `stories/bagel-en/`.
   - Reference: `stories/sib-en/` (`POLISH`). The 3D egg-head prototype (`engine/src/toon3d.js`, `--variant=3d`) was
     rejected for now; don't use it unless the user asks.
 - **Sound.** Music bed about 14 dB under the voice. **SFX sparse and soft** (user, Nov 2026: "çok fazla ses efekti var"):
