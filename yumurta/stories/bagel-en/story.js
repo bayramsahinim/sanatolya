@@ -778,7 +778,7 @@ export function overlay(g, t, ctx) {
       else if (t < T.choice - .05) { label(g, 'EVERYONE CHANGED', Wd / 2, Ht * .13, 70 * sc * pop(T.everyone), '#ffffff'); if (t >= W('too') - .05) label(g, 'YOU TOO.', Wd / 2, Ht * .13 + 100 * sc, 90 * sc * pop(W('too') - .05), '#e8323a'); }
       else if (t < T.take - .05) { const a = pop(T.choice), b = pop(W('me', 4) - .05);
         pill(g, 'THE MONEY', Wd * .28, Ht * .14, 50 * sc, '#8af05a', '#14301c', lin(t, T.choice, T.choice + .2)); if (b > 0) { label(g, 'OR', Wd / 2, Ht * .14, 60 * sc * b, '#ffffff'); pill(g, 'ME', Wd * .74, Ht * .14, 50 * sc, '#ffd60a', '#2a1a2c', lin(t, W('me', 4) - .05, W('me', 4) + .15)); } }
-      else if (t < T.still - .05) { pill(g, 'CHECK = NEVER CALL AGAIN', Wd / 2, Ht * .12, 40 * sc, '#ffffff', '#c8323a', lin(t, T.take, T.take + .2)); if (t >= T.choose - .05) pill(g, 'HIM = $0', Wd / 2, Ht * .12 + 110 * sc, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.choose, T.choose + .2)); }
+      else if (t < T.still - .05) { pill(g, 'CHECK = NEVER CALL AGAIN', Wd / 2, Ht * .26, 40 * sc, '#ffffff', '#c8323a', lin(t, T.take, T.take + .2)); if (t >= T.choose - .05) pill(g, 'HIM = $0', Wd / 2, Ht * .26 + 110 * sc, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.choose, T.choose + .2)); }
       else if (t < T.splits - .05) pill(g, 'STILL SENDING $20', Wd / 2, Ht * .13, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.still, T.still + .2));
       else if (t < T.table - .05) { }
       else { label(g, 'A CHECK…', Wd / 2, Ht * .12, 84 * sc * pop(W('check', 3) - .1), '#8af05a'); if (t >= W('half', 3) - .1) label(g, '…AND HALF A BAGEL', Wd / 2, Ht * .12 + 100 * sc, 68 * sc * pop(W('half', 3) - .1), '#ffd60a'); }
