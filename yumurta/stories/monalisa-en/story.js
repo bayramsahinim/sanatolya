@@ -196,8 +196,7 @@ function buildGallery(scene) {
   for (const yy of [-.3, .02, .32]) box(dyn.bundle, .74, .05, .11, 0, yy, 0, flat('#d8d2c4'), [0, 0, .12]);
   box(dyn.bundle, .08, 1.0, .11, .1, 0, 0, flat('#dcd6c8'), [0, 0, .05]);
   // a round velvet ottoman, palms in brass pots, a guard's chair
-  const OT = [X - 2.4, .6]; cyl(g, .55, .58, .38, OT[0], .19, OT[1], flat('#8a1e2a'), [0, 0, 0], 36); cyl(g, .6, .6, .06, OT[0], .03, OT[1], dyn.gold, [0, 0, 0], 36); ball(g, .5, OT[0], .38, OT[1], flat('#9a2632'), [1, .22, 1]);
-  cyl(g, .07, .1, 1.0, OT[0], .9, OT[1], flat('#9a2632'), [0, 0, 0], 16); ball(g, .1, OT[0], 1.42, OT[1], dyn.gold);
+  const OT = [X + 2.3, 1.3]; cyl(g, .55, .58, .38, OT[0], .19, OT[1], flat('#8a1e2a'), [0, 0, 0], 36); cyl(g, .6, .6, .06, OT[0], .03, OT[1], dyn.gold, [0, 0, 0], 36); ball(g, .5, OT[0], .38, OT[1], flat('#9a2632'), [1, .22, 1]);
   for (const [px, pz] of [[-3.6, -2.0], [3.0, -2.1]]) { cyl(g, .22, .17, .42, X + px, .21, pz, dyn.gold, [0, 0, 0], 20); const leaf = flat('#2e6a3a');
     for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; const m = ball(g, .34, X + px + Math.cos(a) * .2, .95 + (i % 3) * .14, pz + Math.sin(a) * .2, leaf, [.14, .7, .04]); m.rotation.set(Math.sin(a) * .9, a, Math.cos(a) * .9); } }
   box(g, .45, .06, .45, X - 3.2, .46, -1.3, flat('#5a3a24')); box(g, .45, .5, .05, X - 3.2, .74, -1.52, flat('#5a3a24'));
@@ -437,7 +436,7 @@ function times() {
     next: W('Next') - .1, empty1: W('Empty') - .1, guards: W('guards') - .2, photogs: W('photographers'), wasnt: W("wasn't") - .25,
     shuts: W('shuts') - .35, face: W('face') - .3, police: W('Police') - .1, picasso: W('Picasso'),
     reopens: W('Then') - .1, strange: W('strange'), first: W('first') - .3, stare: W('stare') - .35, four2: W('Four', 2) - .1, kafka: W('Franz') - .1,
-    two: W('Two') - .1, dealer: W('dealer'), caught: W('caught') - .45,
+    two: W('Two') - .1, dealer: W('dealer'), caught: W('Florence') + .5,
     twist: W('But') - .1, before: W('Before') - .05, made: W('made') - .35, became: W('became') - .3, disappearing: W('disappearing'), follow: W('Follow') - .1,
   };
 }
@@ -485,7 +484,7 @@ function cameraPath() {
     c(T.dealer, [DX - .2, 1.25, .8], [DX - .2, 1.15, -1.25], 46, { creep: .5 }),
     c(T.caught, [DX + .4, 1.4, 2.8], [DX + .4, 1.15, -1.3], 58),
     // the twist: before 1911 nobody looked at her... the split screen... today, the flashes
-    wh(T.twist, [GX + 1.2, 1.4, 2.6], [GX, 1.3, -1.6], 56),
+    wh(T.twist + .3, [GX + 1.2, 1.4, 2.6], [GX, 1.3, -1.6], 56),
     g(T.before + 1.0, [GX + .2, 1.3, 2.2], [GX, 1.4, -1.6], 54, 1.2),
     c(T.made, [GX, 1.75, 3.4], [GX, 1.45, WALLZ], 34),
     c(T.became, [GX, 1.6, -.4], [GX, 1.6, WALLZ], 46, { creep: .9 }),
@@ -727,11 +726,11 @@ function scene(where, t, cam, look, force = null) {
     dyn.mona.parent !== sets.shop.g && sets.shop.g.add(dyn.mona);
     dyn.mona.visible = true; dyn.monaFace.visible = true; dyn.monaWink.visible = false; dyn.mona.position.set(T0.x - .05, T0.y + .5, T0.z - .1); dyn.mona.rotation.set(-.25, 0, 0);
     put('dealer', T0.x - .6, T0.z - .5, { expr: caught ? 'smug' : 'surprised', look: .4, gazeX: .4, blink: bl(60, T.dealer), armR: [90, 20], armL: [20, 10], lean: t >= T.dealer && !caught ? 6 : 0 });
-    put('peruSuit', T0.x + .8, T0.z - .3, { expr: caught ? 'worried' : 'proud', look: -.4, gazeX: -.5, blink: bl(61, T.caught), armL: caught ? [165, 10] : [20, 10], armR: caught ? [165, 10] : [20, 10], sweat: caught ? 1 : 0 });
+    put('peruSuit', T0.x + .8, T0.z - .3, { expr: caught ? 'worried' : 'proud', look: -.4, gazeX: -.5, blink: bl(61, T.caught), armL: caught ? [160, -20] : [20, 10], armR: caught ? [160, -20] : [20, 10], sweat: caught ? 1 : 0 });
     if (t >= T.caught) {
-      const k = S(lin(t, T.caught, T.caught + .8));
-      put('cara1', lerp(DX + 3.4, T0.x + 1.5, k), T0.z + .2, { expr: 'angry', look: -.5, gazeX: -.6, blink: bl(62), ...(k < 1 ? runP(0, -1) : { armR: [80, 0], armL: [20, 10] }) });
-      put('cara2', lerp(DX + 4.2, T0.x + 2.15, k), T0.z + .55, { expr: 'angry', look: -.5, gazeX: -.6, blink: bl(63), ...(k < 1 ? runP(1, -1) : { armR: [60, 0], armL: [20, 10] }) });
+      const k = S(lin(t, T.caught, T.caught + .55));
+      put('cara1', lerp(DX + 2.7, T0.x + 1.5, k), T0.z + .2, { expr: 'angry', look: -.5, gazeX: -.6, blink: bl(62), ...(k < 1 ? runP(0, -1) : { armR: [80, 0], armL: [20, 10] }) });
+      put('cara2', lerp(DX + 3.3, T0.x + 2.15, k), T0.z + .55, { expr: 'angry', look: -.5, gazeX: -.6, blink: bl(63), ...(k < 1 ? runP(1, -1) : { armR: [60, 0], armL: [20, 10] }) });
     }
     dyn.dust.wisps.push({ n: 50, size: .012, alpha: .7, speed: .05, seed: 7, path: (u, tt, i) => { const a = i * 2.39996; return [DX + .5 + Math.sin(a) * .8, .4 + ((i * .137 + tt * .02) % 1) * 2.2, -.6 + Math.cos(a) * .6 + Math.sin(tt * .3 + i) * .1]; } });
     focus = V(T0.x, 1.2, T0.z); look.bloom = .8;
