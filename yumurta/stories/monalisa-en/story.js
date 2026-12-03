@@ -384,35 +384,48 @@ function buildPhoto(scene) {
 const MAN = { bodyW: 186, limb: 15, collar: true };
 const WOMAN = { bodyW: 186, limb: 15, collar: true, body: 'robe' };
 export const LOOK = {
-  peru: { ...MAN, cloth: '#f2eee4', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'flatcap', hatColor: '#5a5448', height: 1.72, pants: '#3a3a44', pocket: true },
-  peruShirt: { ...MAN, cloth: '#c8b48a', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'flatcap', hatColor: '#5a5448', height: 1.72, pants: '#3a3a44', buttons: '#f4ece0' },
-  peruSuit: { ...MAN, cloth: '#4a4a5a', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'bowler', hatColor: '#2a2630', height: 1.72, pants: '#3a3a44', tie: '#c8323a' },
-  work1: { ...MAN, cloth: '#f2eee4', hairStyle: 'crop', hairColor: '#6a4a2a', hat: 'flatcap', hatColor: '#3a4a5a', height: 1.85, pants: '#4a4038', pocket: true },
-  work2: { ...MAN, cloth: '#f2eee4', hairStyle: 'crop', hairColor: '#c89a5a', beard: true, height: 1.9, pants: '#2e3a4a', pocket: true },
-  guard: { ...MAN, cloth: '#2a3a6a', buttons: '#f0c040', hairStyle: 'crop', hairColor: '#8a8a8a', mustache: '#8a8a8a', hat: 'kepi', hatColor: '#2a3a6a', hatBand: '#c8323a', height: 1.92, bodyW: 204, pants: '#c8323a' },
-  painter: { ...MAN, cloth: '#8a5a3a', hairStyle: 'crop', hairColor: '#6a6a6a', beard: true, hat: 'beret', hatColor: '#2a2a34', height: 1.85, pants: '#3a3430', glasses: true },
-  photog: { ...MAN, cloth: '#5a6a4a', hairStyle: 'crop', hairColor: '#c88a4a', mustache: '#c88a4a', glasses: true, height: 1.8, pants: '#3a3a30', buttons: '#e8d8a0' },
-  inspector: { ...MAN, cloth: '#3a3a44', hairStyle: 'crop', hairColor: '#4a3a30', mustache: '#4a3a30', hat: 'bowler', height: 1.95, bodyW: 200, pants: '#2a2a34', tie: '#8a2a2a' },
-  picasso: { ...MAN, cloth: '#f4f0e6', pattern: 'breton', stripe: '#23305a', hairStyle: 'crop', hairColor: '#1a1414', height: 1.78, pants: '#2a2a34' },
-  kafka: { ...MAN, cloth: '#2a2a30', hairStyle: 'crop', hairColor: '#141010', hat: 'bowler', hatColor: '#1e1a22', height: 1.9, bodyW: 170, pants: '#24242a', tie: '#4a4a5a' },
-  dealer: { ...MAN, cloth: '#6a4a3a', hairStyle: 'crop', hairColor: '#b8b8b8', mustache: '#d8d8d8', glasses: true, height: 1.85, bodyW: 210, pants: '#4a3a30', buttons: '#e8c060' },
-  cara1: { ...MAN, cloth: '#1e1e2a', buttons: '#e8c060', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'kepi', hatColor: '#1e1e2a', hatBand: '#c8323a', height: 1.95, pants: '#1e1e2a' },
-  cara2: { ...MAN, cloth: '#1e1e2a', buttons: '#e8c060', hairStyle: 'crop', hairColor: '#4a3020', hat: 'kepi', hatColor: '#1e1e2a', hatBand: '#c8323a', height: 1.9, pants: '#1e1e2a' },
-  boy: { ...MAN, cloth: '#8a6a4a', hairStyle: 'crop', hairColor: '#c88a4a', hat: 'flatcap', hatColor: '#6a5a48', height: 1.4, bodyW: 160, pants: '#4a4a5a' },
-  m1: { ...MAN, cloth: '#5a4a3a', hairStyle: 'crop', hairColor: '#3a2a20', hat: 'bowler', height: 1.9, pants: '#3a3028', tie: '#2a4a6a' },
-  m2: { ...MAN, cloth: '#3a4a5a', hairStyle: 'crop', hairColor: '#8a6a4a', mustache: '#8a6a4a', hat: 'flatcap', hatColor: '#4a4a40', height: 1.85, pants: '#2a2a34' },
-  m3: { ...MAN, cloth: '#6a6a72', hairStyle: 'crop', hairColor: '#d8d8d8', beard: true, hat: 'bowler', hatColor: '#4a4040', height: 1.95, pants: '#4a4a52' },
-  m4: { ...MAN, cloth: '#7a5a3a', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'flatcap', hatColor: '#6a5a48', height: 1.8, pants: '#3a3a44' },
-  w1: { ...WOMAN, cloth: '#8a5a8a', hairStyle: 'bun', hairColor: '#5a3020', hat: 'ladyhat', hatColor: '#f2e6d0', hatBand: '#8a3a6a', height: 1.8 },
-  w2: { ...WOMAN, cloth: '#3a6a8a', hairStyle: 'long', hairColor: '#c89a5a', hat: 'ladyhat', hatColor: '#e8d8b8', hatBand: '#3a5a8a', height: 1.75 },
-  w3: { ...WOMAN, cloth: '#a85a4a', hairStyle: 'bun', hairColor: '#2a1a14', hat: 'ladyhat', hatColor: '#3a2a2a', hatBand: '#e8c060', height: 1.78 },
-  w4: { ...WOMAN, cloth: '#4a7a5a', hairStyle: 'bun', hairColor: '#8a5a3a', hat: 'ladyhat', hatColor: '#f4ece0', hatBand: '#c8323a', height: 1.72 },
-  t1: { ...MAN, cloth: '#e8a83a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.85, pants: '#3a5a8a' },
-  t2: { bodyW: 186, limb: 15, collar: true, cloth: '#e8483a', hairStyle: 'long', hairColor: '#f0c860', height: 1.75 },
-  t3: { ...MAN, cloth: '#3aa87a', hairStyle: 'spiky', hairColor: '#1a1414', height: 1.8, pants: '#2e2e3a', glasses: true },
-  t4: { bodyW: 186, limb: 15, collar: true, cloth: '#6a5ad8', hairStyle: 'bun', hairColor: '#4a2a1a', height: 1.7 },
-  t5: { ...MAN, cloth: '#2a2a34', hairStyle: 'crop', hairColor: '#c88a4a', height: 1.9, pants: '#5a5a62', buttons: '#e8e8e8' },
-  t6: { bodyW: 186, limb: 15, collar: true, cloth: '#e86aa8', hairStyle: 'long', hairColor: '#2a1a14', height: 1.68 },
+  // Peruggia: always a RED neckerchief / tie, a grey cap, a black moustache -- he is recognisable in every scene
+  peru: { ...MAN, cloth: '#f2eee4', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'flatcap', hatColor: '#6a665c', height: 1.72, pants: '#3a3a44', pocket: true, scarf: '#d0303a' },
+  peruShirt: { ...MAN, cloth: '#c8b48a', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'flatcap', hatColor: '#6a665c', height: 1.72, pants: '#3a3a44', buttons: '#f4ece0', scarf: '#d0303a' },
+  peruSuit: { ...MAN, cloth: '#3e4250', lapels: true, hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'bowler', hatColor: '#2a2630', height: 1.72, pants: '#3e4250', tie: '#d0303a', flower: '#d0303a' },
+  // the other workers wear the same white smock but look different: a blue cap and a beard / no hat, ginger hair
+  work1: { ...MAN, cloth: '#f2eee4', hairStyle: 'crop', hairColor: '#6a4a2a', beard: true, hat: 'flatcap', hatColor: '#2a4a8a', height: 1.86, pants: '#4a4038', pocket: true, headW: 290 },
+  work2: { ...MAN, cloth: '#f2eee4', hairStyle: 'spiky', hairColor: '#d8782a', height: 1.92, pants: '#2e3a4a', pocket: true, headH: 270 },
+  // the Louvre guard: navy tunic, gold buttons and epaulettes, red trousers, a kepi
+  guard: { ...MAN, cloth: '#24366e', buttons: '#f0c040', epaulettes: '#f0c040', belt: '#1a1a22', hairStyle: 'crop', hairColor: '#8a8a8a', mustache: '#8a8a8a', hat: 'kepi', hatColor: '#24366e', hatBand: '#c8323a', height: 1.92, bodyW: 210, pants: '#c8323a', headW: 290 },
+  // the painter Beroud: a plum velvet jacket, a big yellow artist's bow, a black beret, a grey beard
+  painter: { ...MAN, cloth: '#6a2a5a', lapels: true, bow: '#f0c030', hairStyle: 'crop', hairColor: '#9a9a9a', mustache: '#8a8a8a', hat: 'beret', hatColor: '#1e1e26', height: 1.85, pants: '#3a3430', glasses: true },
+  // the photographer: shirt sleeves, an olive waistcoat with a watch chain, a black bow tie, ginger moustache
+  photog: { ...MAN, cloth: '#f4f0e6', vest: '#5a6a2a', bow: '#1e1e26', hairStyle: 'crop', hairColor: '#c8702a', mustache: '#c8702a', glasses: true, height: 1.8, pants: '#3a3a30' },
+  // the police inspector: a tan trench coat with a belt, a brown bowler, a thick moustache
+  inspector: { ...MAN, cloth: '#b88e52', lapels: '#8a6436', belt: '#5a3a1e', hairStyle: 'crop', hairColor: '#4a3a30', mustache: '#3a2a20', hat: 'bowler', hatColor: '#4a3020', height: 1.95, bodyW: 206, pants: '#3a3430', tie: '#2a2a34', headW: 296 },
+  // Picasso: the Breton stripes
+  picasso: { ...MAN, cloth: '#f4f0e6', pattern: 'breton', stripe: '#23305a', hairStyle: 'crop', hairColor: '#1a1414', height: 1.76, pants: '#2a2a34', headW: 286, headH: 250 },
+  // Kafka: tall and thin, a narrow head, black suit, white shirt, a bowler
+  kafka: { ...MAN, cloth: '#1e1e26', lapels: '#2e2e38', tie: '#3a3a4a', hairStyle: 'crop', hairColor: '#141010', hat: 'bowler', hatColor: '#1a1620', height: 2.0, bodyW: 156, pants: '#1e1e26', headW: 236, headH: 284 },
+  // the Florentine dealer: burgundy velvet, a gold waistcoat, a red carnation, round glasses, white hair
+  dealer: { ...MAN, cloth: '#7a1e3a', lapels: '#5a1428', vest: '#d8a840', flower: '#e83a3a', hairStyle: 'crop', hairColor: '#d8d8d8', mustache: '#e8e8e8', glasses: true, height: 1.82, bodyW: 224, pants: '#4a2a30', headW: 300 },
+  // carabinieri: black tunics, white crossbelts, red epaulettes, red-banded kepis
+  cara1: { ...MAN, cloth: '#1a1a24', crossbelt: '#f4f2ea', epaulettes: '#c8323a', buttons: '#e8c060', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'kepi', hatColor: '#1a1a24', hatBand: '#c8323a', height: 1.96, pants: '#1a1a24' },
+  cara2: { ...MAN, cloth: '#1a1a24', crossbelt: '#f4f2ea', epaulettes: '#c8323a', buttons: '#e8c060', hairStyle: 'crop', hairColor: '#4a3020', hat: 'kepi', hatColor: '#1a1a24', hatBand: '#c8323a', height: 1.9, pants: '#1a1a24' },
+  // the newsboy: a mustard cap and a tan waistcoat over a blue shirt
+  boy: { ...MAN, cloth: '#5a8ac8', vest: '#b8945a', hairStyle: 'crop', hairColor: '#c88a4a', hat: 'flatcap', hatColor: '#d8a830', height: 1.4, bodyW: 160, pants: '#4a4a5a', headW: 260 },
+  // 1911 visitors: each man a different suit and hat, each woman a different dress
+  m1: { ...MAN, cloth: '#6a4a2a', lapels: true, hairStyle: 'crop', hairColor: '#3a2a20', hat: 'bowler', height: 1.9, pants: '#4a3420', tie: '#2a6a9a' },
+  m2: { ...MAN, cloth: '#c8c4b8', lapels: true, bow: '#2a4a9a', hairStyle: 'crop', hairColor: '#8a6a4a', mustache: '#8a6a4a', hat: 'boater', height: 1.85, pants: '#8a8678' },
+  m3: { ...MAN, cloth: '#24242c', lapels: true, vest: '#8a2a2a', hairStyle: 'crop', hairColor: '#e8e8e8', beard: true, hat: 'tophat', height: 1.95, pants: '#2a2a30' },
+  m4: { ...MAN, cloth: '#3a6a4a', hairStyle: 'crop', hairColor: '#2a1a14', mustache: '#2a1a14', hat: 'flatcap', hatColor: '#4a5a4a', height: 1.8, pants: '#3a3a44', scarf: '#e8c040' },
+  w1: { ...WOMAN, cloth: '#8a4a9a', hairStyle: 'bun', hairColor: '#5a3020', hat: 'ladyhat', hatColor: '#f2e6d0', hatBand: '#8a3a6a', height: 1.8, flower: '#f0a0c0' },
+  w2: { ...WOMAN, cloth: '#4a9ac8', hairStyle: 'long', hairColor: '#e0b060', hat: 'ladyhat', hatColor: '#f4ece0', hatBand: '#2a5a9a', height: 1.75 },
+  w3: { ...WOMAN, cloth: '#e0704a', hairStyle: 'bun', hairColor: '#2a1a14', hat: 'ladyhat', hatColor: '#2a2a2a', hatBand: '#e8c060', height: 1.78, sash: '#f4ece0' },
+  w4: { ...WOMAN, cloth: '#5aa86a', hairStyle: 'bun', hairColor: '#a85a2a', hat: 'ladyhat', hatColor: '#f4ece0', hatBand: '#c8323a', height: 1.72, sash: '#2a5a3a' },
+  // today's tourists: bright, modern
+  t1: { ...MAN, cloth: '#f0a020', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.85, pants: '#3a5a9a', hat: 'cap', hatColor: '#2a6ac8' },
+  t2: { ...WOMAN, body: undefined, cloth: '#e8384a', hairStyle: 'long', hairColor: '#f0c860', height: 1.75 },
+  t3: { ...MAN, cloth: '#2ab88a', hairStyle: 'spiky', hairColor: '#1a1414', height: 1.8, pants: '#2e2e3a', glasses: true },
+  t4: { ...WOMAN, body: undefined, cloth: '#7a5ae8', hairStyle: 'bun', hairColor: '#4a2a1a', height: 1.7 },
+  t5: { ...MAN, cloth: '#2a2a34', hairStyle: 'crop', hairColor: '#e0a050', height: 1.9, pants: '#6a6a72', scarf: '#e84a8a' },
+  t6: { ...WOMAN, body: undefined, cloth: '#f06aa8', hairStyle: 'long', hairColor: '#2a1a14', height: 1.68 },
 };
 
 // ---------------------------------------------------------------- TIMES + CAMERA (every key pinned to a word)

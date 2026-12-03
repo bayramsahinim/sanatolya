@@ -226,6 +226,19 @@ function hat(g, kind, w, h, look, lit) {
     g.strokeStyle = PLUM; dome(); g.stroke();
     g.fillStyle = shade(col, 1.8); g.beginPath(); g.roundRect(-w * .41, -h * .56, w * .82, h * .1, 6); g.fill(); g.stroke();
     g.fillStyle = col; g.beginPath(); g.ellipse(0, -h * .43, w * .6, h * .07, 0, 0, 6.29); g.fill(); g.stroke();
+  } else if (kind === 'tophat') {                     // a tall silk top hat: a straight crown, a band, a wide flat brim
+    const col = look.hatColor || '#1e1a22';
+    const crown = () => { g.beginPath(); g.moveTo(-w * .34, -h * .44); g.lineTo(-w * .37, -h * 1.32); g.quadraticCurveTo(0, -h * 1.38, w * .37, -h * 1.32); g.lineTo(w * .34, -h * .44); g.closePath(); };
+    shaded(g, crown, { cx: 0, cy: -h * .9, w: w * .8, h: h }, shade(col, 1.7), shade(col, .8), { lit, blur: 12, push: .14, lift: .12 });
+    g.strokeStyle = PLUM; crown(); g.stroke();
+    g.fillStyle = look.hatBand || shade(col, 2.2); g.beginPath(); g.roundRect(-w * .35, -h * .62, w * .7, h * .14, 4); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, -h * .43, w * .62, h * .07, 0, 0, 6.29); g.fill(); g.stroke();
+  } else if (kind === 'boater') {                     // a flat straw boater with a striped ribbon
+    const col = look.hatColor || '#e8cf8a';
+    g.fillStyle = col; g.strokeStyle = PLUM; g.beginPath(); g.ellipse(0, -h * .44, w * .66, h * .09, 0, 0, 6.29); g.fill(); g.stroke();
+    const crown = () => { g.beginPath(); g.roundRect(-w * .36, -h * .78, w * .72, h * .34, 10); };
+    shaded(g, crown, { cx: 0, cy: -h * .6, w: w * .8, h: h * .4 }, shade(col, 1.15), shade(col, .75), { lit, blur: 10, push: .14, lift: .12 }); g.strokeStyle = PLUM; crown(); g.stroke();
+    g.fillStyle = look.hatBand || '#2a3a6a'; g.fillRect(-w * .36, -h * .58, w * .72, h * .1); g.fillStyle = '#f4ece0'; g.fillRect(-w * .36, -h * .545, w * .72, h * .03);
   } else if (kind === 'beret') {                      // a painter's beret: a soft flat disc tipped to one side, a little stalk
     const col = look.hatColor || '#2a2a34';
     const disc = () => { g.beginPath(); g.ellipse(-w * .06, -h * .56, w * .58, h * .2, -.12, 0, 6.29); };
@@ -591,6 +604,25 @@ export class Toon {
     if (L.apron) { g.fillStyle = '#f7f3ea'; g.strokeStyle = shade('#f7f3ea', .7); g.lineWidth = 4; g.beginPath(); g.roundRect(cx - bw * .34, bodyTop + 100, bw * .68, bodyBot - bodyTop - 112, 16); g.fill(); g.stroke();
       g.beginPath(); g.roundRect(cx - 26, bodyTop + 190, 52, 42, 8); g.stroke(); }
     if (L.buttons) { g.fillStyle = L.buttons; g.strokeStyle = shade(L.buttons, .55); g.lineWidth = 3; for (let y = bodyTop + 84; y < bodyBot - 50; y += 50) { g.beginPath(); g.arc(cx + 2, y, 8, 0, 6.29); g.fill(); g.stroke(); } }
+    // --- costume details (Dec 2026): so that every role reads at a glance
+    if (L.vest) {                                                             // a waistcoat over the shirt, a watch chain
+      g.fillStyle = L.vest; g.strokeStyle = PLUM; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - tw * .3, bodyTop + 30); g.lineTo(cx, bodyTop + 90); g.lineTo(cx + tw * .3, bodyTop + 30);
+      g.lineTo(cx + bwid * .34, bodyBot - 70); g.lineTo(cx, bodyBot - 40); g.lineTo(cx - bwid * .34, bodyBot - 70); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#e8c060'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 40, bodyTop + 190); g.quadraticCurveTo(cx - 10, bodyTop + 215, cx + 34, bodyTop + 186); g.stroke();
+    }
+    if (L.lapels) {                                                           // an open jacket: a white shirt front and two wide lapels
+      const lc = L.lapels === true ? shade(cloth, .78) : L.lapels;
+      if (!L.vest) { g.fillStyle = L.shirt || '#f6f2ea'; g.beginPath(); g.moveTo(cx - tw * .3, bodyTop); g.lineTo(cx, bodyTop + 150); g.lineTo(cx + tw * .3, bodyTop); g.closePath(); g.fill(); }
+      g.fillStyle = lc; g.strokeStyle = PLUM; g.lineWidth = 4; g.lineJoin = 'round';
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * tw * .3, bodyTop - 4); g.lineTo(cx + s * 4, bodyTop + 156); g.lineTo(cx + s * tw * .26, bodyTop + 86); g.lineTo(cx + s * tw * .46, bodyTop + 70); g.closePath(); g.fill(); g.stroke(); }
+    }
+    if (L.belt) { const by = bodyBot - 120; g.fillStyle = L.belt; g.fillRect(cx - bwid, by, bwid * 2, 24); g.strokeStyle = '#e8c060'; g.lineWidth = 5; g.strokeRect(cx - 18, by - 3, 36, 30); }
+    if (L.crossbelt) {                                                        // a white bandolier from the shoulder to the hip
+      g.save(); g.translate(cx, (bodyTop + bodyBot) / 2); g.rotate(-.62); g.fillStyle = L.crossbelt; g.strokeStyle = shade(L.crossbelt, .6); g.lineWidth = 3;
+      g.fillRect(-260, -15, 520, 30); g.strokeRect(-260, -15, 520, 30); g.fillStyle = '#e8c060'; g.beginPath(); g.arc(0, 0, 13, 0, 6.29); g.fill(); g.restore();
+    }
+    if (L.epaulettes) for (const s of [-1, 1]) { g.fillStyle = L.epaulettes; g.strokeStyle = PLUM; g.lineWidth = 4; g.beginPath(); g.ellipse(cx + s * tw * .42, bodyTop + 22, 40, 18, s * .25, 0, 6.29); g.fill(); g.stroke();
+      g.strokeStyle = L.epaulettes; g.lineWidth = 4; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + s * tw * .42 + k * 12, bodyTop + 36); g.lineTo(cx + s * tw * .42 + k * 13, bodyTop + 56); g.stroke(); } }
     if (L.tie) {                                                              // a necktie: a small knot under the chin, a long blade to the belly
       const tc = L.tie, ty = bodyTop + 2;
       g.fillStyle = tc; g.strokeStyle = PLUM; g.lineWidth = 5; g.lineJoin = 'round';
@@ -598,6 +630,18 @@ export class Toon {
       g.beginPath(); g.moveTo(cx - 22, ty - 4); g.lineTo(cx + 22, ty - 4); g.lineTo(cx + 14, ty + 34); g.lineTo(cx - 14, ty + 34); g.closePath(); g.fillStyle = shade(tc, .9); g.fill(); g.stroke();
       g.strokeStyle = shade(tc, .75); g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 6, ty + 60); g.lineTo(cx + 18, ty + 110); g.moveTo(cx - 16, ty + 120); g.lineTo(cx + 20, ty + 176); g.stroke();
     }
+    if (L.scarf) {                                                            // a knotted neckerchief, tails hanging to one side
+      g.fillStyle = L.scarf; g.strokeStyle = PLUM; g.lineWidth = 5; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(cx - tw * .4, bodyTop - 2); g.quadraticCurveTo(cx, bodyTop + 40, cx + tw * .4, bodyTop - 2); g.lineTo(cx + tw * .3, bodyTop + 30); g.quadraticCurveTo(cx, bodyTop + 70, cx - tw * .3, bodyTop + 30); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx + 10, bodyTop + 40); g.lineTo(cx + 46, bodyTop + 130); g.lineTo(cx + 70, bodyTop + 110); g.lineTo(cx + 26, bodyTop + 36); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.55)'; for (const [dx, dy] of [[-40, 14], [-10, 30], [24, 22], [48, 90]]) { g.beginPath(); g.arc(cx + dx, bodyTop + dy, 4, 0, 6.29); g.fill(); }
+    }
+    if (L.bow) {                                                              // a bow tie
+      g.fillStyle = L.bow; g.strokeStyle = PLUM; g.lineWidth = 4; const by = bodyTop + 14;
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + s * 40, by - 20); g.lineTo(cx + s * 40, by + 20); g.closePath(); g.fill(); g.stroke(); }
+      g.beginPath(); g.arc(cx, by, 10, 0, 6.29); g.fill(); g.stroke();
+    }
+    if (L.flower) { const fx = cx - tw * .3, fy = bodyTop + 80; g.fillStyle = L.flower; g.strokeStyle = PLUM; g.lineWidth = 3; for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.beginPath(); g.arc(fx + Math.cos(a) * 11, fy + Math.sin(a) * 11, 9, 0, 6.29); g.fill(); g.stroke(); } g.fillStyle = '#f0d040'; g.beginPath(); g.arc(fx, fy, 6, 0, 6.29); g.fill(); }
     if (L.pocket) { g.strokeStyle = shade(cloth, .55); g.lineWidth = 4; g.beginPath(); g.roundRect(cx - bw * .32, bodyTop + 200, 44, 40, 6); g.stroke(); }
     if (p.soot) { g.fillStyle = '#2a2234'; g.globalAlpha = .35 * p.soot; for (let k = 0; k < 9; k++) { g.beginPath(); g.ellipse(cx - 70 + (k * 47) % 150, bodyTop + 80 + (k * 71) % 240, 24, 15, k, 0, 6.29); g.fill(); } g.globalAlpha = 1; }
     g.restore();
