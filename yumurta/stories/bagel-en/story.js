@@ -327,15 +327,15 @@ function buildDoor(scene) {
 // ---------------------------------------------------------------- CAST
 const KID = { bodyW: 186, limb: 15, collar: true };
 export const LOOK = {
-  you: { ...KID, cloth: '#f08a2a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.9, pocket: true },
-  jake: { ...KID, cloth: '#3a6ab8', hairStyle: 'wild', hairColor: '#f4c430', height: 1.93 },
-  dad: { ...KID, cloth: '#6a7a52', hairStyle: 'crop', hairColor: '#a8a8a8', mustache: '#8a8a8a', height: 1.98, bodyW: 204, buttons: '#e8d8a0' },
-  bro: { ...KID, cloth: '#3aa87a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.5, bodyW: 170 },
-  inv1: { ...KID, cloth: '#2a2a38', hairStyle: 'crop', hairColor: '#1a1414', height: 1.95, tie: '#e8c040' },
-  inv2: { ...KID, cloth: '#f4f0e6', hairStyle: 'crop', hairColor: '#3a2a24', height: 1.9, tie: '#c8a040', beard: true },
+  you: { ...KID, cloth: '#f08a2a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.9, pocket: true, pants: '#3a5078' },
+  jake: { ...KID, cloth: '#3a6ab8', hairStyle: 'wild', hairColor: '#f4c430', height: 1.93, pants: '#2e2e3a' },
+  dad: { ...KID, cloth: '#6a7a52', hairStyle: 'crop', hairColor: '#a8a8a8', mustache: '#8a8a8a', height: 1.98, bodyW: 204, buttons: '#e8d8a0', pants: '#6a5440' },
+  bro: { ...KID, cloth: '#3aa87a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.5, bodyW: 170, pants: '#3a5a8a' },
+  inv1: { ...KID, cloth: '#2a2a38', hairStyle: 'crop', hairColor: '#1a1414', height: 1.95, tie: '#e8c040', pants: '#2a2a38' },
+  inv2: { ...KID, cloth: '#f4f0e6', hairStyle: 'crop', hairColor: '#3a2a24', height: 1.9, tie: '#c8a040', beard: true, pants: '#e4ded0' },
 };
 const SIT = { you: 'youS', jake: 'jakeS', dad: 'dadS', bro: 'broS' };
-const sitY = (seat, k) => seat - .196 * LOOK[k].height;
+const sitY = (seat, k) => seat - .272 * LOOK[k].height;
 
 // ---------------------------------------------------------------- CAMERA (every key pinned to a word)
 let T;
@@ -409,7 +409,7 @@ export async function setup(ctx) {
   scene.background = new THREE.Color('#2a3048');
   buildShop(scene); buildBed(scene); buildHome(scene); buildStreet(scene); buildDubai(scene); buildDoor(scene);
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
-  for (const [k, s] of Object.entries(SIT)) cast[s] = new Toon({ ...LOOK[k], body: 'sit' }, scene);
+  for (const [k, s] of Object.entries(SIT)) cast[s] = new Toon({ ...LOOK[k], body: 'seat' }, scene);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
   dyn.cam = cameraPath();
 }

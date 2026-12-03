@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 
 export const PLUM = '#2a1a2c';
-const CW = 768, CH = 1184, TOP = 160, SOLE = 1000;   // TOP = head-room above design y = 0
+const CW = 768, CH = 1184, TOP = 160, SOLE = 1000;
+const SEAT_DROP = 110;                                 // body 'seat': how far the upper body sits lower than standing
 const RES = 1.5;                                      // canvas pixels per design unit (close-ups stay crisp)
 const OUT = 13;                                       // outline width of hats, beards, props
 const THIN = 7.5, HEAVY = 10.5;                       // head / body outline: THIN all round, up to THIN + HEAVY on the heavy side
@@ -486,8 +487,18 @@ export class Toon {
     const sit = L.body === 'sit', robe = L.body === 'robe' || sit;
     const bodyTop = 306 + bob, bodyBot = sit ? 820 : robe ? 965 : 648 + bob * .5;
     const bw = L.bodyW || 184;
-    // legs
-    if (!robe) for (const s of [-1, 1]) {
+    // legs. body 'seat': sitting on a chair/stool seen from the front (the upper body drops SEAT_DROP, knees bend);
+    // look.pants: trousers (thick coloured legs and shoes) instead of the stick legs
+    const seat = L.body === 'seat', drop = seat ? SEAT_DROP : 0;
+    if (!robe && (seat || L.pants)) for (const s of [-1, 1]) {
+      const hip = [cx + s * 40, 648 + drop - 30], knee = seat ? [cx + s * 66, 790] : [cx + s * 44, 820], foot = [cx + s * 50, SOLE - 22];
+      const leg = () => { g.beginPath(); g.moveTo(...hip); g.lineTo(...knee); g.lineTo(...foot); };
+      const pw = L.pants ? 50 : (L.limb || LIMB);
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = PLUM; g.lineWidth = pw + (L.pants ? 13 : 0); leg(); g.stroke();
+      if (L.pants) { g.strokeStyle = L.pants; g.lineWidth = pw; leg(); g.stroke(); g.strokeStyle = shade(L.pants, .7); g.lineWidth = 4; g.beginPath(); g.moveTo(hip[0] + s * 12, hip[1] + 30); g.lineTo(knee[0] + s * 14, knee[1]); g.lineTo(foot[0] + s * 16, foot[1] - 30); g.stroke(); }
+      g.fillStyle = L.shoes || PLUM; g.strokeStyle = PLUM; g.lineWidth = 6; g.beginPath(); g.ellipse(foot[0] + s * 16, SOLE - 14, 38, 18, 0, 0, 6.29); g.fill(); g.stroke();
+    }
+    else if (!robe) for (const s of [-1, 1]) {
       g.strokeStyle = PLUM; g.lineWidth = L.limb || LIMB; g.lineCap = 'round';
       const fx = cx + s * 40; g.beginPath(); g.moveTo(cx + s * 36, bodyBot - 20); g.lineTo(fx, SOLE - 14); g.stroke();
       g.fillStyle = PLUM; g.beginPath(); g.ellipse(fx + s * 13, SOLE - 12, 27, 13, 0, 0, 6.29); g.fill();
@@ -503,6 +514,7 @@ export class Toon {
             g.restore();
     }
     // body: a pill (coat) or a bell (robe)
+    g.translate(0, drop);
     const tw = bw * (robe ? .8 : .86), bwid = sit ? bw * 1.85 : robe ? bw * 1.3 : bw;
     const bodyPath = () => {
       g.beginPath();
@@ -563,7 +575,7 @@ export class Toon {
       if (prop && PROPS[prop]) PROPS[prop](g, h[0], h[1], s, p);
       mitten(g, h[0], h[1], s);
     }
-    this.hands = { L: hL, R: hR }; this.shY = sh;
+    this.hands = { L: hL && [hL[0], hL[1] + drop], R: hR && [hR[0], hR[1] + drop] }; this.shY = sh + drop;
     // head
     g.save(); g.translate(cx, 200 + bob); g.rotate((p.tilt || 0) * D2R);
     const asym = clamp(p.look || 0, -1, 1) * .08, hv = this.hv ||= variation(L);
