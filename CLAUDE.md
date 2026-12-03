@@ -14,7 +14,7 @@ lists the steps.
 ## The user's approved settings (do not change without asking)
 
 - **Language.** Reply to the user in Turkish. Videos are in English unless the user says otherwise.
-- **Newest reference story.** `yumurta/stories/pink-en/` (Baker-Miller pink prison, Nov 2026) for original stories;
+- **Newest reference story.** `yumurta/stories/monalisa-en/` (Dec 2026, the approved look) for original stories; then `pink-en`;
   `cham-en` / `text-en` are the newest remakes. Copy one to start a new story. Before it: `thunder-en`, `alcatraz-en`, `troy-en`.
 - **Hook.** The user wants a very strong hook every time: the absurd act is shown on screen in the first 2 s.
 - **Bell at 0 s.** Very short and quiet (user asked twice): `add(sfx, bell(660, .6, k=.15), 0.0, .5)` as in
@@ -32,19 +32,29 @@ lists the steps.
   export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22 };
   ```
   On-screen labels use `800 Poppins` too.
-- **Look ("cilalı", user picked option 2, Dec 2026).** Same 2D egg-head characters, polished:
-  - Characters get a warm rim light (`rim: { color: '#ffd8a0', a: .75, w: .36 }` in every `draw`) and collars / pockets.
-  - Every set gets real dressing (curtains, shelves with books, plants, a pendant lamp, cushions, trims, wall pictures)
-    and a second rim/back light.
-  - Turn on the engine's ambient occlusion in `frame()`: `look.ao = .6; look.aoRadius = .4; look.sat = 1.06`.
+- **Look: bright reference toon look (user approved, Dec 2026; replaces the older "cilalı" ao look).**
+  Reference story: `stories/monalisa-en/` (v3). Copy its setup:
+  - `import { toonify, REF_LOOK } from '/engine/src/toonworld.js'`. Call `toonify(scene)` at the end of setup (toon
+    materials with a 3-step ramp). In `frame()` use `const look = { ...REF_LOOK, inkWidth: 1.45 }` (thick ink outlines,
+    no ambient occlusion, sat 1.14).
+  - Bright, high-key day lighting (hemi about 1.7–2.0, key 18–20, fill 8–10), neutral `GRADE`. No dark or dawn moods.
+  - Cheerful, distinct set colours per location: soft salmon-pink damask gallery, teal office, warm yellow shop, cream
+    stone outside. Avoid over-saturated orange/red walls.
+  - Characters keep the warm rim light (`rim: { color: '#ffd8a0', a: .75, w: .36 }`), collars and pockets. Each
+    character gets a distinct costume and colour (vests, lapels, scarves, hats), so no two read alike.
+  - Sets get real dressing (curtains, shelves, plants, lamps, wall pictures). Use real public-domain paintings where they fit.
+  - Shot rhythm: many close-ups, low angles and inserts, with short zoom-dissolves (`CUTS` frames 5, zoom .06).
+  - Acting: an expression change on every beat, jumps (`bob`) and hands up on surprises, a smoke poof on big moments.
   - **Clothes match the character (user, Dec 2026).** Men and boys wear men's clothes: `pants: '<colour>'` (trousers and
     shoes) on every male look, and `body: 'seat'` when they sit (never `'sit'`, which draws a bell that reads as a dress).
     Women and girls wear women's clothes: a dress (the plain pill or `body: 'robe'`), long hair or a bun, no trousers.
     Reference: `stories/bagel-en/`.
-  - Reference: `stories/sib-en/` (`POLISH`). The 3D egg-head prototype (`engine/src/toon3d.js`, `--variant=3d`) was
-    rejected for now; don't use it unless the user asks.
+  - The 3D egg-head prototype (`engine/src/toon3d.js`, `--variant=3d`) was rejected for now; don't use it unless the
+    user asks.
 - **Sound.** Music bed about 14 dB under the voice. **SFX sparse and soft** (user, Nov 2026: "çok fazla ses efekti var"):
-  about one every 3–4 s, gain about .2, only on key beats, pinned to words — see `stories/cham-en/mix.py`. **No crowd
+  about one every 3–4 s, gain about .2, only on key beats, pinned to words — see `stories/cham-en/mix.py`. Update (Dec 2026, user: "hook'ta ses efekti eksik… çok abartmadan"): the hook gets a few quiet action
+  sounds (steps, a clank, a door creak), and small foley (paper, cloth, flashes, footsteps) at gains .06–.13 is welcome
+  — see `stories/monalisa-en/mix.py`. **No crowd
   murmur / "rabarba" beds** (user removed them). No "dun" hits.
 - **Delivery.**
   - Loudness must be -14 LUFS, true peak ≤ -1 dB: `python3 -m episodes.troy_en.qa <mp4>`. Single-pass loudnorm
