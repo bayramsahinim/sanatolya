@@ -613,50 +613,105 @@ function halo(g, x, y, sc, k, t) {
   g.strokeStyle = '#fff6c8'; g.lineWidth = 6 * sc; g.stroke(); g.restore();
 }
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
-function phoneFrame(g, Wd, Ht, sc, k) {          // a big phone in the middle of a dark screen; returns its rect
-  const w = 640 * sc, h = 1100 * sc, x = (Wd - w) / 2, y = Ht * .06 + (1 - backOut(k)) * Ht * .4;
-  g.fillStyle = '#0e0c18'; g.fillRect(0, 0, Wd, Ht);
-  const gr = g.createRadialGradient(Wd / 2, Ht * .35, 50 * sc, Wd / 2, Ht * .35, Ht * .6); gr.addColorStop(0, 'rgba(90,110,200,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht);
-  g.save(); g.fillStyle = '#1a1a22'; g.strokeStyle = '#3a3a48'; g.lineWidth = 10 * sc; g.beginPath(); g.roundRect(x, y, w, h, 70 * sc); g.fill(); g.stroke();
-  g.fillStyle = '#16203a'; g.beginPath(); g.roundRect(x + 26 * sc, y + 26 * sc, w - 52 * sc, h - 52 * sc, 50 * sc); g.fill();
-  g.fillStyle = '#0a0a10'; g.beginPath(); g.roundRect(Wd / 2 - 70 * sc, y + 44 * sc, 140 * sc, 34 * sc, 17 * sc); g.fill(); g.restore();
-  return { x, y, w, h };
+// ---- realistic phone screens (iOS-like, no brand marks): bezel, Dynamic Island, status bar, home indicator
+const IF = (w, px) => `${w} ${px}px Inter, "Inter Display", sans-serif`;
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function statusBar(g, R, sc, time, dark) {
+  const c = dark ? '#ffffff' : '#111111', y = R.y + 74 * sc;
+  g.fillStyle = c; g.font = IF(600, 34 * sc); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(time, R.x + 78 * sc, y);
+  const xr = R.x + R.w - 70 * sc;
+  g.strokeStyle = c; g.lineWidth = 2.5 * sc; rr(g, xr - 58 * sc, y - 13 * sc, 50 * sc, 26 * sc, 8 * sc); g.stroke();      // battery
+  g.fillRect(xr - 6 * sc, y - 5 * sc, 4 * sc, 10 * sc); rr(g, xr - 54 * sc, y - 9 * sc, 36 * sc, 18 * sc, 5 * sc); g.fill();
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(xr - 100 * sc, y + 10 * sc, (8 + i * 8) * sc, -2.36, -.79); g.lineWidth = 4 * sc; g.stroke(); }   // wifi
+  for (let i = 0; i < 4; i++) { const h = (8 + i * 6) * sc; rr(g, xr - 170 * sc + i * 11 * sc, y + 12 * sc - h, 7 * sc, h, 2 * sc); g.fill(); }     // signal
+}
+function phoneFrame(g, Wd, Ht, sc, k, screen = '#f2f2f7', bg = '#0e0c18') {
+  const w = 760 * sc, h = 1560 * sc, x = (Wd - w) / 2, y = Ht * .04 + (1 - backOut(k)) * Ht * .5;
+  g.fillStyle = bg; g.fillRect(0, 0, Wd, Ht);
+  const gr = g.createRadialGradient(Wd / 2, Ht * .4, 50 * sc, Wd / 2, Ht * .4, Ht * .7); gr.addColorStop(0, 'rgba(120,130,200,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 60 * sc; g.shadowOffsetY = 20 * sc;
+  const ti = g.createLinearGradient(x, 0, x + w, 0); ti.addColorStop(0, '#8a8c92'); ti.addColorStop(.5, '#d4d6dc'); ti.addColorStop(1, '#7a7c82');
+  g.fillStyle = ti; rr(g, x - 14 * sc, y - 14 * sc, w + 28 * sc, h + 28 * sc, 118 * sc); g.fill(); g.restore();
+  g.fillStyle = '#050507'; rr(g, x - 4 * sc, y - 4 * sc, w + 8 * sc, h + 8 * sc, 108 * sc); g.fill();
+  const R = { x: x + 14 * sc, y: y + 14 * sc, w: w - 28 * sc, h: h - 28 * sc, r: 92 * sc };
+  g.save(); rr(g, R.x, R.y, R.w, R.h, R.r); g.clip();
+  if (typeof screen === 'string') { g.fillStyle = screen; g.fillRect(R.x, R.y, R.w, R.h); } else screen(R);
+  return R;                                     // caller draws the screen, then calls phoneDone()
+}
+function phoneDone(g, R, sc, dark) {
+  g.fillStyle = '#000'; rr(g, R.x + R.w / 2 - 105 * sc, R.y + 40 * sc, 210 * sc, 62 * sc, 31 * sc); g.fill();      // Dynamic Island
+  g.fillStyle = dark ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.8)'; rr(g, R.x + R.w / 2 - 120 * sc, R.y + R.h - 30 * sc, 240 * sc, 10 * sc, 5 * sc); g.fill();   // home indicator
+  g.restore();
 }
 function bankCard(g, t, Wd, Ht, sc) {
-  const k = lin(t, T.bal - .05, T.bal + .25), R = phoneFrame(g, Wd, Ht, sc, k), cx = Wd / 2;
-  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#8aa0d8'; g.font = `700 ${36 * sc}px Poppins`; g.fillText('MY BANK', cx, R.y + 150 * sc);
-  g.fillStyle = '#c8d4f0'; g.font = `700 ${40 * sc}px Poppins`; g.fillText('Balance', cx, R.y + 280 * sc);
+  const k = lin(t, T.bal - .05, T.bal + .25), R = phoneFrame(g, Wd, Ht, sc, k, '#f2f2f7'), L0 = R.x + 56 * sc, Rw = R.w - 112 * sc;
+  statusBar(g, R, sc, '1:12', false);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillStyle = '#6b6b75'; g.font = IF(500, 30 * sc); g.fillText('Good afternoon,', L0, R.y + 190 * sc);
+  g.fillStyle = '#111'; g.font = IF(800, 50 * sc); g.fillText('Jake', L0, R.y + 248 * sc);
+  g.fillStyle = '#d8b04a'; g.beginPath(); g.arc(R.x + R.w - 100 * sc, R.y + 210 * sc, 40 * sc, 0, 6.29); g.fill(); g.fillStyle = '#fff'; g.font = IF(800, 36 * sc); g.textAlign = 'center'; g.fillText('J', R.x + R.w - 100 * sc, R.y + 223 * sc);
+  // the card with the balance
+  const cy = R.y + 300 * sc, ch = 360 * sc; const cg = g.createLinearGradient(L0, cy, L0 + Rw, cy + ch); cg.addColorStop(0, '#1b2a6b'); cg.addColorStop(1, '#3a1b6b');
+  g.save(); g.shadowColor = 'rgba(20,20,60,.35)'; g.shadowBlur = 30 * sc; g.shadowOffsetY = 12 * sc; g.fillStyle = cg; rr(g, L0, cy, Rw, ch, 36 * sc); g.fill(); g.restore();
+  g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.arc(L0 + Rw - 60 * sc, cy + 40 * sc, 170 * sc, 0, 6.29); g.fill();
+  g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.75)'; g.font = IF(500, 30 * sc); g.fillText('Total balance', L0 + 40 * sc, cy + 80 * sc);
   const n = 202e6 * S(lin(t, T.bal, W('dollars') + .2));
-  g.fillStyle = '#ffffff'; g.font = `800 ${84 * sc}px Poppins`; g.fillText(money(n), cx, R.y + 370 * sc);
-  g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 3; i++) g.fillRect(R.x + 80 * sc, R.y + (470 + i * 60) * sc, R.w - 160 * sc, 24 * sc);
-  g.restore();
-  if (t >= T.note - .05) {                       // the yellow note
-    const nk = backOut(lin(t, T.note - .05, T.note + .25)); g.save(); g.translate(cx, R.y + 820 * sc); g.rotate(-.06); g.scale(nk, nk);
-    g.fillStyle = '#ffe27a'; g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 20 * sc; g.fillRect(-230 * sc, -150 * sc, 460 * sc, 300 * sc); g.shadowColor = 'transparent';
-    g.fillStyle = '#2a1a2c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${40 * sc}px Poppins`; g.fillText('Notes', 0, -100 * sc);
-    if (t >= T.test - .05) { g.font = `800 ${74 * sc}px Poppins`; g.fillStyle = '#c8323a'; g.fillText('TEST.', 0, -10 * sc); }
-    if (t >= W('Day') - .05) { g.font = `800 ${64 * sc}px Poppins`; g.fillStyle = '#2a1a2c'; g.fillText('DAY 30', 0, 80 * sc); }
-    g.restore();
+  g.fillStyle = '#fff'; g.font = IF(800, 76 * sc); g.fillText(money(n), L0 + 40 * sc, cy + 180 * sc);
+  g.fillStyle = '#e8c860'; rr(g, L0 + 40 * sc, cy + 240 * sc, 66 * sc, 50 * sc, 10 * sc); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.font = IF(600, 30 * sc); g.fillText('•••• 4821', L0 + 130 * sc, cy + 276 * sc);
+  g.fillStyle = '#4ade80'; g.font = IF(700, 28 * sc); g.textAlign = 'right'; g.fillText('▲ +12.4%', L0 + Rw - 40 * sc, cy + 276 * sc);
+  // quick actions
+  const acts = ['Send', 'Request', 'Pay', 'More'];
+  acts.forEach((a, i) => { const x = L0 + Rw * (i + .5) / 4, y = R.y + 760 * sc; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 50 * sc, 0, 6.29); g.fill();
+    g.strokeStyle = '#2a4adb'; g.lineWidth = 6 * sc; g.lineCap = 'round'; g.beginPath(); if (i === 0) { g.moveTo(x, y + 18 * sc); g.lineTo(x, y - 18 * sc); g.lineTo(x - 14 * sc, y - 4 * sc); g.moveTo(x, y - 18 * sc); g.lineTo(x + 14 * sc, y - 4 * sc); } else if (i === 1) { g.moveTo(x, y - 18 * sc); g.lineTo(x, y + 18 * sc); g.lineTo(x - 14 * sc, y + 4 * sc); g.moveTo(x, y + 18 * sc); g.lineTo(x + 14 * sc, y + 4 * sc); } else if (i === 2) { rr(g, x - 20 * sc, y - 14 * sc, 40 * sc, 28 * sc, 5 * sc); } else { for (const d of [-14, 0, 14]) { g.moveTo(x + d * sc, y); g.arc(x + d * sc, y, 2 * sc, 0, 6.29); } } g.stroke();
+    g.fillStyle = '#333'; g.font = IF(600, 26 * sc); g.textAlign = 'center'; g.fillText(a, x, y + 90 * sc); });
+  // recent activity (the $20 you sent is in there)
+  g.textAlign = 'left'; g.fillStyle = '#111'; g.font = IF(800, 36 * sc); g.fillText('Recent activity', L0, R.y + 960 * sc);
+  g.fillStyle = '#fff'; rr(g, L0, R.y + 990 * sc, Rw, 380 * sc, 30 * sc); g.fill();
+  [['Your best friend', 'Transfer · today', '+$20.00', '#16a34a', '#f08a2a'], ['Bagel Shop', 'Card · today', '-$4.50', '#111', '#d8954a'], ['Dubai Ventures LLC', 'Wire · Nov 2', '+$200,000,000', '#16a34a', '#c8a040']].forEach(([a, b2, c, col, ic], i) => {
+    const y = R.y + (1060 + i * 115) * sc; g.fillStyle = ic; g.beginPath(); g.arc(L0 + 60 * sc, y + 8 * sc, 34 * sc, 0, 6.29); g.fill();
+    g.fillStyle = '#111'; g.font = IF(700, 30 * sc); g.textAlign = 'left'; g.fillText(a, L0 + 115 * sc, y); g.fillStyle = '#8a8a94'; g.font = IF(500, 24 * sc); g.fillText(b2, L0 + 115 * sc, y + 36 * sc);
+    g.fillStyle = col; g.font = IF(700, 30 * sc); g.textAlign = 'right'; g.fillText(c, L0 + Rw - 30 * sc, y + 10 * sc); });
+  // the note: a notification banner drops in from the top
+  if (t >= T.note - .05) {
+    const nk = backOut(lin(t, T.note - .05, T.note + .3)), by = R.y + 120 * sc + (nk - 1) * 260 * sc;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 40 * sc; g.fillStyle = 'rgba(250,250,252,.97)'; rr(g, R.x + 24 * sc, by, R.w - 48 * sc, 210 * sc, 44 * sc); g.fill(); g.restore();
+    g.fillStyle = '#ffd60a'; rr(g, R.x + 54 * sc, by + 36 * sc, 70 * sc, 70 * sc, 16 * sc); g.fill(); g.fillStyle = '#fff'; g.fillRect(R.x + 54 * sc, by + 60 * sc, 70 * sc, 46 * sc);
+    g.strokeStyle = '#d8d8d8'; g.lineWidth = 2 * sc; for (const yy of [74, 88]) { g.beginPath(); g.moveTo(R.x + 64 * sc, by + yy * sc); g.lineTo(R.x + 114 * sc, by + yy * sc); g.stroke(); }
+    g.textAlign = 'left'; g.fillStyle = '#111'; g.font = IF(700, 30 * sc); g.fillText('Notes', R.x + 146 * sc, by + 66 * sc);
+    g.fillStyle = '#8a8a94'; g.font = IF(500, 26 * sc); g.textAlign = 'right'; g.fillText('now', R.x + R.w - 64 * sc, by + 66 * sc);
+    g.textAlign = 'left'; g.fillStyle = '#111'; g.font = IF(800, 46 * sc);
+    if (t >= T.test - .05) g.fillText('TEST.', R.x + 146 * sc, by + 140 * sc);
+    if (t >= W('Day') - .05) { g.fillStyle = '#e8323a'; g.fillText('Day 30', R.x + 300 * sc, by + 140 * sc); }
   }
+  phoneDone(g, R, sc, false);
 }
 function dadCard(g, t, Wd, Ht, sc) {
-  const k = lin(t, T.dadph - .05, T.dadph + .25), R = phoneFrame(g, Wd, Ht, sc, k), cx = Wd / 2;
-  const buzz = t < T.jmsg ? Math.sin(t * 90) * 8 * sc * lin(t, T.dadph + .3, T.dadph + .4) : 0;
-  g.save(); g.translate(buzz, 0); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#ffffff'; g.font = `800 ${150 * sc}px Poppins`; g.fillText('2:47', cx, R.y + 260 * sc);
-  g.fillStyle = '#9ab0e0'; g.font = `700 ${38 * sc}px Poppins`; g.fillText("DAD'S PHONE", cx, R.y + 140 * sc);
-  if (t >= T.jmsg - .1) {
-    const mk = backOut(lin(t, T.jmsg - .1, T.jmsg + .2)); g.save(); g.translate(cx, R.y + 520 * sc); g.scale(mk, mk);
-    g.fillStyle = 'rgba(240,244,255,.95)'; g.beginPath(); g.roundRect(-270 * sc, -110 * sc, 540 * sc, 220 * sc, 34 * sc); g.fill();
-    g.fillStyle = '#3aa87a'; g.beginPath(); g.roundRect(-240 * sc, -80 * sc, 60 * sc, 60 * sc, 14 * sc); g.fill();
-    g.textAlign = 'left'; g.fillStyle = '#1a1a22'; g.font = `800 ${40 * sc}px Poppins`; g.fillText('Jake', -165 * sc, -50 * sc);
-    g.fillStyle = '#5a5a6a'; g.font = `600 ${26 * sc}px Poppins`; g.fillText('now', 180 * sc, -50 * sc);
-    g.fillStyle = '#1a1a22'; g.font = `700 ${34 * sc}px Poppins`;
-    if (t >= W('done') - .05) g.fillText("It's done.", -240 * sc, 20 * sc);
-    if (t >= W('Just') - .05) g.fillText('Just like we planned.', -240 * sc, 70 * sc);
+  const k = lin(t, T.dadph - .05, T.dadph + .25);
+  const buzz = t < T.jmsg ? Math.sin(t * 90) * 10 * sc * lin(t, T.dadph + .3, T.dadph + .4) : 0;
+  g.save(); g.translate(buzz, 0);
+  const R = phoneFrame(g, Wd, Ht, sc, k, R => { const w = g.createLinearGradient(0, R.y, 0, R.y + R.h); w.addColorStop(0, '#0b1030'); w.addColorStop(.55, '#26215a'); w.addColorStop(1, '#5a2a5a'); g.fillStyle = w; g.fillRect(R.x, R.y, R.w, R.h);
+    g.fillStyle = 'rgba(255,255,255,.7)'; const Rn = rng(4); for (let i = 0; i < 60; i++) g.fillRect(R.x + Rn() * R.w, R.y + Rn() * R.h * .6, 2 * sc, 2 * sc); });
+  statusBar(g, R, sc, '', true);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.9)'; g.font = IF(600, 34 * sc); g.fillText('Thursday, December 3', R.x + R.w / 2, R.y + 230 * sc);
+  g.fillStyle = '#fff'; g.font = IF(300, 200 * sc); g.fillText('2:47', R.x + R.w / 2, R.y + 420 * sc);
+  if (t >= T.jmsg - .1) {                               // the message notification
+    const mk = backOut(lin(t, T.jmsg - .1, T.jmsg + .25)), by = R.y + 720 * sc + (1 - mk) * 120 * sc;
+    g.save(); g.globalAlpha = Math.min(1, mk * 1.5); g.fillStyle = 'rgba(235,235,245,.9)'; rr(g, R.x + 30 * sc, by, R.w - 60 * sc, 230 * sc, 44 * sc); g.fill();
+    g.fillStyle = '#34c759'; rr(g, R.x + 60 * sc, by + 40 * sc, 76 * sc, 76 * sc, 18 * sc); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(R.x + 98 * sc, by + 76 * sc, 24 * sc, 19 * sc, 0, 0, 6.29); g.fill(); g.beginPath(); g.moveTo(R.x + 82 * sc, by + 88 * sc); g.lineTo(R.x + 76 * sc, by + 100 * sc); g.lineTo(R.x + 92 * sc, by + 92 * sc); g.fill();
+    g.textAlign = 'left'; g.fillStyle = '#111'; g.font = IF(700, 32 * sc); g.fillText('Jake', R.x + 160 * sc, by + 72 * sc);
+    g.fillStyle = '#6a6a74'; g.font = IF(500, 26 * sc); g.textAlign = 'right'; g.fillText('now', R.x + R.w - 66 * sc, by + 72 * sc);
+    g.textAlign = 'left'; g.fillStyle = '#111'; g.font = IF(500, 32 * sc);
+    if (t >= W('done') - .05) g.fillText("It's done.", R.x + 160 * sc, by + 122 * sc);
+    if (t >= W('Just') - .05) g.fillText('Just like we planned. 😉', R.x + 160 * sc, by + 170 * sc);
     g.restore();
+  } else if (t >= T.dadph + .3) {                       // ringing / buzzing: a pulse
+    const p = (t * 2) % 1; g.strokeStyle = `rgba(255,255,255,${.5 * (1 - p)})`; g.lineWidth = 6 * sc; g.beginPath(); g.arc(R.x + R.w / 2, R.y + 900 * sc, (60 + p * 120) * sc, 0, 6.29); g.stroke();
   }
+  for (const sx of [-1, 1]) { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(R.x + R.w / 2 + sx * (R.w / 2 - 110 * sc), R.y + R.h - 150 * sc, 52 * sc, 0, 6.29); g.fill(); }
+  phoneDone(g, R, sc, true);
+  g.textAlign = 'center'; label(g, "DAD'S PHONE", Wd / 2, Ht * .925, 44 * sc * backOut(k), '#ffd60a');
   g.restore();
 }
 function choiceCard(g, t, Wd, Ht, sc) {

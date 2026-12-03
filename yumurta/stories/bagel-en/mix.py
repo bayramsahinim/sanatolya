@@ -70,6 +70,21 @@ def bell(f=660, d=4.5, bright=1.0, k=1.0):
     return x / np.abs(x).max()
 
 
+def kaching(seed=1):
+    """A cash register "cha-ching": a soft drawer clunk, two bright bell strikes, a little coin jingle."""
+    rng = np.random.default_rng(seed); d = .9; n = int(d * SR); tt = np.arange(n) / SR; x = np.zeros(n)
+    cl = noise(.06, 150, 900, .002, .05, seed + 3); x[:len(cl)] += cl * .5
+    for t0, f in ((.0, 2093.), (.11, 2637.)):
+        i0 = int(t0 * SR); u = tt[:n - i0]
+        b = sum(a * np.sin(2 * np.pi * f * r * u) * np.exp(-u / (tau)) for r, a, tau in ((1, 1, .22), (2.76, .35, .08), (5.4, .15, .04)))
+        x[i0:] += b * (1 if t0 else .75)
+    for k in range(9):
+        i0 = int((.18 + rng.uniform(0, .35)) * SR); m = int(.05 * SR); u = np.arange(m) / SR
+        if i0 + m < n: x[i0:i0 + m] += .18 * np.sin(2 * np.pi * rng.uniform(4000, 7500) * u) * np.exp(-u / .012)
+    x *= np.clip((d - tt) / .3, 0, 1)
+    return x / np.abs(x).max()
+
+
 def music(a, b, name, g):
     xf = .25; a0 = max(0, a - xf); seg = A.track(name, b - a0 + xf); m = len(seg); env = np.ones(m); k = int(xf * SR)
     env[:k] = np.linspace(0, 1, k); env[-k:] = np.linspace(1, 0, k); add(mus, seg * env, a0, g)
@@ -88,27 +103,30 @@ add(sfx, bell(660, .6, k=.15), 0.0, .5)
 S('click', W('send', 2), .18)
 S('swish', W('split') + .1, .16)
 S('ding', W('His') + .05, .2)
+add(sfx, kaching(1), W('202') + .05, .22)
 S('pop', W('Test'), .2)
 S('sparkle', W('angel'), .18)
 S('click', W('send', 3), .18)
+add(sfx, kaching(2), W('Two') + .05, .2)
 S('swish', W('tray') - .1, .16)
 S('whoosh', W('The', 4) - .2, .15)
 S('whoosh', W('At') - .2, .15)
 S('click', W('photo') - .1, .2)
 S('whoosh', W('Jake', 3) - .2, .15)
-S('pop', W('Ten'), .2)
+add(sfx, kaching(3), W('Ten') + .02, .2)
 S('whoosh', W('Bro', 2) - .2, .15)
 S('thud', W('sued'), .22)
 S('scratch', W('Suddenly'), .14)
 S('click', W('photo', 2) - .1, .2)
 S('whoosh', W('He', 3) - .2, .14)
 S('whoosh', W('Day', 3) - .2, .15)
-S('pop', W('Ten', 2), .2)
+add(sfx, kaching(4), W('Ten', 2) + .02, .22)
 S('thud', W('lawsuit'), .18)
 S('step', W('walks'), .16)
 S('step', W('walks') + .45, .14)
 S('beep', W('buzzes'), .16)
 S('ding', W('Jake', 5) + .3, .2)
+add(sfx, kaching(5), W('ten', 3) + .02, .16)
 S('ding', W('Follow') + .2, .18)
 
 mus_d = mus * 10 ** (-0 / 20)
