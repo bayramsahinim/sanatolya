@@ -585,6 +585,11 @@ export class Toon {
       g.fillStyle = L.hairColor || '#3a2a24'; g.strokeStyle = PLUM; g.lineWidth = OUT - 2; g.lineJoin = 'round';
       if (L.hairStyle === 'long') { /* drawn behind the body, see above */ }
       else if (L.hairStyle === 'wild') { for (let k = 0; k < 13; k++) { const a = Math.PI * (.82 + k * .105); g.beginPath(); g.arc(Math.cos(a) * hw * .55, Math.sin(a) * hh * .55 + hh * .1, 40 + (k % 3) * 9, 0, 6.29); g.fill(); g.stroke(); } }
+      else if (L.hairStyle === 'spiky') {                                     // short spiky boy's hair: a row of points over the crown
+        g.beginPath(); g.moveTo(-hw * .5, -hh * .12);
+        const P = [[-.5, -.36], [-.38, -.5], [-.3, -.4], [-.16, -.62], [-.06, -.46], [.06, -.66], [.16, -.48], [.3, -.6], [.36, -.44], [.5, -.48], [.48, -.3]];
+        for (const [x, y] of P) g.lineTo(hw * x, hh * y);
+        g.lineTo(hw * .52, -hh * .1); g.closePath(); g.fill(); g.stroke(); }
       else if (L.hairStyle === 'bun') { g.beginPath(); g.arc(-hw * .1, -hh * .55, 48, 0, 6.29); g.fill(); g.stroke(); }
     }
     under(g, hp, lit);

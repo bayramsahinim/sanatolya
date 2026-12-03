@@ -328,7 +328,7 @@ function buildDoor(scene) {
 const KID = { bodyW: 186, limb: 15, collar: true };
 export const LOOK = {
   you: { ...KID, cloth: '#f08a2a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.9, pocket: true, pants: '#3a5078' },
-  jake: { ...KID, cloth: '#3a6ab8', hairStyle: 'wild', hairColor: '#f4c430', height: 1.93, pants: '#2e2e3a' },
+  jake: { ...KID, cloth: '#3a6ab8', hairStyle: 'spiky', hairColor: '#f4c430', height: 1.93, pants: '#2e2e3a' },
   dad: { ...KID, cloth: '#6a7a52', hairStyle: 'crop', hairColor: '#a8a8a8', mustache: '#8a8a8a', height: 1.98, bodyW: 204, buttons: '#e8d8a0', pants: '#6a5440' },
   bro: { ...KID, cloth: '#3aa87a', hairStyle: 'crop', hairColor: '#2a1a14', height: 1.5, bodyW: 170, pants: '#3a5a8a' },
   inv1: { ...KID, cloth: '#2a2a38', hairStyle: 'crop', hairColor: '#1a1414', height: 1.95, tie: '#e8c040', pants: '#2a2a38' },
