@@ -8,14 +8,14 @@
 // Every cue is pinned to a word of voice/words.json: W('word', n) = start of the n-th match.
 import * as THREE from 'three';
 import { stoneTex, woodTex, painted, flat, rng, D, shade } from '/engine/src/paint.js';
-import { Toon, flap, blinkAt } from '/engine/src/toon.js';
+import { Toon, Arm3D, flap, blinkAt } from '/engine/src/toon.js';
 import { CamPath, smoother } from '/engine/src/camera.js';
 import { Smoke } from '/engine/src/fx.js';
 import { groupPhrases, drawCaption } from '/engine/src/captions.js';
 
 export const NAME = 'bagel-en';
 export const FPS = 30;
-export let DUR = 93;
+export let DUR = 82;
 export const CUES = [];
 export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22 };
 
@@ -28,7 +28,7 @@ const backOut = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * (x - 1) ** 3 + 1.70
 
 let C, W, GROUPS;
 const cast = {}, sets = {}, dyn = {};
-const SETX = { shop: 0, bed: 100, home: 200, street: 300, dubai: 400, door: 500 };
+const SETX = { shop: 0, bed: 100, home: 200, street: 300, dubai: 400 };
 const SH = 0, BD = 100, HM = 200, ST = 300, DB = 400, DR = 500;
 const RIM = { color: '#ffd8a0', a: .75, w: .36 };
 
@@ -159,7 +159,7 @@ function halfBagel(par, r = .075, side = 1) {
 }
 
 // ---------------------------------------------------------------- SHOP (x = 0): the bagel shop, a café table outside
-const TBL = V(SH, .72, -.85), YOUSH = V(SH - .55, 0, -1.2), JAKESH = V(SH + .55, 0, -1.2);
+const TBL = V(SH, .74, -.85), TR = .58, YOUSH = V(SH - .68, 0, -1.25), JAKESH = V(SH + .68, 0, -1.25);
 function buildShop(scene) {
   const X = SH, g = new THREE.Group(); scene.add(g);
   box(g, 14, .1, 10, X, -.05, 1, painted(stoneTex({ base: '#d8ccbc', seam: '#b4a898', bw: 128, bh: 128, rep: [9, 7] })));
@@ -186,20 +186,20 @@ function buildShop(scene) {
   plane(g, .62, .9, X + 2.95, 1.4, WZ + .11, painted(textTex([['MENU', 60, 70, '#ffd84a'], ['bagel  $2', 34, 160, '#fff'], ['tea  $1', 34, 220, '#fff'], ['tray  $15', 34, 280, '#fff']], 320, 400, '#2a2a2a', '#fff')));
   for (const dx of [-3.0, 1.35]) { box(g, .12, .2, .1, X + dx, 2.3, WZ + .05, flat('#2a2a2a')); lamp(g, new THREE.SphereGeometry(.07, 12, 8), X + dx, 2.25, WZ + .14, HDR(3.2, 2.6, 1.5)); }
   // the café table, two stools, two glasses of tea, the plate
-  cyl(g, .42, .42, .04, TBL.x, TBL.y - .02, TBL.z, cream, [0, 0, 0], 32); cyl(g, .035, .035, .7, TBL.x, .35, TBL.z, flat('#3a3a40')); cyl(g, .22, .24, .03, TBL.x, .015, TBL.z, flat('#3a3a40'));
+  cyl(g, TR, TR, .05, TBL.x, TBL.y - .025, TBL.z, cream, [0, 0, 0], 40); cyl(g, TR + .01, TR + .01, .02, TBL.x, TBL.y - .055, TBL.z, flat('#c8b89a'), [0, 0, 0], 40); cyl(g, .045, .045, .72, TBL.x, .36, TBL.z, flat('#3a3a40')); cyl(g, .28, .3, .03, TBL.x, .015, TBL.z, flat('#3a3a40'));
   for (const P of [YOUSH, JAKESH]) { cyl(g, .19, .19, .05, P.x, .5, P.z + .05, flat('#8a5a34')); for (const [dx, dz] of [[-.12, -.1], [.12, -.1], [0, .13]]) cyl(g, .016, .016, .5, P.x + dx, .25, P.z + .05 + dz, flat('#5a3a24'), [0, 0, 0], 6); }
   const tea = new THREE.MeshLambertMaterial({ color: '#b8402a', transparent: true, opacity: .9 }), glass = new THREE.MeshLambertMaterial({ color: '#e8f4ff', transparent: true, opacity: .5 });
-  for (const dx of [-.24, .24]) { cyl(g, .028, .022, .08, TBL.x + dx, TBL.y + .04, TBL.z + .06, glass, [0, 0, 0], 14); cyl(g, .025, .02, .06, TBL.x + dx, TBL.y + .035, TBL.z + .06, tea, [0, 0, 0], 14); cyl(g, .05, .05, .008, TBL.x + dx, TBL.y + .004, TBL.z + .06, flat('#f4ece0'), [0, 0, 0], 16); }
-  cyl(g, .14, .12, .015, TBL.x, TBL.y + .008, TBL.z + .02, flat('#fbf8f0'), [0, 0, 0], 28);
-  dyn.bagel = bagel(g); dyn.halves = [halfBagel(g, .075, -1), halfBagel(g, .075, 1)];
+  for (const dx of [-.36, .36]) { cyl(g, .04, .032, .11, TBL.x + dx, TBL.y + .055, TBL.z + .08, glass, [0, 0, 0], 14); cyl(g, .036, .029, .085, TBL.x + dx, TBL.y + .047, TBL.z + .08, tea, [0, 0, 0], 14); cyl(g, .07, .07, .01, TBL.x + dx, TBL.y + .005, TBL.z + .08, flat('#f4ece0'), [0, 0, 0], 16); }
+  cyl(g, .2, .17, .018, TBL.x, TBL.y + .009, TBL.z + .02, flat('#fbf8f0'), [0, 0, 0], 28);
+  dyn.bagel = bagel(g, .1); dyn.halves = [halfBagel(g, .1, -1), halfBagel(g, .1, 1)];
   dyn.tray = new THREE.Group(); g.add(dyn.tray); box(dyn.tray, .5, .03, .36, 0, .015, 0, flat('#a86a3a'));
   for (let i = 0; i < 8; i++) { const b = bagel(dyn.tray, .06); b.position.set(-.18 + (i % 4) * .12, .045 + Math.floor(i / 4) * .02, -.08 + Math.floor(i / 4) * .15); }
-  dyn.tray.position.set(TBL.x, TBL.y, TBL.z + .02);
+  dyn.tray.position.set(TBL.x, TBL.y, TBL.z + .02); dyn.tray.scale.setScalar(1.3);
   // Jake's phone on the table (screen glows when it lights up), the check
-  dyn.phone = new THREE.Group(); g.add(dyn.phone); box(dyn.phone, .08, .01, .15, 0, 0, 0, flat('#1a1a22'));
+  dyn.phone = new THREE.Group(); g.add(dyn.phone); dyn.phone.scale.setScalar(1.3); box(dyn.phone, .08, .01, .15, 0, 0, 0, flat('#1a1a22'));
   dyn.phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(.07, .135), new THREE.MeshBasicMaterial({ color: HDR(1.4, 1.6, 2.0) })); dyn.phoneScreen.rotation.x = -Math.PI / 2; dyn.phoneScreen.position.y = .006; dyn.phoneScreen.layers.set(1); dyn.phone.add(dyn.phoneScreen);
-  dyn.phone.position.set(TBL.x + .24, TBL.y + .006, TBL.z - .14); dyn.phone.rotation.y = .3;
-  dyn.check = new THREE.Mesh(new THREE.PlaneGeometry(.32, .14), new THREE.MeshLambertMaterial({ map: checkTex() })); dyn.check.rotation.x = -Math.PI / 2; g.add(dyn.check); dyn.check.userData.noShadow = true;
+  dyn.phone.position.set(TBL.x + .32, TBL.y + .008, TBL.z - .2); dyn.phone.rotation.y = .3;
+  dyn.check = new THREE.Mesh(new THREE.PlaneGeometry(.4, .175), new THREE.MeshLambertMaterial({ map: checkTex(), side: THREE.DoubleSide })); dyn.check.rotation.x = -Math.PI / 2; g.add(dyn.check); dyn.check.userData.noShadow = true;
   dyn.check.position.set(TBL.x - .14, TBL.y + .004, TBL.z + .14); dyn.check.rotation.z = .12;
   rig(scene, 'shop', X, { hemi: ['#fff4e0', '#8a7058', 1.7], key: ['#ffe8c8', 24] });
   sets.shop = { g }; shadows(g);
@@ -350,62 +350,60 @@ const sitY = (seat, k) => seat - .272 * LOOK[k].height;
 let T;
 function times() {
   T = {
-    bro: W('Bro'), grumble: W('You', 2), split: W('And'), phone: W('His'), bal: W('Balance'), note: W('Underneath'), test: W('Test'),
-    testing: W("He's"), angel: W('angel'), cut: W('cut'), morn: W('Next'), two: W('Two'), tray: W('You', 8), whole: W('whole'),
-    night: W('The', 4), floor: W('You', 11), himbed: W('Him', 2), dinner: W('At'), jake: W('Jake'), act: W('Act'),
-    photo: W('Next', 2), jspot: W('Jake', 2), car: W('Jake', 3), museum: W('museum'), ten: W('Ten'),
-    dubai: W('Bro', 2), sold: W('sold'), sued: W('sued'), fine: W('fine'), notsale: W('Suddenly'), back: W('And', 2),
-    straight: W('You', 14), worry: W("Don't", 2), door: W('He', 3), breakup: W('breakup'),
-    day30: W('Day', 3), check: W('check'), tenm: W('Ten', 2), speech: W("There's"), saw: W('saw'), forYears: W('For', 4), realTest: W('The', 14),
-    half: W('You', 18), everyone: W('Everyone'), thisMonth: W('This', 3), choice: W('The', 17), take: W('Take'), choose: W('Choose'), still: W("You'll"),
-    splits: W('splits'), walks: W('walks'), table: W('On', 2), dadph: W('That', 2), jmsg: W('Jake', 5), would: W('Would'), follow: W('Follow'),
+    bro: W('Bro'), grumble: W('grumble') - .2, split: W('And'), goes: W('goes'), phone: W('His'), bal: W('Balance'), note: W('note'), test: W('Test'),
+    testing: W("He's"), angel: W('angel'), cut: W('cut'), morn: W('send', 3) - .2, two: W('two'), tray: W("don't") - .2, whole: W('whole'),
+    night: W('When'), himbed: W('gets'), floor: W('floor'), dinner: W('dinner') - .25, jake: W('Jake'), act: W('Act'),
+    photo: W('Next'), jspot: W('Jake', 2), car: W('Jake', 3), ten: W('ten'),
+    dubai: W('Bro', 2), sold: W('sold'), sued: W('sued'), lost: W('lost'), notsale: W('Suddenly'), backCut: W('And', 2), back: W('back'),
+    straight: W('keep') - .15, worry: W("Don't", 2),
+    day30: W('Day', 3), check: W('pulls'), tenm: W('Ten', 2), speech: W("There's"), saw: W('saw'), half: W('always'), thisMonth: W('month') - .3,
+    choice: W('money') - .2, take: W('Take'), choose: W('Choose'), still: W("You'll"),
+    splits: W('splits'), walks: W('walks'), table: W('On'), dadph: W('That'), jmsg: W("It's"), would: W('Would'), follow: W('Follow'),
   };
 }
 function cameraPath() {
   const c = (t, pos, look, fov = 50, o = {}) => ({ t, move: 'cut', pos, look, fov, creep: .3, ...o });
   const wh = (t, pos, look, fov = 50, o = {}) => ({ t, dur: .3, move: 'whip', pos, look, fov, creep: .3, ...o });
-  const shopWide = [[SH, 1.45, 3.4], [SH, 1.12, -1.1], 54];
-  const youC = [[SH - .35, 1.6, 1.8], [SH - .55, 1.72, -1.2], 46], jakeC = [[SH + .35, 1.6, 1.8], [SH + .55, 1.72, -1.2], 46];
-  const tableC = [[SH + .05, 1.35, .55], [SH, .75, -.85], 42];
+  const shopWide = [[SH, 1.5, 3.6], [SH, 1.12, -1.1], 54];
+  const youC = [[SH - .42, 1.6, 1.8], [SH - .68, 1.72, -1.25], 46], jakeC = [[SH + .42, 1.6, 1.8], [SH + .68, 1.72, -1.25], 46];
+  const tableC = [[SH + .05, 1.45, .75], [SH, .78, -.85], 44];
+  const photoW = [[PH.x + .3, 1.5, 3.4], [PH.x + .3, 1.25, -1.7], 54];
   const keys = [
-    { t: 0, pos: [SH + .1, 1.5, 2.7], look: [SH + .15, 1.25, -1.1], fov: 50, creep: .5 },
+    { t: 0, move: 'cut', pos: jakeC[0], look: jakeC[1], fov: 46, creep: .3 },
     c(T.bro - .05, ...jakeC),
     c(T.grumble - .05, ...youC),
-    c(T.split - .05, ...tableC),
-    c(T.phone - .05, [SH + .3, 1.05, -.35], [SH + .24, .72, -1.0], 38, { creep: .6 }),
-    c(T.testing - .05, [SH - .35, 1.6, 1.8], [SH - .55, 1.8, -1.2], 48, { creep: .5 }),
+    c(T.split - .05, [SH, 1.45, 1.7], [SH, .95, -1.0], 48, { creep: .4 }),
+    c(T.goes - .05, ...shopWide),
+    c(T.phone - .05, [SH + .38, 1.15, -.25], [SH + .32, .74, -1.05], 40, { creep: .6 }),
+    c(T.testing - .05, [SH - .42, 1.6, 1.8], [SH - .68, 1.8, -1.25], 48, { creep: .5 }),
     wh(T.morn - .05, ...shopWide),
     c(T.tray - .05, ...tableC),
     wh(T.night - .05, [BD - .25, 1.95, 2.9], [BD - .25, .55, -1.1], 56),
     wh(T.dinner - .05, [DT.x, 1.65, 3.3], [DT.x, 1.25, -1.4], 56),
-    wh(T.photo - .05, [PH.x + .3, 1.5, 3.4], [PH.x + .3, 1.25, -1.7], 54),
-    c(T.jspot - .05, [PH.x + .3, 1.5, 2.0], [PH.x + .3, 1.35, -1.7], 50, { creep: .5 }),
+    wh(T.photo - .05, ...photoW),
+    c(T.jspot - .05, [PH.x - .1, 1.55, 2.2], [PH.x - .1, 1.45, -1.7], 50, { creep: .5 }),
     wh(T.car - .05, [ST - .35, 1.6, 4.4], [ST - .3, 1.2, -1.3], 56),
     c(T.ten - .05, [ST + .4, 1.3, 1.6], [ST + .7, 1.0, -1.2], 46),
     wh(T.dubai - .05, [DB + .1, 1.6, 3.6], [DB + .1, 1.3, -1.4], 54),
     c(T.sued - .05, [DB - .3, 1.6, 2.0], [DB - .3, 1.75, -1.4], 48, { creep: .5 }),
     wh(T.notsale - .05, [ST - .3, 1.5, 2.7], [ST - .3, 1.15, -1.1], 54),
-    wh(T.back - .05, [PH.x + .3, 1.5, 3.4], [PH.x + .3, 1.25, -1.7], 54),
+    wh(T.backCut - .05, ...photoW),
     c(T.straight - .05, [PH.x + .22, 1.55, 2.4], [PH.x + .22, 1.4, -1.7], 52, { creep: .4 }),
-    wh(T.door - .05, [DR + .15, 1.45, 2.9], [DR + .15, 1.0, -1.6], 52),
     wh(T.day30 - .05, ...shopWide),
     c(T.check - .05, ...jakeC),
-    c(T.tenm - .05, ...tableC),
+    c(T.tenm - .05, [SH + .22, 1.3, .45], [SH + .45, 1.08, -1.05], 40, { creep: .5 }),
     c(T.speech - .05, ...jakeC),
     c(T.saw - .05, ...youC),
-    c(T.forYears - .05, ...jakeC),
     c(T.half - .05, ...tableC),
-    c(T.everyone - .05, ...jakeC),
-    c(T.thisMonth - .05, ...youC),
+    c(T.thisMonth - .05, ...jakeC),
     c(T.choice - .05, ...shopWide),
-    c(T.take - .05, ...jakeC),
+    c(T.take - .05, ...tableC),
     c(T.still - .05, ...youC),
     c(T.splits - .05, ...shopWide),
-    c(T.table - .05, [SH + .02, 1.2, .3], [SH - .05, .74, -.8], 38, { creep: .6 }),
-    c(T.would - .05, ...shopWide),
+    c(T.table - .05, [SH + .02, 1.25, .35], [SH - .05, .76, -.8], 38, { creep: .6 }),
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(T.bal + .02, .3); cp.kick(T.sued + .02, .4); cp.kick(T.notsale + .1, .3);
+  cp.kick(T.split + .25, .2); cp.kick(T.sued + .02, .4); cp.kick(T.notsale + .1, .3); cp.kick(T.take + .1, .25);
   return cp;
 }
 
@@ -416,9 +414,10 @@ export async function setup(ctx) {
   DUR = Math.ceil((ctx.words[ctx.words.length - 1].end + 1.4) * FPS) / FPS;
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
-  buildShop(scene); buildBed(scene); buildHome(scene); buildStreet(scene); buildDubai(scene); buildDoor(scene);
+  buildShop(scene); buildBed(scene); buildHome(scene); buildStreet(scene); buildDubai(scene);
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   for (const [k, s] of Object.entries(SIT)) cast[s] = new Toon({ ...LOOK[k], body: 'seat' }, scene);
+  dyn.armY = new Arm3D(scene, cast.youS); dyn.armJ = new Arm3D(scene, cast.jakeS);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
   dyn.cam = cameraPath();
 }
@@ -428,7 +427,7 @@ const GRADE = { shop: [1.03, 1.0, .96], bed: [.92, .96, 1.08], home: [1.03, 1.0,
 const SHADE = { shop: '#e6dce4', bed: '#cfd0ec', home: '#e6dce4', street: '#e4e0e8', dubai: '#ecdcd0', door: '#c8cce8' };
 const KEYPOS = { shop: V(SH + 1.2, 3.3, 3.0), bed: V(BD + 1.2, 3.3, 3.0), home: V(HM + 1.2, 3.3, 3.0), street: V(ST + 1.2, 3.3, 3.0), dubai: V(DB + 1.2, 3.3, 3.0), door: V(DR + 1.2, 3.3, 3.0) };
 const walkTo = (t, t0, t1, a, b) => { const k = S(lin(t, t0, t1)); return [lerp(a.x, b.x, k), lerp(a.z, b.z, k), t > t0 && t < t1]; };
-const FULLCARD = t => (t >= T.bal - .05 && t < T.testing - .05) || (t >= T.dadph - .05 && t < T.would - .05) || t >= T.would - .05;
+const FULLCARD = t => t < T.bro - .05 || (t >= T.bal - .05 && t < T.testing - .05) || (t >= T.dadph - .05 && t < T.would - .05) || t >= T.would - .05;
 
 export function frame(t, ctx) {
   const { cam } = ctx;
@@ -440,6 +439,7 @@ export function frame(t, ctx) {
   for (const [k, L] of Object.entries(dyn.rigs)) L.visible = k === where;
   ctx.scene.fog = new THREE.Fog('#2a2a34', 30, 80);
   for (const c of Object.values(cast)) { c.hide(); c.mesh.rotation.z = 0; }
+  dyn.armY.hide(); dyn.armJ.hide();
   dyn.sparkle.wisps.length = 0;
 
   const tint = [1, 1, 1].map((v, i) => v / GRADE[where][i]), shadeC = SHADE[where];
@@ -458,58 +458,76 @@ export function frame(t, ctx) {
   dyn.marks = {};
   const walkP = (on, ph = 0) => on ? { bob: Math.abs(Math.sin(t * 9 + ph)) * 8, armL: [20 + Math.sin(t * 9 + ph) * 16, 10], armR: [20 - Math.sin(t * 9 + ph) * 16, 10] } : {};
 
-  // ================= SHOP: the hook, the phone, the angel, the tray; day 30 =================
+  // ================= SHOP: $20, the split, the phone, the angel, the tray; day 30 =================
   if (where === 'shop') {
     const fin = t >= T.day30 - .1;
-    // the table: a whole bagel / the split / the tray / day 30: the check, then half a bagel
-    const splitK = fin ? S(lin(t, T.splits, T.splits + .4)) : S(lin(t, T.split + .1, T.split + .5));
+    // the table: a whole bagel -> your hands split it / the tray / day 30: the check, then Jake splits it and takes his half
+    const s0 = fin ? T.splits + .15 : T.split + .45;
+    const splitK = S(lin(t, s0, s0 + .5));
     const trayOn = t >= T.tray - .05 && t < T.night;
     dyn.tray.visible = trayOn;
-    const bagelOn = !trayOn && (fin || t < T.morn - .05 || t >= T.night);
-    dyn.bagel.visible = bagelOn && splitK <= 0; dyn.bagel.position.set(TBL.x, TBL.y + .02, TBL.z + .02);
-    dyn.halves.forEach((h, i) => { h.visible = bagelOn && splitK > 0; const s = i ? 1 : -1; h.position.set(TBL.x + s * (.01 + .07 * splitK), TBL.y + .02, TBL.z + .02); });
-    let jakeGone = false;
-    // Jake leaves at the end with his half
-    if (fin && t >= T.walks - .3) { jakeGone = true; dyn.halves[1].visible = false; }
-    if (fin && t >= T.splits + .5 && !jakeGone) dyn.halves[1].visible = false;
-    dyn.check.visible = fin && t >= T.take - .1;
-    // the phone: on the table, lit from "His phone lights up" until the full card
-    dyn.phone.visible = !fin && t >= T.phone - .3 && t < T.testing + 2;
+    const bagelOn = !trayOn && (fin || t < T.morn - .05);
+    dyn.bagel.visible = bagelOn && splitK <= 0; dyn.bagel.position.set(TBL.x, TBL.y + .025, TBL.z + .02);
+    const hp = i => { const s2 = i ? 1 : -1; return V(TBL.x + s2 * (.012 + .13 * splitK), TBL.y + .025 + .06 * Math.sin(Math.PI * splitK), TBL.z + .02); };
+    dyn.halves.forEach((h, i) => { h.visible = bagelOn && splitK > 0; h.position.copy(hp(i)); });
+    const jakeUp = fin && t >= T.walks - .5;                                  // he stands up and leaves with his half
+    if (jakeUp) dyn.halves[1].visible = false;
+    // the check: out of Jake's pocket into his hand ("pulls out a check"), on the table at "Take the check"
+    dyn.check.visible = fin && t >= T.check;
+    // the phone: Jake's, on the table while he is in the bathroom; it lights up
+    const jakeAway = !fin && t >= T.goes + .9 && t < T.morn - .05;
+    dyn.phone.visible = !fin && t >= T.goes && t < T.morn - .05;
     dyn.phoneScreen.material.color.copy(t >= T.phone ? HDR(2.2, 2.4, 2.8) : HDR(.2, .2, .25));
-    const jakeAway = !fin && t >= T.phone - .3 && t < T.morn - .05;            // he went to the bathroom
     // you
     const angel = t >= T.angel - .05 && t < T.morn - .05;
-    const youExpr = fin ? (t >= T.splits ? 'worried' : t >= T.take ? 'surprised' : t >= T.check ? 'surprised' : 'neutral') :
-      t < T.bro ? 'neutral' : t < T.split ? 'angry' : t < T.testing ? (t >= T.bal ? 'surprised' : 'neutral') : angel ? 'smile' : t < T.morn ? 'smug' : 'grin';
+    const youExpr = fin ? (t >= T.splits ? 'worried' : t >= T.choice ? 'worried' : t >= T.check ? 'surprised' : 'neutral') :
+      t < T.grumble ? 'neutral' : t < T.split ? 'angry' : t < T.testing ? (t >= T.bal ? 'surprised' : 'neutral') : angel ? 'smile' : t < T.morn ? 'smug' : 'grin';
     const sending = (t >= T.grumble && t < T.split) || (t >= T.morn && t < T.tray);
-    put('youS', YOUSH.x, YOUSH.z, { expr: youExpr, look: .35, gazeX: .5, blink: bl(2, T.bal, T.check), brow: t >= T.grumble && t < T.split ? .8 : 0,
-      mouth: 0, armR: sending ? [70, 40] : [30, 30], propR: sending ? 'phone' : undefined, armL: [26, 20], sweat: fin && t >= T.choice ? .9 : 0 }, { y: sitY(.52, 'you') });
+    const splitting = !fin && t >= T.split && t < T.split + 1.6;                // your hand pulls your half off
+    const Y = put('youS', YOUSH.x, YOUSH.z, { expr: youExpr, look: .35, gazeX: .5, blink: bl(2, T.bal, T.check), brow: t >= T.grumble && t < T.split ? .8 : 0,
+      mouth: talk(T.worry, T.day30), armR: sending ? [70, 40] : [30, 30], propR: sending ? 'phone' : undefined, noArmR: splitting, armL: [26, 20], sweat: fin && t >= T.choice ? .9 : 0 }, { y: sitY(.52, 'you') });
+    if (splitting) dyn.armY.set(1, hp(0).add(V(-.03, .03, .02)), { sag: .08 });
+    dyn.marks.you = Y.toWorld(0, 0);
     if (!jakeAway) {
-      const giving = fin && t >= T.check && t < T.take;
-      const jExpr = fin ? (t >= T.splits ? 'neutral' : t >= T.thisMonth && t < T.choice ? 'worried' : t >= T.half && t < T.everyone ? 'smile' : 'neutral') :
-        t < T.bro ? 'smug' : t < T.split ? 'smile' : t < T.tray ? 'surprised' : 'grin';
-      const jTalk = talk(T.bro, T.grumble) || talk(T.speech, T.splits);
-      if (fin && t >= T.splits + .4) {        // he stands up and walks off to the right with his half
-        const [x, z, w] = walkTo(t, T.walks - .3, T.walks + 1.2, V(JAKESH.x, 0, JAKESH.z), V(SH + 3.2, 0, -.9));
-        put('jake', x, z, { expr: 'neutral', look: .6, gazeX: .6, blink: bl(4), ...walkP(w), armL: [40, 40] });
+      const jExpr = fin ? (t >= T.splits ? 'neutral' : t >= T.thisMonth && t < T.choice ? 'worried' : t >= T.half && t < T.thisMonth ? 'smile' : 'neutral') :
+        t < T.grumble ? 'smile' : t < T.goes ? 'smile' : t < T.tray ? 'surprised' : 'grin';
+      const jTalk = talk(T.bro, T.grumble + .2) || talk(T.speech, T.splits);
+      const leaving = !fin && t >= T.goes && t < T.goes + .9;
+      if (leaving || jakeUp) {                                                 // standing, walking off to the right
+        const t0 = leaving ? T.goes : T.walks - .5, t1 = t0 + 1.25;
+        const [x, z, w] = walkTo(t, t0, t1, V(JAKESH.x + .1, 0, JAKESH.z + .1), V(SH + 3.4, 0, -.8));
+        if (t < t1) {
+          const J = put('jake', x, z, { expr: jakeUp ? 'neutral' : 'smile', look: .7, gazeX: .7, blink: bl(4), ...walkP(w), armL: jakeUp ? [60, 60] : undefined, propL: undefined });
+          if (jakeUp) { const hw2 = J.toWorld(-60, 420); dyn.halves[1].visible = true; dyn.halves[1].position.copy(hw2); }
+        }
       } else {
-        const J = put('jakeS', JAKESH.x, JAKESH.z, { expr: jExpr, look: -.35, gazeX: -.5, blink: bl(4, T.check), mouth: jTalk, armL: giving ? [80, 10] : t < T.bro && !fin ? [60, 50] : [26, 20],
-          propL: giving ? 'card' : t < T.bro && !fin ? 'phone' : undefined, paint: '#e4f2dc', armR: fin && t >= T.splits && t < T.splits + .4 ? [70, 30] : [26, 20] }, { y: sitY(.52, 'jake') });
+        const holding = fin && t >= T.check && t < T.take + .5;                // the check in his hand
+        const splitJ = fin && t >= T.splits && t < T.walks - .5;               // his hand pulls his half off
+        const J = put('jakeS', JAKESH.x, JAKESH.z, { expr: jExpr, look: -.35, gazeX: -.5, blink: bl(4, T.check), mouth: jTalk,
+          armL: !fin && t < T.grumble ? [60, 50] : [26, 20], propL: !fin && t < T.grumble ? 'phone' : undefined, noArmL: splitJ || holding,
+          armR: [26, 20] }, { y: sitY(.52, 'jake') });
         dyn.marks.jake = J.toWorld(0, 0);
+        if (splitJ) dyn.armJ.set(-1, hp(1).add(V(.03, .03, .02)), { sag: .08 });
+        if (holding) {
+          // held up in front of his chest (the arm is a 3D tube to it), slid onto the table at "Take"
+          const up = J.toWorld(-60, 470).add(V(-.12, .02, .28)), k = S(lin(t, T.take, T.take + .5)), dst = V(TBL.x + .08, TBL.y + .006, TBL.z + .22);
+          const pos = up.lerp(dst, k);
+          dyn.check.position.copy(pos); dyn.check.rotation.set(-Math.PI / 2 * k, 0, .1 - .02 * k);
+          dyn.armJ.set(-1, pos.clone().add(V(.15 - .07 * k, -.02, 0)), { sag: .05 });
+        } else if (fin && t >= T.take + .5) { dyn.check.position.set(TBL.x + .08, TBL.y + .006, TBL.z + .22); dyn.check.rotation.set(-Math.PI / 2, 0, .12); }
       }
     }
-    dyn.marks.you = cast.youS.toWorld(0, 0);
-    if (dyn.phone.visible && t >= T.phone) dyn.sparkle.wisps.push({ n: 10, size: .03, alpha: .7, speed: .5, seed: 3, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [dyn.phone.position.x + Math.cos(a) * .12, TBL.y + .05 + ((i * .37 + u) % 1) * .25, dyn.phone.position.z + Math.sin(a) * .08]; } });
-    focus = (t >= T.split - .05 && t < T.phone) || (t >= T.tray - .05 && t < T.night) || (fin && (t >= T.tenm - .05 && t < T.speech || t >= T.half - .05 && t < T.everyone || t >= T.table - .05)) ? V(TBL.x, TBL.y, TBL.z) :
-      t >= T.phone - .05 && t < T.testing ? dyn.phone.position.clone() : null;
+    if (dyn.phone.visible && t >= T.phone) dyn.sparkle.wisps.push({ n: 10, size: .03, alpha: .7, speed: .5, seed: 3, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [dyn.phone.position.x + Math.cos(a) * .14, TBL.y + .05 + ((i * .37 + u) % 1) * .28, dyn.phone.position.z + Math.sin(a) * .1]; } });
+    focus = (t >= T.split - .05 && t < T.goes) || (t >= T.tray - .05 && t < T.night) || (fin && (t >= T.half - .05 && t < T.thisMonth || t >= T.take - .05 && t < T.still || t >= T.table - .05)) ? V(TBL.x, TBL.y, TBL.z) :
+      t >= T.phone - .05 && t < T.testing ? dyn.phone.position.clone() : fin && t >= T.tenm - .05 && t < T.speech ? dyn.check.position.clone() : null;
     if (fin && t >= T.table) { look.vignette = .45; look.sat = .98; }
   }
 
   // ================= BEDROOM: you on the floor, him in the bed =================
   if (where === 'bed') {
     const L0 = 1.93 * .86;
-    put('jake', BED.x1 - .05, BED.z, { expr: t >= T.himbed ? 'smug' : 'smile', look: .2, blink: t >= T.himbed ? bl(6) : 1, armL: [16, 10], armR: [16, 10] }, { y: BED.top + .2, lie: Math.PI / 2 });
-    put('you', BD + .85, -.55, { expr: 'worried', look: .2, blink: bl(7, T.floor), armL: [16, 10], armR: [16, 10] }, { y: .2, lie: Math.PI / 2 });
+    put('jake', BED.x1 - .05, BED.z, { expr: t >= T.himbed ? 'smug' : 'smile', look: .2, blink: bl(6), noArmL: true, noArmR: true }, { y: BED.top + .2, lie: Math.PI / 2 });
+    put('you', BD + .85, -.55, { expr: 'worried', look: .2, blink: bl(7, T.floor), noArmL: true, noArmR: true }, { y: .2, lie: Math.PI / 2 });
     dyn.marks.jake = cast.jake.toWorld(0, 120); dyn.marks.you = cast.you.toWorld(0, 120);
     look.vignette = .38;
   }
@@ -518,7 +536,8 @@ export function frame(t, ctx) {
   if (where === 'home') {
     if (t < T.photo - .05) {        // dinner: dad at the end, you in the middle, little brother
       const youTalk = talk(T.jake, T.photo);
-      sit('dad', V(DT.x - .82, 0, DT.z - .05), { expr: t >= T.jake + .3 ? 'surprised' : 'smile', look: .45, gazeX: .5, blink: bl(8, T.jake + .3), armL: [26, 20], armR: [26, 20], brow: t >= T.jake + .3 ? 1 : 0 }, .5);
+      sit('dad', V(DT.x - .82, 0, DT.z - .05), { expr: t >= T.jake + .3 ? 'smug' : 'smile', look: t >= T.act ? .1 : .45, gazeX: t >= T.act ? .1 : .5, blink: bl(8, T.jake + .3), armL: [26, 20], armR: [26, 20] }, .5);
+      dyn.marks.dad = cast.dadS.toWorld(0, 0);
       sit('you', V(DT.x, 0, DT.z - .55), { expr: t >= T.act ? 'smug' : 'neutral', look: 0, blink: bl(9), mouth: youTalk, armL: t >= T.act ? [100, 60] : [30, 30], armR: [30, 30] }, .5);
       sit('bro', V(DT.x + .8, 0, DT.z - .05), { expr: t >= T.jake + .3 ? 'surprised' : 'neutral', look: -.45, gazeX: -.5, blink: bl(10, T.jake + .3), armL: [26, 20], armR: [26, 20] }, .45);
       dyn.marks.you = cast.youS.toWorld(0, 0);
@@ -528,15 +547,17 @@ export function frame(t, ctx) {
       const jakeIn = t < T.back - .05;
       const mid = V(PH.x, 0, PH.z), side = V(PH.x + 1.15, 0, PH.z + .25), lft = V(PH.x - .62, 0, PH.z), rgt = V(PH.x + .55, 0, PH.z);
       const hug = t >= T.straight - .05;
-      put('dad', lft.x, lft.z, { expr: jakeIn ? 'grin' : 'smile', look: .2, blink: bl(11, T.back), armR: jakeIn ? [70, -60] : [26, 20], armL: [26, 20] });
+      const wink = jakeIn && t >= T.jspot + .35 && t < T.jspot + 1.0;
+      put('dad', lft.x, lft.z, { expr: jakeIn ? 'smug' : 'smile', look: jakeIn ? .5 : .2, gazeX: jakeIn ? .8 : .2, blink: wink ? 0 : bl(11, T.back), wink: wink ? 1 : 0, armR: jakeIn ? [70, -60] : [26, 20], armL: [26, 20] });
+      dyn.marks.dad = cast.dad.toWorld(0, 0); dyn.wink = wink;
       put('bro', rgt.x, rgt.z, { expr: 'smile', look: -.2, blink: bl(12), armL: [30, 20], armR: [30, 20] }, { scale: .95 });
       if (!hug) {
-        put(jakeIn ? 'jake' : 'you', mid.x, mid.z, { expr: jakeIn ? 'grin' : 'smile', look: 0, blink: bl(13, T.back), armL: [30, 20], armR: [30, 20] });
+        put(jakeIn ? 'jake' : 'you', mid.x, mid.z, { expr: jakeIn ? (t >= T.jspot + .3 ? 'smug' : 'grin') : 'smile', look: jakeIn && t >= T.jspot + .3 && t < T.jspot + 1.2 ? -.5 : 0, gazeX: jakeIn && t >= T.jspot + .3 && t < T.jspot + 1.2 ? -.8 : 0, blink: bl(13, T.back), armL: [30, 20], armR: [30, 20] });
         put(jakeIn ? 'you' : 'jake', side.x, side.z, { expr: jakeIn ? 'worried' : 'neutral', look: -.5, gazeX: -.6, blink: bl(14, T.back), armL: [20, 10], armR: [20, 10], sweat: jakeIn ? .8 : 0 });
         dyn.marks.out = cast[jakeIn ? 'you' : 'jake'].toWorld(0, 0); dyn.marks.mid = cast[jakeIn ? 'jake' : 'you'].toWorld(0, 0);
       } else {
         cast.dad.hide(); cast.bro.hide();
-        put('you', mid.x - .15, mid.z + .2, { expr: t >= T.worry ? 'smile' : 'neutral', look: .4, gazeX: .5, blink: bl(15, T.worry), mouth: talk(T.worry, T.door), armR: [105, 40], armL: [20, 10] });
+        put('you', mid.x - .15, mid.z + .2, { expr: t >= T.worry ? 'smile' : 'neutral', look: .4, gazeX: .5, blink: bl(15, T.worry), mouth: talk(T.worry, T.day30), armR: [105, 40], armL: [20, 10] });
         put('jake', mid.x + .62, mid.z + .2, { expr: t >= T.worry ? 'smile' : 'worried', look: -.4, gazeX: -.5, blink: bl(16, T.worry), armL: [20, 10], armR: [20, 10] });
         dyn.marks.you = cast.you.toWorld(0, 0); dyn.marks.jake = cast.jake.toWorld(0, 0);
       }
@@ -559,21 +580,13 @@ export function frame(t, ctx) {
   // ================= DUBAI: he sold his app... and got sued =================
   if (where === 'dubai') {
     const sued = t >= T.sued - .05;
-    put('jake', DB - .5, -1.45, { expr: sued ? 'worried' : 'grin', look: .4, gazeX: .5, blink: bl(20, T.sued), mouth: talk(T.dubai, T.notsale), armR: sued ? [20, 10] : [75, 0], armL: sued ? [40, -80] : [20, 10], sweat: sued ? 1 : 0 });
-    put('inv1', DB + .35, -1.5, { expr: sued ? 'angry' : 'smile', look: -.4, gazeX: -.5, blink: bl(21), armL: sued ? [100, 0] : [75, 0], armR: [20, 10], brow: sued ? 1 : 0 });
+    const shake = Math.sin(t * 13) * 10;
+    put('jake', DB - .5, -1.45, { expr: sued ? 'worried' : 'grin', look: .4, gazeX: .5, blink: bl(20, T.sued), mouth: talk(T.dubai, T.notsale), bob: sued ? 0 : Math.abs(Math.sin(t * 6.5)) * 5, armR: sued ? [20, 10] : [75 + shake, 0], armL: sued ? [40, -80] : [20, 10], sweat: sued ? 1 : 0 });
+    put('inv1', DB + .35, -1.5, { expr: sued ? 'angry' : 'smile', look: -.4, gazeX: -.5, blink: bl(21), armL: sued ? [100, 0] : [75 + shake, 0], armR: [20, 10], brow: sued ? 1 : 0 });
     put('inv2', DB + 1.05, -1.6, { expr: sued ? 'angry' : 'smile', look: -.4, gazeX: -.5, blink: bl(22), armL: [20, 10], armR: sued ? [130, 10] : [20, 10], propR: sued ? 'clipboard' : undefined, brow: sued ? 1 : 0 });
     dyn.marks.jake = cast.jake.toWorld(0, 0);
     focus = V(DB - .1, 1.3, -1.45);
     if (sued) { look.sat = .9; look.vignette = .42; }
-  }
-
-  // ================= DOOR: the night of your breakup =================
-  if (where === 'door') {
-    sit('you', V(DR - .05, 0, -1.72), { expr: 'worried', look: .3, gazeX: .3, blink: bl(23), armL: [40, 60], armR: [40, 60], sweat: .9 }, .3);
-    put('jake', DR + .55, -1.45, { expr: 'smile', look: -.4, gazeX: -.5, blink: bl(24), armL: [70, 30], armR: [20, 10] });
-    dyn.marks.jake = cast.jake.toWorld(0, 0);
-    focus = V(DR + .2, 1.0, -1.6);
-    look.sat = .78; look.vignette = .5;
   }
 
   dyn.sparkle.update(t);
@@ -643,8 +656,8 @@ function phoneDone(g, R, sc, dark) {
   g.fillStyle = dark ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.8)'; rr(g, R.x + R.w / 2 - 120 * sc, R.y + R.h - 30 * sc, 240 * sc, 10 * sc, 5 * sc); g.fill();   // home indicator
   g.restore();
 }
-function bankCard(g, t, Wd, Ht, sc) {
-  const k = lin(t, T.bal - .05, T.bal + .25), R = phoneFrame(g, Wd, Ht, sc, k, '#f2f2f7'), L0 = R.x + 56 * sc, Rw = R.w - 112 * sc;
+function bankCard(g, t, Wd, Ht, sc, hook = false) {
+  const k = hook ? lin(t, 0, .22) : lin(t, T.bal - .05, T.bal + .25), R = phoneFrame(g, Wd, Ht, sc, k, '#f2f2f7'), L0 = R.x + 56 * sc, Rw = R.w - 112 * sc;
   statusBar(g, R, sc, '1:12', false);
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   g.fillStyle = '#6b6b75'; g.font = IF(500, 30 * sc); g.fillText('Good afternoon,', L0, R.y + 190 * sc);
@@ -655,7 +668,7 @@ function bankCard(g, t, Wd, Ht, sc) {
   g.save(); g.shadowColor = 'rgba(20,20,60,.35)'; g.shadowBlur = 30 * sc; g.shadowOffsetY = 12 * sc; g.fillStyle = cg; rr(g, L0, cy, Rw, ch, 36 * sc); g.fill(); g.restore();
   g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.arc(L0 + Rw - 60 * sc, cy + 40 * sc, 170 * sc, 0, 6.29); g.fill();
   g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.75)'; g.font = IF(500, 30 * sc); g.fillText('Total balance', L0 + 40 * sc, cy + 80 * sc);
-  const n = 202e6 * S(lin(t, T.bal, W('dollars') + .2));
+  const n = 202e6 * (hook ? S(lin(t, .1, 1.1)) : S(lin(t, T.bal, W('dollars') + .2)));
   g.fillStyle = '#fff'; g.font = IF(800, 76 * sc); g.fillText(money(n), L0 + 40 * sc, cy + 180 * sc);
   g.fillStyle = '#e8c860'; rr(g, L0 + 40 * sc, cy + 240 * sc, 66 * sc, 50 * sc, 10 * sc); g.fill();
   g.fillStyle = 'rgba(255,255,255,.8)'; g.font = IF(600, 30 * sc); g.fillText('•••• 4821', L0 + 130 * sc, cy + 276 * sc);
@@ -673,7 +686,7 @@ function bankCard(g, t, Wd, Ht, sc) {
     g.fillStyle = '#111'; g.font = IF(700, 30 * sc); g.textAlign = 'left'; g.fillText(a, L0 + 115 * sc, y); g.fillStyle = '#8a8a94'; g.font = IF(500, 24 * sc); g.fillText(b2, L0 + 115 * sc, y + 36 * sc);
     g.fillStyle = col; g.font = IF(700, 30 * sc); g.textAlign = 'right'; g.fillText(c, L0 + Rw - 30 * sc, y + 10 * sc); });
   // the note: a notification banner drops in from the top
-  if (t >= T.note - .05) {
+  if (!hook && t >= T.note - .05) {
     const nk = backOut(lin(t, T.note - .05, T.note + .3)), by = R.y + 120 * sc + (nk - 1) * 260 * sc;
     g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 40 * sc; g.fillStyle = 'rgba(250,250,252,.97)'; rr(g, R.x + 24 * sc, by, R.w - 48 * sc, 210 * sc, 44 * sc); g.fill(); g.restore();
     g.fillStyle = '#ffd60a'; rr(g, R.x + 54 * sc, by + 36 * sc, 70 * sc, 70 * sc, 16 * sc); g.fill(); g.fillStyle = '#fff'; g.fillRect(R.x + 54 * sc, by + 60 * sc, 70 * sc, 46 * sc);
@@ -741,7 +754,17 @@ export function overlay(g, t, ctx) {
   const pop = (t0, d = .25) => backOut(lin(t, t0, t0 + d));
   const P = n => dyn.marks && dyn.marks[n] && proj(dyn.marks[n], Wd, Ht);
   if (where === 'card') {
-    if (t < T.testing) bankCard(g, t, Wd, Ht, sc);
+    if (t < T.bro) {                                    // THE HOOK: his balance, then rewind to the bagel shop
+      g.fillStyle = '#0e0c18'; g.fillRect(0, 0, Wd, Ht);
+      g.save(); g.translate(Wd * .11, Ht * .2); g.scale(.78, .78); bankCard(g, t, Wd, Ht, sc, true); g.restore();
+      label(g, 'SECRETLY A', Wd / 2, Ht * .07, 70 * sc * pop(.05), '#ffffff');
+      label(g, 'MILLIONAIRE?', Wd / 2, Ht * .07 + 96 * sc, 104 * sc * pop(W('millionaire') - .15), '#ffd60a');
+      const ring = lin(t, 1.0, 1.4); if (ring > 0) { g.save(); g.strokeStyle = '#8af05a'; g.lineWidth = 10 * sc; g.shadowColor = '#8af05a'; g.shadowBlur = 24 * sc;
+        const ry = Ht * .2 + .78 * (Ht * .04 + 14 * sc + 390 * sc), rx = Wd * .11 + .78 * 250 * sc; g.beginPath(); g.roundRect(rx, ry, .78 * 600 * sc * ring, .78 * 130 * sc, 20 * sc); g.stroke(); g.restore(); }
+      const rw = lin(t, T.bro - .45, T.bro - .05);
+      if (rw > 0) { g.save(); g.globalAlpha = rw * .5; g.fillStyle = '#ffffff'; for (let i = 0; i < 14; i++) g.fillRect(0, ((i * 137 + t * 3000) % Ht), Wd, 6 * sc); g.restore();
+        label(g, '◀◀ REWIND', Wd / 2, Ht * .5, 76 * sc * rw, '#ffffff'); }
+    } else if (t < T.testing) bankCard(g, t, Wd, Ht, sc);
     else if (t < T.would - .05) dadCard(g, t, Wd, Ht, sc);
     else choiceCard(g, t, Wd, Ht, sc);
     drawCaption(g, GROUPS, t, Wd, Ht, CAPTION);
@@ -750,42 +773,32 @@ export function overlay(g, t, ctx) {
   if (where === 'shop') {
     const fin = t >= T.day30 - .1;
     if (!fin) {
-      if (t < T.bro - .05) {                                        // the hook
-        label(g, 'SECRET', Wd / 2, Ht * .1, 80 * sc * pop(W('secretly') - .3), '#ffffff');
-        label(g, 'MILLIONAIRE?', Wd / 2, Ht * .1 + 100 * sc, 100 * sc * pop(W('millionaire') - .1), '#ffd60a');
-        const pj = P('jake'); if (pj) pill(g, '$202,000,000', Wd * .6, Ht * .6, 46 * sc, '#8af05a', '#14301c', lin(t, .15, .45));
-      } else if (t < T.split - .05) { const pj = P('jake'), pu = P('you');
+      if (t < T.split - .05) { const pj = P('jake'), pu = P('you');
         if (t < T.grumble - .05 && pj) pill(g, '"Send me $20?"', pj[0], pj[1] - 280 * sc, 42 * sc, '#ffffff', '#2a1a2c', lin(t, T.bro, T.bro + .2));
         if (t >= T.grumble && pu) { pill(g, 'SENT $20', pu[0], pu[1] - 280 * sc, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, W('send', 2), W('send', 2) + .2)); label(g, '*sigh*', pu[0] + 150 * sc, pu[1] - 120 * sc, 44 * sc * pop(T.grumble), '#ffffff', 1, .2); } }
-      else if (t < T.phone - .05) { label(g, 'HALF AND HALF', Wd / 2, Ht * .13, 80 * sc * pop(T.split), '#ffffff'); if (t >= W('again') - .05) label(g, '…AGAIN', Wd / 2, Ht * .13 + 100 * sc, 74 * sc * pop(W('again') - .05), '#ffd60a'); }
-      else if (t < T.testing) label(g, 'HE WENT TO THE BATHROOM…', Wd / 2, Ht * .12, 52 * sc * pop(T.phone - .05), '#ffffff');
+      else if (t < T.goes - .05) { if (t >= W('again') - .05) label(g, '…AGAIN', Wd / 2, Ht * .13, 84 * sc * pop(W('again') - .05), '#ffd60a'); }
+      else if (t < T.testing) { }
       else if (t < T.morn - .05) { const pu = P('you');
         label(g, 'HE\'S TESTING YOU', Wd / 2, Ht * .12, 74 * sc * pop(T.testing), '#ffffff');
         if (pu) halo(g, pu[0], pu[1] - 200 * sc, sc, lin(t, T.angel - .05, T.angel + .25), t);
         if (t >= T.cut - .1 && pu) pill(g, 'MY CUT: $$$', pu[0], pu[1] + 140 * sc, 44 * sc, '#8af05a', '#14301c', lin(t, T.cut - .1, T.cut + .15)); }
-      else if (t < T.tray - .05) { const pu = P('you'), pj = P('jake');
-        label(g, 'NEXT MORNING', Wd / 2, Ht * .12, 80 * sc * pop(T.morn), '#ffffff');
-        if (pu && t >= W('send', 3)) pill(g, 'SENT $200', pu[0], pu[1] - 280 * sc, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, W('send', 3), W('send', 3) + .2));
-        if (pj && t >= T.two - .05) pill(g, '"…I didn\'t even ask?"', pj[0], pj[1] - 280 * sc, 38 * sc, '#ffffff', '#2a1a2c', lin(t, T.two, T.two + .2)); }
-      else { label(g, 'NO MORE SPLITTING', Wd / 2, Ht * .12, 70 * sc * pop(T.tray), '#ffffff'); if (t >= T.whole - .1) label(g, 'THE WHOLE TRAY', Wd / 2, Ht * .12 + 96 * sc, 80 * sc * pop(T.whole - .1), '#ffd60a'); }
+      else if (t < T.tray - .05) { const pu = P('you');
+        if (pu) pill(g, 'SENT $200', pu[0], pu[1] - 280 * sc, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.two, T.two + .2)); }
+      else { if (t >= T.whole - .1) label(g, 'THE WHOLE TRAY', Wd / 2, Ht * .12, 84 * sc * pop(T.whole - .1), '#ffd60a'); }
     } else {
       if (t < T.check - .05) label(g, 'DAY 30', Wd / 2, Ht * .12, 120 * sc * pop(T.day30), '#ffd60a');
       else if (t < T.speech - .05) { if (t >= T.tenm - .05) stamp(g, '$10,000,000', Wd / 2, Ht * .16, sc, lin(t, T.tenm - .05, T.tenm + .3), '#1a9a5a', 700, -.06); }
       else if (t < T.saw - .05) stamp(g, 'NO LAWSUIT', Wd / 2, Ht * .16, sc, lin(t, W('lawsuit') - .05, W('lawsuit') + .3), '#e8323a', 640, -.08);
-      else if (t < T.forYears - .05) label(g, 'HE SAW YOU.', Wd / 2, Ht * .13, 86 * sc * pop(T.saw), '#ffffff');
-      else if (t < T.half - .05) { label(g, '20 YEARS: REAL', Wd / 2, Ht * .13, 76 * sc * pop(T.forYears), '#ffffff'); if (t >= T.realTest - .05) label(g, 'THE REAL TEST: THIS MONTH', Wd / 2, Ht * .13 + 96 * sc, 50 * sc * pop(T.realTest - .05), '#ffd60a'); }
-      else if (t < T.everyone - .05) label(g, 'HALF. ALWAYS.', Wd / 2, Ht * .13, 86 * sc * pop(T.half), '#ffd60a');
-      else if (t < T.choice - .05) { label(g, 'EVERYONE CHANGED', Wd / 2, Ht * .13, 70 * sc * pop(T.everyone), '#ffffff'); if (t >= W('too') - .05) label(g, 'YOU TOO.', Wd / 2, Ht * .13 + 100 * sc, 90 * sc * pop(W('too') - .05), '#e8323a'); }
-      else if (t < T.take - .05) { const a = pop(T.choice), b = pop(W('me', 4) - .05);
-        pill(g, 'THE MONEY', Wd * .28, Ht * .14, 50 * sc, '#8af05a', '#14301c', lin(t, T.choice, T.choice + .2)); if (b > 0) { label(g, 'OR', Wd / 2, Ht * .14, 60 * sc * b, '#ffffff'); pill(g, 'ME', Wd * .74, Ht * .14, 50 * sc, '#ffd60a', '#2a1a2c', lin(t, W('me', 4) - .05, W('me', 4) + .15)); } }
-      else if (t < T.still - .05) { pill(g, 'CHECK = NEVER CALL AGAIN', Wd / 2, Ht * .26, 40 * sc, '#ffffff', '#c8323a', lin(t, T.take, T.take + .2)); if (t >= T.choose - .05) pill(g, 'HIM = $0', Wd / 2, Ht * .26 + 110 * sc, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.choose, T.choose + .2)); }
-      else if (t < T.splits - .05) pill(g, 'STILL SENDING $20', Wd / 2, Ht * .13, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.still, T.still + .2));
+      else if (t < T.choice) { }
+      else if (t < T.take - .05) { const b = W('me', 3) - .05;
+        pill(g, 'THE MONEY', Wd * .28, Ht * .26, 50 * sc, '#8af05a', '#14301c', lin(t, T.choice + .2, T.choice + .4)); if (t >= b) { label(g, 'OR', Wd / 2, Ht * .26, 60 * sc * pop(b), '#ffffff'); pill(g, 'ME', Wd * .74, Ht * .26, 50 * sc, '#ffd60a', '#2a1a2c', lin(t, b, b + .2)); } }
+      else if (t < T.still - .05) pill(g, 'CHECK = NEVER CALL AGAIN', Wd / 2, Ht * .26, 40 * sc, '#ffffff', '#c8323a', lin(t, T.take, T.take + .2));
+      else if (t < T.splits - .05) pill(g, 'STILL SENDING $20', Wd / 2, Ht * .26, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, T.still, T.still + .2));
       else if (t < T.table - .05) { }
       else { label(g, 'A CHECK…', Wd / 2, Ht * .12, 84 * sc * pop(W('check', 3) - .1), '#8af05a'); if (t >= W('half', 3) - .1) label(g, '…AND HALF A BAGEL', Wd / 2, Ht * .12 + 100 * sc, 68 * sc * pop(W('half', 3) - .1), '#ffd60a'); }
     }
   }
   if (where === 'bed') {
-    label(g, 'SLEEPOVER', Wd / 2, Ht * .12, 90 * sc * pop(T.night), '#ffffff');
     const pu = P('you'), pj = P('jake');
     if (pu && t >= T.floor - .05) pill(g, 'YOU: FLOOR', pu[0], pu[1] - 150 * sc, 42 * sc, '#ffffff', '#2a1a2c', lin(t, T.floor - .05, T.floor + .15));
     if (pj && t >= T.himbed - .05) pill(g, 'HIM: BED', pj[0], pj[1] - 160 * sc, 42 * sc, '#ffd60a', '#2a1a2c', lin(t, T.himbed - .05, T.himbed + .15));
@@ -804,22 +817,18 @@ export function overlay(g, t, ctx) {
       label(g, 'FAMILY PHOTO', Wd / 2, Ht * .12, 80 * sc * pop(back ? T.back : T.photo), '#ffffff');
       if (pm && !back && t >= T.jspot - .05) pill(g, 'JAKE', pm[0], pm[1] - 250 * sc, 42 * sc, '#ffd60a', '#2a1a2c', lin(t, T.jspot, T.jspot + .2));
       if (po && !back && t >= T.jspot) pill(g, 'YOU', po[0], po[1] - 250 * sc, 42 * sc, '#ffffff', '#2a1a2c', lin(t, T.jspot + .2, T.jspot + .4));
+      const pd = P('dad'); if (dyn.wink && pd) label(g, '😉', pd[0] + 150 * sc, pd[1] - 110 * sc, 64 * sc * pop(T.jspot + .35, .2), '#ffffff');
       if (back && pm) pill(g, 'BACK IN ✓', pm[0], pm[1] - 250 * sc, 42 * sc, '#8af05a', '#14301c', lin(t, W('back'), W('back') + .2));
-    } else { label(g, 'STRAIGHT FACE', Wd / 2, Ht * .12, 80 * sc * pop(T.straight), '#ffffff'); }
+    }
   }
   if (where === 'street') {
     const notSale = t >= T.notsale - .05;
-    if (!notSale) { label(g, '"MUSEUM PIECE"', Wd / 2, Ht * .12, 80 * sc * pop(T.museum - .1), '#ffffff'); if (t >= T.ten - .05) label(g, 'FOR JAKE: $10M', Wd / 2, Ht * .12 + 100 * sc, 70 * sc * pop(T.ten - .05), '#8af05a'); }
-    else label(g, 'SUDDENLY…', Wd / 2, Ht * .12, 90 * sc * pop(T.notsale), '#ffffff');
+    if (!notSale && t >= T.ten - .05) label(g, 'FOR JAKE: $10M', Wd / 2, Ht * .12, 76 * sc * pop(T.ten - .05), '#8af05a');
   }
   if (where === 'dubai') {
     if (t < T.sued - .05) { label(g, 'DUBAI', Wd / 2, Ht * .1, 96 * sc * pop(T.dubai), '#ffffff'); if (t >= T.sold) label(g, 'APP SOLD: $200M', Wd / 2, Ht * .1 + 100 * sc, 64 * sc * pop(T.sold), '#8af05a'); }
     else { stamp(g, 'SUED', Wd / 2, Ht * .14, sc, lin(t, T.sued - .05, T.sued + .3), '#e8323a', 440, -.1);
-      if (t >= T.fine - .05) { label(g, '$200M', Wd / 2, Ht * .28, 80 * sc * pop(T.fine - .05), '#ffffff'); g.save(); g.strokeStyle = '#e8323a'; g.lineWidth = 12 * sc; const k = lin(t, W('all') - .1, W('all') + .2); g.beginPath(); g.moveTo(Wd / 2 - 150 * sc, Ht * .28); g.lineTo(Wd / 2 - 150 * sc + 300 * sc * k, Ht * .28); g.stroke(); g.restore();
+      if (t >= T.lost - .05) { label(g, '$200M', Wd / 2, Ht * .28, 80 * sc * pop(T.lost - .05), '#ffffff'); g.save(); g.strokeStyle = '#e8323a'; g.lineWidth = 12 * sc; const k = lin(t, W('all') - .1, W('all') + .2); g.beginPath(); g.moveTo(Wd / 2 - 150 * sc, Ht * .28); g.lineTo(Wd / 2 - 150 * sc + 300 * sc * k, Ht * .28); g.stroke(); g.restore();
         if (t >= W('all') + .1) label(g, '$0', Wd / 2, Ht * .28 + 100 * sc, 100 * sc * pop(W('all') + .1), '#e8323a'); } }
-  }
-  if (where === 'door') {
-    label(g, 'YOUR BREAKUP NIGHT', Wd / 2, Ht * .12, 64 * sc * pop(T.door), '#ffffff');
-    const pj = P('jake'); if (pj && t >= T.breakup) pill(g, '"I\'ve got you."', pj[0], pj[1] - 280 * sc, 42 * sc, '#ffffff', '#2a1a2c', lin(t, T.breakup, T.breakup + .2));
   }
 }
