@@ -75,6 +75,8 @@ def music(a, b, name, g):
     env[:k] = np.linspace(0, 1, k); env[-k:] = np.linspace(1, 0, k); add(mus, seg * env, a0, g)
 
 
+IMP = .75
+
 # ---- music: quirky; it turns ominous for the twist; warm for the call to share
 music(.3, W('Oh') - .1, 'quirky', .55)
 music(W('Oh') - .1, W('Send') - .1, 'suspense', .5)
@@ -83,30 +85,55 @@ music(W('Send') - .1, DUR, 'warm', .6)
 # ---- the bell: the same short quiet "tin" at frame 0
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
-# ---- SFX: sparse and soft, on key beats only; quiet action sounds in the hook
-S('click', .2, .08)                     # the little finger taps the vase
-S('swish', .45, .08)                    # it tips
-S('crash_wood', .74, .2)                # the crash
-S('step', 1.15, .1); S('step', 1.4, .1) # mom storms in
-S('gasp', 1.7, .08)
-S('whoosh', W('One') - .15, .14)
-S('creak', W('Home') - .2, .13)         # the door at midnight
-S('step', W('midnight') - .1, .07); S('step', W('midnight') + .2, .07)
-S('bonk', W('Grounded'), .18)
-S('creak', W('Your', 2) - .2, .1)
-S('ding', W('Sure'), .14)
-S('whoosh', W('Two') - .15, .14)
-S('boing', W('yell'), .16)
-S('creak', W('and') - .2, .12)
-S('step_heavy', W('walks'), .12)
-S('poof', W('Spot', 2) - .1, .14)
-S('tada', W('returned'), .1)
-S('whoosh', W('Three') - .15, .14)
-S('scratch', W('breaks'), .08)
-S('swish', W('Everyone') - .05, .1)
-S('sparkle', W('baby') - .1, .14)
-S('pop', W('That', 2), .2)
-S('ding', W('youngest', 2) + .3, .16)
+def shatter(seed=3):
+    """Porcelain smashing on a wooden floor: a hard thump, a bright noise burst and a shower of glassy tinkles."""
+    R = np.random.default_rng(seed); d = 1.1; n = int(d * SR); tt = np.arange(n) / SR; x = np.zeros(n)
+    x[:int(.12 * SR)] += np.sin(2 * np.pi * 90 * tt[:int(.12 * SR)]) * np.exp(-tt[:int(.12 * SR)] / .03) * .8
+    burst = R.standard_normal(n) * np.exp(-tt / .06); x += A.bp(burst, 1500, 9000) * 1.2 if hasattr(A, 'bp') else burst * .6
+    for k in range(38):
+        t0 = abs(R.normal(0, .14)) + (k % 7) * .03; f = R.uniform(2200, 7800); i0 = int(t0 * SR); m = min(n - i0, int(.25 * SR))
+        if m <= 0: continue
+        u = np.arange(m) / SR; x[i0:i0 + m] += np.sin(2 * np.pi * f * u) * np.exp(-u / R.uniform(.02, .07)) * R.uniform(.15, .45) * np.exp(-t0 / .5)
+    x *= np.clip((d - tt) / .2, 0, 1)
+    return x / np.abs(x).max()
+
+
+# ---- SFX (user, Dec 2026: "ses efektleri az", the vase crash must be heard): a real porcelain smash, more foley
+S('click', .2, .12)                     # the little finger taps the vase
+S('swish', .45, .14)                    # it tips
+add(sfx, shatter(), IMP - .01, .75)      # the vase smashes
+S('thud', IMP, .25)
+S('step', 1.1, .16); S('step', 1.32, .16); S('step', 1.55, .16)   # mom storms in
+S('gasp', 1.75, .14)
+S('whoosh', W('One') - .15, .2)
+S('step', W('brother') + .05, .1)
+S('swish', W('tried'), .12)
+S('creak', W('Home') - .2, .22)         # the door at midnight
+S('step', W('midnight') - .1, .12); S('step', W('midnight') + .15, .12); S('step', W('midnight') + .4, .12)
+S('bonk', W('Grounded'), .26)
+S('clank', W('month'), .1)
+S('creak', W('Your', 2) - .2, .18)
+S('step', W('turn'), .1); S('step', W('turn') + .25, .1)
+S('ding', W('whatever') + .7, .18)
+S('whoosh', W('Two') - .15, .2)
+S('flap', W('steals'), .14)
+S('pop', W('couch'), .14)
+S('boing', W('yell') + .3, .2)
+S('creak', W('and') - .2, .2)
+S('step_heavy', W('walks'), .2); S('step_heavy', W('walks') + .3, .2)
+S('slide_up', W('Spot', 2) - .15, .16)
+S('poof', W('Spot', 2) - .1, .2)
+S('tada', W('returned') + .3, .14)
+S('whoosh', W('Three') - .15, .2)
+S('scratch', W('breaks'), .12)
+S('swish', W('Everyone') - .05, .14)
+S('gasp', W('oldest'), .12)
+S('sparkle', W('baby') - .1, .2)
+S('coo', W('never') + .3, .12)
+S('slide_down', W('Oh') - .05, .12)
+S('pop', W('That', 2), .26)
+S('whoosh', W('Send') - .15, .16)
+S('ding', W('youngest', 2) + .3, .2)
 
 mus_d = mus * 10 ** (-0 / 20)
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)

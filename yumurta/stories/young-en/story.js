@@ -176,7 +176,7 @@ function buildLiving(scene) {
   box(g, 12, .2, 10, X, 3.4, 1, flat('#f4ece0'));
   // window and the family portrait
   box(g, 1.3, 1.1, .06, X - .6, 2.2, DOOR.z + .07, flat('#f4ece0'));
-  const win = plane(g, 1.15, .95, X - .6, 2.2, DOOR.z + .11, new THREE.MeshBasicMaterial({ color: HDR(1.6, 1.9, 2.3) })); win.layers.set(1); win.userData.noShadow = true;
+  const win = plane(g, 1.15, .95, X - .6, 2.2, DOOR.z + .11, new THREE.MeshBasicMaterial({ color: HDR(.95, 1.15, 1.35) })); win.layers.set(1); win.userData.noShadow = true;
   box(g, .04, .95, .04, X - .6, 2.2, DOOR.z + .13, flat('#f4ece0'));
   plane(g, .7, .55, X + 2.2, 2.0, DOOR.z + .07, painted(frameTex()));
   // the couch
@@ -219,8 +219,8 @@ function buildLiving(scene) {
   if (POLISH) polishLiving(g);
   const L = rigOf(scene, 'liv');
   if (POLISH) { spot(L, '#fff0dc', 8, [X - .6, 2.5, DOOR.z + .4], [X - 1.2, 1.1, .2], .9, 1024); spot(L, '#c8d8ff', 9, [X - 3.2, 2.6, 3.2], [X - .8, .8, -1.4], .8, 1024); }
-  L.add(new THREE.HemisphereLight('#ffffff', '#8a7a70', 1.85));
-  spot(L, '#fff4e6', 19, [X + 1.0, 3.2, 2.8], [X - .4, .4, -1.4], .9);
+  L.add(new THREE.HemisphereLight('#ffffff', '#9a8a80', 2.0));
+  spot(L, '#fff4e6', 13, [X + 1.0, 3.2, 2.8], [X - .4, .4, -1.4], .9);
   { const p = new THREE.PointLight('#ffe0b0', 1.2, 7, 1.3); p.position.set(LV - 3.0, 1.6, -1.6); L.add(p); }
   spot(L, '#cfe0ff', 10, [X - .6, 3.0, -4.0], [X, 0, 0], .8, 1024);
   sets.liv = { g }; shadows(g);
@@ -268,7 +268,7 @@ export const LOOK = {
   cousin: { ...KID, cloth: '#7a5ae0', hairStyle: 'crop', hairColor: '#d8782a', hat: 'cap', hatColor: '#e8383a', height: 1.5, bodyW: 176, pants: '#5a4030' },
 };
 const KID0 = V(LV - 1.75, 0, -1.2), BRO0 = V(LV - 1.05, 0, -1.15), MOM0 = V(LV - 2.45, 0, -.5);
-const MOMC = V(COUCH.x - .55, 0, -1.05), SPOT = V(COUCH.x + .45, 0, COUCH.z + .1), KIDC = V(COUCH.x + 1.25, 0, -1.05);
+const MOMC = V(COUCH.x - .55, 0, -1.05), SPOT = V(COUCH.x + .45, 0, COUCH.z + .46), KIDC = V(COUCH.x + 1.25, 0, -1.05);
 const INSIDE = V(DOOR.x + .05, 0, DOOR.z + .25), IN1 = V(DOOR.x - .1, 0, -1.2);
 
 // ---------------------------------------------------------------- CAMERA (every key pinned to a word)
@@ -283,16 +283,17 @@ function cameraPath() {
     wh(W('Home') - .1, [LV + .25, 1.5, 3.3], [LV + .25, 1.1, -1.4], 60, { drift: .03 }),
     wh(W('Grounded') - .05, [IN1.x - .35, 1.6, .2], [IN1.x, 1.55, IN1.z], 44, { creep: .5 }),
     wh(W('Your', 2) - .1, [LV + .25, 1.5, 3.3], [LV + .25, 1.1, -1.4], 60, { drift: .03 }),
-    wh(W('Sure') - .1, [MOMC.x + .45, 1.55, .75], [MOMC.x, 1.45, MOMC.z], 46, { creep: .5 }),
+    wh(W('Sure') - .1, [MOMC.x + .45, 1.75, .85], [MOMC.x, 1.68, MOMC.z], 48, { creep: .5 }),
     // 02 THE BODYGUARD: the couch
-    wh(W('Two') - .1, [COUCH.x + .4, 1.15, 1.3], [COUCH.x + .4, .85, COUCH.z], 54, { move: 'cut' }),
+    wh(W('Two') - .1, [SPOT.x + .75, 1.3, 1.25], [SPOT.x, .72, SPOT.z], 54, { move: 'cut' }),
     wh(W('yell...') - .15, [KIDC.x + .25, .55, -.05], [KIDC.x, 1.0, KIDC.z], 62, { roll: -.06 }),
     wh(W('and') - .1, [LV + .3, 1.5, 3.2], [LV + .3, 1.1, -1.4], 60, { drift: .03 }),
-    wh(W('Spot', 2) - .1, [COUCH.x + .5, 1.15, .9], [COUCH.x + .5, .85, COUCH.z], 50, { creep: .5 }),
+    wh(W('Spot', 2) - .1, [SPOT.x + .6, 1.25, .95], [SPOT.x + .1, .75, SPOT.z], 50, { creep: .5 }),
     // 03 THE INNOCENT FACE: the shards; everyone looks at the oldest; the baby
     wh(W('Three') - .1, [PED.x + .2, 1.05, .9], [PED.x + .05, .2, PED.z + .75], 48, { move: 'cut' }),
     wh(W('Everyone') - .1, [LV - 1.45, 1.5, 3.4], [LV - 1.45, 1.1, -1.2], 62, { drift: .03 }),
     wh(W('You') - .1, [KID0.x + .05, 1.1, .15], [KID0.x, 1.08, KID0.z], 48, { creep: .5 }),
+    wh(W("You'd") - .1, [MOM0.x + .45, 1.75, .75], [MOM0.x, 1.68, MOM0.z], 48, { creep: .5 }),
     { t: W('Oh') - .1, dur: 1.2, move: 'glide', pos: [KID0.x + .05, 1.1, -.25], look: [KID0.x, 1.1, KID0.z], fov: 42, creep: .6 },
     { t: W('Send') - .1, dur: .6, move: 'glide', pos: [LV - 1.4, 1.5, 3.0], look: [LV - 1.4, 1.1, -1.2], fov: 58, creep: .3 },
   ];
@@ -342,7 +343,8 @@ export function frame(t, ctx) {
   const idle = (ph = 0) => ({ bob: Math.abs(Math.sin(t * 2.2 + ph)) * 3 });
   const jumpAt = t0 => { const u = (t - t0) / .4; return u > 0 && u < 1 ? { bob: -Math.sin(Math.PI * u) * 46 } : {}; };
   const poof = (p, t0, size = .3) => { const u = t - t0; if (u < 0 || u > .9) return; dyn.puff.wisps.push({ n: 18, size, alpha: .6 * (1 - u / .9), speed: 0, seed: 4, path: (uu, tt, i) => { const a = i * 2.4, r = .15 + u * .9; return [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * .7, p.z + .2]; } }); };
-  const look = { ...REF_LOOK, inkWidth: 1.45 };
+  const look = { ...REF_LOOK, inkWidth: 1.45, bloom: .12 };          // less bloom: the white faces were blowing out
+  const talk = (a, b) => t >= a && t < b ? flap(C.env, t, FPS) : 0;
   let focus = null; dyn.marks = {};
   const one = W('One') - .1, two = W('Two') - .1, three = W('Three') - .1;
 
@@ -387,7 +389,7 @@ export function frame(t, ctx) {
       doorK = S(lin(t, W('Your', 2) - .2, W('Your', 2) + .2));
       const [x, z, w] = walkTo(t, W('Your', 2), W('tired') - .1, INSIDE, IN1);
       put('kid', x, z, { expr: t >= W('Sure') ? 'grin' : 'focused', look: -.4, gazeX: -.6, blink: bl(12), ...(w ? tiptoe(true) : t >= W('Sure') ? { armR: [150, -20], ...jumpAt(W('whatever') + .1) } : idle()) });
-      put('mom', MOMC.x, MOMC.z, { expr: 'neutral', look: .4, gazeX: .5, lid: .75, blink: bl(13), tilt: -8, armL: [20, 10], armR: t >= W('Sure') ? [70, 40] : [20, 10], bob: Math.sin(t * 1.5) * 3, mouth: t >= W('tired') && t < W('tired') + .6 ? .9 : 0 });
+      put('mom', MOMC.x, MOMC.z, { expr: 'neutral', look: .4, gazeX: .5, lid: .75, blink: bl(13), tilt: -8, armL: [20, 10], armR: t >= W('Sure') ? [70, 40] : [20, 10], bob: Math.sin(t * 1.5) * 3, mouth: talk(W('Sure') - .05, W('whatever') + .8) });
       dyn.marks.mom = cast.mom.toWorld(0, 0); focus = t >= W('Sure') - .1 ? V(MOMC.x, 1.6, MOMC.z) : V(LV, 1.1, -1.3);
     }
   } else if (t < three) {
@@ -395,7 +397,7 @@ export function frame(t, ctx) {
     const yell = t >= W('yell...') - .15, broIn = t >= W('and') - .1, back = t >= W('Spot', 2) - .15;
     if (!back) put('cousinS', SPOT.x, SPOT.z, { expr: broIn ? 'worried' : 'smug', look: .3, gazeX: .5, blink: bl(14), sweat: broIn ? 1 : 0, armL: [40, -70], armR: [40, -70] }, { y: seatY('cousin') });
     else { const k = S(lin(t, W('Spot', 2) - .15, W('Spot', 2) + .35)); put('cousin', lerp(SPOT.x, SPOT.x - 1.3, k), lerp(SPOT.z + .3, -1.0, k), { expr: 'worried', look: -.6, gazeX: -.7, blink: bl(14), sweat: 1, ...jumpAt(W('Spot', 2) - .15), ...(k < 1 ? walkP(true) : {}) }); poof(V(SPOT.x, .9, SPOT.z + .2), W('Spot', 2) - .1, .25); }
-    if (!back) put('kid', KIDC.x, KIDC.z, { expr: yell ? 'angry' : 'worried', look: -.4, gazeX: -.6, blink: bl(15), brow: yell ? 1 : 0, mouth: yell && t < W('and') ? 1 : 0, ...(yell && t < W('and') ? { armL: [150, -10], armR: [150, -10], bob: Math.abs(Math.sin(t * 20)) * 5 } : { armL: [20, 10], armR: [30, 20] }) });
+    if (!back) put('kid', KIDC.x, KIDC.z, { expr: yell ? 'angry' : 'worried', look: -.4, gazeX: -.6, blink: bl(15), brow: yell ? 1 : 0, mouth: talk(W('yell') + .3, W('and') - .1), ...(yell && t < W('and') ? { armL: [150, -10], armR: [150, -10], bob: Math.abs(Math.sin(t * 20)) * 5 } : { armL: [20, 10], armR: [30, 20] }) });
     else put('kidS', SPOT.x + .1, SPOT.z, { expr: 'smug', look: .2, blink: bl(16), armL: [40, -70], armR: [40, -70], lid: .2 }, { y: seatY('kid') });
     if (broIn) { doorK = S(lin(t, W('and') - .2, W('and') + .2)); const [x, z, w] = walkTo(t, W('and'), W('in.') - .05, INSIDE, V(KIDC.x - .1, 0, -1.4));
       put('bro', x, z, { expr: 'angry', look: -.4, gazeX: -.6, blink: bl(17), brow: 1, ...(w ? walkP(true) : { armL: [40, -70], armR: [40, -70] }) }); }
@@ -406,7 +408,8 @@ export function frame(t, ctx) {
     const all = t >= W('Everyone') - .1, baby = t >= W('You') - .1, twist = t >= W('Oh') - .1, was = t >= W('That', 2) - .05;
     put('kid', KID0.x, KID0.z, { expr: was ? 'grin' : twist ? 'smug' : baby ? 'smile' : 'neutral', look: twist ? .15 : 0, gazeX: twist ? .4 : 0, gazeY: baby && !twist ? -.6 : 0, lid: twist ? .35 : 0, blink: bl(18), armL: [20, 10], armR: [20, 10], ...idle() });
     put('bro', BRO0.x + .1, BRO0.z, { expr: all ? 'worried' : 'surprised', look: -.3, gazeX: -.5, blink: bl(19), sweat: all ? 1 : 0, armL: all ? [125, 70] : [20, 10], armR: all ? [125, 70] : [20, 10] });
-    put('mom', MOM0.x, MOM0.z, { expr: 'angry', look: .5, gazeX: .7, blink: bl(20), brow: 1, armR: all ? [92, 0] : [40, -70], armL: [40, -70] });
+    const sweet = t >= W("You'd") - .1 && t < W('Oh') - .1;
+    put('mom', MOM0.x, MOM0.z, sweet ? { expr: 'smile', look: .5, gazeX: .7, blink: bl(20), tilt: 10, armL: [60, 100], armR: [60, 100], mouth: talk(W("You'd") - .05, W('never') + .55) } : { expr: 'angry', look: .5, gazeX: .7, blink: bl(20), brow: 1, armR: all ? [92, 0] : [40, -70], armL: [40, -70] });
     if (all) put('cousin', BRO0.x + .62, BRO0.z + .3, { expr: 'smug', look: -.5, gazeX: -.7, blink: bl(21), armL: [92, 0] });
     if (baby && !twist) { const h = cast.kid.toWorld(0, 0); dyn.sparkle.wisps.push({ n: 16, size: .03, alpha: .9, speed: .5, seed: 5, path: (u, tt, i) => { const a = i * 2.4 + tt * 1.8; return [h.x + Math.cos(a) * .35, h.y + .25 + Math.sin(a) * .2, h.z + .1]; } }); }
     dyn.marks.bro = cast.bro.toWorld(0, 0); dyn.marks.kid = cast.kid.toWorld(0, 0);
@@ -501,7 +504,7 @@ export function overlay(g, t, ctx) {
   } else if (t < W('Three') - .1) {
     if (t < W('Your', 3) - .1) title(g, '02', 'THE BODYGUARD', Wd, Ht, lin(t, W('Two') - .05, W('Two') + .3), sc);
     else if (t < W('One', 2) - .1) { label(g, 'MY SPOT!', Wd / 2, Ht * .12, 92 * sc * pop(W('spot') - .05), '#ffffff'); }
-    else if (t < W('and') - .1) { const pk = P('kid'); burst(g, 'HEEEY!', pk ? pk[0] - 60 * sc : Wd * .4, Ht * .2, sc, lin(t, W('yell') - .1, W('yell') + .05), '#ff6a3a'); }
+    else if (t < W('and') - .1) { const pk = P('kid'); burst(g, 'HEEEY!', pk ? pk[0] - 60 * sc : Wd * .4, Ht * .2, sc, lin(t, W('yell') + .28, W('yell') + .42), '#ff6a3a'); }
     else if (t < W('Spot', 2) - .1) label(g, 'BIG BROTHER', Wd / 2, Ht * .12, 92 * sc * pop(W('big', 2) - .05), '#ffd60a');
     else stamp(g, 'RETURNED ✓', Wd / 2, Ht * .15, sc, lin(t, W('Spot', 2) - .05, W('Spot', 2) + .3), '#1a9a5a', 640, -.08);
   } else if (t < W('Send') - .1) {
@@ -510,9 +513,9 @@ export function overlay(g, t, ctx) {
     else if (t < W('You') - .1) { label(g, 'EVERYONE LOOKS AT…', Wd / 2, Ht * .1, 70 * sc * pop(W('Everyone') - .05), '#ffffff'); const pb = P('bro');
       if (pb) { arrow(g, Wd * .12, Ht * .17, pb[0] - 70 * sc, Ht * .3, sc, lin(t, W('looks'), W('oldest'))); if (t >= W('oldest') - .05) pill(g, 'THE OLDEST', pb[0], Ht * .2, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, W('oldest') - .05, W('oldest') + .2)); } }
     else if (t < W('Oh') - .1) { const pk = proj(cast.kid.toWorld(0, 0).add(V(0, .62, 0)), Wd, Ht);
-      if (pk) halo(g, pk[0], Math.max(Ht * .08, pk[1]), 190 * sc, sc, lin(t, W('baby') - .1, W('baby') + .2));
-      if (t >= W('baby') - .1) label(g, '"THE BABY"', Wd / 2, Ht * .5, 92 * sc * pop(W('baby') - .1), '#ffffff');
-      if (t >= W('never') - .1) pill(g, "YOU'D NEVER.", Wd / 2, Ht * .5 + 110 * sc, 48 * sc, '#ffffff', '#2a1a2c', lin(t, W('never') - .1, W('never') + .1)); }
+      if (pk && t < W("You'd") - .1) halo(g, pk[0], Math.max(Ht * .08, pk[1]), 190 * sc, sc, lin(t, W('baby') - .1, W('baby') + .2));
+      if (t >= W('baby') - .1 && t < W("You'd") - .1) label(g, '"THE BABY"', Wd / 2, Ht * .5, 92 * sc * pop(W('baby') - .1), '#ffffff');
+      if (t >= W('never') - .1) pill(g, "YOU'D NEVER.", Wd / 2, Ht * .12, 58 * sc, '#ffffff', '#2a1a2c', lin(t, W('never') - .1, W('never') + .1)); }
     else if (t < W('That', 2) - .05) label(g, 'THAT BROKEN VASE?', Wd / 2, Ht * .12, 80 * sc * pop(W('broken') - .05), '#ffffff');
     else stamp(g, 'IT WAS YOU.', Wd / 2, Ht * .15, sc, lin(t, W('That', 2) - .05, W('That', 2) + .3), '#e8323a', 660);
   } else { label(g, 'SEND THIS TO', Wd / 2, Ht * .13, 64 * sc * pop(W('Send') - .05), '#ffffff'); label(g, 'THE YOUNGEST', Wd / 2, Ht * .13 + 96 * sc, 92 * sc * pop(W('youngest', 2) - .05, .3), '#ffd60a'); plane2(g, Wd * .8, Ht * .3, 64 * sc, lin(t, W('youngest', 2), W('youngest', 2) + .25)); }
