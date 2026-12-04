@@ -32,7 +32,7 @@ STAR_DUR = 0.85
 SCENES = {
     "sleeping": dict(
         hair=True, lantern=True, bowl=True, cloak=False, glint=False, nose=None,
-        chest=(460, 440, 120, 85, 560, (320, 330, 600, 570)),
+        chest=(460, 440, 120, 85, 560, (320, 330, 600, 570), 0.012), sword=None,
         river_box=(1190, 450, 1680, 650), river_roi=(1180, 440, 1690, 660),
         river_flow=dict(cycles_hz=1 / 2.4, dist=26.0, vx=-0.25, vy=1.0),
         fringe=(1168, 858, 1335, 922),
@@ -42,7 +42,9 @@ SCENES = {
         out="output/campfire_sleeping_knight_loop_36s.mp4"),
     "helmet": dict(
         hair=False, lantern=False, bowl=False, cloak=True, glint=True, nose=((1052, 794), (1070, 781)),
-        chest=(440, 430, 110, 80, 550, (320, 320, 580, 560)),
+        # whole upper body (chest, shoulders, arms, helmet) rises with each breath
+        chest=(390, 320, 200, 175, 600, (40, 80, 720, 640), 0.022),
+        sword=dict(axis=((92, 478), (132, 715)), half_w=(19, 12), spark=(88, 463), times=(6.0, 18.0, 30.0)),
         river_box=(1190, 445, 1920, 662), river_roi=(1180, 435, W, 672),
         river_flow=dict(cycles_hz=1 / 2.0, dist=30.0, vx=0.55, vy=1.0),
         fringe=(1192, 862, 1335, 926),
@@ -429,6 +431,44 @@ def falling_leaves(out, t):
     return out
 
 
+def sword_glint(acc, S, t):
+    """Every 12 s: a star-shaped sparkle on the crossguard, then light runs down the blade."""
+    sw = SC["sword"]
+    (ax, ay), (bx, by) = sw["axis"]
+    for t0 in sw["times"]:
+        age = (t - t0) % T
+        if age > 1.6:
+            continue
+        if age < 0.7:  # sparkle on the guard
+            e = np.sin(np.pi * age / 0.7) ** 1.5
+            sx, sy = sw["spark"]
+            rot = 0.4 * age
+            for k, ln in ((0, 60), (1, 60), (2, 26), (3, 26)):
+                a = rot + k * np.pi / 2 if k < 2 else rot + np.pi / 4 + (k - 2) * np.pi / 2
+                for sgn in (1, -1):
+                    for i in range(1, 30):
+                        q = i / 30
+                        splat(acc, sx + sgn * np.cos(a) * ln * q, sy + sgn * np.sin(a) * ln * q, 1.0 + 0.6 * (1 - q),
+                              (1.0, 0.97, 0.88), 210 * e * (1 - q) ** 1.8)
+            splat(acc, sx, sy, 3.0, (1.0, 1.0, 0.95), 255 * e)
+            splat(acc, sx, sy, 14, (1.0, 0.85, 0.6), 45 * e)
+        p = (age - 0.25) / 1.35  # light sweeping down the blade
+        if 0 <= p <= 1:
+            e = np.sin(np.pi * p)
+            x0, y0, x1, y1 = 40, 460, 180, 730
+            yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            L = np.hypot(bx - ax, by - ay)
+            dx, dy = (bx - ax) / L, (by - ay) / L
+            along = (xx - ax) * dx + (yy - ay) * dy
+            across = np.abs(-(xx - ax) * dy + (yy - ay) * dx)
+            hw = sw["half_w"][0] + (sw["half_w"][1] - sw["half_w"][0]) * np.clip(along / L, 0, 1)
+            blade = smoothstep(hw + 1, hw - 3, across) * (along > 0) * (along < L)
+            band = np.exp(-((along - p * L) / 26) ** 2)
+            edge = 0.55 + 0.45 * smoothstep(hw * 0.2, hw * 0.9, across)  # bevels catch more light
+            g = blade * band * edge * e * 220
+            acc[y0:y1, x0:x1] += g[..., None] * np.array([1.0, 0.97, 0.9], np.float32)
+
+
 def shooting_stars(acc, t):
     for t0, k in STAR_TIMES:
         p = ((t - t0) % T) / STAR_DUR
@@ -505,10 +545,11 @@ def frame(base, S, ff, em, steam, f):
     out[y0:y1, x0:x1] += (glint * 30)[..., None] * np.array([0.8, 0.9, 1.0], np.float32)
 
     # sleeping knight: one slow breath every 5 s
-    kb = 0.5 - 0.5 * np.cos(TAU * cyc(0.2) * u)
-    base_y, roi = SC["chest"][4], SC["chest"][5]
-    yy = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]][0].astype(np.float32)
-    warp_roi(out.copy(), out, roi, np.zeros_like(yy), (yy - base_y) * 0.012 * kb, S["chest"])
+    ph = (u * cyc(0.2)) % 1.0  # quicker inhale (40 %), slower exhale
+    kb = 0.5 - 0.5 * np.cos(np.pi * ph / 0.4) if ph < 0.4 else 0.5 + 0.5 * np.cos(np.pi * (ph - 0.4) / 0.6)
+    cx, base_y, roi, ka = SC["chest"][0], SC["chest"][4], SC["chest"][5], SC["chest"][6]
+    yy, xx = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]].astype(np.float32)
+    warp_roi(out.copy(), out, roi, -(xx - cx) * ka * 0.3 * kb, -(yy - base_y) * ka * kb, S["chest"])  # inhale lifts
 
     # grass and daisies in the same gusts
     gx = np.sin(TAU * cyc(0.31) * u) * 0.6 + np.sin(TAU * cyc(0.53) * u + 0.7) * 0.4
@@ -574,6 +615,8 @@ def frame(base, S, ff, em, steam, f):
         b = np.sin(np.pi * k) * (1 - k) ** 0.6
         splat(acc, x, y, 4 + 10 * k, (0.85, 0.85, 0.85), 16 * b)
     shooting_stars(acc, t)
+    if SC["sword"]:
+        sword_glint(acc, S, t)
     if SC["extras"]:
         for m in MOTES:  # dust/pollen drifting in the firelight
             x = m["x"] + m["ax"] * np.sin(TAU * m["cx"] * u + m["px"])
