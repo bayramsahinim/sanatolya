@@ -4,7 +4,10 @@ Every motion is periodic in the loop length T (integer cycles, integer tile scro
 or two-phase crossfaded flow), so the last frame wraps back to frame 0 with no seam.
 T = 36 s: a shooting star every 9 s, alternating between two spots in the sky.
 
-    python -m episodes.campfire_loop.render SOURCE_IMAGE [OUT.mp4] [preview frame numbers...]
+    python -m episodes.campfire_loop.render [--scene NAME] SOURCE_IMAGE [OUT.mp4] [preview frames...]
+
+Scenes: "sleeping" (bare-headed knight, lantern, steaming bowl) and "helmet" (helmeted
+knight, wider river, cloak rippling, armour glints, smoke from the dragon's nostrils).
 """
 import subprocess
 import sys
@@ -25,6 +28,24 @@ rng = np.random.default_rng(7)
 STARS = [((1515, 12), (1365, 96)), ((1705, 100), (1585, 168))]
 STAR_TIMES = [(4.0, 0), (13.0, 1), (22.0, 0), (31.0, 1)]
 STAR_DUR = 0.85
+
+SCENES = {
+    "sleeping": dict(
+        hair=True, lantern=True, bowl=True, cloak=False, glint=False, nose=None,
+        chest=(460, 440, 120, 85, 560, (320, 330, 600, 570)),
+        river_box=(1190, 450, 1680, 650), river_roi=(1180, 440, 1690, 660),
+        river_flow=dict(cycles_hz=1 / 2.4, dist=26.0, vx=-0.25, vy=1.0),
+        fringe=(1168, 858, 1335, 922),
+        out="output/campfire_sleeping_knight_loop_36s.mp4"),
+    "helmet": dict(
+        hair=False, lantern=False, bowl=False, cloak=True, glint=True, nose=((1052, 794), (1070, 781)),
+        chest=(440, 430, 110, 80, 550, (320, 320, 580, 560)),
+        river_box=(1190, 445, 1920, 662), river_roi=(1180, 435, W, 672),
+        river_flow=dict(cycles_hz=1 / 2.0, dist=30.0, vx=0.55, vy=1.0),
+        fringe=(1192, 862, 1335, 926),
+        out="output/campfire_helmet_knight_loop_36s.mp4"),
+}
+SC = SCENES["sleeping"]
 
 
 def cyc(hz):
@@ -164,7 +185,7 @@ def build(base):
     # knight's hair: the mop above the face (face itself excluded)
     face = (((x - 362) / 64) ** 2 + ((y - 210) / 80) ** 2 < 1).astype(np.float32)
     mop = (((x - 330) / 102) ** 2 + ((y - 128) / 56) ** 2 < 1).astype(np.float32)
-    S["hair"] = np.clip(gaussian_filter(mop * (1 - gaussian_filter(face, 3)), 4), 0, 1)
+    S["hair"] = np.clip(gaussian_filter(mop * (1 - gaussian_filter(face, 3)), 4), 0, 1) * SC["hair"]
     S["hair_tip"] = smoothstep(200, 80, y)  # loose strands on top move most
 
     # trees: overhanging branches along the top + forest behind the river (not the sky/moon)
@@ -176,11 +197,23 @@ def build(base):
     S["tree_amp"] = 1.2 + 2.8 * smoothstep(470, 60, y) + 2.0 * (y < 140) * (x < 1450)
 
     # sleeping knight's chest
-    S["chest"] = gauss(460, 440, 120, 85)
+    cx, cy, sx, sy = SC["chest"][:4]
+    S["chest"] = gauss(cx, cy, sx, sy)
+
+    # cloak: navy cloth on the ground (left) and draped over the log (behind the knee)
+    navy = ((B > R + 5) & (lum < 95)).astype(np.float32)
+    cl = navy * np.maximum(box_mask(135, 470, 400, 915, 4), box_mask(812, 498, 1012, 602, 4))
+    S["cloak"] = np.clip(gaussian_filter(cl, 3) * 1.3, 0, 1) * SC["cloak"]
+    S["cloak_amp"] = np.where(x < 600, 0.8 + 3.2 * smoothstep(560, 885, y), 2.6)
+
+    # armour: bright metal on the knight catches the flicker of the fire
+    metal = smoothstep(95, 185, lum) * box_mask(60, 95, 920, 920, 10) * (1 - box_mask(560, 600, 880, 980, 15))
+    near = gauss(710, 820, 380, 320)
+    S["glint"] = gaussian_filter(metal, 1.5) * (0.35 + 0.65 * near) * SC["glint"]
 
     # river and waterfall: light, blue-ish pixels
     water = smoothstep(55, 120, lum) * smoothstep(-5, 25, B - R)
-    S["river"] = np.clip(gaussian_filter(water * box_mask(1190, 450, 1680, 650, 4), 3) * 1.6, 0, 1)
+    S["river"] = np.clip(gaussian_filter(water * box_mask(*SC["river_box"], 4), 3) * 1.6, 0, 1)
     S["fall"] = np.clip(gaussian_filter(water * box_mask(1400, 495, 1545, 545, 3), 2) * 2, 0, 1)
 
     S["mist"] = box_mask(820, 300, 1920, 600, 60) * (1 - smoothstep(560, 640, yv))
@@ -193,15 +226,15 @@ def build(base):
     S["grass_amp"] = smoothstep(1085, 860, y)
 
     # dragon's scarf fringe: tassel tips swing most
-    S["fringe"] = box_mask(1168, 858, 1335, 922, 3)
-    S["fringe_amp"] = smoothstep(860, 918, y)
+    S["fringe"] = box_mask(*SC["fringe"], 3)
+    S["fringe_amp"] = smoothstep(SC["fringe"][1] + 2, SC["fringe"][3] - 4, y)
 
     # clouds around the moon: lighter, low-saturation sky pixels (moon disc excluded)
     cloud = smoothstep(70, 110, lum) * box_mask(1320, 95, 1770, 200, 8)
     cloud *= 1 - gauss(1597, 85, 55, 55) * 1.6
     S["cloud"] = np.clip(gaussian_filter(np.clip(cloud, 0, 1), 3) * 1.4, 0, 1)
-    S["lantern"] = gauss(1820, 735, 140, 130)
-    S["lantern_core"] = gauss(1820, 735, 40, 45)
+    S["lantern"] = gauss(1820, 735, 140, 130) * SC["lantern"]
+    S["lantern_core"] = gauss(1820, 735, 40, 45) * SC["lantern"]
     S["moon"] = gauss(1597, 85, 90, 90)
     S["trees"] *= 1 - gauss(1597, 85, 60, 60)
     S["breath"] = gauss(1450, 790, 120, 75)
@@ -314,6 +347,34 @@ def smoke(out, S, t, u):
     return out
 
 
+def nose_smoke(out, t):
+    """Soft wisps from the dragon's nostrils on every exhale (in sync with its breathing)."""
+    k = cyc(0.25)  # breaths per loop, same as the body swell
+    life = 3.0
+    dens = np.zeros((H, W), np.float32)
+    for i in range(k):
+        for j in range(7):
+            t0 = (i + 0.55 + 0.05 * j) * T / k            # exhale = chest falling
+            age = (t - t0) % T
+            if age > life:
+                continue
+            q = age / life
+            r = np.random.default_rng(i * 31 + j)
+            nx, ny = SC["nose"][j % 2]
+            drift = r.uniform(0.7, 1.3)
+            x = nx - (95 * q + 30 * q * q) * drift + 4 * np.sin(TAU * q * 1.2 + j)
+            y = ny + 22 * q - 150 * max(0.0, q - 0.35) ** 2 * drift
+            sig = 2.5 + 12 * q
+            b = (1 - q) ** 1.4 * min(1.0, q * 8)
+            rr = int(sig * 3) + 1
+            x0, x1, y0, y1 = int(x) - rr, int(x) + rr + 1, int(y) - rr, int(y) + rr + 1
+            yy, xx = np.mgrid[y0:y1, x0:x1]
+            dens[y0:y1, x0:x1] += np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * sig ** 2)) * b * 0.52
+    a = np.clip(dens, 0, 0.65)[..., None]
+    col = np.array([215, 212, 215], np.float32)
+    return out * (1 - a) + col * a
+
+
 def shooting_stars(acc, t):
     for t0, k in STAR_TIMES:
         p = ((t - t0) % T) / STAR_DUR
@@ -343,6 +404,10 @@ def frame(base, S, ff, em, steam, f):
 
     out = flames(base, out, S, t, u)
     out = smoke(out, S, t, u)
+    if SC["glint"]:  # firelight dancing on the armour
+        gk = flicker(t, [0.8, 1.3, 2.0, 3.1, 4.6], [0.05, 0.035, 0.03, 0.02, 0.012], [0.3, 1.7, 2.9, 0.8, 4.1])
+        ng = scroll(S["n_flick"], -u * 256 * tiles(45, 256), u * 256 * tiles(20, 256), full)
+        out *= (1 + S["glint"] * (gk * 1.8 + 0.08 * ng))[..., None]
 
     # wind: slow gusts travel across the scene; trees and hair share them
     gust = 0.55 + 0.45 * (0.5 + 0.5 * np.sin(TAU * cyc(1 / 12) * u + 1.0)) * (0.7 + 0.3 * np.sin(TAU * cyc(1 / 4.5) * u))
@@ -356,17 +421,28 @@ def frame(base, S, ff, em, steam, f):
              amp * (0.25 * nw2 + 0.15 * sway), S["trees"])
 
     roi = (215, 60, 450, 200)
-    nh = scroll(S["n_hair"], u * 256 * tiles(15, 256), u * 256 * tiles(60, 256), roi)
-    hs = np.sin(TAU * cyc(0.45) * u) * 0.6 + np.sin(TAU * cyc(0.83) * u + 1.3) * 0.4
-    ha = (0.8 + 2.4 * S["hair_tip"][roi[1]:roi[3], roi[0]:roi[2]]) * gust
-    warp_roi(out.copy(), out, roi, ha * (1.1 * hs + 0.8 * nh), ha * 0.6 * nh, S["hair"])
+    if SC["hair"]:
+        nh = scroll(S["n_hair"], u * 256 * tiles(15, 256), u * 256 * tiles(60, 256), roi)
+        hs = np.sin(TAU * cyc(0.45) * u) * 0.6 + np.sin(TAU * cyc(0.83) * u + 1.3) * 0.4
+        ha = (0.8 + 2.4 * S["hair_tip"][roi[1]:roi[3], roi[0]:roi[2]]) * gust
+        warp_roi(out.copy(), out, roi, ha * (1.1 * hs + 0.8 * nh), ha * 0.6 * nh, S["hair"])
+
+    # cloak rippling: waves run down the cloth toward the hem
+    if SC["cloak"]:
+        for roi in ((125, 460, 410, 925), (800, 488, 1022, 612)):
+            nc = scroll(S["n_wind2"], -u * 256 * tiles(20, 256), u * 256 * tiles(25, 256), roi)
+            yy, xx = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]].astype(np.float32)
+            wave = np.sin(TAU * cyc(0.33) * u - yy / 55.0 - xx / 140.0)
+            a = S["cloak_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust
+            warp_roi(out.copy(), out, roi, a * (0.8 * wave + 0.6 * nc), a * (0.35 * wave + 0.3 * nc), S["cloak"])
 
     # river: the painted water itself flows toward the viewer (two-phase flow map)
-    flow_advect(out, S["river"], (1180, 440, 1690, 660), S, u, cycles=cyc(1 / 2.4), dist=26.0,
-                vx=-0.25, vy=1.0, perspective=(450, 650))
+    rf = SC["river_flow"]
+    flow_advect(out, S["river"], SC["river_roi"], S, u, cycles=cyc(rf["cycles_hz"]), dist=rf["dist"],
+                vx=rf["vx"], vy=rf["vy"], perspective=(450, 650))
     flow_advect(out, S["fall"], (1395, 490, 1550, 552), S, u, cycles=cyc(1 / 0.8), dist=12.0,
                 vx=0.0, vy=1.0)
-    roi = (1180, 440, 1690, 660)
+    roi = SC["river_roi"]
     nw = scroll(S["n_water"], u * 128 * tiles(14, 128), 0, roi)
     warp_roi(out.copy(), out, roi, nw * 1.5, nw * 0.6, S["river"])
     x0, y0, x1, y1 = roi
@@ -375,9 +451,9 @@ def frame(base, S, ff, em, steam, f):
 
     # sleeping knight: one slow breath every 5 s
     kb = 0.5 - 0.5 * np.cos(TAU * cyc(0.2) * u)
-    roi = (320, 330, 600, 570)
+    base_y, roi = SC["chest"][4], SC["chest"][5]
     yy = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]][0].astype(np.float32)
-    warp_roi(out.copy(), out, roi, np.zeros_like(yy), (yy - 560) * 0.012 * kb, S["chest"])
+    warp_roi(out.copy(), out, roi, np.zeros_like(yy), (yy - base_y) * 0.012 * kb, S["chest"])
 
     # grass and daisies in the same gusts
     gx = np.sin(TAU * cyc(0.31) * u) * 0.6 + np.sin(TAU * cyc(0.53) * u + 0.7) * 0.4
@@ -389,7 +465,8 @@ def frame(base, S, ff, em, steam, f):
                  a * 0.25 * ng, S["grass"])
 
     # scarf fringe stirring
-    roi = (1160, 850, 1345, 930)
+    fx0, fy0, fx1, fy1 = SC["fringe"]
+    roi = (fx0 - 10, fy0 - 10, fx1 + 10, fy1 + 10)
     nfr = scroll(S["n_hair"], 0, u * 256 * tiles(30, 256), roi)
     fa = S["fringe_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 2.6
     fs = np.sin(TAU * cyc(0.6) * u) * 0.6 + np.sin(TAU * cyc(1.1) * u + 2.0) * 0.4
@@ -434,7 +511,7 @@ def frame(base, S, ff, em, steam, f):
         b = np.sin(np.pi * k) ** 1.5 * (1 - k) ** 0.5
         splat(acc, x, y, e["s"], (1.0, 0.6, 0.2), 270 * b)
         splat(acc, x, y, e["s"] * 4, (1.0, 0.45, 0.1), 20 * b)
-    for st in steam:
+    for st in (steam if SC["bowl"] else []):
         k = (t / st["P"] + st["ph"]) % 1.0
         x = 1712 + st["dx"] + 10 * k * st["dr"] + 6 * k * np.sin(TAU * (1.5 * k) + st["wp"])
         y = 792 - 95 * k
@@ -442,6 +519,8 @@ def frame(base, S, ff, em, steam, f):
         splat(acc, x, y, 4 + 10 * k, (0.85, 0.85, 0.85), 16 * b)
     shooting_stars(acc, t)
     out += acc
+    if SC["nose"]:
+        out = nose_smoke(out, t)
 
     return np.clip(out, 0, 255).astype(np.uint8)
 
@@ -454,14 +533,18 @@ def _work(f):
 
 
 def main():
-    global _CTX
-    src = sys.argv[1]
-    dst = sys.argv[2] if len(sys.argv) > 2 else "output/campfire_sleeping_knight_loop_36s.mp4"
+    global _CTX, SC
+    args = sys.argv[1:]
+    if args and args[0] == "--scene":
+        SC = SCENES[args[1]]
+        args = args[2:]
+    src = args[0]
+    dst = args[1] if len(args) > 1 else SC["out"]
     base = load(src)
     S = build(base)
     ff, em, steam = make_particles()
     _CTX = (base, S, ff, em, steam)
-    only = [int(a) for a in sys.argv[3:]]
+    only = [int(a) for a in args[2:]]
     if only:  # preview stills
         for f in only:
             Image.fromarray(_work(f)).save(f"{dst}.{f:04d}.png")
