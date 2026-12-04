@@ -511,8 +511,8 @@ export function overlay(g, t, ctx) {
       if (pb) { arrow(g, Wd * .12, Ht * .17, pb[0] - 70 * sc, Ht * .3, sc, lin(t, W('looks'), W('oldest'))); if (t >= W('oldest') - .05) pill(g, 'THE OLDEST', pb[0], Ht * .2, 46 * sc, '#ffd60a', '#2a1a2c', lin(t, W('oldest') - .05, W('oldest') + .2)); } }
     else if (t < W('Oh') - .1) { const pk = proj(cast.kid.toWorld(0, 0).add(V(0, .62, 0)), Wd, Ht);
       if (pk) halo(g, pk[0], Math.max(Ht * .08, pk[1]), 190 * sc, sc, lin(t, W('baby') - .1, W('baby') + .2));
-      if (t >= W('baby') - .1) label(g, '"THE BABY"', Wd / 2, Ht * .62, 92 * sc * pop(W('baby') - .1), '#ffffff');
-      if (t >= W('never') - .1) pill(g, "YOU'D NEVER.", Wd / 2, Ht * .62 + 110 * sc, 48 * sc, '#ffffff', '#2a1a2c', lin(t, W('never') - .1, W('never') + .1)); }
+      if (t >= W('baby') - .1) label(g, '"THE BABY"', Wd / 2, Ht * .5, 92 * sc * pop(W('baby') - .1), '#ffffff');
+      if (t >= W('never') - .1) pill(g, "YOU'D NEVER.", Wd / 2, Ht * .5 + 110 * sc, 48 * sc, '#ffffff', '#2a1a2c', lin(t, W('never') - .1, W('never') + .1)); }
     else if (t < W('That', 2) - .05) label(g, 'THAT BROKEN VASE?', Wd / 2, Ht * .12, 80 * sc * pop(W('broken') - .05), '#ffffff');
     else stamp(g, 'IT WAS YOU.', Wd / 2, Ht * .15, sc, lin(t, W('That', 2) - .05, W('That', 2) + .3), '#e8323a', 660);
   } else { label(g, 'SEND THIS TO', Wd / 2, Ht * .13, 64 * sc * pop(W('Send') - .05), '#ffffff'); label(g, 'THE YOUNGEST', Wd / 2, Ht * .13 + 96 * sc, 92 * sc * pop(W('youngest', 2) - .05, .3), '#ffd60a'); plane2(g, Wd * .8, Ht * .3, 64 * sc, lin(t, W('youngest', 2), W('youngest', 2) + .25)); }
