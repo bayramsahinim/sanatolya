@@ -36,6 +36,9 @@ SCENES = {
         river_box=(1190, 450, 1680, 650), river_roi=(1180, 440, 1690, 660),
         river_flow=dict(cycles_hz=1 / 2.4, dist=26.0, vx=-0.25, vy=1.0),
         fringe=(1168, 858, 1335, 922),
+        energy=1.0, extras=False,
+        grass=[((0, 835, 445, 1080), 1085, 860, [(190, 760, 430, 905)]),
+               ((1610, 905, 1920, 1080), 1085, 860, [])],
         out="output/campfire_sleeping_knight_loop_36s.mp4"),
     "helmet": dict(
         hair=False, lantern=False, bowl=False, cloak=True, glint=True, nose=((1052, 794), (1070, 781)),
@@ -43,6 +46,11 @@ SCENES = {
         river_box=(1190, 445, 1920, 662), river_roi=(1180, 435, W, 672),
         river_flow=dict(cycles_hz=1 / 2.0, dist=30.0, vx=0.55, vy=1.0),
         fringe=(1192, 862, 1335, 926),
+        energy=2.3, extras=True,  # livelier: stronger wind, falling leaves, dust motes, more fireflies
+        grass=[((0, 835, 445, 1080), 1085, 850, [(190, 760, 430, 905)]),
+               ((1600, 885, 1920, 1080), 1085, 880, []),
+               ((1470, 595, 1920, 778), 785, 630, [(1672, 648, 1815, 708), (1590, 762, 1920, 905)]),
+               ((1555, 800, 1640, 905), 910, 800, [])],
         out="output/campfire_helmet_knight_loop_36s.mp4"),
 }
 SC = SCENES["sleeping"]
@@ -220,10 +228,15 @@ def build(base):
     S["firelight"] = np.maximum(gauss(710, 840, 420, 300), 0.75 * gauss(1080, 860, 330, 170))
 
     # foreground grass + daisies (bottom corners): tops sway, roots stay
-    grass = np.maximum(box_mask(0, 835, 445, 1080, 12) * (1 - box_mask(190, 760, 430, 905, 10)),
-                       box_mask(1610, 905, 1920, 1080, 12))
-    S["grass"] = grass
-    S["grass_amp"] = smoothstep(1085, 860, y)
+    S["grass"] = np.zeros((H, W), np.float32)
+    S["grass_amp"] = np.zeros((H, W), np.float32)
+    for box, root, tip, holes in SC["grass"]:
+        m = box_mask(*box, 12)
+        for hb in holes:
+            m *= 1 - box_mask(*hb, 10)
+        inside = box_mask(*box, 0.01) > 0.5
+        S["grass"] = np.maximum(S["grass"], m)
+        S["grass_amp"] = np.where(inside, smoothstep(root, tip, y), S["grass_amp"])
 
     # dragon's scarf fringe: tassel tips swing most
     S["fringe"] = box_mask(*SC["fringe"], 3)
@@ -259,7 +272,11 @@ def build(base):
 
 def make_particles():
     ff = []  # fireflies: closed Lissajous paths, whole cycles per loop
-    zones = [(880, 1900, 280, 620, 16), (1180, 1900, 820, 1040, 7), (40, 420, 860, 1040, 5)]
+    k = 2.5 if SC["extras"] else 1.0
+    zones = [(880, 1900, 280, 620, int(16 * k)), (1180, 1900, 820, 1040, int(7 * k)),
+             (40, 420, 860, 1040, int(5 * k))]
+    if SC["extras"]:
+        zones += [(1450, 1900, 600, 780, 10), (450, 1000, 150, 420, 8)]
     for x0, x1, y0, y1, n in zones:
         for _ in range(n):
             ff.append(dict(
@@ -270,7 +287,7 @@ def make_particles():
                 bc=rng.integers(4, 11), bp=rng.uniform(0, TAU),
                 s=rng.uniform(1.6, 2.6)))
     em = []  # embers: each lifetime divides the loop length
-    for _ in range(55):
+    for _ in range(90 if SC["extras"] else 55):
         em.append(dict(
             P=rng.choice([1.5, 2.0, 2.25, 3.0, 4.0]), ph=rng.uniform(),
             x=rng.uniform(640, 800), y=rng.uniform(740, 840),
@@ -375,6 +392,43 @@ def nose_smoke(out, t):
     return out * (1 - a) + col * a
 
 
+_r = np.random.default_rng(99)
+LEAVES = [dict(P=float(_r.choice([9.0, 12.0, 18.0])), ph=_r.uniform(), x=_r.uniform(420, 1750),
+               y0=_r.uniform(-40, 60), y1=_r.uniform(650, 1010), dr=_r.uniform(-140, 140),
+               A=_r.uniform(25, 60), nsw=int(_r.integers(2, 5)), phi=_r.uniform(0, TAU),
+               th=_r.uniform(0, np.pi), sz=_r.uniform(0.8, 1.3)) for _ in range(16)]
+MOTES = [dict(x=_r.uniform(430, 1150), y=_r.uniform(330, 900), ax=_r.uniform(20, 70), ay=_r.uniform(15, 50),
+              cx=int(_r.integers(1, 4)), cy=int(_r.integers(1, 4)), px=_r.uniform(0, TAU), py=_r.uniform(0, TAU),
+              bc=int(_r.integers(3, 9)), bp=_r.uniform(0, TAU), s=_r.uniform(0.7, 1.2)) for _ in range(45)]
+
+
+def falling_leaves(out, t):
+    """Leaves / needle clusters tumbling down from the canopy (each fall divides T)."""
+    fl = gauss(710, 840, 520, 380)
+    for L in LEAVES:
+        k = (t / L["P"] + L["ph"]) % 1.0
+        y = L["y0"] + (L["y1"] - L["y0"]) * k
+        x = L["x"] + L["dr"] * k + L["A"] * np.sin(TAU * L["nsw"] * k + L["phi"])
+        ang = L["th"] + 1.3 * np.sin(TAU * L["nsw"] * k + L["phi"] + 1.2)
+        flip = 0.35 + 0.65 * abs(np.cos(TAU * L["nsw"] * k * 1.5 + L["phi"]))  # tumbling
+        vis = smoothstep(0.0, 0.05, k) * (1 - smoothstep(0.86, 1.0, k))
+        a_, b_ = 11.0 * L["sz"], 4.5 * L["sz"] * flip
+        r = 15
+        x0, y0 = int(x) - r, int(y) - r
+        if x0 < 0 or y0 < 0 or x0 + 2 * r + 1 > W or y0 + 2 * r + 1 > H or vis <= 0:
+            continue
+        yy, xx = np.mgrid[y0:y0 + 2 * r + 1, x0:x0 + 2 * r + 1].astype(np.float32)
+        dx, dy = xx - x, yy - y
+        xr = dx * np.cos(ang) + dy * np.sin(ang)
+        yr = -dx * np.sin(ang) + dy * np.cos(ang)
+        m = np.exp(-(((xr / a_) ** 2 + (yr / b_) ** 2) ** 2)) * 0.9 * vis
+        lit = 0.35 + 0.9 * fl[int(y), int(x)]
+        col = np.array([175, 130, 60], np.float32) * lit
+        reg = out[y0:y0 + 2 * r + 1, x0:x0 + 2 * r + 1]
+        out[y0:y0 + 2 * r + 1, x0:x0 + 2 * r + 1] = reg * (1 - m[..., None]) + col * m[..., None]
+    return out
+
+
 def shooting_stars(acc, t):
     for t0, k in STAR_TIMES:
         p = ((t - t0) % T) / STAR_DUR
@@ -416,7 +470,8 @@ def frame(base, S, ff, em, steam, f):
     nw2 = scroll(S["n_wind2"], u * 256 * tiles(10, 256), u * 256 * tiles(35, 256), roi)
     xx = np.arange(roi[0], roi[2], dtype=np.float32)[None, :]
     sway = np.sin(TAU * cyc(0.28) * u - xx / 260.0)
-    amp = S["tree_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust
+    E = SC["energy"]
+    amp = S["tree_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * E
     warp_roi(out.copy(), out, roi, amp * (0.6 * sway + 0.7 * nw1 + 0.35 * nw2),
              amp * (0.25 * nw2 + 0.15 * sway), S["trees"])
 
@@ -433,7 +488,7 @@ def frame(base, S, ff, em, steam, f):
             nc = scroll(S["n_wind2"], -u * 256 * tiles(20, 256), u * 256 * tiles(25, 256), roi)
             yy, xx = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]].astype(np.float32)
             wave = np.sin(TAU * cyc(0.33) * u - yy / 55.0 - xx / 140.0)
-            a = S["cloak_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust
+            a = S["cloak_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * (0.6 + 0.4 * E)
             warp_roi(out.copy(), out, roi, a * (0.8 * wave + 0.6 * nc), a * (0.35 * wave + 0.3 * nc), S["cloak"])
 
     # river: the painted water itself flows toward the viewer (two-phase flow map)
@@ -457,9 +512,10 @@ def frame(base, S, ff, em, steam, f):
 
     # grass and daisies in the same gusts
     gx = np.sin(TAU * cyc(0.31) * u) * 0.6 + np.sin(TAU * cyc(0.53) * u + 0.7) * 0.4
-    for roi in ((0, 820, 450, H), (1600, 890, W, H)):
+    for box, *_ in SC["grass"]:
+        roi = (max(box[0] - 25, 0), max(box[1] - 25, 0), min(box[2] + 25, W), min(box[3] + 25, H))
         ng = scroll(S["n_wind2"], 0, u * 256 * tiles(40, 256), roi)
-        a = S["grass_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 4.5
+        a = S["grass_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 4.5 * (0.5 + 0.5 * E)
         xx = np.arange(roi[0], roi[2], dtype=np.float32)[None, :]
         warp_roi(out.copy(), out, roi, a * (gx * np.cos(xx / 90.0 - u * TAU * 3) * 0.6 + 0.6 * ng),
                  a * 0.25 * ng, S["grass"])
@@ -468,12 +524,12 @@ def frame(base, S, ff, em, steam, f):
     fx0, fy0, fx1, fy1 = SC["fringe"]
     roi = (fx0 - 10, fy0 - 10, fx1 + 10, fy1 + 10)
     nfr = scroll(S["n_hair"], 0, u * 256 * tiles(30, 256), roi)
-    fa = S["fringe_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 2.6
+    fa = S["fringe_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 2.6 * (0.6 + 0.4 * E)
     fs = np.sin(TAU * cyc(0.6) * u) * 0.6 + np.sin(TAU * cyc(1.1) * u + 2.0) * 0.4
     warp_roi(out.copy(), out, roi, fa * (fs + 0.7 * nfr), fa * 0.2 * nfr, S["fringe"])
 
     # clouds drifting slowly across the moonlit sky
-    flow_advect(out, S["cloud"], (1300, 80, 1790, 215), S, u, cycles=cyc(1 / 12), dist=30.0, vx=1.0, vy=0.0)
+    flow_advect(out, S["cloud"], (1300, 80, 1790, 215), S, u, cycles=cyc(1 / 12), dist=30.0 * E, vx=1.0, vy=0.0)
 
     # dragon breathing: one slow breath every 4 s
     br = 0.5 - 0.5 * np.cos(TAU * cyc(0.25) * u)
@@ -486,12 +542,12 @@ def frame(base, S, ff, em, steam, f):
     out *= (1 + S["lantern"] * lf * 1.4 + S["lantern_core"] * lf * 2.5)[..., None]
 
     # drifting mist: two crossfaded flows (each resets while its weight is zero)
-    v = 13.0 * T  # px per loop
+    v = 13.0 * T * (0.5 + 0.5 * E)  # px per loop
     wA = np.sin(np.pi * u) ** 2
     mA = scroll(S["n_mistA"], 0, v * u, full)
     mB = scroll(S["n_mistB"], 0, v * ((u + 0.5) % 1.0), full)
     mist = np.clip((mA * wA + mB * (1 - wA)) * 0.9 + 0.25, 0, 1) * S["mist"]
-    out += (mist * 30)[..., None] * np.array([0.75, 0.82, 1.0], np.float32)
+    out += (mist * 30 * (0.6 + 0.4 * E))[..., None] * np.array([0.75, 0.82, 1.0], np.float32)
 
     out += (S["moon"] * (8 + 5 * np.sin(TAU * u)))[..., None] * np.array([0.9, 0.95, 1.0], np.float32)
 
@@ -518,7 +574,15 @@ def frame(base, S, ff, em, steam, f):
         b = np.sin(np.pi * k) * (1 - k) ** 0.6
         splat(acc, x, y, 4 + 10 * k, (0.85, 0.85, 0.85), 16 * b)
     shooting_stars(acc, t)
+    if SC["extras"]:
+        for m in MOTES:  # dust/pollen drifting in the firelight
+            x = m["x"] + m["ax"] * np.sin(TAU * m["cx"] * u + m["px"])
+            y = m["y"] + m["ay"] * np.sin(TAU * m["cy"] * u + m["py"])
+            b = 0.5 + 0.5 * np.sin(TAU * m["bc"] * u + m["bp"])
+            splat(acc, x, y, m["s"], (1.0, 0.8, 0.5), 110 * b * b)
     out += acc
+    if SC["extras"]:
+        out = falling_leaves(out, t)
     if SC["nose"]:
         out = nose_smoke(out, t)
 
