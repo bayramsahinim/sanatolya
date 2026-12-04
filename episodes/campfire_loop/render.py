@@ -184,7 +184,22 @@ def build(base):
     S["fall"] = np.clip(gaussian_filter(water * box_mask(1400, 495, 1545, 545, 3), 2) * 2, 0, 1)
 
     S["mist"] = box_mask(820, 300, 1920, 600, 60) * (1 - smoothstep(560, 640, yv))
-    S["firelight"] = gauss(710, 840, 420, 300)
+    S["firelight"] = np.maximum(gauss(710, 840, 420, 300), 0.75 * gauss(1080, 860, 330, 170))
+
+    # foreground grass + daisies (bottom corners): tops sway, roots stay
+    grass = np.maximum(box_mask(0, 835, 445, 1080, 12) * (1 - box_mask(190, 760, 430, 905, 10)),
+                       box_mask(1610, 905, 1920, 1080, 12))
+    S["grass"] = grass
+    S["grass_amp"] = smoothstep(1085, 860, y)
+
+    # dragon's scarf fringe: tassel tips swing most
+    S["fringe"] = box_mask(1168, 858, 1335, 922, 3)
+    S["fringe_amp"] = smoothstep(860, 918, y)
+
+    # clouds around the moon: lighter, low-saturation sky pixels (moon disc excluded)
+    cloud = smoothstep(70, 110, lum) * box_mask(1320, 95, 1770, 200, 8)
+    cloud *= 1 - gauss(1597, 85, 55, 55) * 1.6
+    S["cloud"] = np.clip(gaussian_filter(np.clip(cloud, 0, 1), 3) * 1.4, 0, 1)
     S["lantern"] = gauss(1820, 735, 140, 130)
     S["lantern_core"] = gauss(1820, 735, 40, 45)
     S["moon"] = gauss(1597, 85, 90, 90)
@@ -195,6 +210,8 @@ def build(base):
     S["n_fire2"] = tile_noise(256, 256, (60, 26), 2)
     S["n_tongue"] = tile_noise(512, 256, (55, 14), 11)  # tall streaks: tongues of flame
     S["n_tongue2"] = tile_noise(256, 256, (24, 10), 12)  # finer detail
+    S["n_smoke"] = tile_noise(512, 256, (45, 30), 16)
+    S["n_smoke2"] = tile_noise(256, 256, (22, 22), 17)
     S["n_wind"] = tile_noise(512, 1024, (90, 160), 3)
     S["n_wind2"] = tile_noise(256, 256, (30, 30), 13)
     S["n_hair"] = tile_noise(256, 256, (18, 18), 14)
@@ -275,6 +292,28 @@ def flames(base, out, S, t, u):
     return out
 
 
+SMOKE_ROI = (500, 60, 1060, 680)
+
+
+def smoke(out, S, t, u):
+    """Thin plume above the fire, rising and leaning with the wind."""
+    x0, y0, x1, y1 = SMOKE_ROI
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    rise = np.clip(640 - yy, 0, None)
+    lean = 0.28 + 0.06 * np.sin(TAU * cyc(1 / 12) * u + 1.0)
+    cx = 712 + rise * lean + 14 * np.sin(TAU * cyc(0.15) * u - rise / 90)
+    wdt = 22 + rise * 0.32
+    prof = np.exp(-((xx - cx) / wdt) ** 2) * smoothstep(650, 560, yy) * smoothstep(70, 330, yy)
+    n1 = scroll(S["n_smoke"], -u * 512 * tiles(42, 512), u * 256 * tiles(12, 256), SMOKE_ROI)
+    n2 = scroll(S["n_smoke2"], -u * 256 * tiles(60, 256), 0, SMOKE_ROI)
+    dens = prof * np.clip(0.45 + 0.9 * n1 + 0.35 * n2, 0, 1)
+    a = (0.40 * dens)[..., None]
+    warm = smoothstep(330, 620, yy)[..., None]
+    col = np.array([125, 132, 150], np.float32) * (1 - warm) + np.array([205, 150, 105], np.float32) * warm
+    out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - a) + col * a
+    return out
+
+
 def shooting_stars(acc, t):
     for t0, k in STAR_TIMES:
         p = ((t - t0) % T) / STAR_DUR
@@ -303,6 +342,7 @@ def frame(base, S, ff, em, steam, f):
     full = (0, 0, W, H)
 
     out = flames(base, out, S, t, u)
+    out = smoke(out, S, t, u)
 
     # wind: slow gusts travel across the scene; trees and hair share them
     gust = 0.55 + 0.45 * (0.5 + 0.5 * np.sin(TAU * cyc(1 / 12) * u + 1.0)) * (0.7 + 0.3 * np.sin(TAU * cyc(1 / 4.5) * u))
@@ -338,6 +378,25 @@ def frame(base, S, ff, em, steam, f):
     roi = (320, 330, 600, 570)
     yy = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]][0].astype(np.float32)
     warp_roi(out.copy(), out, roi, np.zeros_like(yy), (yy - 560) * 0.012 * kb, S["chest"])
+
+    # grass and daisies in the same gusts
+    gx = np.sin(TAU * cyc(0.31) * u) * 0.6 + np.sin(TAU * cyc(0.53) * u + 0.7) * 0.4
+    for roi in ((0, 820, 450, H), (1600, 890, W, H)):
+        ng = scroll(S["n_wind2"], 0, u * 256 * tiles(40, 256), roi)
+        a = S["grass_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 4.5
+        xx = np.arange(roi[0], roi[2], dtype=np.float32)[None, :]
+        warp_roi(out.copy(), out, roi, a * (gx * np.cos(xx / 90.0 - u * TAU * 3) * 0.6 + 0.6 * ng),
+                 a * 0.25 * ng, S["grass"])
+
+    # scarf fringe stirring
+    roi = (1160, 850, 1345, 930)
+    nfr = scroll(S["n_hair"], 0, u * 256 * tiles(30, 256), roi)
+    fa = S["fringe_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust * 2.6
+    fs = np.sin(TAU * cyc(0.6) * u) * 0.6 + np.sin(TAU * cyc(1.1) * u + 2.0) * 0.4
+    warp_roi(out.copy(), out, roi, fa * (fs + 0.7 * nfr), fa * 0.2 * nfr, S["fringe"])
+
+    # clouds drifting slowly across the moonlit sky
+    flow_advect(out, S["cloud"], (1300, 80, 1790, 215), S, u, cycles=cyc(1 / 12), dist=30.0, vx=1.0, vy=0.0)
 
     # dragon breathing: one slow breath every 4 s
     br = 0.5 - 0.5 * np.cos(TAU * cyc(0.25) * u)
