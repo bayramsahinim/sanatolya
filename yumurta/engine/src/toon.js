@@ -90,7 +90,33 @@ function mitten(g, x, y, s) {            // a round hand with a thumb nub on the
 }
 
 // ---------- props held in a hand (drawn in design units around the hand point) ----------
+// rock / paper / scissors hand signs: drawn big (x1.7) in place of the mitten, light knuckle lines so they read at a glance
+export function rpsHand(g, x, y, s, kind, a) {
+  g.save(); g.translate(x, y); g.rotate((a || 0) * D2R * 0 + (kind === 'paper' ? 0 : 0)); g.scale(1.7 * s, 1.7);
+  g.fillStyle = PLUM; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.2; g.lineCap = 'round';
+  const fist = () => { g.beginPath(); g.roundRect(-20, -18, 40, 36, 14); g.fill(); g.beginPath(); g.ellipse(-20, 4, 8, 12, -.3, 0, 6.29); g.fill(); };
+  if (kind === 'rock') { fist(); for (const yy of [-6, 4]) { g.beginPath(); g.moveTo(-10, yy); g.lineTo(14, yy); g.stroke(); } }
+  else if (kind === 'paper') {
+    g.beginPath(); g.roundRect(-18, -10, 36, 30, 10); g.fill();
+    for (const [dx, h, r] of [[-13, 30, -.12], [-4, 36, -.04], [5, 35, .04], [14, 29, .12]]) { g.save(); g.translate(dx, -8); g.rotate(r); g.beginPath(); g.roundRect(-4.5, -h, 9, h + 4, 4.5); g.fill(); g.restore(); }
+    g.save(); g.translate(-18, 6); g.rotate(-.9); g.beginPath(); g.roundRect(-4.5, -22, 9, 24, 4.5); g.fill(); g.restore();
+  } else if (kind === 'scissors') {
+    fist(); g.beginPath(); g.moveTo(-10, 6); g.lineTo(14, 6); g.stroke();
+    for (const r of [-.42, .42]) { g.save(); g.translate(r * 16, -12); g.rotate(r); g.beginPath(); g.roundRect(-5.5, -50, 11, 54, 5.5); g.fill(); g.restore(); }
+  }
+  g.restore();
+}
+// a folded slip of paper with a word on it (p.slip)
+function slip(g, x, y, s, p) { g.save(); g.translate(x, y - 30); g.rotate(-.1 * s); g.strokeStyle = PLUM; g.lineWidth = 5; g.fillStyle = '#fbf6e8';
+  g.beginPath(); g.roundRect(-46, -34, 92, 64, 6); g.fill(); g.stroke();
+  if (p.slipText) { g.fillStyle = '#2a1a2c'; g.font = '800 17px Poppins, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.slipText, 0, -2); }
+  g.restore(); }
+const HANDS = { rock: 1, paper: 1, scissors: 1 };
 const PROPS = {
+  rock(g, x, y, s) { rpsHand(g, x, y, s, 'rock'); },
+  paper(g, x, y, s) { rpsHand(g, x, y, s, 'paper'); },
+  scissors(g, x, y, s) { rpsHand(g, x, y, s, 'scissors'); },
+  slip(g, x, y, s, p) { slip(g, x, y, s, p); },
   phone(g, x, y, s, p) { g.save(); g.translate(x, y); g.rotate(-.12 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';
     g.fillStyle = '#2a2a34'; g.beginPath(); g.roundRect(-30, -96, 60, 108, 12); g.fill(); g.stroke();
     g.fillStyle = p.screen || '#bfe0ff'; g.beginPath(); g.roundRect(-22, -86, 44, 86, 6); g.fill(); g.restore(); },
@@ -655,7 +681,7 @@ export class Toon {
     for (const [h, prop, s] of [[hL, p.propL, -1], [hR, p.propR, 1]]) {
       if (!h) continue;
       if (prop && PROPS[prop]) PROPS[prop](g, h[0], h[1], s, p);
-      mitten(g, h[0], h[1], s);
+      if (!HANDS[prop]) mitten(g, h[0], h[1], s);
     }
     this.hands = { L: hL && [hL[0], hL[1] + drop], R: hR && [hR[0], hR[1] + drop] }; this.shY = sh + drop;
     // head
