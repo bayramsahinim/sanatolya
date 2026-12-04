@@ -1,4 +1,4 @@
-"""Seamless ambience loop from a still: cozy knight + sleeping dragon campfire.
+"""Seamless ambience loop from a still: sleeping knight + sleeping dragon campfire.
 
 Every motion is periodic in the loop length T (integer cycles, integer tile scrolls,
 or two-phase crossfaded flow), so the last frame wraps back to frame 0 with no seam.
@@ -90,6 +90,27 @@ def warp_roi(src, out, roi, dx, dy, mask):
         out[y0:y1, x0:x1, c] = map_coordinates(src[..., c], [sy, sx], order=1, mode="nearest")
 
 
+def flow_advect(out, mask, roi, S, u, cycles, dist, vx, vy, perspective=None):
+    """Move the painted texture along (vx, vy): two phase-offset samples crossfaded so
+    each resets while invisible. Per-pixel phase noise hides the pulsing."""
+    x0, y0, x1, y1 = roi
+    src = out.copy()
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    m = mask[y0:y1, x0:x1]
+    sp = smoothstep(perspective[0], perspective[1], yy) * 0.75 + 0.25 if perspective else 1.0
+    n = np.hypot(vx, vy)
+    off = scroll(S["n_phase"], 0, 0, roi)
+    acc = np.zeros((y1 - y0, x1 - x0, 3), np.float32)
+    for shift in (0.0, 0.5):
+        ph = (u * cycles + off + shift) % 1.0
+        w = 1 - np.abs(2 * ph - 1)
+        d = (ph - 0.5) * dist * sp
+        sy, sx = yy - vy / n * d, xx - vx / n * d
+        for c in range(3):
+            acc[..., c] += w * map_coordinates(src[..., c], [sy, sx], order=1, mode="nearest")
+    out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - m[..., None]) + acc * m[..., None]
+
+
 def splat(acc, x, y, sigma, color, amp):
     r = int(sigma * 4) + 1
     xi, yi = int(x), int(y)
@@ -138,9 +159,24 @@ def build(base):
     S["flame_w"] = gaussian_filter((col.sum(0) > 4).astype(np.float32), 12)  # columns that burn
     S["flame_edge"] = box_mask(x0 + 20, y0 + 20, x1 - 20, y1 - 20, 10)[y0:y1, x0:x1]
 
-    # steam above the mug: light, unsaturated pixels
-    steam = smoothstep(70, 120, lum) * (1 - smoothstep(35, 70, sat)) * box_mask(530, 90, 700, 280, 6)
-    S["steam"] = np.clip(gaussian_filter(steam, 6) * 2.2, 0, 1)
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+
+    # knight's hair: the mop above the face (face itself excluded)
+    face = (((x - 362) / 64) ** 2 + ((y - 210) / 80) ** 2 < 1).astype(np.float32)
+    mop = (((x - 330) / 102) ** 2 + ((y - 128) / 56) ** 2 < 1).astype(np.float32)
+    S["hair"] = np.clip(gaussian_filter(mop * (1 - gaussian_filter(face, 3)), 4), 0, 1)
+    S["hair_tip"] = smoothstep(200, 80, y)  # loose strands on top move most
+
+    # trees: overhanging branches along the top + forest behind the river (not the sky/moon)
+    dark = smoothstep(95, 45, lum)
+    forest = box_mask(660, 0, 1920, 470, 25) * dark * (1 - box_mask(1330, 150, 1720, 300, 20) * smoothstep(40, 70, lum))
+    forest *= (1 - box_mask(590, 350, 860, 520, 12)) * (1 - box_mask(1640, 420, 1920, 520, 12))  # knee, bedroll
+    top = box_mask(470, 0, 1450, 135, 20) * (1 - box_mask(180, 60, 660, 400, 15))
+    S["trees"] = np.clip(np.maximum(forest, top), 0, 1)
+    S["tree_amp"] = 1.2 + 2.8 * smoothstep(470, 60, y) + 2.0 * (y < 140) * (x < 1450)
+
+    # sleeping knight's chest
+    S["chest"] = gauss(460, 440, 120, 85)
 
     # river and waterfall: light, blue-ish pixels
     water = smoothstep(55, 120, lum) * smoothstep(-5, 25, B - R)
@@ -152,13 +188,17 @@ def build(base):
     S["lantern"] = gauss(1820, 735, 140, 130)
     S["lantern_core"] = gauss(1820, 735, 40, 45)
     S["moon"] = gauss(1597, 85, 90, 90)
+    S["trees"] *= 1 - gauss(1597, 85, 60, 60)
     S["breath"] = gauss(1450, 790, 120, 75)
 
     S["n_fire"] = tile_noise(256, 256, (40, 16), 1)
     S["n_fire2"] = tile_noise(256, 256, (60, 26), 2)
     S["n_tongue"] = tile_noise(512, 256, (55, 14), 11)  # tall streaks: tongues of flame
     S["n_tongue2"] = tile_noise(256, 256, (24, 10), 12)  # finer detail
-    S["n_steam"] = tile_noise(256, 256, 28, 3)
+    S["n_wind"] = tile_noise(512, 1024, (90, 160), 3)
+    S["n_wind2"] = tile_noise(256, 256, (30, 30), 13)
+    S["n_hair"] = tile_noise(256, 256, (18, 18), 14)
+    S["n_phase"] = (tile_noise(256, 256, 25, 15) * 0.5 + 0.5)
     S["n_water"] = tile_noise(128, 512, 10, 4)
     S["n_mistA"] = tile_noise(512, 1024, 70, 5)
     S["n_mistB"] = tile_noise(512, 1024, 70, 6)
@@ -187,7 +227,9 @@ def make_particles():
             h=rng.uniform(250, 520), dr=rng.uniform(-70, 70),
             wa=rng.uniform(4, 16), wp=rng.uniform(0, TAU),
             s=rng.uniform(0.9, 1.9)))
-    return ff, em
+    steam = [dict(P=rng.choice([3.0, 4.0, 4.5]), ph=rng.uniform(), dx=rng.uniform(-10, 10),
+                  dr=rng.uniform(-1, 1), wp=rng.uniform(0, TAU)) for _ in range(14)]
+    return ff, em, steam
 
 
 # ---------------------------------------------------------------- effects
@@ -254,7 +296,7 @@ def shooting_stars(acc, t):
 
 
 # ---------------------------------------------------------------- frame
-def frame(base, S, ff, em, f):
+def frame(base, S, ff, em, steam, f):
     t = f / FPS
     u = t / T  # 0..1 over the loop
     out = base.copy()
@@ -262,24 +304,40 @@ def frame(base, S, ff, em, f):
 
     out = flames(base, out, S, t, u)
 
-    # steam: rising, swaying
-    roi = (520, 60, 720, 300)
-    ns = scroll(S["n_steam"], -u * 256 * tiles(50, 256), 0, roi)
-    sway = 3 * np.sin(TAU * cyc(0.11) * u)
-    warp_roi(out.copy(), out, roi, ns * 7 + sway, ns * 4 + 6, S["steam"])
-    sm = S["steam"][..., None]
-    out = out * (1 - sm) + out * sm * (0.92 + 0.08 * np.sin(TAU * cyc(0.17) * u))
+    # wind: slow gusts travel across the scene; trees and hair share them
+    gust = 0.55 + 0.45 * (0.5 + 0.5 * np.sin(TAU * cyc(1 / 12) * u + 1.0)) * (0.7 + 0.3 * np.sin(TAU * cyc(1 / 4.5) * u))
+    roi = (460, 0, W, 480)
+    nw1 = scroll(S["n_wind"], 0, u * 1024 * tiles(55, 1024), roi)
+    nw2 = scroll(S["n_wind2"], u * 256 * tiles(10, 256), u * 256 * tiles(35, 256), roi)
+    xx = np.arange(roi[0], roi[2], dtype=np.float32)[None, :]
+    sway = np.sin(TAU * cyc(0.28) * u - xx / 260.0)
+    amp = S["tree_amp"][roi[1]:roi[3], roi[0]:roi[2]] * gust
+    warp_roi(out.copy(), out, roi, amp * (0.6 * sway + 0.7 * nw1 + 0.35 * nw2),
+             amp * (0.25 * nw2 + 0.15 * sway), S["trees"])
 
-    # river: slow, calm shimmer drifting toward the viewer; gentle waterfall
+    roi = (215, 60, 450, 200)
+    nh = scroll(S["n_hair"], u * 256 * tiles(15, 256), u * 256 * tiles(60, 256), roi)
+    hs = np.sin(TAU * cyc(0.45) * u) * 0.6 + np.sin(TAU * cyc(0.83) * u + 1.3) * 0.4
+    ha = (0.8 + 2.4 * S["hair_tip"][roi[1]:roi[3], roi[0]:roi[2]]) * gust
+    warp_roi(out.copy(), out, roi, ha * (1.1 * hs + 0.8 * nh), ha * 0.6 * nh, S["hair"])
+
+    # river: the painted water itself flows toward the viewer (two-phase flow map)
+    flow_advect(out, S["river"], (1180, 440, 1690, 660), S, u, cycles=cyc(1 / 2.4), dist=26.0,
+                vx=-0.25, vy=1.0, perspective=(450, 650))
+    flow_advect(out, S["fall"], (1395, 490, 1550, 552), S, u, cycles=cyc(1 / 0.8), dist=12.0,
+                vx=0.0, vy=1.0)
     roi = (1180, 440, 1690, 660)
-    nw = scroll(S["n_water"], u * 128 * tiles(8, 128), 0, roi)
-    warp_roi(out.copy(), out, roi, nw * 2.0, nw * 0.8, S["river"])
-    roi2 = (1395, 490, 1550, 550)
-    nfa = scroll(S["n_water"], u * 128 * tiles(35, 128), 0, roi2)
-    warp_roi(out.copy(), out, roi2, nfa * 0.8, nfa * 3.0, S["fall"])
+    nw = scroll(S["n_water"], u * 128 * tiles(14, 128), 0, roi)
+    warp_roi(out.copy(), out, roi, nw * 1.5, nw * 0.6, S["river"])
     x0, y0, x1, y1 = roi
     glint = np.clip(nw, 0, 1) ** 3 * S["river"][y0:y1, x0:x1]
-    out[y0:y1, x0:x1] += (glint * 28)[..., None] * np.array([0.8, 0.9, 1.0], np.float32)
+    out[y0:y1, x0:x1] += (glint * 30)[..., None] * np.array([0.8, 0.9, 1.0], np.float32)
+
+    # sleeping knight: one slow breath every 5 s
+    kb = 0.5 - 0.5 * np.cos(TAU * cyc(0.2) * u)
+    roi = (320, 330, 600, 570)
+    yy = np.mgrid[roi[1]:roi[3], roi[0]:roi[2]][0].astype(np.float32)
+    warp_roi(out.copy(), out, roi, np.zeros_like(yy), (yy - 560) * 0.012 * kb, S["chest"])
 
     # dragon breathing: one slow breath every 4 s
     br = 0.5 - 0.5 * np.cos(TAU * cyc(0.25) * u)
@@ -317,6 +375,12 @@ def frame(base, S, ff, em, f):
         b = np.sin(np.pi * k) ** 1.5 * (1 - k) ** 0.5
         splat(acc, x, y, e["s"], (1.0, 0.6, 0.2), 270 * b)
         splat(acc, x, y, e["s"] * 4, (1.0, 0.45, 0.1), 20 * b)
+    for st in steam:
+        k = (t / st["P"] + st["ph"]) % 1.0
+        x = 1712 + st["dx"] + 10 * k * st["dr"] + 6 * k * np.sin(TAU * (1.5 * k) + st["wp"])
+        y = 792 - 95 * k
+        b = np.sin(np.pi * k) * (1 - k) ** 0.6
+        splat(acc, x, y, 4 + 10 * k, (0.85, 0.85, 0.85), 16 * b)
     shooting_stars(acc, t)
     out += acc
 
@@ -333,11 +397,11 @@ def _work(f):
 def main():
     global _CTX
     src = sys.argv[1]
-    dst = sys.argv[2] if len(sys.argv) > 2 else "output/campfire_dragon_loop_36s.mp4"
+    dst = sys.argv[2] if len(sys.argv) > 2 else "output/campfire_sleeping_knight_loop_36s.mp4"
     base = load(src)
     S = build(base)
-    ff, em = make_particles()
-    _CTX = (base, S, ff, em)
+    ff, em, steam = make_particles()
+    _CTX = (base, S, ff, em, steam)
     only = [int(a) for a in sys.argv[3:]]
     if only:  # preview stills
         for f in only:
