@@ -25,10 +25,9 @@ const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.on
 function shots() {
   const TV = [1095, 889];
   return [
-    [0, '13', { c: [719, 1288], z: 1.0 }, { c: [640, 1150], z: 1.3 }],                          // HOOK: posters pour out of the TV
-    [W('right') - .05, '02', { c: [430, 1080], z: 1.6 }, { c: [430, 1040], z: 1.85 }],          // right? his bored face
-    [W("There's") - .05, '14', { c: [719, 1288], z: 1.05 }, { c: [722, 1100], z: 1.3 }],        // let me explain: he points at you
-    [W("It's") - .05, '15', { c: [719, 1500], z: 1.3 }, { c: [719, 1288], z: 1.0 }],            // the paradox of choice: the giant aisle
+    [0, '01', { c: [920, 1000], z: 1.7, tv: 1 }, { c: [1095, 900], z: 2.0 }],                  // HOOK: remote up, the TV switches on to NETFLIX
+    [W('feels') - .05, '13', { c: [640, 1150], z: 1.15 }, { c: [560, 1150], z: 1.4 }],         // exhausting: posters pour out of the TV
+    [W("There's") - .05, '14', { c: [719, 1288], z: 1.05 }, { c: [722, 1100], z: 1.35 }],        // let me explain ... the paradox of choice
     [W('In') - .05, '04', { c: [719, 1350], z: 1.0 }, { c: [719, 1550], z: 1.12 }],             // the jam table experiment
     [W('Some') - .05, '05', { c: [719, 1600], z: 1.12 }, { c: [719, 1500], z: 1.28 }],          // twenty-four flavours
     [W('Other') - .05, '06', { c: [719, 1600], z: 1.28 }, { c: [719, 1650], z: 1.12 }],         // just six
@@ -63,6 +62,26 @@ export async function setup(ctx) {
   KICKS = [[W('three'), .6], [W('gives'), .5], [W('twist'), .5]];
   await Promise.all([...new Set(SHOTS.map(s => s.img))].map(async n => IMG[n] = await loadImg(`/stories/${NAME}/assets/src/${n}.jpg`)));
 }
+// The hook: the TV screen of picture 01 (a slightly skewed quad) is off, flashes on at "Netflix", shows a red
+// NETFLIX wordmark on black, then fades to the menu grid that is in the picture.
+const SCR = [[878, 645], [1315, 710], [1308, 1060], [878, 995]];
+function tvOn(g, t) {
+  const t0 = W('Netflix') + .02;
+  const cover = t < t0 ? 1 : 1 - lin(t, t0 + .95, t0 + 1.3);
+  if (cover <= 0) return;
+  const quad = () => { g.beginPath(); SCR.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  if (t < t0) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, PW, PH); }       // the room is a bit darker before the TV is on
+  g.save(); g.globalAlpha = cover; quad(); g.fillStyle = '#060608'; g.fill(); g.clip();
+  if (t >= t0) {
+    const fl = 1 - lin(t, t0, t0 + .12);                                            // a white power-on flash
+    if (fl > 0) { g.fillStyle = `rgba(255,255,255,${fl * .9})`; g.fillRect(860, 630, 470, 450); }
+    const k = ease(lin(t, t0 + .05, t0 + .4));
+    g.translate(1095, 852); g.transform(1, .149, 0, 1, 0, 0); g.scale(.62 + .08 * k, 1);
+    g.globalAlpha = cover * k; g.font = '900 120px "Poppins", "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(229,9,20,.7)'; g.shadowBlur = 30; g.fillStyle = '#e50914'; g.fillText('NETFLIX', 0, 0);
+  }
+  g.restore();
+}
 export function frame() { return { skip3d: true, bg: '#000' }; }
 export function card(g, t, ctx) {
   const { W: Wd, H: Ht } = ctx;
@@ -75,5 +94,6 @@ export function card(g, t, ctx) {
   g.save(); g.setTransform(s, 0, 0, s, Wd / 2 - cx * s, Ht / 2 - cy * s);
   g.imageSmoothingQuality = 'high';
   g.drawImage(IMG[sh.img], 0, 0, PW, PH);
+  if (sh.a.tv) tvOn(g, t);
   g.restore();
 }

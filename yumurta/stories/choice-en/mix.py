@@ -84,13 +84,14 @@ music(W('People', 3) - .05, DUR, 'warm', .6)
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
 # ---- a soft swish on every picture cut (the same words as story.js)
-CUTS = [W('right'), W("There's"), W("It's"), W('In'), W('Some'), W('Other'), W('big') - .15, W('But'), W('With'), W('With', 2), W('Only'),
+CUTS = [W('feels'), W("There's"), W('In'), W('Some'), W('Other'), W('big') - .15, W('But'), W('With'), W('With', 2), W('Only'),
         W('More', 2), W('Because'), W('So'), W('even') - .1, W("That's"), W('end') - .15, W("Here's", 2), W('problem') - .15, W("It's", 2),
         W('People', 3), W('So', 2), W('Pick', 2), W('How'), W('Tell')]
 for i, c in enumerate(CUTS): S('swish' if i % 2 else 'whoosh', c - .11, .07)
 
 # ---- a few soft beats, pinned to words
-S('beep', .3, .08); S('whoosh', .45, .09)               # the hook: remote click, posters fluttering out of the TV
+S('beep', W('Netflix') - .05, .1); S('ding', W('Netflix') + .05, .05)   # the hook: remote click, the TV switches on
+S('whoosh', W('feels') + .1, .09)                       # posters flutter out of the TV
 S('pop', W('twentyfour') + .1, .16); S('pop', W('six') + .05, .16)
 S('ding', W('thirty'), .15)
 S('slide_down', W('three'), .15)
