@@ -75,34 +75,38 @@ def music(a, b, name, g):
     env[:k] = np.linspace(0, 1, k); env[-k:] = np.linspace(1, 0, k); add(mus, seg * env, a0, g)
 
 
-# ---- music: curious and light; tense from "Too many choices" to the twist; warm for "good enough"
-music(.3, W('Too') - .05, 'quirky', .5)
-music(W('Too') - .05, W('People', 3) - .05, 'suspense', .5)
+# ---- music: curious and light; tense while the brain compares and gives up; warm for "good enough"
+music(.3, W('Because') - .05, 'quirky', .5)
+music(W('Because') - .05, W('People', 3) - .05, 'suspense', .5)
 music(W('People', 3) - .05, DUR, 'warm', .6)
 
 # ---- the bell: the same short quiet "tin" at frame 0
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
 # ---- a soft swish on every picture cut (the same words as story.js)
-CUTS = [W('Forty'), W('And'), W('This'), W('More'), W('But'), W('Some'), W('Other'), W('The', 3), W('But', 2), W('With', 2),
-        W('Too'), W('And', 3), W("Here's"), W("It's"), W('People', 3), W('So'), W('Comment')]
+CUTS = [W('right'), W("There's"), W("It's"), W('In'), W('Some'), W('Other'), W('big') - .15, W('But'), W('With'), W('With', 2), W('Only'),
+        W('More', 2), W('Because'), W('So'), W('even') - .1, W("That's"), W('end') - .15, W("Here's", 2), W('problem') - .15, W("It's", 2),
+        W('People', 3), W('So', 2), W('Pick', 2), W('How'), W('Tell')]
 for i, c in enumerate(CUTS): S('swish' if i % 2 else 'whoosh', c - .11, .07)
 
 # ---- a few soft beats, pinned to words
-S('beep', .35, .08)                                    # the remote click on the hook
-S('slide_down', W('nothing') - .1, .14)                # watching nothing
+S('beep', .3, .08); S('whoosh', .45, .09)               # the hook: remote click, posters fluttering out of the TV
 S('pop', W('twentyfour') + .1, .16); S('pop', W('six') + .05, .16)
 S('ding', W('thirty'), .15)
 S('slide_down', W('three'), .15)
-S('heartbeat', W('freezes') - .05, .2)
+S('heartbeat', W('compare') - .05, .16)
+S('slide_down', W('gives'), .14)
+S('slide_down', W('nothing') - .1, .12)
 S('ding', W('twist'), .16)
-S('tada', W('happier', 2) + .1, .1)
-S('pop', W('Comment'), .14)
+S('tada', W('happier') + .1, .1)
+S('beep', W('Press') + .1, .1)
+S('pop', W('Tell'), .14)
 
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)
 mus_d = mus * 10 ** (-9 * np.clip(env * 3, 0, 1) / 20)
 mix = buf_v * 1.0 + mus_d * .2 + sfx * .5
 mix = mix[:int(DUR * SR)]
+k = int(.6 * SR); mix[-k:] *= np.linspace(1, 0, k) ** 2          # soft tail, no hard cut at the end
 mix *= .95 / np.abs(mix).max()
 os.makedirs(os.path.join(D, 'audio'), exist_ok=True)
 sf.write(os.path.join(D, 'audio', 'mix.wav'), np.stack([mix, mix], 1).astype(np.float32), SR)
