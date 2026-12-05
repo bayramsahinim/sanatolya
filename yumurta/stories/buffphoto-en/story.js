@@ -83,11 +83,11 @@ function shots() {
     ['walks', W('He', 2) - .05, 'store', { c: [558, 1100], z: [1.0, 1.05] }],
     ['quietly', W('Quietly') - .05, 'store', { c: 'chead', dy: 330, z: [1.6, 1.72] }],
     ['but', W('But') - .05, 'kitchen', { c: [560, 1250], z: [1.12, 1.18] }],
-    ['spider', W('A', 3) - .05, 'floor', { c: [660, 1380], z: [1.1, 1.35] }],
+    ['spider', W('A', 3) - .05, 'floor', { c: [660, 1500], z: [1.1, 1.3] }],
     ['table', W("You're", 2) - .05, 'kitchen', { c: [580, 1020], z: [1.05, 1.13] }],
     ['scream', W('Screaming') - .05, 'kitchen', { c: 'head', dy: 120, z: [2.1, 2.3] }],
     ['sister', W('And', 2) - .05, 'kitchen', { c: [600, 1150], z: [1.0, 1.05] }],
-    ['takes', W('takes') - .05, 'kitchen', { c: [660, 1180], z: [1.12, 1.18] }],
+    ['takes', W('takes') - .05, 'kitchen', { c: [660, 1000], z: [1.05, 1.1] }],
     ['send', W('Send') - .05, 'kitchen', { c: [600, 1330], z: [1.06, 1.12] }],
   ].map(([name, t, photo, view], i, a) => ({ name, t: Math.max(0, t), photo, view }));
 }
@@ -212,7 +212,7 @@ export function card(g, t, ctx) {
       if (N === 'but') { view2 = { c: 'head', dy: 120, z: 1.85, t0: W('weakness') + .1, d: .5 }; }
     } else if (['table', 'scream', 'sister', 'takes'].includes(N)) {
       const scared = { expr: 'surprised', armL: [150, 30], armR: [150, 30], look: .4, gazeX: .6, gazeY: .8, blink: bl(8), ...shake(N === 'scream' ? 1.8 : 1), sweat: 1, mouth: N === 'scream' ? .9 + Math.sin(t * 30) * .1 : 0 };
-      const a = actor(A, 'buff', 580, 1285, 880, N === 'takes' ? { ...scared, expr: 'worried', armL: [80, 90], armR: [60, 40], mouth: 0 } : { ...scared, ...(N === 'table' ? jumpAt(st + .02, 40) : {}) }, { shadow: .6 });
+      const a = actor(A, 'buff', 580, 1285, 740, N === 'takes' ? { ...scared, expr: 'worried', armL: [80, 90], armR: [60, 40], mouth: 0 } : { ...scared, ...(N === 'table' ? jumpAt(st + .02, 40) : {}) }, { shadow: .6 });
       M.head = headP(a); M.buff = [a.x, a.y];
       const SP = [760, 1800];
       if (N === 'sister') {
@@ -267,7 +267,7 @@ export function card(g, t, ctx) {
   } else if (sh.photo === 'store') {
     // the queue at the till: back, b2, b1, the buff guy, the front; the cashier behind the counter
     const Q = { back: [135, 1935, 800], b2: [335, 1948, 815], b1: [545, 1960, 830], buff: [780, 1990, 900], front: [1005, 1995, 850] };
-    actor(A, 'cashier', 960, 1330, 640, { expr: N === 'cross' ? 'smile' : 'neutral', look: -.4, gazeX: -.5, blink: bl(20), armL: [40, -60], armR: [50, -40], ...idle(2) }, { clip: [0, 0, PW, 1045], shadow: 0 });
+    actor(A, 'cashier', 820, 1330, 640, { expr: N === 'cross' ? 'smile' : 'neutral', look: -.4, gazeX: -.5, blink: bl(20), armL: [40, -60], armR: [50, -40], ...idle(2) }, { clip: [0, 0, PW, 1045], shadow: 0 });
     const crossed = ['cross', 'walks', 'quietly'].includes(N);
     const qb = N === 'quietly' ? Q.b1 : null;
     const ab = actor(A, 'buff', Q.buff[0], Q.buff[1], Q.buff[2], N === 'youjust' ? { expr: 'neutral', lid: .55, brow: 1, look: .3, gazeX: .5, blink: bl(21), ...POSE.down }
@@ -276,7 +276,7 @@ export function card(g, t, ctx) {
     const backTaken = N === 'quietly' || (N === 'walks' && t > W('Quietly') - .3);
     actor(A, 'shopA', Q.b1[0], Q.b1[1], Q.b1[2], { expr: N === 'cuts' ? 'angry' : 'neutral', look: .3, blink: bl(22), armL: [30, -40], ...idle(1) });
     actor(A, 'shopB', Q.b2[0], Q.b2[1], Q.b2[2], { expr: N === 'cuts' ? 'surprised' : N === 'walks' ? 'smile' : 'neutral', look: .3, blink: bl(23), ...idle(2) });
-    if (N === 'cuts') { const [x, w] = walk(W('Someone') + .05, W('line') + .1, 1350, Q.front[0]); const a = actor(A, 'cutter', x, Q.front[1], Q.front[2], { expr: 'smug', look: -.3, blink: bl(24), ...walkP(w), ...(w ? {} : { armL: [40, -60], armR: [40, -60] }) }); M.cutter = headP(a, -60); }
+    if (N === 'cuts') { const [x, w] = walk(W('Someone') + .05, W('line') + .1, 1350, Q.front[0]); const a = actor(A, 'cutter', x, Q.front[1], Q.front[2], { expr: 'smug', look: -.3, blink: bl(24), ...walkP(w), ...(w ? {} : { armL: [40, -60], armR: [40, -60] }) }); M.cutter = headP(a, 0); }
     else if (N === 'youjust' || N === 'cross') actor(A, 'cutter', Q.front[0], Q.front[1], Q.front[2], { expr: N === 'cross' ? 'worried' : 'smug', look: -.5, gazeX: -.6, blink: bl(24), sweat: N === 'cross' ? 1 : 0, armL: [40, -60], armR: [40, -60], ...(N === 'cross' ? jumpAt(W('arms') + .05, 22) : {}) });
     else if (N === 'walks' || N === 'quietly') {
       const [x, w] = N === 'walks' ? walk(W('walks') - .1, W('Quietly') - .1, Q.front[0], Q.back[0]) : [Q.back[0], false];
@@ -285,7 +285,7 @@ export function card(g, t, ctx) {
       M.chead = headP(a); M.cutter = headP(a, -60);
     }
   } else if (sh.photo === 'floor') {
-    M.spider = [690, 1470]; fx.push(g2 => spider(g2, 690 + Math.sin(t * 2) * 10, 1470, 1.5, t));
+    M.spider = [690, 1700]; fx.push(g2 => spider(g2, 690 + Math.sin(t * 2) * 10, 1700, 1.5, t));
   }
 
   // ---- the camera: Ken Burns between z0 and z1 over the shot, aimed at a point or a mark
@@ -395,9 +395,9 @@ export function overlay(g, t, ctx) {
     case 'fridge': { label(g, 'THE FRIDGE?', Wd / 2, Ht * .12, 96 * sc * pop(st), '#ffffff'); const pt = P('target'); if (pt) ring(g, pt[0], pt[1], 260 * sc, sc, lin(t, st + .1, st + .5)); break; }
     case 'other': pill(g, 'OTHER HAND ✌', Wd / 2, Ht * .12, 64 * sc, '#ffd60a', '#140c1c', lin(t, st, st + .2)); break;
     case 'three': title(g, '03', 'NOBODY ARGUES', Wd, Ht, lin(t, st, st + .3), sc); break;
-    case 'cuts': { const pc = P('cutter'); if (pc && t >= W('cuts') - .05) { arrow(g, Wd * .5, Ht * .17, pc[0], Ht * .27, sc, lin(t, W('cuts'), W('line'))); pill(g, 'LINE CUTTER', Wd / 2, Ht * .12, 46 * sc, '#e8323a', '#ffffff', lin(t, W('cuts') - .05, W('cuts') + .15)); } break; }
+    case 'cuts': { const pc = P('cutter'); if (pc && t >= W('cuts') - .05) { arrow(g, Wd * .62, Ht * .15, pc[0], pc[1] - 150 * sc, sc, lin(t, W('cuts'), W('line'))); pill(g, 'LINE CUTTER', Wd / 2, Ht * .12, 46 * sc, '#e8323a', '#ffffff', lin(t, W('cuts') - .05, W('cuts') + .15)); } break; }
     case 'youjust': label(g, '…', Wd / 2, Ht * .12, 160 * sc * pop(st), '#ffffff'); break;
-    case 'cross': stamp(g, 'ARMS CROSSED', Wd / 2, Ht * .14, sc, lin(t, W('arms') - .05, W('arms') + .3), '#e8323a', 720, -.08); break;
+    case 'cross': stamp(g, 'ARMS CROSSED', Wd / 2, Ht * .6, sc, lin(t, W('arms') - .05, W('arms') + .3), '#e8323a', 720, -.08); break;
     case 'walks': label(g, 'BACK OF THE LINE →', Wd / 2, Ht * .12, 70 * sc * pop(W('back') - .1), '#ffd60a'); break;
     case 'quietly': label(g, 'quietly…', Wd / 2, Ht * .14, 64 * sc * pop(st), '#ffffff'); break;
     case 'but': if (t >= W('weakness') - .1) stamp(g, 'ONE WEAKNESS', Wd / 2, Ht * .14, sc, lin(t, W('weakness') - .1, W('weakness') + .25), '#e8323a', 740, -.06); else label(g, 'BUT…', Wd / 2, Ht * .12, 110 * sc * pop(st), '#ffffff'); break;
