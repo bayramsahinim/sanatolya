@@ -162,7 +162,7 @@ function buildGym(scene) {
   ball(g, .12, X + 2.6, .12, -2.6, flat('#e8803a'));
   box(g, 3, .08, .4, X - 3.6, .45, -2.6, flat('#b8844a')); for (const s of [-1, 1]) box(g, .08, .45, .35, X - 3.6 + s * 1.3, .22, -2.6, flat('#7a5a3a'));
   // the riser the back row stands on
-  box(g, 5.0, RISER, .8, X, RISER / 2, ROW_Z - .05, painted(woodTex({ base: '#b87a48', rep: [4, 1] }))); box(g, 5.0, .04, .82, X, RISER + .02, ROW_Z - .05, flat('#8a5a34'));
+  // (no riser in tall2-en: it hid the kids' legs at the height chart)
   // the photographer's camera on a tripod (in the foreground of the photo shots)
   const tri = new THREE.Group(); g.add(tri); tri.position.set(X + .9, 0, 2.0); dyn.tripod = tri; tri.position.set(X + 1.05, 0, 3.0);
   for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283; cyl(tri, .015, .02, 1.45, Math.cos(a) * .22, .7, Math.sin(a) * .22, flat('#2a2a34'), [Math.sin(a) * .15, 0, -Math.cos(a) * .15], 6); }
@@ -351,11 +351,11 @@ const BOARD = V(CL - .2, 1.85, FRONTZ - .08);
 const GRP = [['k4', -1.1, -1.8], ['k1', -.72, -1.55], ['tall', .05, -1.75], ['k2', .52, -1.45], ['k3', .92, -1.7], ['short', -.3, -1.22], ['k5', .28, -1.12]];
 function cameraPath() {
   const keys = [
-    // HOOK — "Being tall has 3 more secret advantages.": from the stage, low over the crowd's faces; on "3" the camera
-    // cranes up to the one head way above everybody (him, grinning, both arms up); on "secret" a push-in on the smug face
-    { t: 0, pos: [CN + .45, 1.25, -3.5], look: [CN + .45, 1.35, 0], fov: 52, creep: .3, drift: .03 },
-    { t: W('3') - .06, dur: .42, move: 'whip', pos: [CN + .6, 1.9, -4.1], look: [CN + .8, 1.85, 0], fov: 42, creep: .35 },
-    { t: W('secret') - .1, dur: .3, move: 'whip', pos: [CN + .75, 2.05, -4.0], look: [CN + .85, 2.0, -.9], fov: 30, creep: .4 },
+    // HOOK — "Being tall has 3 more secret advantages.": the gym height chart. Low on her (she reaches the middle of the
+    // ruler); on "3" the camera tilts up the ruler, past its top end, to his head way above it; on "secret" in on his smug face
+    { t: 0, pos: [GY - 1.15, 1.3, 1.3], look: [GY - 1.15, 1.3, -2.6], fov: 60, creep: .3, drift: .03 },
+    { t: W('3') - .06, dur: .45, move: 'whip', pos: [GY - 1.05, 2.15, .9], look: [GY - 1.0, 2.35, -2.6], fov: 46, creep: .35 },
+    { t: W('secret') - .1, dur: .3, move: 'glide', pos: [GY - .95, 2.25, .5], look: [GY - .9, 2.4, -2.6], fov: 42, creep: .4 },
     // "One: the free VIP view.": the hall from the back, over the crowd, the stage blazing
     { t: W('One') - .1, dur: .34, move: 'whip', pos: [CN, 2.5, 3.4], look: [CN, 1.7, -4.5], fov: 54, creep: .35, drift: .05 },
     // "At a concert, short people see...": behind her, hopping at the back
@@ -390,7 +390,7 @@ function cameraPath() {
     { t: W('Send') - .1, dur: .5, move: 'glide', pos: [GY + .15, 2.2, 1.2], look: [GY + .05, 2.0, -1.75], fov: 36, creep: .35, drift: .04 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(W('3') + .02, .4); cp.kick(W('backs') + .02, .5); cp.kick(W('ticket') + .02, .4); cp.kick(W('never') + .02, .4); cp.kick(W('reach') + .02, .5); cp.kick(W('fits') + .02, .5);
+  cp.kick(W('secret') + .02, .4); cp.kick(W('backs') + .02, .5); cp.kick(W('ticket') + .02, .4); cp.kick(W('never') + .02, .4); cp.kick(W('reach') + .02, .5); cp.kick(W('fits') + .02, .5);
   return cp;
 }
 
@@ -436,8 +436,18 @@ export function frame(t, ctx) {
   let focus = null, flash = 0;
   const look = { sat: 1.15, lift: [.06, .05, .09], bloom: .5, vignette: .3, tint: GRADE[where] };
 
+  // ================= GYM: the hook at the height chart =================
+  if (where === 'gym' && t < W('One')) {
+    dyn.tripod.visible = false;
+    const smug = t >= W('3'), sec = t >= W('secret') - .1;
+    put('tall', CHART.x + .48, CHART.z + .35, { expr: sec ? 'smug' : smug ? 'grin' : 'neutral', look: smug ? 0 : -.3, gazeY: smug ? 0 : .4, blink: bl(1, W('secret')),
+      armR: smug ? [150, 25] : [14, 10], armL: [14, 10] }, { scale: 1.27 });
+    put('short', CHART.x - .5, CHART.z + .4, { expr: smug ? 'surprised' : 'focused', look: .45, gazeX: .6, gazeY: smug ? .9 : .3, lookY: smug ? .4 : .1, blink: bl(2),
+      armL: [20, 10], armR: [150, 15], bob: smug ? 0 : Math.abs(Math.sin(t * 7)) * 10 });
+    focus = V(CHART.x, smug ? 2.2 : 1.0, CHART.z + .4);
+  }
   // ================= GYM: the group selfie =================
-  if (where === 'gym') {
+  else if (where === 'gym') {
     dyn.tripod.visible = false;
     const hand = t >= W('Everyone') - .05, up = ramp(t, W('One', 2) - .1, W('One', 2) + .3), snap = t >= W('fits');
     const send = t >= W('Send') - .1;
@@ -554,4 +564,13 @@ function plane2(g, x, y, s, k) {
   g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, -s * .7); g.lineTo(s * .2, s * .75); g.lineTo(-s * .05, s * .1); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#d8dcec'; g.beginPath(); g.moveTo(-s * .05, s * .1); g.lineTo(s, -s * .7); g.lineTo(-s * .05, s * .55); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
-export function overlay() {}   // only the caption at the bottom is text on screen (the user, Dec 2026)
+// Only the caption at the bottom is text on screen (the user, Dec 2026). Graphics only: on the hook a red dashed
+// line marks the top end of the height chart (his head is way above it) and a red tick marks her height.
+export function overlay(g, t, ctx) {
+  if (dyn.where !== 'gym' || t >= W('One')) return;
+  const { W: Wd, H: Ht } = ctx, sc = Wd / 1080;
+  const proj = p => { const v = p.clone().project(C.cam); return v.z > 1 ? null : [(v.x + 1) / 2 * Wd, (1 - v.y) / 2 * Ht]; };
+  const line = (y, k, col, len) => { const p = proj(V(CHART.x, y, CHART.z)); if (!p || k <= 0) return; g.save(); g.strokeStyle = col; g.lineWidth = 8 * sc; g.setLineDash([22 * sc, 12 * sc]);
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8 * sc; g.beginPath(); g.moveTo(p[0] - 120 * sc, p[1]); g.lineTo(p[0] - 120 * sc + len * sc * k, p[1]); g.stroke(); g.restore(); };
+  line(2.24, lin(t, W('3') + .1, W('3') + .45), '#e8323a', 560);        // the top of the chart
+}
