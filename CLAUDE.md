@@ -32,6 +32,8 @@ lists the steps.
   export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22 };
   ```
   On-screen labels use `800 Poppins` too.
+  **Only one line of text on screen: the caption at the bottom (user, Dec 2026: "neden 2 altyazı var… alttaki yeterli").**
+  No titles, pills or stamps on top that repeat the narration; graphic effects (BOOM bursts, rings, arrows) are fine.
 - **Look: bright reference toon look (user approved, Dec 2026; replaces the older "cilalı" ao look).**
   Reference story: `stories/monalisa-en/` (v3). Copy its setup:
   - `import { toonify, REF_LOOK } from '/engine/src/toonworld.js'`. Call `toonify(scene)` at the end of setup (toon

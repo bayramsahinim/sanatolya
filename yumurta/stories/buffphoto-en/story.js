@@ -375,6 +375,8 @@ function ring(g, x, y, r, sc, k, col = '#e8323a') { if (k <= 0) return; g.save()
 function phoneRing(g, x, y, sc, t, k) { if (k <= 0) return; for (let i = 0; i < 3; i++) { const ph = (t * 2 + i / 3) % 1; g.save(); g.globalAlpha = (1 - ph) * k; g.strokeStyle = '#ffd60a'; g.lineWidth = 8 * sc; g.beginPath(); g.arc(x, y, (40 + ph * 120) * sc, -1.1, -.2); g.stroke(); g.restore(); } }
 export function overlay(g, t, ctx) {
   const { W: Wd, H: Ht } = ctx, sc = Wd / 1080, N = dyn.shot;
+  // the user (Dec 2026): one line of text only, the caption at the bottom; no titles, pills or stamps on top
+  const label = () => {}, title = () => {}, pill = () => {}, stamp = () => {};
   const pop = (t0, d = .25) => backOut(lin(t, t0, t0 + d));
   const P = n => toScreen(dyn.M[n]);
   const st = SHOTS.find(s => s.name === N).t;
