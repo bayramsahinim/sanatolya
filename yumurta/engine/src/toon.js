@@ -84,6 +84,21 @@ function limb(g, x0, y0, a1, a2, l1, l2, w, side) {
   g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke();
   return [x2, y2, a * s];
 }
+function buffLimb(g, x0, y0, a1, a2, l1, l2, side, skin = '#ffffff', flex = 0) {
+  // look.buff: a thick muscled arm (white skin, ink outline) with a bicep that swells as the elbow bends (or with p.flex)
+  const s = side, x1 = x0 + Math.sin(a1 * D2R) * l1 * s, y1 = y0 + Math.cos(a1 * D2R) * l1, a = a1 + a2;
+  const x2 = x1 + Math.sin(a * D2R) * l2 * s, y2 = y1 + Math.cos(a * D2R) * l2;
+  const seg = (xa, ya, xb, yb, w) => { g.lineCap = 'round'; g.strokeStyle = PLUM; g.lineWidth = w + 12; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, yb); g.stroke(); };
+  const fill = (xa, ya, xb, yb, w) => { g.strokeStyle = skin; g.lineWidth = w; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, yb); g.stroke(); };
+  const bend = Math.min(1, Math.abs(a2) / 110 + flex), bx = (x0 + x1) / 2, by = (y0 + y1) / 2, ang = Math.atan2(y1 - y0, x1 - x0);
+  const bulge = () => { g.beginPath(); g.ellipse(bx, by, l1 * .36, 36 + 16 * bend, ang, 0, 6.29); };
+  seg(x1, y1, x2, y2, 50); seg(x0, y0, x1, y1, 62); g.lineWidth = 6; g.strokeStyle = PLUM; bulge(); g.save(); g.lineWidth = 12; g.stroke(); g.restore();
+  fill(x1, y1, x2, y2, 50); fill(x0, y0, x1, y1, 62); g.fillStyle = skin; bulge(); g.fill();
+  g.strokeStyle = 'rgba(80,60,110,.35)'; g.lineWidth = 4; g.beginPath(); g.ellipse(bx, by, l1 * .26, 20 + 10 * bend, ang, .3, 2.6); g.stroke();   // the bicep's lower curve
+  g.fillStyle = skin; g.strokeStyle = PLUM; g.lineWidth = 6; g.beginPath(); g.arc(x2, y2, 30, 0, 6.29); g.fill(); g.stroke();                  // a big fist
+  g.strokeStyle = 'rgba(80,60,110,.45)'; g.lineWidth = 3; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(x2 + k * 9 - 6, y2 - 14); g.lineTo(x2 + k * 9 - 6, y2 + 4); g.stroke(); }
+  return [x2, y2, a * s];
+}
 function mitten(g, x, y, s) {            // a round hand with a thumb nub on the body side
   g.fillStyle = PLUM; g.beginPath(); g.arc(x, y, 17, 0, 6.29); g.fill();
   g.beginPath(); g.arc(x - s * 11, y - 13, 8.5, 0, 6.29); g.fill();
@@ -117,6 +132,15 @@ const PROPS = {
   paper(g, x, y, s) { rpsHand(g, x, y, s, 'paper'); },
   scissors(g, x, y, s) { rpsHand(g, x, y, s, 'scissors'); },
   slip(g, x, y, s, p) { slip(g, x, y, s, p); },
+  jar(g, x, y, s, p) {                                  // a glass jar held up: p.jarFill (contents), p.jarLid, p.jarSpider (a spider inside)
+    g.save(); g.translate(x, y - 50); g.lineJoin = 'round'; g.strokeStyle = PLUM; g.lineWidth = 6;
+    g.fillStyle = 'rgba(220,240,255,.55)'; g.beginPath(); g.roundRect(-40, -52, 80, 104, 18); g.fill(); g.stroke();
+    if (p.jarFill) { g.fillStyle = p.jarFill; g.beginPath(); g.roundRect(-34, -18, 68, 64, 14); g.fill(); if (p.jarFill === '#6aa84a') { g.strokeStyle = '#3a7a2a'; g.lineWidth = 4; for (const dx of [-16, 2, 18]) { g.beginPath(); g.roundRect(dx - 7, -12, 14, 52, 7); g.stroke(); } } }
+    if (p.jarSpider) { g.fillStyle = PLUM; g.strokeStyle = PLUM; g.lineWidth = 3; g.beginPath(); g.arc(0, 10, 9, 0, 6.29); g.fill(); for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(0, 10); g.lineTo(sd * 22, -4 + k * 9); g.lineTo(sd * 26, 4 + k * 9); g.stroke(); } }
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-28, -40, 8, 60);
+    g.fillStyle = p.jarLid || '#e8483a'; g.strokeStyle = PLUM; g.lineWidth = 6; g.beginPath(); g.roundRect(-44, -70, 88, 24, 6); g.fill(); g.stroke();
+    if (p.jarLabel) { g.fillStyle = '#fff8e8'; g.beginPath(); g.roundRect(-34, -6, 68, 30, 4); g.fill(); g.fillStyle = PLUM; g.font = '800 15px Poppins, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.jarLabel, 0, 9); }
+    g.restore(); },
   phone(g, x, y, s, p) { g.save(); g.translate(x, y); g.rotate(-.12 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';
     g.fillStyle = '#2a2a34'; g.beginPath(); g.roundRect(-30, -96, 60, 108, 12); g.fill(); g.stroke();
     g.fillStyle = p.screen || '#bfe0ff'; g.beginPath(); g.roundRect(-22, -86, 44, 86, 6); g.fill(); g.restore(); },
@@ -591,8 +615,14 @@ export class Toon {
     }
     // body: a pill (coat) or a bell (robe)
     g.translate(0, drop);
-    const tw = bw * (robe ? .8 : .86), bwid = sit ? bw * 1.85 : robe ? bw * 1.3 : bw;
-    const bodyPath = () => {
+    const tw = L.buff ? bw * 1.3 : bw * (robe ? .8 : .86), bwid = L.buff ? bw * .78 : sit ? bw * 1.85 : robe ? bw * 1.3 : bw;
+    const bodyPath = L.buff ? () => {                                            // look.buff: broad shoulders tapering to a narrow waist
+      g.beginPath(); g.moveTo(cx - tw / 2, bodyTop + 40);
+      g.quadraticCurveTo(cx - tw / 2 + 10, bodyTop - 14, cx, bodyTop - 12); g.quadraticCurveTo(cx + tw / 2 - 10, bodyTop - 14, cx + tw / 2, bodyTop + 40);
+      g.bezierCurveTo(cx + tw / 2 + 6, bodyTop + 150, cx + bwid / 2 + 10, bodyBot - 120, cx + bwid / 2, bodyBot - 10);
+      g.quadraticCurveTo(cx, bodyBot + 12, cx - bwid / 2, bodyBot - 10);
+      g.bezierCurveTo(cx - bwid / 2 - 10, bodyBot - 120, cx - tw / 2 - 6, bodyTop + 150, cx - tw / 2, bodyTop + 40); g.closePath();
+    } : () => {
       g.beginPath();
       g.moveTo(cx - tw / 2, bodyTop + 26);
       g.quadraticCurveTo(cx - tw / 2, bodyTop - 8, cx, bodyTop - 8); g.quadraticCurveTo(cx + tw / 2, bodyTop - 8, cx + tw / 2, bodyTop + 26);
@@ -668,6 +698,15 @@ export class Toon {
       g.beginPath(); g.arc(cx, by, 10, 0, 6.29); g.fill(); g.stroke();
     }
     if (L.flower) { const fx = cx - tw * .3, fy = bodyTop + 80; g.fillStyle = L.flower; g.strokeStyle = PLUM; g.lineWidth = 3; for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.beginPath(); g.arc(fx + Math.cos(a) * 11, fy + Math.sin(a) * 11, 9, 0, 6.29); g.fill(); g.stroke(); } g.fillStyle = '#f0d040'; g.beginPath(); g.arc(fx, fy, 6, 0, 6.29); g.fill(); }
+    if (L.buff) {                                                             // a tank top: bare shoulders, a deep scoop neck, pecs and abs under the cloth
+      g.fillStyle = '#ffffff'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * tw * .45, bodyTop + 40, tw * .17, 95, 0, 0, 6.29); g.fill(); }
+      g.beginPath(); g.ellipse(cx, bodyTop - 6, tw * .2, 60, 0, 0, 6.29); g.fill();
+      g.strokeStyle = shade(cloth, .45); g.lineWidth = 6; g.lineCap = 'round';
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * tw * .3, bodyTop + 30); g.lineTo(cx + sd * tw * .3, bodyTop + 60); g.stroke();      // the straps' edges
+        g.beginPath(); g.moveTo(cx + sd * 8, bodyTop + 120); g.quadraticCurveTo(cx + sd * tw * .22, bodyTop + 150, cx + sd * tw * .34, bodyTop + 100); g.stroke(); }   // pecs
+      g.lineWidth = 4; g.globalAlpha = .55; g.beginPath(); g.moveTo(cx, bodyTop + 150); g.lineTo(cx, bodyBot - 70); g.stroke();
+      for (let k = 0; k < 3; k++) { const y = bodyTop + 190 + k * 52; g.beginPath(); g.moveTo(cx - 34, y); g.lineTo(cx + 34, y); g.stroke(); } g.globalAlpha = 1;
+    }
     if (L.pocket) { g.strokeStyle = shade(cloth, .55); g.lineWidth = 4; g.beginPath(); g.roundRect(cx - bw * .32, bodyTop + 200, 44, 40, 6); g.stroke(); }
     if (p.soot) { g.fillStyle = '#2a2234'; g.globalAlpha = .35 * p.soot; for (let k = 0; k < 9; k++) { g.beginPath(); g.ellipse(cx - 70 + (k * 47) % 150, bodyTop + 80 + (k * 71) % 240, 24, 15, k, 0, 6.29); g.fill(); } g.globalAlpha = 1; }
     g.restore();
@@ -676,12 +715,13 @@ export class Toon {
     // arms (behind the head, over the body)
     const sh = bodyTop + 50;
     const aL = p.armL || [12, 8], aR = p.armR || [12, 8];
-    const LW = L.limb || LIMB, hL = p.noArmL ? null : limb(g, cx - bw * .36, sh, aL[0], aL[1], 120, 112, LW, -1);
-    const hR = p.noArmR ? null : limb(g, cx + bw * .36, sh, aR[0], aR[1], 120, 112, LW, 1);
+    const LW = L.limb || LIMB, arm = L.buff ? (x, a1, a2, sd) => buffLimb(g, x, sh + 10, a1 + 14, a2, 132, 118, sd, '#ffffff', p.flex || 0) : (x, a1, a2, sd) => limb(g, x, sh, a1, a2, 120, 112, LW, sd);
+    const ax = L.buff ? tw * .44 : bw * .36, hL = p.noArmL ? null : arm(cx - ax, aL[0], aL[1], -1);
+    const hR = p.noArmR ? null : arm(cx + ax, aR[0], aR[1], 1);
     for (const [h, prop, s] of [[hL, p.propL, -1], [hR, p.propR, 1]]) {
       if (!h) continue;
       if (prop && PROPS[prop]) PROPS[prop](g, h[0], h[1], s, p);
-      if (!HANDS[prop]) mitten(g, h[0], h[1], s);
+      if (!HANDS[prop] && !L.buff) mitten(g, h[0], h[1], s);
     }
     this.hands = { L: hL && [hL[0], hL[1] + drop], R: hR && [hR[0], hR[1] + drop] }; this.shY = sh + drop;
     // head
