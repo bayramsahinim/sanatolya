@@ -425,8 +425,9 @@ function face(g, w, h, f, L) {
     const xi = x - s * bl, xo = x + s * bl, yi = by + bt * bl * 1.1, yo = by - bt * bl * .5;
     const cxm = (xi + xo) / 2, cym = (yi + yo) / 2 - w * .024 * (E.bc + up * .8);
     const Q = t => [(1 - t) * (1 - t) * xi + 2 * t * (1 - t) * cxm + t * t * xo, (1 - t) * (1 - t) * yi + 2 * t * (1 - t) * cym + t * t * yo];
-    g.strokeStyle = PLUM; g.lineWidth = lw * .75; g.beginPath(); g.moveTo(xi, yi); g.quadraticCurveTo(cxm, cym, xo, yo); g.stroke();
-    g.lineWidth = lw * 1.3; g.beginPath(); for (let k = 0; k <= 6; k++) { const p = Q(.12 + k * .11); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke();
+    const bw2 = L.browW || 1;                                                 // look.browW: heavier brows (the buff guy)
+    g.strokeStyle = PLUM; g.lineWidth = lw * .75 * bw2; g.beginPath(); g.moveTo(xi, yi); g.quadraticCurveTo(cxm, cym, xo, yo); g.stroke();
+    g.lineWidth = lw * 1.3 * bw2; g.beginPath(); for (let k = 0; k <= 6; k++) { const p = Q(.12 + k * .11); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke();
     // eye
     const shut = shut0 || (f.wink && s === Math.sign(f.wink));
     if (shut || E.eye === 'lid') {
@@ -712,6 +713,12 @@ export class Toon {
     g.restore();
     rimLight(g, bodyPath, bb, p.rim, lit);
     ink(g, bodyPath);
+    if (L.buff) for (const sd of [-1, 1]) {                                  // big trapezius slopes from the neck to the shoulders
+      g.fillStyle = '#ffffff'; g.strokeStyle = PLUM; g.lineWidth = OUT - 2; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(cx + sd * tw * .1, bodyTop - 70); g.quadraticCurveTo(cx + sd * tw * .26, bodyTop - 30, cx + sd * tw * .46, bodyTop + 8);
+      g.lineTo(cx + sd * tw * .2, bodyTop + 30); g.lineTo(cx + sd * tw * .05, bodyTop + 20); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(cx + sd * tw * .1, bodyTop - 70); g.quadraticCurveTo(cx + sd * tw * .26, bodyTop - 30, cx + sd * tw * .46, bodyTop + 8); g.stroke();
+    }
     // arms (behind the head, over the body)
     const sh = bodyTop + 50;
     const aL = p.armL || [12, 8], aR = p.armR || [12, 8];
@@ -758,6 +765,12 @@ export class Toon {
       g.strokeStyle = PLUM; g.lineWidth = THIN; g.beginPath(); g.moveTo(-hw * .5, -hh * .08); g.quadraticCurveTo(-hw * .2, -hh * .42, hw * .1, -hh * .3); g.quadraticCurveTo(hw * .42, -hh * .4, hw * .5, -hh * .08); g.stroke();
     }
     if (L.beard) beard(g, hw, hh, L, lit);
+    if (L.stubble) {                                                          // look.stubble: a soft five-o'clock shadow on the jaw (no outline)
+      g.save(); g.fillStyle = L.stubble; g.globalAlpha = .2; g.beginPath(); g.ellipse(0, hh * .3, hw * .36, hh * .2, 0, 0, 6.29); g.fill();
+      g.globalAlpha = .3; const R = (k) => ((Math.sin(k * 12.9898) * 43758.5453) % 1 + 1) % 1;
+      for (let k = 0; k < 60; k++) { const a = R(k) * 6.283, r = Math.sqrt(R(k + 99)); g.beginPath(); g.arc(Math.cos(a) * r * hw * .33, hh * .3 + Math.sin(a) * r * hh * .17, 2, 0, 6.29); g.fill(); }
+      g.restore();
+    }
     if (L.hat && !L.hatBack) hat(g, L.hat, hw, hh, L, lit);
     if (p.phones) {                                                            // headphones: a band over the crown, two cups on the sides
       g.strokeStyle = PLUM; g.lineWidth = 7; g.fillStyle = '#5a6478';

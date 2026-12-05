@@ -141,7 +141,6 @@ function buildKitchen(scene) {
   plane(g, .6, .46, X + .45, 2.0, DOOR.z + .07, painted(pictureTex('#ffd0a0', 4)));
   // the round table, two chairs, a fruit bowl
   cyl(g, .62, .62, .05, TABLE.x, TABLE.y - .025, TABLE.z, flat('#d8b07a'), [0, 0, 0], 40); cyl(g, .06, .06, .72, TABLE.x, .36, TABLE.z, flat('#8a5a34')); cyl(g, .3, .32, .03, TABLE.x, .015, TABLE.z, flat('#8a5a34'));
-  for (const dx of [.85]) { box(g, .42, .05, .42, TABLE.x + dx, .47, TABLE.z - .1, flat('#3a9ae8')); box(g, .42, .5, .05, TABLE.x + dx, .72, TABLE.z - .3, flat('#3a9ae8')); for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) box(g, .04, .47, .04, TABLE.x + dx + a, .235, TABLE.z - .1 + b, flat('#2a6ab8')); }
   cyl(g, .16, .1, .08, TABLE.x + .25, TABLE.y + .04, TABLE.z + .1, flat('#3a9ae8'), [0, 0, 0], 20);
   for (const [dx, col] of [[-.05, '#e8483a'], [.06, '#f4c040'], [0, '#ff9a3a']]) ball(g, .055, TABLE.x + .25 + dx, TABLE.y + .1, TABLE.z + .1 + dx, flat(col));
   // the pickle jar (in his hand, then exploding), the flying pickles
@@ -197,7 +196,7 @@ function buildStreet(scene) {
 
 // ---------------------------------------------------------------- STORE (x 200): teal walls, shelves, the checkout
 const TILL = V(GX + 1.6, 0, -1.9);
-const QUEUE = { front: V(GX + .95, 0, -1.25), buff: V(GX + .2, 0, -1.2), b1: V(GX - .55, 0, -1.15), b2: V(GX - 1.3, 0, -1.1), back: V(GX - 2.1, 0, -1.05) };
+const QUEUE = { front: V(GX + .8, 0, -.9), buff: V(GX - .15, 0, -1.2), b1: V(GX - .9, 0, -1.15), b2: V(GX - 1.65, 0, -1.1), back: V(GX - 2.45, 0, -1.05) };
 function buildStore(scene) {
   const X = GX, g = new THREE.Group(); scene.add(g);
   box(g, 14, .1, 10, X, -.05, 1, painted(tileTex('#d8d2c8', '#a8c4c0', [10, 7])));
@@ -223,7 +222,7 @@ function buildStore(scene) {
 const KID = { bodyW: 186, limb: 15, collar: true };
 export const LOOK = {
   // the buff guy: a red tank top over a V-shaped torso, thick white arms, a short crop, navy trousers
-  buff: { ...KID, buff: true, collar: false, cloth: '#e8483a', bodyW: 236, height: 2.2, headW: 246, hairStyle: 'crop', hairColor: '#2a1a14', pants: '#2a3a6a' },
+  buff: { ...KID, buff: true, collar: false, cloth: '#e8483a', bodyW: 236, height: 2.2, headW: 240, headH: 262, hairStyle: 'crop', hairColor: '#1e1410', stubble: '#4a3a4a', browW: 1.7, pants: '#2a3a6a', shoes: '#f4f4f4' },
   friend: { ...KID, cloth: '#3a9ae8', pocket: true, hairStyle: 'wild', hairColor: '#c8783a', glasses: true, pants: '#4a4038', height: 1.95 },
   granny: { ...KID, body: 'robe', cloth: '#b88ad8', scarf: '#f4c040', hairStyle: 'bun', hairColor: '#d8d8e4', glasses: true, height: 1.72 },
   kidn: { ...KID, cloth: '#f4c040', hairStyle: 'crop', hairColor: '#6a3a1e', hat: 'cap', hatColor: '#3a7ad8', height: 1.3, bodyW: 166, pants: '#3a5aa8' },
@@ -253,7 +252,7 @@ function shots() {
   const B = V(BK.x, 0, BK.z), Q = QUEUE;
   return [
     ['hook', 0, 'kit', [B.x + .35, 1.0, B.z + 1.9], [B.x + .1, 1.55, B.z], 50],
-    ['insert', W('jar') - .05, 'kit', [B.x + .3, 1.35, B.z + 1.25], [B.x + .2, 1.3, B.z], 34],
+    ['insert', W('jar') - .05, 'kit', [B.x + .35, 1.4, B.z + 1.7], [B.x + .2, 1.35, B.z], 42],
     ['boom', W('and') - .05, 'kit', [B.x + .6, 1.35, B.z + 3.0], [B.x + .2, 1.25, B.z], 56],
     ['flex', W('Being') - .05, 'kit', [B.x + .3, .75, B.z + 2.5], [B.x, 1.55, B.z], 56],
     ['one', W('One') - .05, 'kit', [DOOR.x - .5, 1.45, 2.6], [DOOR.x - .4, 1.2, -2.0], 62],
@@ -263,17 +262,17 @@ function shots() {
     ['jam', W('Jam') - .05, 'kit', [DOOR.x - .2, .95, -1.2], [DOOR.x, .75, -3.0], 50],
     ['pb', W('Peanut') - .05, 'kit', [DOOR.x + .25, 1.4, -.95], [DOOR.x, 1.2, -3.0], 50],
     ['tool', W("You're") - .05, 'kit', [BT.x + .2, 1.5, 1.7], [BT.x, 1.35, BT.z], 50],
-    ['two', W('Two') - .05, 'street', [SX + .5, 1.6, 4.8], [SX + .7, 1.3, -1.6], 62],
+    ['two', W('Two') - .05, 'street', [SX + .1, 1.6, 4.9], [SX + .3, 1.3, -1.6], 62],
     ['friend', W('Your', 2) - .05, 'street', [FR.x + .3, 1.45, .55], [FR.x, 1.35, FR.z], 46],
     ['guess', W('Guess') - .05, 'kit', [BK.x + .25, 1.8, .35], [BK.x, 1.78, BK.z], 44],
     ['couch', W('couch') - .2, 'street', [COUCH.x + 1.0, 1.3, 2.3], [COUCH.x + .65, .85, COUCH.z], 58],
     ['onehand', W('One', 2) - .05, 'street', [BS.x + .5, .45, BS.z + 3.1], [BS.x, 1.9, BS.z], 62],
     ['fridge', W('fridge') - .17, 'street', [FRIDGE.x + .9, 1.35, 2.0], [FRIDGE.x + .6, 1.0, FRIDGE.z], 56],
-    ['other', W('Other') - .05, 'street', [BS.x + .2, 1.0, BS.z + 4.6], [BS.x - .3, 1.95, BS.z], 64],
+    ['other', W('Other') - .05, 'street', [BS.x + .3, 1.0, BS.z + 4.8], [BS.x + .1, 1.95, BS.z], 64],
     ['three', W('Three') - .05, 'store', [GX - .2, 1.7, 3.8], [GX + .1, 1.2, -1.6], 60],
-    ['cuts', W('Someone') - .05, 'store', [GX + .55, 1.4, 1.7], [GX + .55, 1.2, -1.2], 54],
+    ['cuts', W('Someone') - .05, 'store', [GX + .3, 1.45, 2.7], [GX + .25, 1.2, -1.1], 58],
     ['youjust', W('You') - .05, 'store', [Q.buff.x + .1, 1.9, .25], [Q.buff.x, 1.88, Q.buff.z], 40],
-    ['cross', W('cross') - .05, 'store', [Q.buff.x + .7, .7, Q.buff.z + 2.3], [Q.buff.x + .4, 1.55, Q.buff.z], 58],
+    ['cross', W('cross') - .05, 'store', [Q.buff.x + .6, .7, Q.buff.z + 2.6], [Q.buff.x + .4, 1.5, Q.buff.z], 62],
     ['walks', W('He', 2) - .05, 'store', [GX - .4, 1.5, 3.1], [GX - .4, 1.1, -1.2], 62],
     ['quietly', W('Quietly') - .05, 'store', [Q.back.x + .25, 1.5, .4], [Q.back.x, 1.45, Q.back.z], 46],
     ['but', W('But') - .05, 'kit', [BT.x + .25, 1.3, 2.4], [BT.x, 1.45, BT.z], 56],
@@ -379,8 +378,9 @@ export function frame(t, ctx) {
       const order = front === undefined ? [0, 1, 2, 3] : [front, ...[0, 1, 2, 3].filter(i => i !== front)];
       if (N !== 'one' || t >= W('opener')) order.forEach((ni, slot) => { const [who, jp] = neighbours[ni], P = HALL[slot];
         const handing = slot === 0 && front !== undefined;
-        put(who, P.x + (slot % 2 ? .15 : -.1), P.z, { expr: handing ? 'smile' : 'neutral', look: .1, blink: bl(10 + ni), ...idle(ni), armR: handing ? [45, -105] : [40, -60], propR: 'jar', ...jp, ...(handing ? jumpAt(sh.t + .05, 24) : {}) }); });
-      if (!['pickles', 'jam', 'pb'].includes(N)) { const c = put('buff', BD.x, BD.z, { expr: N === 'one' ? 'proud' : 'surprised', look: .4, gazeX: .5, blink: bl(5), ...(N === 'one' ? POSE.flex : { armL: [20, 10], armR: [20, 10] }), ...idle() }); dyn.marks.buff = c.toWorld(0, 0); }
+        if (front !== undefined && slot > 0) return;
+        put(who, P.x + (slot % 2 ? .32 : -.28), P.z, { expr: handing ? 'smile' : 'neutral', look: .1, blink: bl(10 + ni), ...idle(ni), armR: handing ? [45, -105] : [40, -60], propR: 'jar', ...jp, ...(handing ? jumpAt(sh.t + .05, 24) : {}) }); });
+      if (!['pickles', 'jam', 'pb', 'every'].includes(N)) { const c = put('buff', BD.x, BD.z, { expr: N === 'one' ? 'proud' : 'surprised', look: .4, gazeX: .5, blink: bl(5), ...(N === 'one' ? POSE.flex : { armL: [20, 10], armR: [20, 10] }), ...idle() }); dyn.marks.buff = c.toWorld(0, 0); }
       focus = N === 'one' ? V(DOOR.x - .4, 1.3, -1.6) : HALL[0].clone().setY(1.2);
     } else if (N === 'tool') {
       const c = put('buff', BT.x, BT.z, { expr: 'neutral', look: 0, lid: .5, blink: bl(6), armL: [40, 70], armR: [40, 70], ...idle(), tilt: -4 });
@@ -402,7 +402,7 @@ export function frame(t, ctx) {
           put('sister', x, z, { expr: 'neutral', lid: .45, look: -.3, blink: bl(9), ...walkP(w), ...(w ? {} : { armR: [60, -40], propR: 'jar', jarLid: '#3ab87a' }) }); }
         else if (N === 'takes') { const [x, z, w] = walkTo(t, W('takes') + .1, W('outside') + .5, V(SP.x + .25, 0, SP.z - .2), V(DOOR.x, 0, -2.2));
           put('sister', x, z, { expr: 'smile', look: .4, gazeX: .5, blink: bl(9), ...walkP(w), armR: [80, -30], propR: 'jar', jarSpider: true, jarLid: '#3ab87a' }); dyn.spider.visible = false; dyn.door.rotation.y = -1.4; }
-        else { put('sister', KX + 1.65, -1.15, { expr: 'smug', look: -.3, gazeX: -.5, blink: bl(9), armL: [40, -60], armR: [40, -60], ...idle() });
+        else { put('sister', KX + 1.95, -1.1, { expr: 'smug', look: -.3, gazeX: -.5, blink: bl(9), armL: [40, -60], armR: [40, -60], ...idle() });
           put('buff', KX + .95, -1.5, { expr: 'worried', look: .3, gazeX: .5, blink: bl(8), ...POSE.flex, flex: .3, sweat: .8, ...idle(1) }); }
         if (N === 'sister') focus = V(KX + .7, .9, -1.0);
         if (N === 'takes') focus = cast.sister.toWorld(0, 100);
@@ -413,14 +413,14 @@ export function frame(t, ctx) {
     const holdC = ['onehand', 'fridge', 'other'].includes(N), holdF = N === 'other';
     if (N === 'two' || N === 'friend' || N === 'couch' || N === 'fridge' || N === 'other') {
       const pointing = N === 'couch' || N === 'fridge';
-      const fp = N === 'friend' ? V(FR.x, 0, FR.z) : N === 'other' ? V(BS.x + 1.3, 0, BS.z - .2) : N === 'fridge' ? V(FRIDGE.x + 1.0, 0, FRIDGE.z + .2) : N === 'couch' ? V(COUCH.x + 1.25, 0, -1.3) : V(SX + .4, 0, -1.4);
+      const fp = N === 'friend' ? V(FR.x, 0, FR.z) : N === 'other' ? V(BS.x + 1.3, 0, BS.z - .2) : N === 'fridge' ? V(FRIDGE.x + 1.35, 0, FRIDGE.z + .25) : N === 'couch' ? V(COUCH.x + 1.25, 0, -1.3) : V(SX + .45, 0, -.7);
       put('friend', fp.x, fp.z, { expr: N === 'other' ? 'surprised' : N === 'friend' ? 'smile' : 'neutral', look: pointing ? -.5 : .2, gazeX: pointing ? -.7 : .2, blink: bl(12),
         ...(pointing ? { armR: [92, 0], flip: true } : N === 'other' ? { armL: [150, 30], armR: [150, 30], ...jumpAt(W('Other') + .1, 30) } : N === 'friend' ? { armR: [150, -20], ...jumpAt(sh.t + .05, 20) } : { armL: [40, -60], armR: [40, -60] }), ...idle(1) });
     }
     if (holdC || N === 'two') {
-      const c = put('buff', BS.x, BS.z, holdF ? { expr: 'proud', ...POSE.lift2, look: .2, blink: bl(13), ...idle() } : holdC ? { expr: N === 'onehand' ? 'proud' : 'smile', ...POSE.lift1, look: .3, blink: bl(13), ...idle() } : { expr: 'smile', armL: [40, -60], armR: [40, -60], blink: bl(13), ...idle() });
-      if (holdC) { lift(dyn.couch, c.hand(1), .02); dyn.couch.position.x -= .1; }
-      if (holdF) { const h = c.hand(-1); if (h) { dyn.fridge.position.set(h.x - .05, h.y - .02, h.z - .05); dyn.fridge.rotation.z = .08 + Math.sin(t * 3 + 1) * .04; } }
+      const c = put('buff', N === 'two' ? SX - .75 : BS.x, BS.z, holdF ? { expr: 'proud', ...POSE.lift2, look: .2, blink: bl(13), ...idle() } : holdC ? { expr: N === 'onehand' ? 'proud' : 'smile', ...POSE.lift1, look: .3, blink: bl(13), ...idle() } : { expr: 'smile', armL: [40, -60], armR: [40, -60], blink: bl(13), ...idle() });
+      if (holdC) { lift(dyn.couch, c.hand(1), .02); dyn.couch.position.x += holdF ? .62 : -.1; }
+      if (holdF) { const h = c.hand(-1); if (h) { dyn.fridge.position.set(h.x - .42, h.y - .02, h.z - .05); dyn.fridge.rotation.z = .08 + Math.sin(t * 3 + 1) * .04; } }
       if (N === 'onehand') poof(V(COUCH.x, .3, COUCH.z), W('One', 2) + .05, .25);
       dyn.marks.buff = c.toWorld(0, 0);
     }
@@ -431,7 +431,7 @@ export function frame(t, ctx) {
     // the queue: the buff guy, two shoppers behind him; the cutter steps in front, then walks to the back
     const crossed = ['cross', 'walks', 'quietly'].includes(N);
     const cb = put('buff', Q.buff.x, Q.buff.z, N === 'youjust' ? { expr: 'neutral', lid: .55, brow: 1, look: .3, gazeX: .5, blink: bl(21), armL: [20, 10], armR: [20, 10] }
-      : crossed ? { expr: 'focused', brow: 1, lid: .4, ...POSE.cross, look: .3, gazeX: .6, blink: bl(21), flex: .5 } : { expr: N === 'cuts' && t > W('line') ? 'surprised' : 'neutral', look: .3, gazeX: .4, blink: bl(21), armL: [20, 10], armR: [30, -40], ...idle() });
+      : crossed ? { expr: 'focused', brow: 1, lid: .4, ...POSE.cross, look: .3, gazeX: .6, blink: bl(21), flex: .5 } : { expr: N === 'cuts' && t > W('line') ? 'surprised' : 'neutral', look: .3, gazeX: .4, blink: bl(21), armL: [20, 10], armR: [20, 10], ...idle() });
     dyn.marks.buff = cb.toWorld(0, 0); dyn.marks.head = cb.toWorld(0, 200);
     put('shopA', Q.b1.x, Q.b1.z, { expr: N === 'cuts' ? 'angry' : 'neutral', look: .3, blink: bl(22), armL: [30, -40], ...idle(1) });
     put('shopB', Q.b2.x, Q.b2.z, { expr: N === 'cuts' ? 'surprised' : N === 'walks' ? 'smile' : 'neutral', look: .3, blink: bl(23), ...idle(2) });
@@ -519,13 +519,13 @@ export function overlay(g, t, ctx) {
   const st = SHOTS.find(s => s.name === N).t;
   switch (N) {
     case 'hook': case 'insert': label(g, 'PICKLE JAR', Wd / 2, Ht * .12, 92 * sc * pop(st), '#ffffff'); if (N === 'hook') label(g, 'vs.', Wd / 2, Ht * .12 + 90 * sc, 60 * sc * pop(.4), '#ffd60a'); if (N === 'insert') { label(g, 'vs.', Wd / 2, Ht * .12 + 90 * sc, 60 * sc, '#ffd60a'); label(g, 'MUSCLES', Wd / 2, Ht * .12 + 185 * sc, 110 * sc * pop(st), '#ffd60a'); } break;
-    case 'boom': if (t >= T.boom - .02) { burst(g, 'BOOM!', Wd * .5, Ht * .3, sc * 1.4, lin(t, T.boom - .02, T.boom + .1), '#ff6a3a'); } else label(g, 'OPEN IT…', Wd / 2, Ht * .12, 90 * sc * pop(st), '#ffffff'); break;
+    case 'boom': if (t >= T.boom - .02) { burst(g, 'BOOM!', Wd * .5, Ht * .52, sc * 1.3, lin(t, T.boom - .02, T.boom + .1), '#ff6a3a'); } else label(g, 'OPEN IT…', Wd / 2, Ht * .12, 90 * sc * pop(st), '#ffffff'); break;
     case 'flex': label(g, 'BEING BUFF', Wd / 2, Ht * .09, 92 * sc * pop(st), '#ffffff'); if (t >= W('3') - .05) { label(g, '3', Wd / 2, Ht * .09 + 135 * sc, 180 * sc * pop(W('3') - .05, .3), '#ffd60a'); label(g, 'SECRET ADVANTAGES', Wd / 2, Ht * .09 + 250 * sc, 72 * sc * pop(W('secret') - .05), '#ffd60a'); } break;
     case 'one': title(g, '01', 'THE HUMAN JAR OPENER', Wd, Ht, lin(t, st, st + .3), sc); break;
     case 'every': label(g, 'EVERY JAR', Wd / 2, Ht * .12, 96 * sc * pop(st), '#ffffff'); label(g, 'IN THE BUILDING', Wd / 2, Ht * .12 + 100 * sc, 70 * sc * pop(W('building') - .05), '#ffd60a'); break;
     case 'ends': label(g, 'YOUR DOOR', Wd / 2, Ht * .12, 96 * sc * pop(W('door') - .05), '#ffd60a'); break;
     case 'pickles': case 'jam': case 'pb': { const s = { pickles: ['PICKLES ✓', '#8af05a'], jam: ['JAM ✓', '#ff6a8a'], pb: ['PEANUT BUTTER ✓', '#ffb85a'] }[N]; pill(g, s[0], Wd / 2, Ht * .13, 60 * sc, s[1], '#140c1c', lin(t, st, st + .2)); burst(g, 'POP!', Wd * .78, Ht * .3, sc * .8, lin(t, st + .25, st + .35), '#ffffff'); break; }
-    case 'tool': { const ph = P('head'); tag(g, ph ? ph[0] + 210 * sc : Wd * .7, ph ? ph[1] + 330 * sc : Ht * .4, sc, lin(t, W('kitchen') - .1, W('kitchen') + .15), t); label(g, 'KITCHEN TOOL', Wd / 2, Ht * .12, 90 * sc * pop(W('kitchen') - .1), '#ffffff'); break; }
+    case 'tool': { const ph = P('head'); tag(g, ph ? ph[0] + 230 * sc : Wd * .7, ph ? ph[1] + 470 * sc : Ht * .45, sc, lin(t, W('kitchen') - .1, W('kitchen') + .15), t); label(g, 'KITCHEN TOOL', Wd / 2, Ht * .12, 90 * sc * pop(W('kitchen') - .1), '#ffffff'); break; }
     case 'two': title(g, '02', 'THE FREE MOVING TRUCK', Wd, Ht, lin(t, st, st + .3), sc); break;
     case 'friend': pill(g, '"I\'M MOVING!"', Wd / 2, Ht * .14, 56 * sc, '#ffffff', '#140c1c', lin(t, st + .05, st + .25)); break;
     case 'guess': { phoneRing(g, Wd * .68, Ht * .3, sc, t, 1); label(g, 'RING RING', Wd / 2, Ht * .12, 92 * sc * pop(st), '#ffd60a'); break; }
@@ -534,7 +534,7 @@ export function overlay(g, t, ctx) {
     case 'fridge': label(g, 'THE FRIDGE?', Wd / 2, Ht * .12, 96 * sc * pop(st), '#ffffff'); break;
     case 'other': pill(g, 'OTHER HAND ✌', Wd / 2, Ht * .12, 64 * sc, '#ffd60a', '#140c1c', lin(t, st, st + .2)); break;
     case 'three': title(g, '03', 'NOBODY ARGUES', Wd, Ht, lin(t, st, st + .3), sc); break;
-    case 'cuts': { const pc = P('cutter'); if (pc && t >= W('cuts') - .05) { arrow(g, pc[0] + 260 * sc, pc[1] - 520 * sc, pc[0] + 60 * sc, pc[1] - 390 * sc, sc, lin(t, W('cuts'), W('line'))); pill(g, 'LINE CUTTER', pc[0] + 170 * sc, pc[1] - 600 * sc, 46 * sc, '#e8323a', '#ffffff', lin(t, W('cuts') - .05, W('cuts') + .15)); } break; }
+    case 'cuts': { const pc = P('cutter'); if (pc && t >= W('cuts') - .05) { arrow(g, Wd * .5, Ht * .17, pc[0], Ht * .27, sc, lin(t, W('cuts'), W('line'))); pill(g, 'LINE CUTTER', Wd / 2, Ht * .12, 46 * sc, '#e8323a', '#ffffff', lin(t, W('cuts') - .05, W('cuts') + .15)); } break; }
     case 'youjust': label(g, '…', Wd / 2, Ht * .12, 160 * sc * pop(st), '#ffffff'); break;
     case 'cross': stamp(g, 'ARMS CROSSED', Wd / 2, Ht * .14, sc, lin(t, W('arms') - .05, W('arms') + .3), '#e8323a', 720, -.08); break;
     case 'walks': label(g, 'BACK OF THE LINE →', Wd / 2, Ht * .12, 70 * sc * pop(W('back') - .1), '#ffd60a'); break;
