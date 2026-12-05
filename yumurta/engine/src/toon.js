@@ -14,7 +14,8 @@ import * as THREE from 'three';
 export const PLUM = '#2a1a2c';
 const CW = 768, CH = 1184, TOP = 160, SOLE = 1000;
 const SEAT_DROP = 110;                                 // body 'seat': how far the upper body sits lower than standing
-const RES = 1.5;                                      // canvas pixels per design unit (close-ups stay crisp)
+let RES = 1.5;                                        // canvas pixels per design unit (close-ups stay crisp)
+export function setToonRes(r) { RES = r; }      // a story drawing 2D close-ups can ask for sharper character canvases (before new Toon)
 const OUT = 13;                                       // outline width of hats, beards, props
 const THIN = 7.5, HEAVY = 10.5;                       // head / body outline: THIN all round, up to THIN + HEAVY on the heavy side
 const LIMB = 13;                                      // arm / leg width
