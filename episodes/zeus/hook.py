@@ -799,7 +799,7 @@ def frame(cr, T):
 
 
 SFX_DIR = "assets/audio/sfx_retro"
-MUSIC = "assets/audio/music/adventure_medieval.wav"
+MUSIC = "assets/audio/music/adventure_medieval.ogg"
 
 
 def _db(x):
