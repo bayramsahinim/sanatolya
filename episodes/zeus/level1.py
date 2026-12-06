@@ -14,12 +14,12 @@ import sys
 import cairo
 import numpy as np
 
-from cinecode import hud, audio as A
-from cinecode.chibi import (Chibi, Pose, INK, draw_baby, glow, prop_sickle, _fs, _smooth, _ell, _limb, _cloud, _src,
+from cinecode import hud, audio as A, env as E
+from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, glow, prop_sickle, _fs, _smooth, _ell, _limb, _cloud, _src,
                             _sparkle)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from episodes.zeus.cast import CAST, SHEET_POSES
-from episodes.zeus.hook import (cam, cached, set_palace, set_sky_tall, giant_hand, whisper, crown, silhouette,
+from episodes.zeus.hook import (cam, cached, paint_set, ambience_front, AMB_BACK, AMB_FRONT, LAST_SET, set_palace, set_sky_tall, giant_hand, whisper, crown, silhouette,
                                 stone_bundle, sky_face, vignette, flash, kronos_mouth, _vg, _grad, _db, _load,
                                 MUSIC, SFX_DIR, BABY_HAIR)
 from episodes.zeus.hud_preview import chibi_portrait, stone_icon
@@ -111,6 +111,8 @@ def set_earth(cr):
         cr.arc(rng.random() * W, rng.random() * H * 0.75, 1 + rng.random() ** 3 * 3, 0, 2 * math.pi)
         _src(cr, (1, 1, 1, 0.3 + 0.6 * rng.random()))
         cr.fill()
+    glow(cr, W * 0.25, H * 0.3, 500, hexc("#7a4fd8"), 0.2)
+    glow(cr, W * 0.8, H * 0.2, 420, hexc("#3a8cff"), 0.18)
     glow(cr, W / 2, H * 0.92, 900, hexc("#7ad0ff"), 0.25)
     cr.arc(W / 2, H * 0.78 + 2600, 2600, 0, 2 * math.pi)
     _fs(cr, _vg(H * 0.75, H, hexc("#3f8f4a"), hexc("#1d3a22")), 7)
@@ -147,18 +149,46 @@ def set_cutaway(cr):
         x, y = rng.random() * W, 380 + rng.random() * 660
         _ell(cr, x, y, 14 + rng.random() * 30, 9 + rng.random() * 16, rng.random())
         _fs(cr, shade(hexc("#6e5a4a"), rng.random() * 0.3 - 0.15), 4)
+    # roots reaching down from the grass, worm tunnels, glowing crystals by the hollow
+    rng = np.random.default_rng(18)
+    for _ in range(16):
+        x = rng.random() * W
+        pts = [(x, 300)]
+        for k in range(4):
+            pts.append((pts[-1][0] + rng.uniform(-30, 30), pts[-1][1] + rng.uniform(30, 60)))
+        _limb(cr, pts, 6, hexc("#8a6a3a"), 2)
+    for _ in range(8):
+        x, y = rng.random() * W, 420 + rng.random() * 500
+        _smooth(cr, [(x, y), (x + 60, y + 20), (x + 120, y - 10)], close=False)
+        _src(cr, hexc("#2a1a0c"), 0.6)
+        cr.set_line_width(9)
+        cr.stroke()
+    E.grass(cr, 292, 306, 120, "#2d6a35", seed=3, h=22)
+    E.flowers(cr, 290, 300, 20, seed=2, s=0.7)
     # the hollow where the children are kept
     _ell(cr, W / 2, 900, 520, 120)
     _fs(cr, _vg(780, 1020, hexc("#170c06"), hexc("#2c1a0e")), 6)
+    for (x, y, h) in ((500, 940, 50), (540, 950, 34), (1400, 945, 46), (1440, 955, 30), (760, 990, 28)):
+        glow(cr, x, y - h / 2, 60, hexc("#9b5de5"), 0.5)
+        _smooth(cr, [(x - 10, y), (x, y - h), (x + 10, y)], k=0.1)
+        _fs(cr, hexc("#c9a0ff"), 3)
 
 
 def set_dusk_hill(cr):
     _grad(cr, "#2a1d5c", "#ff8a5c", 0, H * 0.75)
     cr.paint()
     glow(cr, 1500, 620, 420, hexc("#ffd36b"), 0.6)
+    E.range_(cr, 760, 260, 41, hexc("#7a4a7a"), hexc("#a8608a"), peaks=4)
+    E.haze(cr, 480, 780, "#ff9a7a", 0.45)
+    E.range_(cr, 820, 140, 42, hexc("#5a6a4a"), hexc("#7a7a5a"), peaks=6)
+    E.haze(cr, 640, 840, "#ff9a7a", 0.3)
     _smooth(cr, [(-50, H + 50), (-50, 760), (500, 640), (960, 610), (1400, 650), (W + 50, 740), (W + 50, H + 50)],
             k=0.4)
     _fs(cr, _vg(600, H, hexc("#4f8f3f"), hexc("#1d3a22")), 7)
+    E.grass(cr, 640, 1060, 160, "#3f7f3a", seed=7, h=28)
+    E.flowers(cr, 660, 1060, 40, seed=8)
+    for (x, y, sc, sd) in ((220, 900, 60, 1), (1700, 880, 70, 2)):
+        E.rock(cr, x, y, sc, "#7a7a6a", sd, moss="#5a8a4a")
 
 
 def set_forge(cr):
@@ -178,6 +208,10 @@ def set_forge(cr):
         cr.set_line_width(5)
         cr.stroke()
     glow(cr, 1100, 760, 520, hexc("#ff7a1f"), 0.35)
+    for (x, y, h) in ((160, 900, 70), (1780, 900, 90), (1850, 900, 50)):
+        glow(cr, x, y - h / 2, 70, hexc("#ff7a1f"), 0.5)
+        _smooth(cr, [(x - 14, y), (x, y - h), (x + 14, y)], k=0.1)
+        _fs(cr, hexc("#ffb347"), 3)
     cr.rectangle(0, 900, W, 180)
     cr.set_source(_vg(900, H, hexc("#3a2616"), hexc("#140b05")))
     cr.fill()
@@ -190,6 +224,9 @@ def set_dusk_plain(cr):
     _grad(cr, "#1a1048", "#d9603a", 0, H * 0.8)
     cr.paint()
     glow(cr, W / 2, 760, 700, hexc("#ffb347"), 0.55)
+    E.range_(cr, 840, 300, 51, hexc("#5a2a4a"), hexc("#8a3a4a"), peaks=3)
+    E.haze(cr, 540, 860, "#ff9a5a", 0.45)
+    E.range_(cr, 880, 120, 52, hexc("#3a1f2f"), hexc("#5a2a3a"), peaks=8)
     cr.rectangle(0, 880, W, 200)
     cr.set_source(_vg(880, H, hexc("#3a2433"), hexc("#140b14")))
     cr.fill()
@@ -206,8 +243,40 @@ def set_ambush(cr):
         cr.arc(rng.random() * W, rng.random() * H * 0.6, 1 + rng.random() ** 3 * 2.5, 0, 2 * math.pi)
         _src(cr, (1, 1, 1, 0.25 + 0.5 * rng.random()))
         cr.fill()
+    E.range_(cr, 840, 220, 61, hexc("#141a3a"), hexc("#1f2a50"), peaks=4)
+    E.haze(cr, 620, 860, "#3a4a8a", 0.3)
     _smooth(cr, [(-50, H + 50), (-50, 860), (600, 820), (1300, 850), (W + 50, 820), (W + 50, H + 50)], k=0.4)
     _fs(cr, _vg(800, H, hexc("#1d2a3a"), hexc("#080a14")), 7)
+    E.grass(cr, 830, 1060, 120, "#24344a", seed=6, h=30)
+
+
+def _l1_amb():
+    AMB_BACK.update({
+        "earth": lambda cr, T: (E.twinkle(cr, T, n=26, box=(0, 0, W, H * 0.7), seed=2),
+                                E.shooting_star(cr, T, period=3.3, seed=5)),
+        "hill": lambda cr, T: (E.god_rays(cr, 1500, 620, math.pi, 1.3, 1300, T, col="#ffd36b", a=0.12, n=7),
+                               E.drifting_clouds(cr, T, [(300, 200, 200, 40, 10), (1200, 140, 240, 46, 7)],
+                                                 lit="#ffb38a", shade_col="#8a4a6a", a=0.8),
+                               E.birds(cr, T, n=4, y=300, seed=4, col=(0.2, 0.08, 0.2, 0.7))),
+        "plain": lambda cr, T: (E.god_rays(cr, W / 2, 760, -math.pi / 2, 2.6, 1100, T, col="#ffb347", a=0.12, n=9),),
+        "ambush": lambda cr, T: (E.twinkle(cr, T, n=20, box=(0, 0, W, H * 0.55), seed=8),),
+        "cutaway": lambda cr, T: None,
+        "forge": lambda cr, T: None,
+    })
+    AMB_FRONT.update({
+        "earth": lambda cr, T: E.vignette(cr, 0.45),
+        "cutaway": lambda cr, T: (E.motes(cr, T, n=24, box=(0, 320, W, 700), col="#c9a0ff", a=0.4, rise=-8),),
+        "hill": lambda cr, T: (E.butterflies(cr, T, n=2, box=(0, 640, W, 260)), E.grade(cr, "#ff9a5a", 0.12),
+                               E.vignette(cr, 0.35)),
+        "forge": lambda cr, T: (E.embers(cr, T, n=40, seed=6), E.grade(cr, "#ff7a1f", 0.15), E.vignette(cr, 0.5)),
+        "plain": lambda cr, T: (E.motes(cr, T, n=30, box=(0, 300, W, 700), col="#ffd36b", a=0.45, rise=4),
+                                E.grade(cr, "#ff8a3a", 0.12), E.vignette(cr, 0.4)),
+        "ambush": lambda cr, T: (E.fireflies(cr, T, n=14, box=(0, 760, W, 300), seed=9), E.grade(cr, "#3a5aff", 0.1),
+                                 E.vignette(cr, 0.5)),
+    })
+
+
+_l1_amb()
 
 
 def boulder(cr, x, y, s):
@@ -403,6 +472,8 @@ def shot_cosmos(cr, t, T):           # a1: before you, there was the Sky
     sky = set_sky_tall()
     cr.set_source_surface(sky, 0, -H * 0.15 * ease_io(clamp(t / 4)))
     cr.paint()
+    E.twinkle(cr, T, n=34, box=(0, 0, W, H))
+    E.shooting_star(cr, T, period=2.9, seed=1)
     sky_face(cr, W / 2, 440, clamp((T - V("a1") - 1.2) / 1.6), T)
 
 
@@ -422,8 +493,7 @@ def ouranos_angry(cr, x, y, a, t, rage):
 
 
 def shot_lovers(cr, t, T):           # a2: he lay over the Earth; hated their children
-    cr.set_source_surface(cached("earth", set_earth), 0, 0)
-    cr.paint()
+    paint_set(cr, "earth", set_earth)
     cr.save()
     cam(cr, 1.0 + 0.06 * ease_io(t / 6), 960, 520)
     rage = clamp((T - _word_t("a2", 9)) / 0.8)
@@ -450,8 +520,7 @@ def shot_buried(cr, t, T):           # a3: pushed back down, deep inside the Ear
     sx, sy = shake(T, amp)
     cr.save()
     cr.translate(sx, sy)
-    cr.set_source_surface(cached("cutaway", set_cutaway), 0, 0)
-    cr.paint()
+    paint_set(cr, "cutaway", set_cutaway)
     # the chasm: a jagged wedge from the grass to the hollow
     if split > 0:
         # jagged V: wide at the grass, narrowing toward the hollow
@@ -574,8 +643,7 @@ def shot_buried(cr, t, T):           # a3: pushed back down, deep inside the Ear
 
 
 def shot_gaia(cr, t, T):             # a4: their mother, Gaia. And it hurt her.
-    cr.set_source_surface(cached("hill", set_dusk_hill), 0, 0)
-    cr.paint()
+    paint_set(cr, "hill", set_dusk_hill)
     cr.save()
     cam(cr, 1.0 + 0.12 * ease_io(t / 4), 960, 560)
     hurt = clamp((T - _word_t("a4", 6)) / 0.6)
@@ -604,8 +672,7 @@ def shot_gaia(cr, t, T):             # a4: their mother, Gaia. And it hurt her.
 def shot_forge(cr, t, T):            # b1: a sickle of grey stone; "who will stop him?"
     ask = _word_t("b1", 10)          # "...asked her sons"
     if T < ask:
-        cr.set_source_surface(cached("forge", set_forge), 0, 0)
-        cr.paint()
+        paint_set(cr, "forge", set_forge)
         cr.save()
         cam(cr, 1.08, 1000, 620)
         period = 0.55
@@ -620,8 +687,7 @@ def shot_forge(cr, t, T):            # b1: a sickle of grey stone; "who will sto
         sparks(cr, 1150, 690, ph, 1 - ph if ph < 0.6 else 0)
         cr.restore()
     else:
-        cr.set_source_surface(cached("plain", set_dusk_plain), 0, 0)
-        cr.paint()
+        paint_set(cr, "plain", set_dusk_plain)
         line_up(cr, T, step_back=0.0)
         Chibi(CAST["gaia"]).draw(cr, Pose(x=300, y=980, s=1.35, expr="determined", arm_r=(120, -30),
                                           arm_l=(20, 20), hold_r=prop_sickle(140), turn=0.2))
@@ -658,8 +724,7 @@ def line_up(cr, T, step_back=0.0, kronos_lit=0.0, kronos_step=0.0):
 
 
 def shot_brothers(cr, t, T):         # b2: five said nothing; the youngest said yes
-    cr.set_source_surface(cached("plain", set_dusk_plain), 0, 0)
-    cr.paint()
+    paint_set(cr, "plain", set_dusk_plain)
     yes = _word_t("b2", 9)
     back = ease_io(clamp((T - V("b2") - 0.3) / 1.4))
     step = clamp((T - yes + 0.2) / 1.3)
@@ -671,8 +736,7 @@ def shot_brothers(cr, t, T):         # b2: five said nothing; the youngest said 
 
 
 def shot_ambush(cr, t, T):           # c1: hid in the dark; the Sky came down; he swung
-    cr.set_source_surface(cached("ambush", set_ambush), 0, 0)
-    cr.paint()
+    paint_set(cr, "ambush", set_ambush)
     down = ease_in(clamp((T - _word_t("c1", 7)) / (SWING - _word_t("c1", 7))))
     after = T - SWING
     sx, sy = shake(T, 18 * clamp(1 - after / 0.7)) if after > 0 else (0, 0)
@@ -738,8 +802,7 @@ def shot_fled(cr, t, T):             # c2: the Sky fled forever; Kronos took the
 
 
 def shot_curse(cr, t, T):            # c3: Ouranos rises away shouting a curse
-    cr.set_source_surface(cached("ambush", set_ambush), 0, 0)
-    cr.paint()
+    paint_set(cr, "ambush", set_ambush)
     shout = _word_t("c3", 9)
     cr.save()
     cam(cr, 1.0 + 0.2 * ease_io(clamp((T - shout) / 3)), 960, 420)
@@ -763,8 +826,7 @@ def shot_curse(cr, t, T):            # c3: Ouranos rises away shouting a curse
 
 
 def shot_throne(cr, t, T):           # d1: made sure he'd never have a son
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     cr.save()
     cam(cr, 1.05 + 0.1 * ease_io(t / 3), 960, 560)
     Chibi(CAST["kronos"]).draw(cr, SHEET_POSES["kronos"].but(x=960, y=1010, s=1.65, expr="smug", hold_r=None,
@@ -773,8 +835,7 @@ def shot_throne(cr, t, T):           # d1: made sure he'd never have a son
 
 
 def shot_first(cr, t, T):            # d2: Rhea gives birth; he takes the baby and swallows it
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     kx, ky, ks = 1180, 1010, 1.6
     mx, my = kronos_mouth(kx, ky, ks)
     take = _word_t("d2", 8)
@@ -806,8 +867,7 @@ def shot_first(cr, t, T):            # d2: Rhea gives birth; he takes the baby a
 
 
 def shot_five(cr, t, T):             # d3: Hestia. Demeter. Hera. Hades. Poseidon.
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     kx, ky, ks = 1060, 1010, 1.75
     mx, my = kronos_mouth(kx, ky, ks)
     cr.save()
@@ -866,6 +926,7 @@ def run_bg(cr, T):
     cr.rectangle(0, 960, W, 120)
     _src(cr, hexc("#0a0d1e"))
     cr.fill()
+    E.twinkle(cr, T, n=16, box=(0, 0, W, H * 0.5), seed=4)
     for j in range(6):
         x = W + 200 - ((T * 900 + j * 420) % (W + 400))
         _ell(cr, x, 975, 60 + 20 * (j % 3), 34)
@@ -875,8 +936,7 @@ def run_bg(cr, T):
 def shot_run(cr, t, T):              # e1: you're born; Rhea runs into the night
     born = t < (V("e1", 0) + 1.3 - SHOTS[12][1])
     if born:
-        cr.set_source_surface(cached("night_room", lambda c: _night_room(c)), 0, 0)
-        cr.paint()
+        paint_set(cr, "night_room", lambda c: _night_room(c))
         cr.save()
         cam(cr, 1.15, 960, 640)
         glow(cr, 960, 760, 320, hexc("#ffe9b0"), 0.5)
@@ -910,8 +970,7 @@ def _night_room(cr):
 
 
 def shot_swap(cr, t, T):             # e2: he holds out his hand; she gives him a stone in a blanket
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     cr.save()
     cam(cr, 1.05 + 0.08 * ease_io(t / 5), 960, 600)
     give = _word_t("e2", 8)
@@ -942,8 +1001,7 @@ def shot_swap(cr, t, T):             # e2: he holds out his hand; she gives him 
 
 
 def shot_gulp(cr, t, T):             # e3: he swallows it without even looking
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     kx, ky, ks = 960, 1060, 1.9
     mx, my = kronos_mouth(kx, ky, ks)
     cr.save()
@@ -961,8 +1019,7 @@ def shot_gulp(cr, t, T):             # e3: he swallows it without even looking
 
 
 def shot_easy(cr, t, T):             # e4: was it really that easy? For now, yes.
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     yes = _word_t("e4", 6)
     cr.save()
     z = 1.0 + 0.6 * ease_io(clamp((T - V("e4")) / 3.0))
@@ -1101,10 +1158,13 @@ def subtitle(cr, T):
 
 
 def frame(cr, T, subs=True):
+    set_clock(T)
     name, t0 = shot_at(T)
     cr.set_source_rgb(0, 0, 0)
     cr.paint()
+    LAST_SET[0] = None
     SHOT_FN[name](cr, T - t0, T)
+    ambience_front(cr, T)
     for nm, ts in SHOTS[1:]:
         if 0 <= T - ts < 0.12 and nm not in ("fled",):
             flash(cr, 0.2 * (1 - (T - ts) / 0.12))

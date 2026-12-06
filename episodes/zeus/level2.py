@@ -11,7 +11,7 @@ import cairo
 import numpy as np
 
 from cinecode import hud, levelkit as K, env as E
-from cinecode.chibi import (Chibi, Pose, INK, draw_baby, draw_goat, glow, _fs, _smooth, _ell, _limb, _cloud, _src,
+from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, draw_goat, glow, _fs, _smooth, _ell, _limb, _cloud, _src,
                             _sparkle, meander)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from episodes.zeus.cast import CAST
@@ -1009,6 +1009,7 @@ def shot_at(T):
 
 
 def frame(cr, T):
+    set_clock(T)
     name, t0 = shot_at(T)
     cr.set_source_rgb(0, 0, 0)
     cr.paint()

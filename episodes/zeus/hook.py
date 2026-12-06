@@ -15,9 +15,9 @@ import sys
 import cairo
 import numpy as np
 
-from cinecode import hud, audio as A
-from cinecode.chibi import (Chibi, Pose, INK, draw_baby, bolt, glow, meander, prop_bolt, prop_sickle,
-                            _fs, _smooth, _ell, _limb2, _cloud, _src)
+from cinecode import hud, audio as A, env as E
+from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, bolt, glow, meander, prop_bolt, prop_sickle,
+                            _fs, _smooth, _ell, _limb, _limb2, _cloud, _src)
 from cinecode.core import W, H, hexc, shade, mix, clamp, prog, smooth, ease_out, ease_io, back_out, shake
 from cinecode.tts import read_wav
 from episodes.zeus.cast import CAST, SHEET_POSES
@@ -162,6 +162,17 @@ def set_palace(cr, throne=False):
     for x in (520, 1400):
         glow(cr, x, 360, 260, hexc("#ff7a1f"), 0.25)
         _banner(cr, x, 210, 0, 560, "#7a1f2a", "#d9a33a")
+    for x in (360, 1560):
+        E.brazier(cr, x, 700, 1.0)
+    rng = np.random.default_rng(5)
+    _src(cr, INK, 0.3)
+    cr.set_line_width(4)
+    for _ in range(14):                      # cracks in the old walls
+        x, y = 260 + rng.random() * 1400, 80 + rng.random() * 600
+        cr.move_to(x, y)
+        cr.line_to(x + rng.uniform(-30, 30), y + rng.uniform(20, 60))
+        cr.line_to(x + rng.uniform(-40, 40), y + rng.uniform(60, 110))
+    cr.stroke()
     if throne:
         x = W / 2
         _smooth(cr, [(x - 300, 860), (x - 300, 380), (x - 230, 300), (x - 170, 170), (x - 90, 260), (x, 120),
@@ -180,6 +191,14 @@ def set_olympus(cr):
     _grad(cr, "#2d5bd1", "#ffd9a0")
     cr.paint()
     glow(cr, 1500, 260, 520, hexc("#fff3c4"), 0.8)
+    E.range_(cr, 860, 320, 31, hexc("#b8c8f0"), hexc("#e8eeff"), peaks=3, snow="#ffffff")
+    E.haze(cr, 500, 860, "#ffe9c8", 0.55)
+    # a far temple on a cloud
+    for k in range(6):
+        cr.rectangle(1180 + k * 34, 470, 16, 90)
+        _fs(cr, hexc("#fff6e6"), 3)
+    _smooth(cr, [(1160, 470), (1280, 420), (1400, 470)], k=0.1)
+    _fs(cr, hexc("#fff6e6"), 3)
     for (cx_, cy_, rx, ry, c) in ((300, 760, 420, 120, "#ffffff"), (1650, 740, 460, 130, "#ffffff"),
                                  (960, 880, 900, 170, "#f4f6ff"), (180, 980, 520, 160, "#e8ecff"),
                                  (1750, 1000, 520, 160, "#e8ecff")):
@@ -243,6 +262,14 @@ def set_night(cr):
     _src(cr, hexc("#cfe2ff"), 0.08)
     cr.fill()
     glow(cr, 420, 520, 280, hexc("#ffb347"), 0.25)
+    # a little table with oil lamps
+    cr.rectangle(300, 700, 240, 22)
+    _fs(cr, hexc("#5a3a24"), 5)
+    for dx in (-80, 80):
+        _limb(cr, [(420 + dx, 720), (420 + dx, 860)], 14, hexc("#4a2c18"), 4)
+    for dx in (-60, 40):
+        _ell(cr, 420 + dx, 690, 26, 12)
+        _fs(cr, hexc("#d9a33a"), 4)
     _floor(cr, "#1c2246", "#080a1a")
 
 
@@ -273,6 +300,68 @@ def set_sky_tall(cr_unused=None):
     cr.fill()
     _CACHE["sky"] = s
     return s
+
+
+# ====================================================================== ambience (per frame, keyed by set name)
+LAST_SET = [None]
+
+
+def _t():
+    from cinecode import chibi
+    return chibi.CLOCK or 0.0
+
+
+def _palace_back(cr, T):
+    for x in (360, 1560):
+        E.torch_flame(cr, x, 690, T, 1.1, seed=x)
+
+
+def _palace_front(cr, T):
+    E.embers(cr, T, n=14, box=(260, 300, 200, 400), seed=3)
+    E.embers(cr, T, n=14, box=(1460, 300, 200, 400), seed=4)
+    E.motes(cr, T, n=30, box=(0, 100, W, 900), col="#ffcf8a", a=0.4)
+    E.grade(cr, "#ff8a3a", 0.12)
+
+
+def _olympus_back(cr, T):
+    E.god_rays(cr, 1500, 260, math.pi * 0.75, 1.6, 1400, T, col="#fff6d8", a=0.16, n=8)
+    E.birds(cr, T, n=4, y=260, seed=9, col=(1, 1, 1, 0.9), speed=50)
+
+
+def _olympus_front(cr, T):
+    E.motes(cr, T, n=36, box=(0, 0, W, H), col="#fff6d8", a=0.6, size=3.5, rise=10)
+    E.grade(cr, "#fff3c4", 0.15)
+
+
+def _night_back(cr, T):
+    for dx in (-60, 40):
+        E.torch_flame(cr, 420 + dx, 684, T, 0.45, seed=dx)
+
+
+def _night_front(cr, T):
+    E.motes(cr, T, n=30, box=(700, 300, 900, 780), col="#cfe2ff", a=0.45, rise=5)
+    E.grade(cr, "#4a6aff", 0.12)
+    E.vignette(cr, 0.45)
+
+
+AMB_BACK = {"palace": _palace_back, "throne": _palace_back, "olympus": _olympus_back, "zthrone": _olympus_back,
+            "night": _night_back, "night_room": _night_back}
+AMB_FRONT = {"palace": _palace_front, "throne": _palace_front, "olympus": _olympus_front,
+             "zthrone": _olympus_front, "night": _night_front, "night_room": _night_front}
+
+
+def paint_set(cr, name, fn):
+    """Paint a cached set plus its animated background life; remembers it for the foreground pass."""
+    cr.set_source_surface(cached(name, fn), 0, 0)
+    cr.paint()
+    LAST_SET[0] = name
+    if name in AMB_BACK:
+        AMB_BACK[name](cr, _t())
+
+
+def ambience_front(cr, T):
+    if LAST_SET[0] in AMB_FRONT:
+        AMB_FRONT[LAST_SET[0]](cr, T)
 
 
 # ====================================================================== props + effects
@@ -507,8 +596,7 @@ def kronos_mouth(x, y, s):
 
 # ====================================================================== scenes
 def scene_A(cr, t):          # 0 - 2.3: the crib in the dark, spotlight
-    cr.set_source_surface(cached("palace", set_palace), 0, 0)
-    cr.paint()
+    paint_set(cr, "palace", set_palace)
     cr.set_source_rgba(0, 0, 0, 0.55)
     cr.paint()
     z = 1.0 + 0.08 * ease_io(t / 2.3)
@@ -535,8 +623,7 @@ def scene_A(cr, t):          # 0 - 2.3: the crib in the dark, spotlight
 
 def scene_B(cr, t):          # 2.3 - 8.35: Kronos swallows five
     T = t + 2.3
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     z = 1.0 + 0.12 * ease_io(t / 6.0)
     kx, ky, ks = 1060, 1010, 1.75
     mx, my = kronos_mouth(kx, ky, ks)
@@ -570,8 +657,7 @@ def scene_B(cr, t):          # 2.3 - 8.35: Kronos swallows five
 
 
 def scene_C(cr, t):          # 8.35 - 10.65: the giant hand reaches for the crib
-    cr.set_source_surface(cached("palace", set_palace), 0, 0)
-    cr.paint()
+    paint_set(cr, "palace", set_palace)
     cr.set_source_rgba(0, 0, 0, 0.45)
     cr.paint()
     sx, sy = shake(t, 6 * clamp((t - 0.6) / 1.5))
@@ -592,8 +678,7 @@ def scene_C(cr, t):          # 8.35 - 10.65: the giant hand reaches for the crib
 
 def scene_D(cr, t):          # 10.65 - 16.5: the prophecy, the crown cracks
     T = t + 10.65
-    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
-    cr.paint()
+    paint_set(cr, "throne", lambda c: set_palace(c, throne=True))
     z = 1.0 + 0.25 * ease_io(t / 5.85)
     cr.save()
     cam(cr, z, 980, 470)
@@ -616,8 +701,7 @@ def scene_D(cr, t):          # 10.65 - 16.5: the prophecy, the crown cracks
 
 def scene_E(cr, t):          # 16.5 - 19.95: LVL 99, lightning
     T = t + 16.5
-    cr.set_source_surface(cached("olympus", set_olympus), 0, 0)
-    cr.paint()
+    paint_set(cr, "olympus", set_olympus)
     strike = V("l8a") + 0.9
     sx, sy = shake(T, 14 * clamp(1 - (T - strike) / 0.6)) if T > strike else (0, 0)
     cr.save()
@@ -650,8 +734,7 @@ def scene_E(cr, t):          # 16.5 - 19.95: LVL 99, lightning
 
 def scene_F(cr, t):          # 19.95 - 23.4: the whisper returns
     T = t + 19.95
-    cr.set_source_surface(cached("zthrone", set_zeus_throne), 0, 0)
-    cr.paint()
+    paint_set(cr, "zthrone", set_zeus_throne)
     a_w = clamp((T - V("l9") - 0.6) / 1.0)
     cr.set_source_rgba(0.1, 0.0, 0.2, 0.45 * a_w)
     cr.paint()
@@ -667,8 +750,7 @@ def scene_F(cr, t):          # 19.95 - 23.4: the whisper returns
 
 def scene_G(cr, t):          # 23.4 - 30.05: CHOOSE, the shadow becomes Kronos
     T = t + 23.4
-    cr.set_source_surface(cached("palace", set_palace), 0, 0)
-    cr.paint()
+    paint_set(cr, "palace", set_palace)
     morph = ease_io(clamp((T - V("l12")) / 0.9))
     cr.save()
     cam(cr, 1.0 + 0.06 * ease_io(t / 6.6), 960, 560)
@@ -699,8 +781,7 @@ def scene_G(cr, t):          # 23.4 - 30.05: CHOOSE, the shadow becomes Kronos
 
 def scene_H(cr, t):          # 30.05 - 34.85: the stone in the blanket
     T = t + 30.05
-    cr.set_source_surface(cached("night", set_night), 0, 0)
-    cr.paint()
+    paint_set(cr, "night", set_night)
     cr.save()
     cam(cr, 1.06 + 0.14 * ease_io(t / 4.8), 860, 560)
     sp = CAST["rhea"]
@@ -720,6 +801,9 @@ def scene_I(cr, t):          # 34.85 - 38.4: up into the starry Sky
     p = ease_io(clamp(t / 2.4))
     cr.set_source_surface(sky, 0, -H * (1 - p))
     cr.paint()
+    LAST_SET[0] = "sky"
+    E.twinkle(cr, T, n=30, box=(0, 0, W, H * 0.8))
+    E.shooting_star(cr, T, period=2.6, seed=3)
     sky_face(cr, W / 2, 430, clamp((T - V("l16") - 1.0) / 1.6), T)
 
 
@@ -784,11 +868,14 @@ def scene_at(T):
 
 
 def frame(cr, T):
+    set_clock(T)
     name, t0 = scene_at(T)
     cr.set_source_rgb(0, 0, 0)
     cr.paint()
+    LAST_SET[0] = None
     if name in SCENES:
         SCENES[name](cr, T - t0)
+    ambience_front(cr, T)
     # short white flash on every hard cut except into the level card
     for nm, ts in SHOTS[1:-1]:
         if 0 <= T - ts < 0.12:

@@ -330,3 +330,59 @@ def vignette(cr, a=0.45, col=(0, 0, 0)):
     g.add_color_stop_rgba(1, *col, a)
     cr.set_source(g)
     cr.paint()
+
+
+def twinkle(cr, T, n=40, box=(0, 0, W, H * 0.7), seed=11):
+    """Bright stars that pulse and sparkle (on top of a static starfield)."""
+    x0, y0, w, h = box
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        x, y = x0 + rng.random() * w, y0 + rng.random() * h
+        on = max(0.0, math.sin(T * (1 + 2 * rng.random()) + k * 2.3))
+        if on > 0.2:
+            _sparkle(cr, x, y, 4 + 7 * on, (1, 1, 1, 0.85 * on))
+
+
+def shooting_star(cr, T, period=5.0, seed=0, box=(200, 60, W - 400, 300)):
+    rng = np.random.default_rng(seed + int(T // period))
+    q = (T % period) / 0.7
+    if q > 1:
+        return
+    x0, y0 = box[0] + rng.random() * box[2], box[1] + rng.random() * box[3]
+    dx, dy = -420, 180
+    x, y = x0 + dx * q, y0 + dy * q
+    g = cairo.LinearGradient(x, y, x - dx * 0.35, y - dy * 0.35)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0.9 * (1 - q))
+    g.add_color_stop_rgba(1, 1, 1, 1, 0)
+    cr.move_to(x, y)
+    cr.line_to(x - dx * 0.35, y - dy * 0.35)
+    cr.set_source(g)
+    cr.set_line_width(4)
+    cr.stroke()
+    glow(cr, x, y, 18, hexc("#ffffff"), 0.8 * (1 - q))
+
+
+def embers(cr, T, n=30, box=(0, 300, W, 780), seed=12, col="#ffb347"):
+    """Sparks rising from fire or lava."""
+    x0, y0, w, h = box
+    rng = np.random.default_rng(seed)
+    c = hexc(col)
+    for k in range(n):
+        sp = 60 + 90 * rng.random()
+        q = ((T * sp / h) + rng.random()) % 1
+        x = x0 + rng.random() * w + 30 * math.sin(T * 2 + k)
+        y = y0 + h * (1 - q)
+        a = (1 - q) * (0.6 + 0.4 * math.sin(T * 10 + k))
+        glow(cr, x, y, 12, c, 0.6 * a)
+        cr.arc(x, y, 2.5, 0, 2 * math.pi)
+        _src(cr, (1, 0.95, 0.7, a))
+        cr.fill()
+
+
+def brazier(cr, x, y, s=1.0):
+    """Bronze fire bowl on a tripod (static part; add torch_flame on top per frame)."""
+    for dx in (-40, 0, 40):
+        _limb(cr, [(x + dx * s, y + 140 * s), (x + dx * 0.4 * s, y + 10 * s)], 12 * s, hexc("#8a5a2a"), 4)
+    _smooth(cr, [(x - 70 * s, y - 10 * s), (x + 70 * s, y - 10 * s), (x + 50 * s, y + 30 * s), (x - 50 * s, y + 30 * s)],
+            k=0.3)
+    _fs(cr, vg(y - 10 * s, y + 30 * s, "#d9a33a", "#7a4a1a"), 5)

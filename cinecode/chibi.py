@@ -255,6 +255,34 @@ def bolt(cr, x, y, h, rot=0.0, wr=0.5):
 
 
 # ------------------------------------------------------------------ look + pose
+# ------------------------------------------------------------------ life: auto blink + breathing
+CLOCK = None            # set to the frame time (seconds) by an episode; None = no idle motion (stills, sheets)
+
+
+def set_clock(t):
+    global CLOCK
+    CLOCK = t
+
+
+def _life_phase(*key):
+    import zlib
+    return (zlib.crc32(repr(key).encode()) % 1000) / 1000.0
+
+
+def _blinking(off, period=3.8):
+    """True for ~0.13 s every few seconds; each character has its own offset and rhythm."""
+    if CLOCK is None:
+        return False
+    per = period * (0.8 + 0.4 * off)
+    return (CLOCK + off * 7.0) % per < 0.13
+
+
+def _breath(off, amp=0.012):
+    if CLOCK is None:
+        return 0.0
+    return amp * math.sin(2 * math.pi * (CLOCK / (3.0 + off) + off))
+
+
 @dataclass
 class Spec:
     name: str = ""
@@ -359,6 +387,11 @@ class Chibi:
         cr.translate(p.x, p.y)
         cr.scale(p.s * (-1 if p.flip else 1), p.s)
         cr.rotate(p.lean * D2R)
+        off = _life_phase(sp.name, round(p.x / 400))
+        if not p.blink and _blinking(off):
+            p = p.but(blink=True)
+        br = _breath(off)
+        cr.scale(1 - br * 0.5, 1 + br)              # breathing, anchored at the feet
         if p.alpha < 1:
             cr.push_group()
         hip_y, sh_y, head_y = self._geo(p)
@@ -1217,6 +1250,9 @@ def draw_baby(cr, x, y, s, expr="scared", skin=hexc("#ffd8bd"), hair=hexc("#ffd7
     cr.save()
     cr.translate(x, y)
     cr.scale(s, s)
+    off = _life_phase("baby", round(x / 300), str(hair))
+    br = _breath(off, 0.018)
+    cr.scale(1 - br * 0.5, 1 + br)
     _smooth(cr, [(-80, -150), (0, -172), (80, -150), (95, -60), (55, 0), (-55, 0), (-95, -60)])
     _fs(cr, _vgrad(-170, 0, hexc("#ffffff"), hexc("#c3cfdd")), 5)
     _src(cr, INK, 0.5)
@@ -1230,7 +1266,7 @@ def draw_baby(cr, x, y, s, expr="scared", skin=hexc("#ffd8bd"), hair=hexc("#ffd7
         _fs(cr, hexc("#fff6b0"), 4)
     _ell(cr, 55, -118, 20, 18)
     _fs(cr, skin, 4.5)
-    Chibi(sp)._head(cr, Pose(expr=expr, look=look), -230)
+    Chibi(sp)._head(cr, Pose(expr=expr, look=look, blink=expr not in ("pain",) and _blinking(off, 3.2)), -230)
     cr.restore()
 
 
@@ -1307,6 +1343,10 @@ def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
     cr.save()
     cr.translate(x, y)
     cr.scale(s, s)
+    off = _life_phase("goat", round(x / 400))
+    br = _breath(off, 0.015 if expr != "sleep" else 0.008)
+    cr.scale(1 - br * 0.4, 1 + br)
+    closed = expr == "sleep" or _blinking(off, 4.2)
     if star:
         glow(cr, 20, -140, 300, hexc("#8fd8ff"), 0.55)
     # far legs (shaded), near legs
@@ -1398,7 +1438,7 @@ def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
     _fs(cr, wool, o * 0.8)
     # eyes
     for (ex_, ey_, r_) in ((hx - 22, hy - 6, 15), (hx + 30, hy - 8, 18)):
-        if expr == "sleep":
+        if closed:
             cr.move_to(ex_ - r_, ey_)
             cr.curve_to(ex_ - r_ * 0.5, ey_ + r_ * 0.6, ex_ + r_ * 0.5, ey_ + r_ * 0.6, ex_ + r_, ey_)
             _src(cr, INK)
