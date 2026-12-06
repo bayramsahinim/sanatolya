@@ -87,6 +87,22 @@ HESTIA = Spec(
     hair_style="bun", outfit="robe", cloth=hexc("#e0703a"), cloth2=hexc("#ffd166"), extras=("brooch", "lashes", "lips"),
     torso_h=116, shoulder=52, waist=42, hem=70, leg_l=84, arm_l=88, arm_w=19, hand_r=13)
 
+ATLAS = Spec(
+    name="Atlas", head_r=78, jaw=0.8, iris=hexc("#c98a1f"), skin=hexc("#b88a6a"), hair=hexc("#3a2a20"),
+    hair_style="wild", beard="full_long", outfit="exomis", cloth=hexc("#7a5a3a"), cloth2=hexc("#3a2a20"),
+    extras=("bare_arms", "armband"), torso_h=150, shoulder=88, waist=68, hem=70, leg_l=96, arm_l=112, arm_w=32,
+    hand_r=20, outline=6)
+
+APOLLO = Spec(
+    name="Apollo", head_r=68, iris=hexc("#e0a030"), skin=hexc("#f2c09a"), hair=hexc("#f4c430"),
+    hair_style="curly_short", crown="laurel", outfit="chiton", cloth=hexc("#fff4dc"), cloth2=hexc("#f4a020"),
+    torso_h=118, shoulder=58, waist=44, hem=56, leg_l=86, arm_l=92, arm_w=20)
+
+ARTEMIS = Spec(
+    name="Artemis", head_r=68, iris=hexc("#5a8aa8"), skin=hexc("#eec0a0"), hair=hexc("#5a3a2a"),
+    hair_style="bun", crown="diadem", outfit="chiton", cloth=hexc("#dfe8ef"), cloth2=hexc("#4a7a5a"),
+    extras=("lashes", "lips"), torso_h=114, shoulder=52, waist=40, hem=52, leg_l=86, arm_l=88, arm_w=18, hand_r=12)
+
 HERA = Spec(
     name="Hera", head_r=68, iris=hexc("#1d3fa8"), skin=hexc("#f3c7a4"), hair=hexc("#1b1b2a"),
     hair_style="long_straight", crown="diadem", outfit="robe", cloth=hexc("#1d3fa8"), cloth2=GOLD,
@@ -146,6 +162,6 @@ SHEET_POSES = {
 
 CAST = {
     "zeus_child": ZEUS_CHILD, "zeus_young": ZEUS_YOUNG, "zeus_king": ZEUS_KING, "kronos": KRONOS,
-    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "nymph": NYMPH, "koures": KOURES, "rhea": RHEA, "metis": METIS, "hera": HERA, "demeter": DEMETER, "hestia": HESTIA, "prometheus": PROMETHEUS,
+    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "nymph": NYMPH, "koures": KOURES, "rhea": RHEA, "metis": METIS, "hera": HERA, "demeter": DEMETER, "hestia": HESTIA, "atlas": ATLAS, "apollo": APOLLO, "artemis": ARTEMIS, "prometheus": PROMETHEUS,
     "poseidon": POSEIDON, "hades": HADES, "hermes": HERMES, "athena": ATHENA, "thetis": THETIS,
 }

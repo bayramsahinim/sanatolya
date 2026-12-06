@@ -392,6 +392,14 @@ class Chibi:
             p = p.but(blink=True)
         br = _breath(off)
         cr.scale(1 - br * 0.5, 1 + br)              # breathing, anchored at the feet
+        if CLOCK is not None and p.expr != "sleep":  # idle life: weight shift, head, arms and eyes never freeze
+            t, tau = CLOCK, 2 * math.pi
+            cr.rotate(0.7 * D2R * math.sin(tau * t / (3.4 + off) + off * 5))
+            sw = lambda per, ph: math.sin(tau * t / (per + off) + off * 9 + ph)
+            p = p.but(head_tilt=p.head_tilt + 2.4 * sw(2.9, 0.0),
+                      arm_l=(p.arm_l[0] + 3.5 * sw(2.3, 1.0), p.arm_l[1] + 4.5 * sw(1.9, 2.0)),
+                      arm_r=(p.arm_r[0] + 3.5 * sw(2.5, 3.0), p.arm_r[1] + 4.5 * sw(2.1, 4.0)),
+                      look=(p.look[0] + 0.07 * sw(3.7, 5.0), p.look[1] + 0.05 * sw(4.3, 6.0)))
         if p.alpha < 1:
             cr.push_group()
         hip_y, sh_y, head_y = self._geo(p)

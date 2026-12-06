@@ -24,12 +24,39 @@ from episodes.zeus.cast import CAST, SHEET_POSES
 
 FPS = 30
 LEAD = 0.5                      # voice starts this many seconds into the video
-VOICE = "assets/audio/tts_zeus/audition/v2_Charon.wav"
-# sentence (or phrase) spans in the voice take, seconds
-VT = dict(l1=(0.30, 1.76), l2=(1.88, 4.21), brothers=(4.39, 5.08), sisters=(5.22, 6.04), whole=(6.25, 7.64),
+VOICE = "assets/audio/tts_zeus/hook_Charon.wav"
+LINES = [("l1", "You are Zeus."), ("l2", "Your father has eaten five of his children."), ("brothers", "Your brothers."),
+         ("sisters", "Your sisters."), ("whole", "Swallowed whole."), ("l4", "And now, he's reaching for you."),
+         ("l5", "Why would a father do that?"), ("l6", "Because of one prophecy."), ("l7", "Your son will take your throne."),
+         ("l8a", "One day, you'll throw lightning."), ("l8b", "You'll rule the sky."),
+         ("l9", "And a voice will whisper that same prophecy to you."), ("l10", "So what will you do?"),
+         ("trust", "Trust them?"), ("swallow", "Or swallow them?"), ("l12", "Will you become your father?"),
+         ("l13", "Hold on to your answer."), ("l14", "Tonight, your mother wraps a stone in a blanket."),
+         ("l15", "Don't forget that stone."), ("l16", "But to understand your father, you have to meet his.")]
+# sentence (or phrase) spans in the first (audition) take, seconds; the picture was timed to these
+VT_OLD = dict(l1=(0.30, 1.76), l2=(1.88, 4.21), brothers=(4.39, 5.08), sisters=(5.22, 6.04), whole=(6.25, 7.64),
           l4=(7.95, 9.91), l5=(10.27, 11.52), l6=(11.87, 13.30), l7=(13.66, 15.66), l8a=(16.13, 17.71),
           l8b=(17.94, 19.27), l9=(19.58, 22.70), l10=(23.03, 24.14), trust=(24.38, 24.89), swallow=(25.20, 25.98),
           l12=(26.55, 27.80), l13=(28.44, 29.38), l14=(29.70, 32.41), l15=(33.01, 33.97), l16=(34.51, 37.64))
+
+
+VT = {k: tuple(v) for k, v in __import__("json").loads(
+    __import__("pathlib").Path(VOICE).with_suffix(".json").read_text()).items()}
+
+
+def _remap_fn():
+    """Old video time -> new video time, piecewise linear through every phrase start/end."""
+    old, new = [0.0], [0.0]
+    for k, _ in LINES:
+        for i in (0, 1):
+            old.append(VT_OLD[k][i] + LEAD)
+            new.append(VT[k][i] + LEAD)
+    old.append(41.6)
+    new.append(new[-1] + 41.6 - old[-1])
+    return lambda t: float(np.interp(t, old, new, right=t - old[-1] + new[-1]))
+
+
+R = _remap_fn()
 
 
 def V(k, i=0):
@@ -39,8 +66,10 @@ def V(k, i=0):
 
 SHOTS = [("A", 0.0), ("B", 2.3), ("C", 8.35), ("D", 10.65), ("E", 16.5), ("F", 19.95), ("G", 23.4),
          ("H", 30.05), ("I", 34.85), ("J", 38.4)]
-END = 41.6
-GULPS = [3.1, 3.7, 5.0, 5.85, 6.9]
+SHOTS = [(n, R(t)) for n, t in SHOTS]
+END = R(41.6)
+GULPS = [R(g) for g in (3.1, 3.7, 5.0, 5.85, 6.9)]
+CARD_T = R(38.4)
 BABY_HAIR = ["#6b3e1f", "#1b1b2a", "#c98a1f", "#1f5f7a", "#18121f"]   # Hestia, Demeter, Hera, Poseidon, Hades
 
 
@@ -816,8 +845,9 @@ def hud_layer(cr, T):
     hud.player_card(cr, T - V("l1"), "ZEUS", "KING OF GODS", lvl=1,
                     portrait=lambda c, x, y, s: draw_baby(c, x, y + s * 0.95, s / 210, spark=False), dur=3.3,
                     hearts=(3, 3))
-    keys = [(0, 0)] + [(g - 2.45, i + 1) for i, g in enumerate(GULPS)]
-    hud.counter(cr, T - 2.45, keys, 6, label="SWALLOWED", dur=8.2)
+    c0 = R(2.45)
+    keys = [(0, 0)] + [(g - c0, i + 1) for i, g in enumerate(GULPS)]
+    hud.counter(cr, T - c0, keys, 6, label="SWALLOWED", dur=R(10.65) - c0)
     hud.stage_tag(cr, T - 2.7, "TITAN PALACE", dur=5.3)
     hud.stage_tag(cr, T - 16.7, "OLYMPUS", dur=3.0, tag="FUTURE", accent=hud.GOLD)
     hud.score_pop(cr, T - (V("l8b") - 0.1), "LVL 99", 760, 300, col=hud.GOLD, px=10)
@@ -840,7 +870,7 @@ def hud_layer(cr, T):
             cr.translate(-cx0, -cy0)
             hud.choose_box(cr, T - t0, ["TRUST", "SWALLOW"], y=190, sel=sel)
             cr.restore()
-        if shrink > 0.7 and T < 38.4:
+        if shrink > 0.7 and T < CARD_T:
             a = clamp((shrink - 0.7) / 0.3)
             pulse = 1 + 0.08 * math.sin(T * 5)
             cr.save()
@@ -850,7 +880,7 @@ def hud_layer(cr, T):
             hud.pixel_text(cr, "?", 0, -28, 8, hud.GOLD, align="center", alpha=a)
             cr.restore()
     hud.item_get(cr, T - (V("l15") - 0.1), "STONE", icon=_stone_icon, x=1450, y=420, dur=1.9)
-    hud.level_card(cr, T - 38.4, 1, "THE STONE IN THE BLANKET", total=9, dur=END - 38.4 + 0.1)
+    hud.level_card(cr, T - CARD_T, 1, "THE STONE IN THE BLANKET", total=9, dur=END - CARD_T + 0.1)
 
 
 def _stone_icon(cr, x, y, size):
@@ -914,13 +944,13 @@ def build_audio():
     rms = np.sqrt((vox[act] ** 2).mean())
     vox *= _db(-18) / rms
     # --- sfx: (file, video time, peak dBFS)
-    cues = [("sfx_sounds_pause1_in", V("l1") - 0.1, -24), ("sfx_menu_select1", 2.4, -28)]
+    cues = [("sfx_sounds_pause1_in", V("l1") - 0.1, -24), ("sfx_menu_select1", R(2.4), -28)]
     cues += [("sfx_damage_hit2", g + 0.15, -32) for g in GULPS]
     cues += [("sfx_sounds_impact3", V("l7") + 0.5, -26), ("sfx_sounds_powerup3", V("l8b") - 0.15, -27),
-             ("sfx_sounds_pause1_in", 23.45, -26),
+             ("sfx_sounds_pause1_in", R(23.45), -26),
              ("sfx_menu_move1", V("trust"), -26), ("sfx_menu_move1", V("swallow"), -26),
              ("sfx_sounds_pause1_out", V("l13") + 0.25, -27), ("sfx_coin_double1", V("l15") - 0.1, -25),
-             ("sfx_sounds_fanfare1", 38.55, -18)]
+             ("sfx_sounds_fanfare1", R(38.55), -18)]
     sfx = np.zeros(n)
     for name, t, pk in cues:
         x = _load(f"{SFX_DIR}/{name}.wav", SR)
@@ -940,7 +970,7 @@ def build_audio():
     m *= gain[:, None]
     # atmosphere: the bed swells as the camera rises into the starry sky
     tt = np.arange(n) / SR
-    swell = np.clip((tt - 34.85) / 1.6, 0, 1)
+    swell = np.clip((tt - R(34.85)) / 1.6, 0, 1)
     m *= (_db(6) ** (swell * swell * (3 - 2 * swell)))[:, None]
     fi, fo = int(1.5 * SR), int(1.2 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
@@ -949,10 +979,10 @@ def build_audio():
     m[end_i:] = 0
     # cinematic layer from the sound library (owner-supplied, Pixabay licence): (name, time, peak dB, max s)
     from cinecode import sfxlib
-    lib = [("baby_cry", 8.6, -26, 1.6), ("magic_spell", V("l6") - 0.1, -24, None),
+    lib = [("baby_cry", R(8.6), -26, 1.6), ("magic_spell", V("l6") - 0.1, -24, None),
            ("lightning_strike", V("l8a") + 0.88, -14, None), ("thunder_clap", V("l8a") + 1.0, -17, 4.0),
            ("magic_spell", V("l9") + 0.5, -25, None), ("cinematic_boom", V("l12") - 0.05, -14, None),
-           ("whoosh_cinematic", 34.85, -20, None)]
+           ("whoosh_cinematic", R(34.85), -20, None)]
     for name, t, pk, mx in lib:
         x = A.resample(sfxlib.load(name), sfxlib.SR, SR)
         if mx:
@@ -968,7 +998,7 @@ def build_audio():
         x = x / (np.abs(x).max() + 1e-9) * _db(-15)
         on = np.argmax(np.abs(x) > _db(-30))             # line the gulp onset up with the swallow frame
         A.add(sfx, x[on:], g - 0.05)
-    mono = vox + sfx
+    mono = vox + sfx * (1 - 0.55 * speaking)          # effects step back under the voice
     out = m + mono[:, None]
     pk = np.abs(out).max()
     if pk > _db(-1.5):

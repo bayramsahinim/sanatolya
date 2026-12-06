@@ -210,7 +210,9 @@ class Mix:
         e = int((end or n / sr) * sr)
         m[max(0, e - fo):e] *= np.linspace(1, 0, min(fo, e))[:, None]
         m[e:] = 0
-        out = m + (vox + self.sfx)[:, None]
+        # effects step back under the narration (-7 dB while speaking), so the voice always leads
+        sfx = self.sfx * (1 - 0.55 * speaking)
+        out = m + (vox + sfx)[:, None]
         pk = np.abs(out).max()
         if pk > db(-1.5):
             out *= db(-1.5) / pk

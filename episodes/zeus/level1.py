@@ -1261,6 +1261,7 @@ def build_audio():
     fi, fo = int(1.0 * SR), int(1.5 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
     m[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    sfx = sfx * (1 - 0.55 * speaking)                  # effects step back under the voice
     mono = (vox if VOICE else 0) + sfx
     out = m + np.asarray(mono)[:, None] if VOICE else m + sfx[:, None]
     pk = np.abs(out).max()
