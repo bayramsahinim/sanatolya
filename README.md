@@ -82,8 +82,10 @@ python -m episodes.ancestry_en.qa output/Just_Needy_What_If_Every_Human_Is_Relat
 ## Episode: "Why Hannibal Lecter's Stare Works" (Silence of the Lambs, vertical Short)
 
 First episode of a film-psychology series: one scene detail, and why it works on you. Built on
-shots from the official MGM trailer (graded 8:9 crops, frame-blended slow motion, push-ins), with
-the channel's header block, word-timed captions and motion-graphic overlays. ~56 s, loops.
+shots from the official MGM trailer: full-width 1.85:1 picture (never upscaled; denoised, sharpened,
+motion-interpolated slow motion) over a blurred copy of itself, the channel's header block and a few
+motion-graphic overlays. Two film moments play with their original sound. No burned-in captions:
+upload the SRT as closed captions. ~60 s, loops.
 
 The trailer and the rendered video are **not** in git (third-party footage, public repo):
 put the trailer at `assets/footage/silence_of_the_lambs_trailer.mp4`; the render goes to
@@ -92,9 +94,10 @@ put the trailer at `assets/footage/silence_of_the_lambs_trailer.mp4`; the render
 ```
 episodes/lambs_silence/
   script.py   narration + captions
-  voice.py    Gemini TTS (voice Charon) in two takes, split per line with cinecode.align
+  voice.py    Gemini TTS (voice Charon) in two takes, split per line; word timing from faster-whisper
+  subs.py     SRT cues from the word timing
   footage.py  trailer shot list -> graded raw frame stores (build/lambs_silence/clips)
-  render.py   shots, header, captions, overlays (blink meter, screen-time bar, viewfinder, waveform)
+  render.py   shots, header, overlays (stopwatch, blink meter, screen-time bar, viewfinder, sound chip)
   mix.py      procedural tension score that drops to silence on cue, heartbeat, mix, SRT, mux
   qa.py       pre-delivery checks
 ```
