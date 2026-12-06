@@ -97,7 +97,8 @@ def _word_t(k, n_words_before):
 GULPS5 = [_word_t("d3", i) + 0.25 for i in range(5)]
 FIRST_GULP = _word_t("d2", 11) + 0.35          # "...and swallowed it."
 STONE_GULP = _word_t("e3", 2) + 0.1            # "He swallows it..."
-SWING = _word_t("c1", 12)                      # "he swung."
+SWING = _word_t("c1", 12)
+BURY_HIT = V("a3") + 1.0                       # the Sky's hand hits the ground                      # "he swung."
 
 
 # ====================================================================== sets
@@ -297,6 +298,106 @@ def tear(cr, x, y, a):
     _fs(cr, (0.6, 0.85, 1, a), 3)
 
 
+def _capsule(cr, p0, p1, w0, w1):
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ln = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / ln, dx / ln
+    a0, a1 = w0 / 2, w1 / 2
+    cr.new_sub_path()
+    cr.move_to(p0[0] + nx * a0, p0[1] + ny * a0)
+    cr.line_to(p1[0] + nx * a1, p1[1] + ny * a1)
+    cr.arc_negative(p1[0], p1[1], a1, math.atan2(ny, nx), math.atan2(ny, nx) - math.pi)
+    cr.line_to(p0[0] - nx * a0, p0[1] - ny * a0)
+    cr.arc_negative(p0[0], p0[1], a0, math.atan2(-ny, -nx), math.atan2(-ny, -nx) - math.pi)
+    cr.close_path()
+
+
+def _rrect(cr, x0, y0, x1, y1, r):
+    cr.new_sub_path()
+    cr.arc(x1 - r, y0 + r, r, -math.pi / 2, 0)
+    cr.arc(x1 - r, y1 - r, r, 0, math.pi / 2)
+    cr.arc(x0 + r, y1 - r, r, math.pi / 2, math.pi)
+    cr.arc(x0 + r, y0 + r, r, math.pi, 1.5 * math.pi)
+    cr.close_path()
+
+
+FINGERS = ((-72, 118, 44), (-25, 146, 47), (22, 140, 46), (68, 112, 41))
+
+
+def star_hand(cr, x, y, s, spread=0.0, sq=(1.0, 1.0), a=1.0, t=0.0):
+    """Ouranos' hand, made of night sky: seen from the back, pointing down, wrist at (x, y).
+    The forearm fades into the sky above; stars twinkle inside; a cyan rim glows around it."""
+    if a <= 0:
+        return
+
+    def shapes(c, g, src):
+        def fill():
+            c.set_source(src) if isinstance(src, cairo.Pattern) else _src(c, src)
+            c.fill()
+        _capsule(c, (0, -950), (0, -20), 200 + 2 * g, 170 + 2 * g)
+        fill()
+        _rrect(c, -102 - g, -45 - g, 102 + g, 150 + g, 55 + g)
+        fill()
+        for i, (fx, ln, w) in enumerate(FINGERS):
+            ang = (i - 1.5) * 0.13 * spread
+            b = (fx + math.sin(ang) * ln * 0.5, 125 + math.cos(ang) * ln * 0.5)
+            e = (fx + math.sin(ang) * ln, 125 + math.cos(ang) * ln)
+            _capsule(c, (fx, 110), b, w + 2 * g, w * 0.95 + 2 * g)
+            fill()
+            _capsule(c, b, e, w * 0.95 + 2 * g, w * 0.82 + 2 * g)
+            fill()
+        th = 0.35 * spread
+        _capsule(c, (-78, 20), (-140 - 30 * th, 95 + 10 * th), 52 + 2 * g, 46 + 2 * g)
+        fill()
+        _capsule(c, (-140 - 30 * th, 95 + 10 * th), (-158 - 45 * th, 150 + 15 * th), 46 + 2 * g, 38 + 2 * g)
+        fill()
+
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s * sq[0], s * sq[1])
+    cr.push_group()
+    shapes(cr, 26, (0.45, 0.75, 1.0, 0.22))
+    shapes(cr, 9, hexc("#bfe6ff"))
+    body = cairo.LinearGradient(0, -400, 0, 280)
+    body.add_color_stop_rgba(0, *hexc("#120a3a"))
+    body.add_color_stop_rgba(0.6, *hexc("#2a3a9a"))
+    body.add_color_stop_rgba(1, *hexc("#5a4ac8"))
+    shapes(cr, 0, body)
+    # stars, nebulae and knuckle lines, masked to the hand
+    cr.push_group()
+    shapes(cr, 0, (1, 1, 1, 1))
+    mask = cr.pop_group()
+    cr.push_group()
+    glow(cr, -40, -150, 180, hexc("#b04fff"), 0.35)
+    glow(cr, 50, 90, 140, hexc("#4fc3ff"), 0.35)
+    rng = np.random.default_rng(17)
+    for k in range(90):
+        sx_, sy_ = rng.uniform(-170, 170), rng.uniform(-900, 290)
+        r = 1.5 + rng.random() ** 3 * 5
+        tw = 0.55 + 0.45 * math.sin(t * 6 + k)
+        cr.arc(sx_, sy_, r, 0, 2 * math.pi)
+        _src(cr, (1, 1, 1, tw))
+        cr.fill()
+    for k in range(6):
+        _sparkle(cr, rng.uniform(-90, 90), rng.uniform(-300, 200), 10 + 6 * math.sin(t * 4 + k), (1, 1, 1, 0.9))
+    _src(cr, hexc("#bfe6ff"), 0.55)
+    cr.set_line_width(5)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    for fx, ln, w in FINGERS:
+        cr.arc(fx, 112, w * 0.32, math.pi * 0.15, math.pi * 0.85)
+        cr.stroke()
+    cr.pop_group_to_source()
+    cr.mask(mask)
+    hand = cr.pop_group()
+    # fade the forearm into the sky
+    fade = cairo.LinearGradient(0, -700, 0, -120)
+    fade.add_color_stop_rgba(0, 0, 0, 0, 0)
+    fade.add_color_stop_rgba(1, 0, 0, 0, a)
+    cr.set_source(hand)
+    cr.mask(fade)
+    cr.restore()
+
+
 # ====================================================================== scenes (t = time in shot, T = global)
 def shot_cosmos(cr, t, T):           # a1: before you, there was the Sky
     sky = set_sky_tall()
@@ -337,8 +438,8 @@ def shot_lovers(cr, t, T):           # a2: he lay over the Earth; hated their ch
 
 def shot_buried(cr, t, T):           # a3: pushed back down, deep inside the Earth
     """The starlight hand slams down, the ground splits open, the children fall into the hollow, it shuts."""
-    t0 = V("a3") + 0.3
-    hit = t0 + 0.7                                   # hand hits the ground
+    hit = BURY_HIT
+    t0 = hit - 0.7
     down = ease_in(clamp((T - t0) / 0.7))
     split = ease_out(clamp((T - hit) / 0.35)) * (1 - ease_io(clamp((T - hit - 2.2) / 0.6)))
     fall = ease_in(clamp((T - hit - 0.15) / 0.9))
@@ -429,17 +530,43 @@ def shot_buried(cr, t, T):           # a3: pushed back down, deep inside the Ear
                    n=9, bump=0.2)
             _src(cr, (0.55, 0.45, 0.35, 0.55 * (1 - q)))
             cr.fill()
-    # the Sky's hand, made of starlight, slamming down then lifting away
-    lift = ease_in(clamp((since - 0.6) / 1.0))
-    hy = -260 + 420 * down - 600 * lift
-    cr.save()
-    cr.rectangle(0, hy - 70, W, H)
-    cr.clip()
-    silhouette(cr, lambda c: giant_hand(c, 960, hy, 1.15, math.radians(90), curl=0.1), a=0.9,
-               col=(0.45, 0.65, 1.0))
-    cr.restore()
-    glow(cr, 960, hy - 70, 150, hexc("#cfe2ff"), 0.8)
-    glow(cr, 960, hy + 140, 300, hexc("#7ad0ff"), 0.5)
+    # the Sky's hand: drifts in, winds up, slams, presses, then lifts and dissolves
+    hs = 1.15
+    if T < hit - 0.35:                                   # drift in from the sky
+        k = ease_out(clamp((T - (hit - 1.05)) / 0.7))
+        hy, spread, a = -520 + 430 * k, 0.2, k
+    elif T < hit:                                        # wind-up then slam
+        u = (T - (hit - 0.35)) / 0.35
+        if u < 0.45:
+            hy, spread = -90 - 80 * ease_out(u / 0.45), 0.2 - 0.4 * (u / 0.45)
+        else:
+            v = ease_in((u - 0.45) / 0.55)
+            hy, spread = -170 + 230 * v, -0.2 + 1.2 * v
+        a = 1.0
+    else:                                                # press, then lift away
+        press = ease_out(clamp(since / 0.45))
+        lift = ease_in(clamp((since - 0.9) / 0.9))
+        hy, spread = 60 + 80 * press - 700 * lift, 1.0 - 0.5 * lift
+        a = 1 - clamp((since - 1.3) / 0.5)
+    squash = math.exp(-since * 9) if since > 0 else 0.0
+    if hit - 0.16 < T < hit:                             # speed lines during the slam
+        for k in range(7):
+            lx = 960 + (k - 3) * 48
+            cr.move_to(lx, hy - 520)
+            cr.line_to(lx, hy - 140 - 40 * (k % 2))
+            _src(cr, (0.8, 0.92, 1.0, 0.55))
+            cr.set_line_width(6)
+            cr.stroke()
+    if a > 0:
+        glow(cr, 960, hy + 200 * hs, 320, hexc("#7ad0ff"), 0.45 * a)
+        star_hand(cr, 960, hy, hs, spread=spread, sq=(1 + 0.14 * squash, 1 - 0.12 * squash), a=a, t=T)
+    if since > 1.0:                                      # it breaks up into stars as it leaves
+        q = clamp((since - 1.0) / 0.9)
+        rng = np.random.default_rng(3)
+        for k in range(26):
+            px = 960 + rng.uniform(-200, 200) * (1 + q)
+            py = hy + rng.uniform(0, 320) - 200 * q * rng.random()
+            _sparkle(cr, px, py, 8 + 8 * rng.random(), (0.8, 0.92, 1.0, (1 - q) * 0.9))
     cr.restore()
     if since > 0:
         flash(cr, 0.55 * clamp(1 - since / 0.2))
@@ -1023,7 +1150,10 @@ def build_audio():
 
     lib("magic_spell", V("a1") + 1.1, -27)
     lib("monster_roar_low", _word_t("a2", 9), -24, 2.0, rate=0.85)
-    lib("heavy_impact", V("a3") + 2.2, -22)
+    lib("whoosh_cinematic", BURY_HIT - 0.45, -26, 0.6)
+    lib("heavy_impact", BURY_HIT - 0.02, -18)
+    lib("rock_break_small", BURY_HIT + 0.08, -22)
+    lib("rock_break_small", BURY_HIT + 2.2, -26)
     lib("rock_break_small", _word_t("a4", 6), -22)
     # Gaia's hammer: one hit per swing while the forge is on screen
     t, period = SHOTS[4][1], 0.55
