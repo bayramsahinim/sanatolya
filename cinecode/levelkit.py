@@ -52,7 +52,9 @@ class Narration:
         self.lead = lead
         self.pieces = None
         if measured:
-            self.vt, self.pieces = space_take(measured, [k for k, _ in lines], pause_after)
+            self.take = dict(measured)
+            self.vt, self.pieces = space_take({k: v for k, v in measured.items() if not k.startswith("_")},
+                                              [k for k, _ in lines], pause_after)
         else:
             self.vt, t = {}, 0.0
             for k, txt in lines:
@@ -60,6 +62,13 @@ class Narration:
                 d = (fixed or {}).get(k, words / wps + 0.18 * max(0, txt.count(".") - 1))
                 self.vt[k] = (round(t, 2), round(t + d, 2))
                 t += d + gap + (pause_after or {}).get(k, 0)
+
+    def take_t(self, t):
+        """A time measured in the raw take -> video time (with the pasted-in pauses and the lead)."""
+        for (a, b, dst) in self.pieces:
+            if t >= a and (b is None or t < b):
+                return t - a + dst + self.lead
+        return t + self.lead
 
     def V(self, k, i=0):
         return self.vt[k][i] + self.lead
@@ -161,7 +170,21 @@ class Mix:
     def retro(self, name, t, pk, sfx_dir="assets/audio/sfx_retro"):
         self._place(A.lp(load_any(f"{sfx_dir}/{name}.wav", self.sr), 5500), t, pk)
 
-    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=6, end=None):
+    def _music(self, path, offset, base_db):
+        import soundfile as sf
+        sr, n = self.sr, self.n
+        m, msr = sf.read(path, always_2d=True)
+        if m.shape[1] == 1:
+            m = np.repeat(m, 2, axis=1)
+        m = np.stack([A.resample(m[:, c], msr, sr) for c in range(2)], axis=1)
+        off = int(offset * sr)
+        m = m[off:off + n]
+        if len(m) < n:
+            m = np.pad(m, ((0, n - len(m)), (0, 0)))
+        return m * db(base_db) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
+
+    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=6, end=None, music2=None):
+        """music2 = (path, t_switch, offset, xfade_s, db_offset): crossfade into a second track at t_switch."""
         import soundfile as sf
         sr, n = self.sr, self.n
         vox = np.zeros(n)
@@ -170,13 +193,15 @@ class Mix:
             activity = vox
         else:
             activity = narr.speech_mask(n, sr)
-        m, msr = sf.read(music, always_2d=True)
-        m = np.stack([A.resample(m[:, c], msr, sr) for c in range(2)], axis=1)
-        off = int(music_offset * sr)
-        m = m[off:off + n]
-        if len(m) < n:
-            m = np.pad(m, ((0, n - len(m)), (0, 0)))
-        m *= db(base_db) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
+        m = self._music(music, music_offset, base_db)
+        if music2:
+            path2, ts, off2, xf, dbo = music2
+            m2 = np.zeros_like(m)
+            k = int(ts * sr)
+            seg = self._music(path2, off2, base_db + dbo)[: n - k]
+            m2[k:k + len(seg)] = seg
+            w = np.clip((np.arange(n) / sr - ts) / xf, 0, 1)[:, None]
+            m = m * (1 - w) + m2 * np.sqrt(w)
         env = A.envelope_follow(activity, att=0.05, rel=0.6)
         speaking = np.clip(env / (db(-18) * 0.6), 0, 1)
         m *= (db(lift_db) * (1 - speaking) + speaking)[:, None]

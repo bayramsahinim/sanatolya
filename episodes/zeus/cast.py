@@ -76,6 +76,17 @@ METIS = Spec(
     hair_style="bun", outfit="robe", cloth=hexc("#6a4c93"), cloth2=GOLD, extras=("owl_brooch", "lashes", "lips"),
     torso_h=118, shoulder=54, waist=42, hem=68, leg_l=85, arm_l=90, arm_w=19, hand_r=13)
 
+DEMETER = Spec(
+    name="Demeter", head_r=68, iris=hexc("#6a8a2a"), skin=hexc("#f0c29c"), hair=hexc("#d9a33a"),
+    brow=hexc("#a8742a"), hair_style="long_straight", crown="laurel", outfit="robe", cloth=hexc("#7bab4a"),
+    cloth2=hexc("#f4d35e"), extras=("lashes", "lips"), torso_h=118, shoulder=54, waist=42, hem=70, leg_l=85,
+    arm_l=90, arm_w=19, hand_r=13)
+
+HESTIA = Spec(
+    name="Hestia", head_r=68, iris=hexc("#c0562a"), skin=hexc("#e9b48e"), hair=hexc("#6b3e1f"),
+    hair_style="bun", outfit="robe", cloth=hexc("#e0703a"), cloth2=hexc("#ffd166"), extras=("brooch", "lashes", "lips"),
+    torso_h=116, shoulder=52, waist=42, hem=70, leg_l=84, arm_l=88, arm_w=19, hand_r=13)
+
 HERA = Spec(
     name="Hera", head_r=68, iris=hexc("#1d3fa8"), skin=hexc("#f3c7a4"), hair=hexc("#1b1b2a"),
     hair_style="long_straight", crown="diadem", outfit="robe", cloth=hexc("#1d3fa8"), cloth2=GOLD,
@@ -135,6 +146,6 @@ SHEET_POSES = {
 
 CAST = {
     "zeus_child": ZEUS_CHILD, "zeus_young": ZEUS_YOUNG, "zeus_king": ZEUS_KING, "kronos": KRONOS,
-    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "nymph": NYMPH, "koures": KOURES, "rhea": RHEA, "metis": METIS, "hera": HERA, "prometheus": PROMETHEUS,
+    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "nymph": NYMPH, "koures": KOURES, "rhea": RHEA, "metis": METIS, "hera": HERA, "demeter": DEMETER, "hestia": HESTIA, "prometheus": PROMETHEUS,
     "poseidon": POSEIDON, "hades": HADES, "hermes": HERMES, "athena": ATHENA, "thetis": THETIS,
 }
