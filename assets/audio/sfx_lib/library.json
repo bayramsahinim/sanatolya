@@ -12,6 +12,27 @@
   "source": "Pixabay: freesound_community, angry-baby-cry-36152",
   "license": "Pixabay Content License (free, no attribution required)"
  },
+ "bees_buzzing": {
+  "file": "bees_buzzing.ogg",
+  "seconds": 40.67,
+  "tags": [
+   "bees",
+   "nature"
+  ],
+  "source": "Pixabay: scottishperson, sound-effect-bees-buzzing-153375",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "cave_drips": {
+  "file": "cave_drips.ogg",
+  "seconds": 6.59,
+  "tags": [
+   "ambience",
+   "cave",
+   "water"
+  ],
+  "source": "Pixabay: dragon-studio, droplets-in-a-cave-482871",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
  "cinematic_boom": {
   "file": "cinematic_boom.ogg",
   "seconds": 4.08,
@@ -206,6 +227,16 @@
   "source": "Pixabay: freesound_community, hammer-and-anvil-32229",
   "license": "Pixabay Content License (free, no attribution required)"
  },
+ "heartbeat": {
+  "file": "heartbeat.ogg",
+  "seconds": 21.39,
+  "tags": [
+   "heartbeat",
+   "emotional"
+  ],
+  "source": "Pixabay: dragon-studio, heartbeat-sound-372448",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
  "heavy_impact": {
   "file": "heavy_impact.ogg",
   "seconds": 2.16,
@@ -285,6 +316,17 @@
   "source": "Pixabay: lordsonny, small-rock-break-194553",
   "license": "Pixabay Content License (free, no attribution required)"
  },
+ "shield_hit": {
+  "file": "shield_hit.ogg",
+  "seconds": 1.25,
+  "tags": [
+   "shield",
+   "metal",
+   "battle"
+  ],
+  "source": "Pixabay: daviddumaisaudio, sword-slash-with-metal-shield-impact-185433",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
  "sword_clash": {
   "file": "sword_clash.ogg",
   "seconds": 0.87,
@@ -341,6 +383,17 @@
    "transition"
   ],
   "source": "Pixabay: lordsonny, whoosh-cinematic-161021",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "wind_grass": {
+  "file": "wind_grass.ogg",
+  "seconds": 27.36,
+  "tags": [
+   "ambience",
+   "wind",
+   "autumn"
+  ],
+  "source": "Pixabay: dragon-studio, wind-rustling-grass-339094",
   "license": "Pixabay Content License (free, no attribution required)"
  }
 }
