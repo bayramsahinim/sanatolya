@@ -861,10 +861,11 @@ def build_audio():
     end_i = int((END - 0.1) * SR)
     m[end_i - fo:end_i] *= np.linspace(1, 0, fo)[:, None]
     m[end_i:] = 0
-    # Kronos swallowing: a different real gulp for each child, pitched down so it sounds titan-sized
+    # Kronos swallowing: the owner's three swallow takes in turn, each a little lower (titan-sized)
     for i, g in enumerate(GULPS):
-        x = _load(f"{SFX_DIR}/swallow-0{i + 1}.flac", SR)
-        idx = np.arange(0, len(x) - 1, 0.78)          # slower playback = lower, bigger gulp
+        x = _load(f"{SFX_DIR}/user_swallow_{i % 3 + 1}.wav", SR)
+        rate = (0.9, 0.84, 0.88, 0.82, 0.86)[i]
+        idx = np.arange(0, len(x) - 1, rate)          # slower playback = lower, bigger gulp
         x = np.interp(idx, np.arange(len(x)), x)
         x = x / (np.abs(x).max() + 1e-9) * _db(-15)
         on = np.argmax(np.abs(x) > _db(-30))             # line the gulp onset up with the swallow frame

@@ -6,4 +6,5 @@ optional ("SFX: Juhani Junkala, CC0").
 
 # Swallow sounds
 
-`swallow-01..05.flac` from "Bottle and drink sounds" by qubodup, OpenGameArt.org, CC0 (public domain).
+`user_swallow_1..3.wav`: cut from "Swallowing 1-3 Sound Effect", supplied by the channel owner.
+Check the source's licence terms before publishing.
