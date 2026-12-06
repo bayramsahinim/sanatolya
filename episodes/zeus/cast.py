@@ -31,31 +31,31 @@ ZEUS_KING = Spec(
     torso_h=138, shoulder=76, waist=58, hem=68, leg_l=92, arm_l=104, arm_w=27, hand_r=17)
 
 KRONOS = Spec(
-    name="Kronos", head_r=82, jaw=0.9, head_w=1.05, skin=hexc("#7d7683"), eye_glow=hexc("#ff8a1f"),
-    hair=hexc("#2c2830"), brow=hexc("#2c2830"), hair_style="wild", beard="big_dark", crown="spikes",
-    outfit="robe", cloth=hexc("#6b1f24"), cloth2=hexc("#3a3440"), extras=("bushy_brows",),
+    name="Kronos", head_r=82, jaw=0.9, head_w=1.05, skin=hexc("#8a8390"), eye_glow=hexc("#ff8a1f"),
+    hair=hexc("#38323d"), brow=hexc("#2c2830"), hair_style="wild", beard="big_dark", crown="spikes",
+    outfit="robe", cloth=hexc("#6b1f24"), cloth2=hexc("#3a3440"), extras=("bushy_brows", "wrinkles"),
     torso_h=150, shoulder=86, waist=70, hem=92, leg_l=95, arm_l=112, arm_w=30, hand_r=20, outline=6)
 
 KRONOS_OLD = KRONOS.but(
-    name="Kronos (old)", head_r=72, skin=hexc("#9a929e"), eye_glow=None, iris=hexc("#8a8090"),
+    name="Kronos (old)", extras=("wrinkles",), head_r=72, skin=hexc("#9a929e"), eye_glow=None, iris=hexc("#8a8090"),
     hair=hexc("#e6e6ee"), brow=hexc("#e6e6ee"), hair_style="bald_sparse", beard="thin_long", crown="none",
     cloth=hexc("#6e6460"), cloth2=hexc("#4a4240"), torso_h=110, shoulder=60, waist=54, hem=70, leg_l=75,
     arm_l=88, arm_w=22, hand_r=15, outline=5)
 
 RHEA = Spec(
     name="Rhea", head_r=68, iris=hexc("#2e8b57"), skin=hexc("#f2c09a"), hair=hexc("#8c3b22"),
-    hair_style="long_straight", outfit="robe", cloth=hexc("#2a9d8f"), cloth2=hexc("#e9c46a"),
+    hair_style="long_straight", outfit="robe", cloth=hexc("#2a9d8f"), cloth2=hexc("#e9c46a"), extras=("lashes", "lips"),
     torso_h=118, shoulder=54, waist=42, hem=70, leg_l=85, arm_l=90, arm_w=19, hand_r=13)
 
 METIS = Spec(
     name="Metis", head_r=68, iris=hexc("#c98a1f"), skin=hexc("#e8b48f"), hair=hexc("#241a3a"),
-    hair_style="bun", outfit="robe", cloth=hexc("#6a4c93"), cloth2=GOLD, extras=("owl_brooch",),
+    hair_style="bun", outfit="robe", cloth=hexc("#6a4c93"), cloth2=GOLD, extras=("owl_brooch", "lashes", "lips"),
     torso_h=118, shoulder=54, waist=42, hem=68, leg_l=85, arm_l=90, arm_w=19, hand_r=13)
 
 HERA = Spec(
     name="Hera", head_r=68, iris=hexc("#1d3fa8"), skin=hexc("#f3c7a4"), hair=hexc("#1b1b2a"),
     hair_style="long_straight", crown="diadem", outfit="robe", cloth=hexc("#1d3fa8"), cloth2=GOLD,
-    extras=("peacock",), torso_h=120, shoulder=56, waist=42, hem=70, leg_l=86, arm_l=90, arm_w=19, hand_r=13)
+    extras=("peacock", "lashes", "lips"), torso_h=120, shoulder=56, waist=42, hem=70, leg_l=86, arm_l=90, arm_w=19, hand_r=13)
 
 PROMETHEUS = Spec(
     name="Prometheus", head_r=70, jaw=0.5, iris=hexc("#c98a1f"), skin=hexc("#e9ad84"), hair=hexc("#d9541e"),
@@ -80,11 +80,12 @@ HERMES = Spec(
 ATHENA = Spec(
     name="Athena", head_r=68, iris=hexc("#7a8a9a"), skin=hexc("#f3c7a4"), hair=hexc("#4a2c1d"),
     hair_style="long_straight", crown="helmet", outfit="chiton", cloth=hexc("#f4f1ea"), cloth2=hexc("#6a7f3a"),
-    extras=("owl_brooch",), torso_h=118, shoulder=56, waist=44, hem=56, leg_l=86, arm_l=92, arm_w=20)
+    extras=("owl_brooch", "lashes", "lips"), torso_h=118, shoulder=56, waist=44, hem=56, leg_l=86, arm_l=92, arm_w=20)
 
 THETIS = Spec(
     name="Thetis", head_r=68, iris=hexc("#1a9fb0"), skin=hexc("#f6d0b8"), hair=hexc("#5ec8d8"),
     hair_style="sea", crown="shell", outfit="robe", cloth=hexc("#a8e6e2"), cloth2=hexc("#3a86ff"),
+    extras=("lashes", "lips"),
     torso_h=116, shoulder=52, waist=40, hem=68, leg_l=84, arm_l=88, arm_w=18, hand_r=13)
 
 # default poses + props for the sheet

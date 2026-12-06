@@ -25,13 +25,46 @@ def _src(cr, c, a=1.0):
     cr.set_source_rgba(c[0], c[1], c[2], c[3] * a)
 
 
-def _fs(cr, fillc, lw=5.0, stroke=INK):
+CEL = True                       # global switch: volume shading on every outlined shape
+LIGHT = (-0.6, -1.0)             # light comes from the upper left
+SHADOW = (0.17, 0.05, 0.30, 0.27)
+HILITE = (1.0, 1.0, 1.0, 0.22)
+
+
+def _cel(cr, path, w, h):
+    """Shadow crescent away from the light, highlight crescent towards it (clipped to path)."""
+    m = min(w, h)
+    if m < 14:
+        return
+    d = max(2.5, min(30.0, m * 0.16))
+    for col, k in ((HILITE, -0.45), (SHADOW, 1.0)):
+        cr.save()
+        cr.append_path(path)
+        cr.clip()
+        cr.new_path()
+        cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        x0, y0, x1, y1 = -1e5, -1e5, 1e5, 1e5
+        cr.rectangle(x0, y0, x1 - x0, y1 - y0)
+        cr.translate(LIGHT[0] * d * k, LIGHT[1] * d * k)
+        cr.append_path(path)
+        _src(cr, col)
+        cr.fill()
+        cr.restore()
+
+
+def _fs(cr, fillc, lw=5.0, stroke=INK, cel=None):
+    """Fill + (cel shade) + outline. Returns the path for later clipping."""
+    path = cr.copy_path()
     if isinstance(fillc, cairo.Pattern):
         cr.set_source(fillc)
     else:
         _src(cr, fillc)
     if lw:
-        cr.fill_preserve()
+        x0, y0, x1, y1 = cr.fill_extents()
+        cr.fill()
+        if (CEL if cel is None else cel):
+            _cel(cr, path, x1 - x0, y1 - y0)
+        cr.append_path(path)
         _src(cr, stroke)
         cr.set_line_width(lw)
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
@@ -39,6 +72,56 @@ def _fs(cr, fillc, lw=5.0, stroke=INK):
         cr.stroke()
     else:
         cr.fill()
+    return path
+
+
+def _strands(cr, path, col, lines, lw=3.0, gloss=None):
+    """Draw hair strand curves (list of 4-point beziers) and a gloss band, clipped to path."""
+    cr.save()
+    cr.append_path(path)
+    cr.clip()
+    cr.new_path()
+    if gloss:
+        (gx, gy, grx, gry, grot) = gloss
+        _ell(cr, gx, gy, grx, gry, grot)
+        _src(cr, (1, 1, 1, 0.28))
+        cr.fill()
+    _src(cr, col)
+    cr.set_line_width(lw)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    for (a, b, c, d) in lines:
+        cr.move_to(*a)
+        cr.curve_to(*b, *c, *d)
+        cr.stroke()
+    cr.restore()
+
+
+def meander(cr, x0, y0, x1, y1, col, bg=None, lw=None):
+    """Greek key band inside the rectangle."""
+    h = y1 - y0
+    cr.save()
+    cr.rectangle(x0, y0, x1 - x0, h)
+    cr.clip()
+    if bg is not None:
+        _src(cr, bg)
+        cr.paint()
+    u = h / 5.0
+    _src(cr, col)
+    cr.set_line_width(lw or max(1.2, u * 0.9))
+    cr.set_line_cap(cairo.LINE_CAP_SQUARE)
+    cr.set_line_join(cairo.LINE_JOIN_MITER)
+    x = x0 - (x0 % (4 * u)) - 4 * u
+    yb, yt = y0 + 4.2 * u, y0 + 0.8 * u
+    while x < x1 + 4 * u:
+        cr.move_to(x, yb)
+        cr.line_to(x + 3 * u, yb)
+        cr.line_to(x + 3 * u, yt)
+        cr.line_to(x + u, yt)
+        cr.line_to(x + u, yt + 2.2 * u)
+        cr.line_to(x + 2 * u, yt + 2.2 * u)
+        cr.stroke()
+        x += 4 * u
+    cr.restore()
 
 
 def _ell(cr, x, y, rx, ry, rot=0.0):
@@ -85,6 +168,61 @@ def _limb(cr, pts, w, col, lw=5.0):
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
         cr.stroke()
+
+
+def _limb2(cr, a, b, c, w1, w2, col, lw=5.0, col2=None):
+    """Two-segment tapered limb (upper w1 -> lower w2) with a single merged outline."""
+    segs = ((a, b, w1, col), (b, c, w2, col2 or col))
+    shapes = []
+    for pass_ in (0, 1):
+        for (p0, p1, w, cc) in segs:
+            # tapered quad + round caps
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            ln = math.hypot(dx, dy) or 1.0
+            nx, ny = -dy / ln, dx / ln
+            w0 = w / 2
+            w1_ = (w * (0.86 if p1 is c else 0.95)) / 2
+            extra = lw if pass_ == 0 else 0.0
+            cr.move_to(p0[0] + nx * (w0 + extra), p0[1] + ny * (w0 + extra))
+            cr.line_to(p1[0] + nx * (w1_ + extra), p1[1] + ny * (w1_ + extra))
+            cr.arc_negative(p1[0], p1[1], w1_ + extra, math.atan2(ny, nx), math.atan2(ny, nx) - math.pi)
+            cr.line_to(p0[0] - nx * (w0 + extra), p0[1] - ny * (w0 + extra))
+            cr.arc_negative(p0[0], p0[1], w0 + extra, math.atan2(-ny, -nx), math.atan2(-ny, -nx) - math.pi)
+            cr.close_path()
+            if pass_ == 0:
+                _src(cr, INK)
+                cr.fill()
+            else:
+                shapes.append(cr.copy_path())
+                _src(cr, cc)
+                cr.fill()
+    if CEL:
+        cr.save()
+        for sh_ in shapes:
+            cr.append_path(sh_)
+        cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+        cr.clip()
+        # one soft shade stripe along the side away from the light (single stroke, no overlap)
+        pts = []
+        for i, (p0, p1, w, cc) in enumerate(segs):
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            ln = math.hypot(dx, dy) or 1.0
+            nx, ny = -dy / ln, dx / ln
+            if nx * LIGHT[0] + ny * LIGHT[1] > 0:
+                nx, ny = -nx, -ny
+            off = w * 0.3
+            if i == 0:
+                pts.append((p0[0] + nx * off, p0[1] + ny * off))
+            pts.append((p1[0] + nx * off, p1[1] + ny * off))
+        cr.move_to(*pts[0])
+        for q in pts[1:]:
+            cr.line_to(*q)
+        _src(cr, SHADOW)
+        cr.set_line_width(min(w1, w2) * 0.38)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.stroke()
+        cr.restore()
 
 
 def glow(cr, x, y, r, col, a=0.8):
@@ -250,16 +388,27 @@ class Chibi:
             fx = hx + math.sin(a) * sp.leg_l
             fy = hip_y + math.cos(a) * sp.leg_l
             if sp.outfit != "robe":
-                _limb(cr, [(hx, hip_y), (fx, fy - 6)], sp.leg_w, sp.skin, sp.outline)
+                kx_, ky_ = (hx + fx) / 2, (hip_y + fy) / 2
+                _limb2(cr, (hx, hip_y), (kx_, ky_), (fx, fy - 6), sp.leg_w * 1.15, sp.leg_w * 0.92, sp.skin, sp.outline)
+                if sp.outfit != "loincloth":
+                    _src(cr, sp.sandal)
+                    cr.set_line_width(sp.outline * 0.9)
+                    for k in range(3):
+                        yy = fy - 14 - k * sp.leg_l * 0.11
+                        cr.move_to(fx - sp.leg_w * 0.55, yy + 5)
+                        cr.line_to(fx + sp.leg_w * 0.55, yy - 5)
+                        cr.stroke()
             # sandal / foot
             _ell(cr, fx + side * 6, fy - 6, sp.leg_w * 0.85, sp.leg_w * 0.45)
             _fs(cr, sp.sandal if sp.outfit != "loincloth" else sp.skin, sp.outline * 0.8)
 
     # -- torso / outfit ------------------------------------------------------
     def _torso_path(self, cr, hip_y, sh_y, hem_y, sw, ww, hw):
-        _smooth(cr, [(-sw, sh_y + 10), (-sw * 0.7, sh_y - 4), (0, sh_y - 8), (sw * 0.7, sh_y - 4),
-                     (sw, sh_y + 10), (ww, (sh_y + hip_y) / 2 + 10), (hw, hem_y),
-                     (0, hem_y + 6), (-hw, hem_y), (-ww, (sh_y + hip_y) / 2 + 10)], k=0.35)
+        _smooth(cr, [(-sw * 1.02, sh_y + 22), (-sw * 0.9, sh_y + 2), (-sw * 0.55, sh_y - 6), (0, sh_y - 9),
+                     (sw * 0.55, sh_y - 6), (sw * 0.9, sh_y + 2), (sw * 1.02, sh_y + 22),
+                     (ww * 1.02, (sh_y + hip_y) / 2 + 14), (ww * 0.96, hip_y - 10), (hw, hem_y),
+                     (0, hem_y + 6), (-hw, hem_y), (-ww * 0.96, hip_y - 10), (-ww * 1.02, (sh_y + hip_y) / 2 + 14)],
+                k=0.45)
 
     def _torso(self, cr, p, hip_y, sh_y):
         sp = self.sp
@@ -329,16 +478,36 @@ class Chibi:
                 cr.curve_to(-sw * 0.2, sh_y + sp.torso_h * (k + 0.15), ww * 0.2, hip_y - 20 + k * 40,
                             ww * 0.8, hip_y + k * 30 - 10)
                 cr.stroke()
+        if sp.outfit in ("chiton", "exomis", "toga") and sp.cloth2 is not None:
+            band = 16
+            _smooth(cr, [(-hw * 0.99, hem_y - band), (hw * 0.99, hem_y - band), (hw, hem_y), (0, hem_y + 6),
+                         (-hw, hem_y)], k=0.2)
+            tp = _fs(cr, sp.cloth2, o * 0.7, cel=False)
+            cr.save()
+            cr.append_path(tp)
+            cr.clip()
+            meander(cr, -hw, hem_y - band + 2, hw, hem_y - 1, shade(sp.cloth2, 0.55))
+            cr.restore()
         # belt / sash
         if sp.cloth2 is not None and sp.outfit != "robe" or "belt" in sp.extras:
             _smooth(cr, [(-ww * 1.08, hip_y - 16), (ww * 1.08, hip_y - 16), (ww * 1.08, hip_y - 2),
                          (-ww * 1.08, hip_y - 2)], k=0.1)
             _fs(cr, sp.cloth2, o * 0.8)
+            _ell(cr, ww * 0.15, hip_y - 9, 10, 10)
+            _fs(cr, hexc("#ffc93a"), o * 0.6, cel=False)
+            _ell(cr, ww * 0.15, hip_y - 9, 4, 4)
+            _fs(cr, hexc("#fff1a8"), 0)
         if sp.outfit == "robe" and sp.cloth2 is not None:
-            # trim at the hem and a sash
-            _smooth(cr, [(-hw * 0.98, hem_y - 14), (hw * 0.98, hem_y - 14), (hw, hem_y), (0, hem_y + 6),
+            # trim at the hem (Greek key) and a sash
+            _smooth(cr, [(-hw * 0.98, hem_y - 22), (hw * 0.98, hem_y - 22), (hw, hem_y), (0, hem_y + 6),
                          (-hw, hem_y)], k=0.2)
-            _fs(cr, sp.cloth2, o * 0.8)
+            tp = _fs(cr, sp.cloth2, o * 0.8)
+            cr.save()
+            cr.append_path(tp)
+            cr.clip()
+            meander(cr, -hw, hem_y - 19, hw, hem_y - 3, shade(sp.cloth2, -0.45) if sum(sp.cloth2[:3]) > 1.5
+                    else shade(sp.cloth2, 0.5))
+            cr.restore()
             _smooth(cr, [(-ww * 1.0, hip_y - 26), (ww * 1.0, hip_y - 26), (ww * 1.0, hip_y - 10),
                          (-ww * 1.0, hip_y - 10)], k=0.1)
             _fs(cr, sp.cloth2, o * 0.8)
@@ -375,11 +544,15 @@ class Chibi:
         hy = ey + math.cos(a2) * lo
         sleeve = sp.outfit in ("chiton", "robe") or (sp.outfit in ("exomis", "toga") and side < 0 and
                                                       "bare_arms" not in sp.extras)
-        _limb(cr, [(sx, sy), (ex, ey), (hx, hy)], sp.arm_w, sp.skin, sp.outline)
+        # deltoid (shoulder ball) then a tapered arm
+        if not sleeve:
+            _ell(cr, sx, sy - sp.arm_w * 0.1, sp.arm_w * 0.72, sp.arm_w * 0.72)
+            _fs(cr, sp.skin, sp.outline)
+        _limb2(cr, (sx, sy), (ex, ey), (hx, hy), sp.arm_w * 1.05, sp.arm_w * 0.88, sp.skin, sp.outline)
         if sleeve:
             # short sleeve on the upper arm
             mx, my = sx + (ex - sx) * 0.55, sy + (ey - sy) * 0.55
-            _limb(cr, [(sx, sy), (mx, my)], sp.arm_w + 10, sp.cloth, sp.outline)
+            _limb(cr, [(sx, sy), (mx, my)], sp.arm_w + 12, sp.cloth, sp.outline)
         if "armband" in sp.extras:
             mx, my = sx + (ex - sx) * 0.7, sy + (ey - sy) * 0.7
             _limb(cr, [(mx - (ex - sx) * 0.08, my - (ey - sy) * 0.08), (mx, my)], sp.arm_w + 6,
@@ -389,8 +562,20 @@ class Chibi:
         ang = math.atan2(hy - ey, hx - ex)
         if hold:
             hold(cr, hx, hy, ang, sp, back=True)
-        _ell(cr, hx, hy, sp.hand_r, sp.hand_r)
+        tx_ = hx + math.cos(ang - side * 1.35) * sp.hand_r * 0.9 - math.cos(ang) * sp.hand_r * 0.2
+        ty_ = hy + math.sin(ang - side * 1.35) * sp.hand_r * 0.9 - math.sin(ang) * sp.hand_r * 0.2
+        _ell(cr, tx_, ty_, sp.hand_r * 0.55, sp.hand_r * 0.36, ang - side * 0.9)
+        _fs(cr, sp.skin, sp.outline * 0.85, cel=False)
+        _ell(cr, hx + math.cos(ang) * sp.hand_r * 0.25, hy + math.sin(ang) * sp.hand_r * 0.25,
+             sp.hand_r * 1.12, sp.hand_r * 0.92, ang)
         _fs(cr, sp.skin, sp.outline)
+        # knuckle line
+        kx, ky = hx + math.cos(ang) * sp.hand_r * 0.75, hy + math.sin(ang) * sp.hand_r * 0.75
+        cr.move_to(kx + math.cos(ang + 1.57) * sp.hand_r * 0.5, ky + math.sin(ang + 1.57) * sp.hand_r * 0.5)
+        cr.line_to(kx + math.cos(ang - 1.57) * sp.hand_r * 0.5, ky + math.sin(ang - 1.57) * sp.hand_r * 0.5)
+        _src(cr, INK, 0.35)
+        cr.set_line_width(sp.outline * 0.5)
+        cr.stroke()
         if hold:
             hold(cr, hx, hy, ang, sp, back=False)
         return (hx, hy)
@@ -450,6 +635,7 @@ class Chibi:
         self._nose(cr, R, fx)
         self._moustache(cr, R, fx)
         self._mouth(cr, R, fx, mouth)
+        self._face_details(cr, R, fx, mouth)
         if sp.eyes == "big" and p.expr in ("happy", "grin", "kind", "neutral", "scared", "shocked"):
             for s in (-1, 1):
                 _ell(cr, fx + s * R * 0.55, R * 0.38, R * 0.13, R * 0.08)
@@ -469,7 +655,7 @@ class Chibi:
             x = fx + s * ex * (1 - 0.15 * s * p.turn)
             y = ey
             if sp.eye_glow is not None and not p.blink and lid < 0.99:
-                glow(cr, x, y, R * 0.34, sp.eye_glow, 0.55)
+                glow(cr, x, y, R * 0.3, sp.eye_glow, 0.35)
             if big and p.expr in ("happy", "grin"):
                 cr.move_to(x - rx * 0.9, y + ry * 0.25)
                 cr.curve_to(x - rx * 0.5, y - ry * 0.65, x + rx * 0.5, y - ry * 0.65, x + rx * 0.9, y + ry * 0.25)
@@ -496,7 +682,11 @@ class Chibi:
             irr = (rx * 0.66 if big else rx * 0.62) * (0.8 + 0.2 * pup)
             iris = sp.iris if sp.eye_glow is None else sp.eye_glow
             _ell(cr, ix, iy, irr, irr * (1.08 if big else 1.0))
-            _src(cr, iris)
+            ig = cairo.LinearGradient(0, iy - irr, 0, iy + irr)
+            ig.add_color_stop_rgba(0, *shade(iris, -0.45))
+            ig.add_color_stop_rgba(0.55, *iris)
+            ig.add_color_stop_rgba(1, *shade(iris, 0.35))
+            cr.set_source(ig)
             cr.fill()
             if sp.eye_glow is None:
                 _ell(cr, ix, iy, irr * 0.52 * pup, irr * 0.56 * pup)
@@ -505,10 +695,17 @@ class Chibi:
                 _ell(cr, ix + irr * 0.32, iy - irr * 0.38, irr * 0.28, irr * 0.3)
                 _src(cr, hexc("#ffffff"))
                 cr.fill()
+                _ell(cr, ix - irr * 0.35, iy + irr * 0.42, irr * 0.13, irr * 0.13)
+                _src(cr, (1, 1, 1, 0.8))
+                cr.fill()
             else:
                 _ell(cr, ix, iy, irr * 0.45, irr * 0.45)
                 _src(cr, hexc("#ffffff"))
                 cr.fill()
+            # upper-lid shadow on the eyeball
+            cr.rectangle(x - rx, y - ry, 2 * rx, ry * 0.45)
+            _src(cr, (0.2, 0.1, 0.3, 0.12))
+            cr.fill()
             # eyelid (skin) from the top; tilt: + = inner side lower (angry), - = outer lower (sad)
             if lid > 0.01:
                 top = y - ry - 2
@@ -542,6 +739,57 @@ class Chibi:
             _src(cr, INK)
             cr.set_line_width(sp.outline * 0.85)
             cr.stroke()
+            # heavier upper lid line
+            cr.save()
+            cr.translate(x, y)
+            cr.scale(rx, ry)
+            cr.arc(0, 0, 1, math.radians(200), math.radians(340))
+            cr.restore()
+            cr.set_line_width(sp.outline * 1.5)
+            cr.stroke()
+            if "lashes" in sp.extras:
+                for k in range(3):
+                    a = math.radians(-10 - k * 18)
+                    bx_ = x + s * math.cos(a) * rx
+                    by_ = y + math.sin(a) * ry
+                    cr.move_to(bx_, by_)
+                    cr.line_to(bx_ + s * (8 + 2 * k) * math.cos(a - 0.3), by_ + (8 + 2 * k) * math.sin(a - 0.5))
+                    cr.set_line_width(sp.outline * 0.75)
+                    cr.stroke()
+
+    def _face_details(self, cr, R, fx, mouth):
+        sp = self.sp
+        o = sp.outline
+        if "lips" in sp.extras and mouth in ("smile", "flat", "smirk", "frown"):
+            my = R * 0.58
+            _ell(cr, fx, my + R * 0.07, R * 0.09, R * 0.035)
+            _src(cr, hexc("#d9606e"), 0.75)
+            cr.fill()
+        if "wrinkles" in sp.extras:
+            _src(cr, INK, 0.45)
+            cr.set_line_width(o * 0.55)
+            for k in range(3):
+                yy = -R * (0.5 + k * 0.1)
+                cr.move_to(fx - R * (0.35 - k * 0.05), yy)
+                cr.curve_to(fx - R * 0.1, yy - R * 0.04, fx + R * 0.1, yy - R * 0.04, fx + R * (0.35 - k * 0.05), yy)
+                cr.stroke()
+            for s_ in (-1, 1):
+                ex_ = fx + s_ * R * 0.38
+                cr.move_to(ex_ - R * 0.14, R * 0.17)
+                cr.curve_to(ex_ - R * 0.05, R * 0.23, ex_ + R * 0.05, R * 0.23, ex_ + R * 0.14, R * 0.17)
+                cr.stroke()
+                cr.move_to(fx + s_ * R * 0.62, -R * 0.02)
+                cr.line_to(fx + s_ * R * 0.72, -R * 0.08)
+                cr.move_to(fx + s_ * R * 0.62, R * 0.04)
+                cr.line_to(fx + s_ * R * 0.73, R * 0.04)
+                cr.stroke()
+        if sp.eyes != "big" and sp.beard == "none":
+            # cheekbone shadows
+            for s_ in (-1, 1):
+                _ell(cr, fx + s_ * R * 0.62, R * 0.32, R * 0.16, R * 0.07, s_ * 0.3)
+                _src(cr, hexc("#e0707a") if "lips" in sp.extras else shade(sp.skin, -0.25),
+                     0.35 if "lips" in sp.extras else 0.25)
+                cr.fill()
 
     def _brows(self, cr, R, fx, lift, tilt):
         sp = self.sp
@@ -552,6 +800,17 @@ class Chibi:
         th = R * (0.06 if big else 0.09)
         if sp.beard in ("full_long", "big_dark", "thin_long") or "bushy_brows" in sp.extras:
             th *= 1.35
+        if "lashes" in sp.extras:
+            for s in (-1, 1):
+                cx_ = fx + s * R * 0.38
+                cr.move_to(cx_ - s * bw, by + tilt * R * 0.12 + R * 0.02)
+                cr.curve_to(cx_ - s * bw * 0.3, by - R * 0.09 + tilt * R * 0.05, cx_ + s * bw * 0.5, by - R * 0.08,
+                            cx_ + s * bw * 1.05, by - tilt * R * 0.1 + R * 0.01)
+                _src(cr, col)
+                cr.set_line_width(R * 0.06)
+                cr.set_line_cap(cairo.LINE_CAP_ROUND)
+                cr.stroke()
+            return
         for s in (-1, 1):
             cx_ = fx + s * R * 0.38
             inner = (cx_ - s * bw, by + tilt * R * 0.12)
@@ -567,6 +826,9 @@ class Chibi:
             _src(cr, shade(sp.skin, -0.25))
             cr.fill()
             return
+        _ell(cr, fx + R * 0.05, R * 0.3, R * 0.07, R * 0.05)
+        _src(cr, shade(sp.skin, -0.22), 0.6)
+        cr.fill()
         cr.move_to(fx - R * 0.02, R * 0.1)
         cr.curve_to(fx - R * 0.1, R * 0.32, fx - R * 0.06, R * 0.38, fx + R * 0.06, R * 0.36)
         _src(cr, INK)
@@ -648,12 +910,17 @@ class Chibi:
             _smooth(cr, [(-R * 1.18, -R * 0.3), (-R * 1.0, -R * 1.05), (0, -R * 1.22), (R * 1.0, -R * 1.05),
                          (R * 1.18, -R * 0.3), (R * 1.15, R * 0.75), (R * 0.75, R * 1.0), (-R * 0.75, R * 1.0),
                          (-R * 1.15, R * 0.75)], k=0.45)
-            _fs(cr, col, sp.outline)
+            hp = _fs(cr, col, sp.outline)
+            _strands(cr, hp, shade(col, -0.3), [((s_ * R * 1.0, -R * 0.5), (s_ * R * 1.15, R * 0.0), (s_ * R * 1.1, R * 0.5),
+                     (s_ * R * 0.9, R * 0.95)) for s_ in (-1, 1)] + [((s_ * R * 0.85, -R * 0.3), (s_ * R * 0.98, R * 0.2),
+                     (s_ * R * 0.95, R * 0.6), (s_ * R * 0.75, R * 0.95)) for s_ in (-1, 1)], sp.outline * 0.55)
         elif hs == "long_straight":
             _smooth(cr, [(-R * 1.12, -R * 0.4), (-R * 0.95, -R * 1.05), (0, -R * 1.18), (R * 0.95, -R * 1.05),
-                         (R * 1.12, -R * 0.4), (R * 1.18, R * 1.6), (R * 0.4, R * 1.75), (-R * 0.4, R * 1.75),
-                         (-R * 1.18, R * 1.6)], k=0.4)
-            _fs(cr, col, sp.outline)
+                         (R * 1.12, -R * 0.4), (R * 1.08, R * 1.9), (R * 0.4, R * 2.05), (-R * 0.4, R * 2.05),
+                         (-R * 1.08, R * 1.9)], k=0.4)
+            hp = _fs(cr, col, sp.outline)
+            _strands(cr, hp, shade(col, -0.3), [((x_, -R * 0.2), (x_ * 1.05, R * 0.6), (x_ * 1.1, R * 1.4), (x_ * 1.05, R * 2.2))
+                                                  for x_ in (-R * 1.0, -R * 0.8, R * 0.8, R * 1.0)], sp.outline * 0.55)
         elif hs == "bun":
             _ell(cr, t * R * 0.1, -R * 1.05, R * 0.42, R * 0.36)
             _fs(cr, col, sp.outline)
@@ -690,7 +957,11 @@ class Chibi:
             for i in range(9):
                 a = math.pi * (1.0 + i / 8)
                 _ell(cr, sx + math.cos(a) * R * 0.86, math.sin(a) * R * 0.82 - R * 0.08, R * 0.3, R * 0.27)
-                _fs(cr, col, o)
+                cp = _fs(cr, col, o)
+                _strands(cr, cp, shade(col, -0.3), [((sx + math.cos(a) * R * 0.86 - R * 0.12, math.sin(a) * R * 0.82 - R * 0.05),
+                         (sx + math.cos(a) * R * 0.86 - R * 0.05, math.sin(a) * R * 0.82 - R * 0.2),
+                         (sx + math.cos(a) * R * 0.86 + R * 0.1, math.sin(a) * R * 0.82 - R * 0.18),
+                         (sx + math.cos(a) * R * 0.86 + R * 0.12, math.sin(a) * R * 0.82 - R * 0.02))], o * 0.5)
             # inner fill to hide inner outlines
             _ell(cr, sx, -R * 0.55, R * 0.82, R * 0.42)
             _src(cr, col)
@@ -705,13 +976,22 @@ class Chibi:
                          (R * 0.5, -R * 1.06), (R * 0.98, -R * 0.7), (R * 1.02, -R * 0.1), (R * 0.85, -R * 0.35),
                          (R * 0.45, -R * 0.52 + sx * 0.2), (sx + R * 0.1, -R * 0.42), (-R * 0.25, -R * 0.55),
                          (-R * 0.7, -R * 0.42), (-R * 0.9, -R * 0.3)], k=0.45)
-            _fs(cr, col, o)
+            hp = _fs(cr, col, o)
+            lines = []
+            for k in range(-3, 4):
+                x0_ = sx + k * R * 0.24
+                lines.append(((x0_, -R * 1.08), (x0_ + R * 0.12, -R * 0.95), (x0_ + R * 0.2, -R * 0.7),
+                              (x0_ + R * 0.12 - k * R * 0.04, -R * 0.45)))
+            _strands(cr, hp, shade(col, -0.3), lines, o * 0.55,
+                     gloss=(sx - R * 0.35, -R * 0.86, R * 0.32, R * 0.08, -0.35))
             if hs in ("long_straight", "sea"):
                 for side in (-1, 1):
                     _smooth(cr, [(side * R * 1.04, -R * 0.35), (side * R * 1.16, R * 0.4), (side * R * 1.2, R * 1.3),
                                  (side * R * 1.05, R * 2.15), (side * R * 0.82, R * 1.9), (side * R * 0.86, R * 1.0),
                                  (side * R * 0.84, R * 0.15)], k=0.45)
-                    _fs(cr, col, o)
+                    lp = _fs(cr, col, o)
+                    _strands(cr, lp, shade(col, -0.3), [((side * R * 0.95, -R * 0.1), (side * R * 1.05, R * 0.6),
+                             (side * R * 1.08, R * 1.3), (side * R * 0.96, R * 2.0))], o * 0.55)
             if hs == "long_straight" or hs == "bun":
                 cr.move_to(sx, -R * 1.08)
                 cr.line_to(sx + R * 0.05, -R * 0.62)
@@ -760,9 +1040,9 @@ class Chibi:
                 cr.curve_to(fx + x * R - R * 0.05, R * 1.0, fx + x * R * 0.8, R * 1.3, fx + x * R * 0.55, R * 1.55)
                 cr.stroke()
         elif b == "big_dark":
-            _smooth(cr, [(-R * 1.0, -R * 0.05), (-R * 1.02, R * 0.7), (-R * 0.7, R * 1.45), (-R * 0.25, R * 1.6),
-                         (fx, R * 1.95), (R * 0.25, R * 1.6), (R * 0.7, R * 1.45), (R * 1.02, R * 0.7),
-                         (R * 1.0, -R * 0.05), (R * 0.65, R * 0.3), (fx, R * 0.45), (-R * 0.65, R * 0.3)], k=0.35)
+            _smooth(cr, [(-R * 1.0, R * 0.12), (-R * 1.04, R * 0.75), (-R * 0.7, R * 1.45), (-R * 0.25, R * 1.6),
+                         (fx, R * 1.95), (R * 0.25, R * 1.6), (R * 0.7, R * 1.45), (R * 1.04, R * 0.75),
+                         (R * 1.0, R * 0.12), (R * 0.7, R * 0.42), (fx, R * 0.5), (-R * 0.7, R * 0.42)], k=0.35)
             _fs(cr, _vgrad(0, R * 1.9, shade(col, 0.08), shade(col, -0.1)), o)
             _src(cr, INK, 0.35)
             cr.set_line_width(o * 0.7)
