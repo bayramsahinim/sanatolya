@@ -137,7 +137,9 @@ def _weight(word):
 
 
 class Captions:
-    def __init__(self, timing, captions, lines_order):
+    def __init__(self, timing, captions, lines_order, hl=None, hl_fg=None):
+        self.hl = hl or YELLOW        # highlight box colour
+        self.hl_fg = hl_fg or INKC    # text colour on the highlight box
         self.chunks = []  # (t_show, t_hide, [(word, highlighted, t_word)])
         for lid in lines_order:
             info = timing[lid]
@@ -256,7 +258,7 @@ class Captions:
                         src(cx, (0, 0, 0, 0.35 * a0))
                         cx.fill()
                         rrect(cx, bx0, yy - size * 0.92, bx1 - bx0, size * 1.14, size * 0.16)
-                        src(cx, YELLOW, a0)
+                        src(cx, self.hl, a0)
                         cx.fill()
                     run = []
             for k, wx in pos:
@@ -265,7 +267,7 @@ class Captions:
                     continue
                 rise = (1 - ease(prog(t, words[k][2] - 0.05, words[k][2] + 0.12))) * 8
                 if words[k][1]:
-                    draw_text(cx, words[k][0], wx, yy + rise, size, INKC, align="left", alpha=a)
+                    draw_text(cx, words[k][0], wx, yy + rise, size, self.hl_fg, align="left", alpha=a)
                 else:
                     _outlined(cx, words[k][0], wx, yy + rise, size, a)
 
