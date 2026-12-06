@@ -409,6 +409,7 @@ const EXPR = {
   worried:   { eye: 'round', r: .09, by: -.33, bt: -.34, bc: .4,  mouth: 'wavy' },
   laugh:     { eye: 'arc',  by: -.3,  bt: -.12, bc: 1.0, mouth: 'grin' },
   grin:      { eye: 'oval', by: -.33, bt: -.08, bc: 1.0, mouth: 'grin' },
+  sip:       { eye: 'lid', lid: .30, lt: 0,    by: -.3,  bt: -.08, bc: .7,  mouth: 'o' },     // drinking: lips on the rim (pass blink: 1 for shut eyes)
 };
 function face(g, w, h, f, L) {
   const E = EXPR[f.expr] || EXPR.neutral;
