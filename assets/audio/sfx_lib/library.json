@@ -12,126 +12,6 @@
   "source": "Pixabay: freesound_community, angry-baby-cry-36152",
   "license": "Pixabay Content License (free, no attribution required)"
  },
- "chains_rattle_1": {
-  "file": "chains_rattle_1.ogg",
-  "seconds": 1.71,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_2": {
-  "file": "chains_rattle_2.ogg",
-  "seconds": 0.35,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_3": {
-  "file": "chains_rattle_3.ogg",
-  "seconds": 2.72,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_4": {
-  "file": "chains_rattle_4.ogg",
-  "seconds": 2.73,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_5": {
-  "file": "chains_rattle_5.ogg",
-  "seconds": 1.95,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_6": {
-  "file": "chains_rattle_6.ogg",
-  "seconds": 1.95,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_7": {
-  "file": "chains_rattle_7.ogg",
-  "seconds": 0.3,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
- "chains_rattle_8": {
-  "file": "chains_rattle_8.ogg",
-  "seconds": 2.66,
-  "tags": [
-   "chains",
-   "rattle",
-   "metal",
-   "hundred-handers",
-   "tartarus",
-   "level4",
-   "level9"
-  ],
-  "source": "Pixabay: freesound_community, door-creak-28759",
-  "license": "Pixabay Content License (free, no attribution required)"
- },
  "cinematic_boom": {
   "file": "cinematic_boom.ogg",
   "seconds": 4.08,
@@ -156,8 +36,104 @@
   "source": "Pixabay: freesound_community, crowd-shouting-6325",
   "license": "Pixabay Content License (free, no attribution required)"
  },
- "door_creak": {
-  "file": "door_creak.ogg",
+ "door_creak_1": {
+  "file": "door_creak_1.ogg",
+  "seconds": 1.71,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_2": {
+  "file": "door_creak_2.ogg",
+  "seconds": 0.35,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_3": {
+  "file": "door_creak_3.ogg",
+  "seconds": 2.72,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_4": {
+  "file": "door_creak_4.ogg",
+  "seconds": 2.73,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_5": {
+  "file": "door_creak_5.ogg",
+  "seconds": 1.95,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_6": {
+  "file": "door_creak_6.ogg",
+  "seconds": 1.95,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_7": {
+  "file": "door_creak_7.ogg",
+  "seconds": 0.3,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_8": {
+  "file": "door_creak_8.ogg",
+  "seconds": 2.66,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_open_close": {
+  "file": "door_open_close.ogg",
   "seconds": 4.18,
   "tags": [
    "door",
@@ -275,8 +251,12 @@
    "gate",
    "slam",
    "chains",
+   "rattle",
    "tartarus",
-   "metal"
+   "metal",
+   "hundred-handers",
+   "level4",
+   "level9"
   ],
   "source": "Pixabay: audiopapkin, closing-large-metal-door-001-326819",
   "license": "Pixabay Content License (free, no attribution required)"
