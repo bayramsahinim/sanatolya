@@ -364,16 +364,89 @@ def shot_cry(cr, t, T):              # g1: babies cry; if Kronos hears, it's ove
             _fs(cr, (1, 0.6, 0.2, a), 0)
 
 
-def koures(cr, x, y, s, T, i, speed, look=(0, 0)):
-    """One Kouretes warrior stomping and striking his shield; returns the strike phase."""
-    ph = (T * speed + i * 0.33) % 1
-    up = ph < 0.6
-    raise_ = ease_out(ph / 0.6) if up else 1 - ease_in((ph - 0.6) / 0.4)
+DANCE_BPS = 1.1                                     # moves per second (steady: they never speed up)
+DANCE = ["strike", "spin", "leap", "overhead", "bash", "kick"]
+STRIKE_AT = {"strike": 0.75, "leap": 0.9, "overhead": 0.5, "bash": 0.5}   # phase of the clang in each move
+KOURES_X = (700, 1000, 1330, 1630)
+
+
+def dance(T, i):
+    """Choreography for warrior i at time T: pairs (0,1) and (2,3) run the same six moves one beat apart,
+    so the line is never in unison; 'bash' brings each pair together shield-to-shield."""
+    b = T * DANCE_BPS + 0.12 * i
+    beat, ph = int(b), b % 1
+    mv = DANCE[(beat + (i // 2)) % len(DANCE)]
+    side = -1 if i % 2 == 0 else 1                  # partner is to the right (+) for even i
+    k = dict(dx=0.0, dy=0.0, legs=12, stride=0.0, arm_r=(60, -10), arm_l=(70, 50), lean=0.0, flip=False,
+             bob=0.0, head_tilt=0.0, look=(0, 0), expr="grin", spear_up=False)
+    hop = abs(math.sin(ph * math.pi))
+    if mv == "strike":                               # spear high, smash it down on the shield
+        r = ease_out(ph / 0.5) if ph < 0.5 else 1 - ease_in(clamp((ph - 0.5) / 0.25))
+        k.update(dy=-22 * hop, legs=10 + 14 * r, arm_r=(60 + 110 * r, -10), lean=-6 + 12 * r,
+                 stride=0.6 * math.sin(ph * 2 * math.pi))
+    elif mv == "spin":                               # jump and turn around in the air
+        k.update(dy=-70 * hop, flip=ph > 0.5, arm_r=(165, -10), arm_l=(150, 10), legs=20, stride=0.4,
+                 head_tilt=12 * math.sin(ph * 2 * math.pi))
+    elif mv == "leap":                               # crouch, big leap with spear overhead, land on the beat
+        if ph < 0.3:
+            c = ease_out(ph / 0.3)
+            k.update(bob=30 * c, legs=12 + 16 * c, lean=8 * c, arm_r=(60 + 40 * c, -10))
+        else:
+            v = clamp((ph - 0.3) / 0.6)
+            k.update(dy=-150 * math.sin(v * math.pi), legs=34 * math.sin(v * math.pi) + 10, arm_r=(170, -20),
+                     arm_l=(120, 20), lean=-8 * math.sin(v * math.pi), expr="happy" if v < 0.9 else "grin")
+    elif mv == "overhead":                           # shield over the head, spear strikes it from below
+        r = ease_in(clamp(ph / 0.5)) if ph < 0.5 else 1 - ease_out(clamp((ph - 0.5) / 0.5))
+        k.update(arm_l=(165, -15), arm_r=(110 + 50 * r, -60 + 40 * r), look=(0, -0.7), head_tilt=-6,
+                 dy=-12 * hop, legs=18, stride=0.5 * math.sin(ph * 4 * math.pi))
+    elif mv == "bash":                               # step to the partner and bang shields together
+        m = math.sin(clamp(ph / 0.5) * math.pi / 2) if ph < 0.5 else math.cos(clamp((ph - 0.5) / 0.5) * math.pi / 2)
+        k.update(dx=-side * 58 * m, flip=side > 0, arm_l=(95, -10), arm_r=(150, -30), lean=14 * m,
+                 stride=0.8 * m, legs=14)
+    elif mv == "kick":                               # high kick, spear thrust to the sky
+        kk = math.sin(ph * math.pi)
+        k.update(stride=1.0 * kk, lean=-12 * kk, arm_r=(175, -5), arm_l=(110, 30), dy=-30 * kk, legs=14,
+                 expr="grin")
+    return mv, ph, k
+
+
+def koures(cr, x, y, s, T, i):
+    mv, ph, k = dance(T, i)
     Chibi(CAST["koures"]).draw(cr, Pose(
-        x=x, y=y - 26 * abs(math.sin(ph * math.pi)), s=s, expr="grin", legs=10 + 14 * raise_,
-        stride=math.sin(ph * 2 * math.pi), arm_r=(60 + 100 * raise_, -10), arm_l=(70, 50),
-        hold_r=prop_spear(200), hold_l=prop_shield(62), lean=-6 + 10 * raise_, look=look))
-    return ph
+        x=x + k["dx"], y=y + k["dy"], s=s, expr=k["expr"], legs=k["legs"], stride=k["stride"], flip=k["flip"],
+        arm_r=k["arm_r"], arm_l=k["arm_l"], bob=k["bob"], head_tilt=k["head_tilt"], look=k["look"],
+        hold_r=prop_spear(200), hold_l=prop_shield(62), lean=k["lean"]))
+    sp = STRIKE_AT.get(mv)
+    if sp is not None and 0 <= ph - sp < 0.12:       # the clang: a flash where the spear meets the shield
+        a = 1 - (ph - sp) / 0.12
+        gx = x + k["dx"] + (-70 if not k["flip"] else 70)
+        gy = y + k["dy"] + (-380 if mv == "overhead" else -200)
+        if mv == "bash":
+            gx = x + k["dx"] - (-1 if i % 2 == 0 else 1) * 40
+        glow(cr, gx, gy, 110, hexc("#fff3c4"), 0.9 * a)
+        for r in range(6):
+            ang = r * math.pi / 3 + 0.3
+            cr.move_to(gx + math.cos(ang) * 30, gy + math.sin(ang) * 30)
+            cr.line_to(gx + math.cos(ang) * (60 + 40 * (1 - a)), gy + math.sin(ang) * (60 + 40 * (1 - a)))
+        _src(cr, hexc("#fff3c4"), a)
+        cr.set_line_width(6)
+        cr.stroke()
+    return mv, ph
+
+
+def strikes(t0, t1):
+    """Every clang between t0 and t1 (for the sound), at most one per 0.16 s."""
+    out, last = [], -1.0
+    T = t0
+    while T < t1:
+        for i in range(4):
+            mv, ph, _ = dance(T, i)
+            sp = STRIKE_AT.get(mv)
+            if sp is not None and 0 <= ph - sp < DANCE_BPS / 30 and T - last > 0.16:
+                out.append(T)
+                last = T
+        T += 1 / 30
+    return out
 
 
 def shot_kouretes(cr, t, T):         # g2: the Kouretes dance, smashing spears on shields
@@ -381,25 +454,18 @@ def shot_kouretes(cr, t, T):         # g2: the Kouretes dance, smashing spears o
     cr.paint()
     cr.save()
     cam(cr, 1.0 + 0.08 * ease_io(t / 5), 960, 560)
-    for i, x in enumerate((760, 1060, 1360, 1640)):
-        ph = koures(cr, x, 960, 1.0, T, i, 1.1)
-        if 0.95 < ph or ph < 0.05:
-            hud.score_pop(cr, 0.3, "CLANG!", x - 60, 520, col=hud.GOLD, px=6)
-            glow(cr, x - 70, 760, 80, hexc("#fff3c4"), 0.8)
+    for i, x in enumerate(KOURES_X):
+        koures(cr, x, 960, 1.0, T, i)
     cr.restore()
 
 
-def shot_louder(cr, t, T):           # g3: every time you cry, they get louder
+def shot_louder(cr, t, T):           # g3: every time you cry, they get louder (same tempo, more of them)
     cr.set_source_surface(cached("mouth", set_cave_mouth), 0, 0)
     cr.paint()
-    hype = clamp(t / 3.0)
-    sx, sy = shake(T, 4 + 10 * hype)
     cr.save()
-    cam(cr, 1.1 + 0.1 * hype, 1100, 560, sx, sy)
-    for i, x in enumerate((760, 1060, 1360, 1640)):
-        ph = koures(cr, x, 960, 1.0, T, i, 1.6 + 1.6 * hype)
-        if 0.94 < ph or ph < 0.06:
-            glow(cr, x - 70, 760, 110, hexc("#fff3c4"), 0.9)
+    cam(cr, 1.1 + 0.06 * ease_io(clamp(t / 3.0)), 1100, 560)
+    for i, x in enumerate(KOURES_X):
+        koures(cr, x, 960, 1.0, T, i)
     cr.restore()
     # inset: the crying baby in the cave
     cr.save()
@@ -779,21 +845,9 @@ def build_audio():
     m.lib("cinematic_boom", word_t("g1", 8) - 0.3, -18)
     # the Kouretes: drums underneath, a shield clang on every strike (they speed up on g3)
     m.bed("war_drum_loop", V("g2") - 0.2, V("h1") + 0.3, -29, fade=0.6)
-    T, last = SHOTS[5][1], SHOTS[7][1]
-    last_hit = -1.0
     rng = np.random.default_rng(2)
-    while T < last:
-        name, t0 = shot_at(T)
-        if name == "kouretes":
-            speed = 1.1
-        else:
-            speed = 1.6 + 1.6 * clamp((T - t0) / 3.0)
-        for i in range(4):
-            ph = (T * speed + i * 0.33) % 1
-            if ph < speed / 30 and T - last_hit > 0.16:   # this warrior strikes (never a pile-up)
-                m.lib("shield_hit", T, -35 + rng.uniform(-3, 0), rate=rng.uniform(0.9, 1.12))
-                last_hit = T
-        T += 1 / 30
+    for T in strikes(SHOTS[5][1], SHOTS[7][1]):
+        m.lib("shield_hit", T, -35 + rng.uniform(-3, 0), rate=rng.uniform(0.9, 1.12))
     m.retro("sfx_sounds_powerup3", V("h1") + 0.2, -26)
     m.retro("sfx_menu_move1", V("h1") + 0.8, -28)
     m.retro("sfx_menu_move1", V("h1") + 1.4, -28)
