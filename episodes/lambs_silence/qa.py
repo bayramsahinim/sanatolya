@@ -11,7 +11,6 @@ import numpy as np
 import soundfile as sf
 
 from episodes.lambs_silence import render as R
-from episodes.lambs_silence.mix import NAME  # noqa: F401  (keeps names in one place)
 
 
 def probe(path):

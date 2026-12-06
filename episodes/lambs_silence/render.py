@@ -14,7 +14,7 @@ import sys
 
 import cairo
 
-from cinecode.core import back_out, clamp, ease_io, ease_out, hexc, lerp, prog, rgrad, rrect, smooth, src, vgrad
+from cinecode.core import back_out, ease_io, ease_out, hexc, lerp, prog, rgrad, rrect, smooth, src, vgrad
 from episodes.ancestry_en import ui
 from episodes.lambs_silence import footage, subs
 from episodes.lambs_silence.script import BITES, CAPTION, LINES
@@ -42,7 +42,7 @@ def E(l):
     return TL[l]["end"]
 
 
-CAPS = subs.Captions(TIMING, CAPTION, [l for l, _, _ in LINES], key_color=hexc("#FF5252"))
+CAPS = subs.Captions(TIMING, CAPTION, [l for l, _, _ in LINES])   # for the SRT
 BITE_T = TIMING["bites"]
 
 
@@ -66,9 +66,14 @@ def bite_time(name, src_t):
 
 
 # ------------------------------------------------------------------ layout
-PY, PW, PH = 395, 1080, 1215          # footage panel (8:9)
-SCALE = PW / footage.CW
-CAPTION_Y = 1330
+# the picture runs full width (1.85:1, never upscaled) over a blurred copy of itself
+IW = W
+IH = round(W * footage.CH / footage.CW)
+IY = 560
+SCALE = IW / footage.CW
+ZOOM_K = 0.35                         # push-ins are kept gentle so the picture stays sharp
+INFO_Y = 1300                         # graphics below the picture
+ui.HEADER_LABEL_Y, ui.HEADER_VALUE_Y, ui.HEADER_SUB_Y = 330, 432, 492
 
 
 class Shot:
@@ -122,43 +127,55 @@ def heartbeat(t, t0, t1, bpm=58):
 
 def draw_shot(cx, sh, t, alpha=1.0):
     k = prog(t, sh.t0, sh.t1)
-    z = lerp(sh.z0, sh.z1, ease_io(k) * 0.4 + k * 0.6)
+    z = 1 + (lerp(sh.z0, sh.z1, ease_io(k) * 0.4 + k * 0.6) - 1) * ZOOM_K
     # heartbeat "thump" on the hook and the dread shot
     z *= 1 + 0.006 * (heartbeat(t, S("hook2") - 0.1, S("blink") - 0.15) + heartbeat(t, S("dread") - 0.15, S("end")))
     c = footage.clip(sh.clip)
-    surf, _arr = c.surface(sh.src0 + max(sh.hold, max(0.0, t - sh.t0) * sh.speed))
+    (pic, _a), (bg, _b) = c.surfaces(sh.src0 + max(sh.hold, max(0.0, t - sh.t0) * sh.speed))
+    # blurred, darkened copy of the shot behind everything
+    cx.save()
+    cx.scale(W / footage.BW, H / footage.BH)
+    cx.set_source_surface(bg, 0, 0)
+    cx.get_source().set_filter(cairo.FILTER_BILINEAR)
+    cx.paint_with_alpha(alpha)
+    cx.restore()
+    cx.rectangle(0, 0, W, H)
+    src(cx, (0, 0, 0, 0.5 * alpha))
+    cx.fill()
+    # soft shadow under the picture
+    for y0, y1, up in ((IY - 90, IY, True), (IY + IH, IY + IH + 90, False)):
+        g = [(0, (0, 0, 0, 0)), (1, (0, 0, 0, 0.6 * alpha))] if up else [(0, (0, 0, 0, 0.6 * alpha)), (1, (0, 0, 0, 0))]
+        cx.set_source(vgrad(cx, 0, y0, 0, y1, g))
+        cx.rectangle(0, y0, W, y1 - y0)
+        cx.fill()
     fx = 0.5 + (sh.focus[0] - 0.5) * (1 - 1 / z)
     fy = 0.5 + (sh.focus[1] - 0.5) * (1 - 1 / z)
     cx.save()
-    cx.rectangle(0, PY, PW, PH)
+    cx.rectangle(0, IY, IW, IH)
     cx.clip()
-    cx.translate(PW / 2, PY + PH / 2)
+    cx.translate(IW / 2, IY + IH / 2)
     cx.scale(SCALE * z, SCALE * z)
     cx.translate(-fx * footage.CW, -fy * footage.CH)
-    cx.set_source_surface(surf, 0, 0)
-    cx.get_source().set_filter(cairo.FILTER_GOOD)
+    cx.set_source_surface(pic, 0, 0)
+    cx.get_source().set_filter(cairo.FILTER_BEST)
     cx.paint_with_alpha(alpha)
     cx.restore()
     if sh.dim > 0:
         d = sh.dim * smooth(prog(t, sh.t0, sh.t0 + 0.5))
-        cx.rectangle(0, PY, PW, PH)
+        cx.rectangle(0, IY, IW, IH)
         src(cx, (0, 0, 0, d * alpha))
         cx.fill()
 
 
-def panel_finish(cx, t):
-    """Blend the panel into the black frame; vignette; a red pulse on 'your brain did'."""
-    for y0, y1, a0, a1 in ((PY - 2, PY + 90, 1, 0), (PY + PH - 330, PY + PH + 2, 0, 1)):
-        cx.set_source(vgrad(cx, 0, y0, 0, y1, [(0, (0, 0, 0, a0)), (1, (0, 0, 0, a1))]))
-        cx.rectangle(0, y0, W, y1 - y0)
-        cx.fill()
-    cx.set_source(rgrad(cx, W / 2, PY + PH * 0.42, PH * 0.35, PH * 0.8, [(0, (0, 0, 0, 0)), (1, (0, 0, 0, 0.55))]))
-    cx.rectangle(0, PY, W, PH)
+def picture_finish(cx, t):
+    """Light vignette on the picture; a red pulse on 'your brain did'."""
+    cx.set_source(rgrad(cx, W / 2, IY + IH / 2, IH * 0.45, IW * 0.75, [(0, (0, 0, 0, 0)), (1, (0, 0, 0, 0.35))]))
+    cx.rectangle(0, IY, IW, IH)
     cx.fill()
     pr = 0.22 * heartbeat(t, word_t("hook2", "brain") - 0.05, S("blink") - 0.15, bpm=70)
     if pr > 0.003:
-        cx.set_source(rgrad(cx, W / 2, PY + PH * 0.45, PH * 0.3, PH * 0.75, [(0, (*RED[:3], 0)), (1, (*RED[:3], pr))]))
-        cx.rectangle(0, PY, W, PH)
+        cx.set_source(rgrad(cx, W / 2, IY + IH / 2, IH * 0.3, IW * 0.7, [(0, (*RED[:3], 0)), (1, (*RED[:3], pr))]))
+        cx.rectangle(0, IY, IW, IH)
         cx.fill()
 
 
@@ -194,7 +211,7 @@ def stopwatch(cx, t, t0, t1):
         return
     el = max(0.0, t - t0)
     s = f"EYES OPEN  {int(el // 60):02d}:{el % 60:04.1f}"
-    x, y = 60, PY + 70
+    x, y = 40, IY + 64
     ui.font(cx, 30)
     w = cx.text_extents(s).x_advance + 76
     rrect(cx, x, y - 34, w, 52, 10)
@@ -217,7 +234,7 @@ def blink_meter(cx, t):
     n = 18 * k
     ph = n % 1.0
     open_k = 1 - math.exp(-((ph - 0.5) ** 2) / 0.004) if 0 < n < 18 else 1.0
-    y = 1090
+    y = INFO_Y
     rrect(cx, W / 2 - 250, y - 95, 500, 200, 26)
     src(cx, (0, 0, 0, 0.55 * a))
     cx.fill()
@@ -231,7 +248,7 @@ def screen_time(cx, t):
     a = smooth(prog(t, t0, t0 + 0.35)) * (1 - smooth(prog(t, t1 - 0.25, t1)))
     if a <= 0.003:
         return
-    x0, x1, y, h = 110, 970, 1080, 54
+    x0, x1, y, h = 110, 970, INFO_Y, 54
     total = 118.0
     q = x0 + (x1 - x0) * 29.5 / total
     lo = x0 + (x1 - x0) * 16 / total
@@ -270,9 +287,9 @@ def viewfinder(cx, t):
     if a <= 0.003:
         return
     k = back_out(prog(t, t0, t0 + 0.4))
-    inset = lerp(10, 70, k)
-    L = 90
-    x0, y0, x1, y1 = inset, PY + inset + 40, W - inset, PY + PH - inset - 160
+    inset = lerp(0, 34, k)
+    L = 80
+    x0, y0, x1, y1 = inset + 10, IY + inset, W - inset - 10, IY + IH - inset
     src(cx, WHITE, 0.9 * a)
     cx.set_line_width(6)
     for (x, y, dx, dy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
@@ -305,7 +322,7 @@ def film_chip(cx, t):
         s = "ORIGINAL SOUND"
         ui.font(cx, 28)
         w = cx.text_extents(s).x_advance + 30 + 28
-        x, y = W - 60 - w, PY + 70
+        x, y = W - 40 - w, IY + 64
         rrect(cx, x, y - 34, w, 52, 10)
         src(cx, (0, 0, 0, 0.55 * a))
         cx.fill()
@@ -329,7 +346,8 @@ def header_entries():
         (S("hook2") - 0.05, "YOU DIDN'T NOTICE", "your brain did", "", RED),
         (S("blink") - 0.05, "AVERAGE PERSON", "15–20 blinks / min", "", BONE),
         (S("stare") - 0.05, "NO BLINKING", "a predator's stare", "focused · waiting", RED),
-        (bite_span("fun")[0] - 0.05, "IN THE FILM", "Lecter to Clarice", "", BONE),
+        (bite_span("fun")[0] - 0.05, "LECTER, IN THE FILM", "\u201cOh, Clarice\u2026\u201d", "", BONE),
+        (bite_time("fun", 66.05), "LECTER, IN THE FILM", "\u201c\u2026more fun out of life.\u201d", "", BONE),
         (S("hop") - 0.05, "SCREEN TIME", "under 1/4 of the film", "about 16–25 min, depending on the count", BONE),
         (S("yet") - 0.05, "64TH ACADEMY AWARDS", "Best Actor", "Anthony Hopkins", BONE),
         (S("first") - 0.05, "FIRST APPEARANCE", "no pacing", "", BONE),
@@ -339,6 +357,7 @@ def header_entries():
         (S("silence") - 0.05, "THE SOUND", "silence", "", BONE),
         (word_t("silence", "drops") - 0.15, "THE MUSIC", "drops away", "", BONE),
         (bite_span("thanks")[0] - 0.05, "IN THE FILM", "silence", "", RED),
+        (bite_time("thanks", 83.1), "LECTER, IN THE FILM", "\u201cThank you, Clarice.\u201d", "", RED),
         (S("dread") - 0.05, "WHAT FILLS THE GAP", "dread", "", RED),
         (S("end") - 0.05, "NEXT TIME", "count his blinks", "", BONE),
         (S("end2") - 0.05, "HANNIBAL LECTER", "0 blinks", "", RED),
@@ -369,18 +388,15 @@ def render_frame(t):
             draw_shot(cx, sh, t, fa)
         else:
             draw_shot(cx, sh, t)
-    panel_finish(cx, t)
+    picture_finish(cx, t)
     stopwatch(cx, t, 0.0, S("blink") - 0.15)
     stopwatch(cx, t, S("end") - 0.1, DUR + 1)
     blink_meter(cx, t)
     screen_time(cx, t)
     viewfinder(cx, t)
     film_chip(cx, t)
-    for name, b in BITES.items():
-        for s0, s1, txt in b["subs"]:
-            subs.film_sub(cx, t, bite_time(name, s0), bite_time(name, s1), txt, CAPTION_Y, BONE)
     ui.header(cx, t, HEADERS)
-    CAPS.draw(cx, t, CAPTION_Y)
+    # no burned-in captions: the narration is subtitled with the uploaded SRT (closed captions)
     # no fade-out: the last shot is the first shot, so the Short loops
     return surf
 

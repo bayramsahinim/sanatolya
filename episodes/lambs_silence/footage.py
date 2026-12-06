@@ -1,14 +1,20 @@
-"""Trailer footage: graded 8:9 crops decoded once into raw BGRA frame stores, sampled (with
-frame blending for slow motion) by the renderer.
+"""Trailer footage: each shot decoded once into raw BGRA frame stores that the renderer samples.
+
+Picture quality: the trailer is a 1280x720 web encode at ~480 kbit/s, so nothing is upscaled. Every
+shot is used full-width (16:9 in a vertical frame, slightly downscaled), cleaned up (light temporal
+denoise for the compression noise, Lanczos scaling, mild sharpening) and motion-interpolated to 60 fps
+so slow motion plays real in-between frames instead of blended double images. A blurred, darkened
+9:16 copy of the same shot fills the vertical frame behind it.
 
 The source is the official MGM trailer, kept out of git (assets/footage/ is ignored):
-  assets/footage/silence_of_the_lambs_trailer.mp4  (1280x720, 29.97 fps)
+  assets/footage/silence_of_the_lambs_trailer.mp4  (1280x720, 29.97 fps, letterboxed to 1280x692)
 
 usage: python -m episodes.lambs_silence.footage     # build/lambs_silence/clips/*.raw + index.json
 """
 import json
 import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 import cairo
 import numpy as np
@@ -16,10 +22,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "assets", "footage", "silence_of_the_lambs_trailer.mp4")
 DIR = os.path.join(ROOT, "build", "lambs_silence", "clips")
-SRC_FPS = 30000 / 1001
-CW, CH = 640, 720           # 8:9 crop from the 1280x720 source (kept at native resolution)
+STORE_FPS = 60                  # interpolated: one stored frame per output frame = half speed
+CW, CH = 1152, 622              # picture store: 1280x692 active area -> 0.9x (room for a gentle push-in)
+BW, BH = 216, 384               # background store (blurred 9:16)
 
-# name: (source start s, source end s, crop centre x as a fraction of the 1280 px width)
+# name: (source start s, source end s, centre x of the subject as a fraction of the width; frames the blurred background)
 CLIPS = {
     "stare":   (83.78, 87.62, 0.52),   # Lecter close-up, eyes to the lens (end of the trailer)
     "stare_b": (55.00, 55.70, 0.52),   # same set-up, earlier in the trailer
@@ -39,24 +46,38 @@ CLIPS = {
     "glass":   (38.00, 39.12, 0.40),   # the empty glass cell
 }
 
-GRADE = ("eq=contrast=1.07:saturation=0.82:gamma=0.97,"
-         "colorbalance=rs=-0.03:bs=0.04:rh=0.02:bh=-0.02,"
-         "noise=alls=5:allf=t")
+CLEAN = "crop=1280:692:0:14,hqdn3d=1.5:1.5:6:6"
+GRADE = "eq=contrast=1.05:saturation=0.9,colorbalance=bs=0.03:bh=-0.02"
+INTERP = f"minterpolate=fps={STORE_FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+
+
+def _extract(name):
+    a, b, cxf = CLIPS[name]
+    bx = int(round(min(max(cxf * 1280 - 389 / 2, 0), 1280 - 389)))
+    common = ["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", SRC, "-t", f"{b - a:.3f}"]
+    main = os.path.join(DIR, name + ".raw")
+    subprocess.run(common + ["-vf", f"{CLEAN},{INTERP},{GRADE},scale={CW}:{CH}:flags=lanczos,unsharp=5:5:0.45,format=bgra",
+                             "-f", "rawvideo", main], check=True)
+    bg = os.path.join(DIR, name + "_bg.raw")
+    subprocess.run(common + ["-vf", f"crop=389:692:{bx}:14,fps={STORE_FPS},scale={BW}:{BH},boxblur=12:2,"
+                             "eq=brightness=-0.12:saturation=0.8,format=bgra", "-f", "rawvideo", bg], check=True)
+    n = os.path.getsize(main) // (CW * CH * 4)
+    nb = os.path.getsize(bg) // (BW * BH * 4)
+    print(f"{name:10s} {n:3d} frames", flush=True)
+    return name, {"frames": min(n, nb), "src": [a, b]}
 
 
 def build():
     os.makedirs(DIR, exist_ok=True)
-    index = {}
-    for name, (a, b, cxf) in CLIPS.items():
-        x = int(round(min(max(cxf * 1280 - CW / 2, 0), 1280 - CW)))
-        path = os.path.join(DIR, name + ".raw")
-        vf = f"crop={CW}:{CH}:{x}:0,{GRADE},format=bgra"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", SRC, "-t", f"{b - a:.3f}",
-                        "-vf", vf, "-f", "rawvideo", path], check=True)
-        n = os.path.getsize(path) // (CW * CH * 4)
-        index[name] = {"frames": n, "src": [a, b]}
-        print(f"{name:10s} {n:3d} frames")
+    with ThreadPoolExecutor(4) as ex:
+        index = dict(ex.map(_extract, CLIPS))
     json.dump(index, open(os.path.join(DIR, "index.json"), "w"), indent=1)
+
+
+def _surf(arr, w, h):
+    arr = np.array(arr)
+    arr[..., 3] = 255
+    return cairo.ImageSurface.create_for_data(arr, cairo.FORMAT_ARGB32, w, h), arr
 
 
 class Clip:
@@ -64,21 +85,13 @@ class Clip:
         self.name = name
         self.n = json.load(open(os.path.join(DIR, "index.json")))[name]["frames"]
         self.mm = np.memmap(os.path.join(DIR, name + ".raw"), dtype=np.uint8, mode="r", shape=(self.n, CH, CW, 4))
-        self.dur = self.n / SRC_FPS
+        self.bg = np.memmap(os.path.join(DIR, name + "_bg.raw"), dtype=np.uint8, mode="r", shape=(self.n, BH, BW, 4))
+        self.dur = self.n / STORE_FPS
 
-    def surface(self, local_t):
-        """Frame at source time local_t (s), blending neighbouring frames for slow motion."""
-        f = min(max(local_t * SRC_FPS, 0.0), self.n - 1.0)
-        i = int(f)
-        k = f - i
-        if k < 0.04 or i + 1 >= self.n:
-            arr = np.array(self.mm[i])
-        elif k > 0.96:
-            arr = np.array(self.mm[i + 1])
-        else:
-            arr = (self.mm[i].astype(np.float32) * (1 - k) + self.mm[i + 1].astype(np.float32) * k).astype(np.uint8)
-        arr[..., 3] = 255
-        return cairo.ImageSurface.create_for_data(arr, cairo.FORMAT_ARGB32, CW, CH), arr
+    def surfaces(self, local_t):
+        """(picture, background) surfaces at source time local_t (s), nearest interpolated frame."""
+        i = int(round(min(max(local_t * STORE_FPS, 0.0), self.n - 1.0)))
+        return _surf(self.mm[i], CW, CH), _surf(self.bg[i], BW, BH)
 
 
 _CACHE = {}
