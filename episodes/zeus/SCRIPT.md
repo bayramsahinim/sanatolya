@@ -1,7 +1,7 @@
 # Your Life as Zeus: Will You Become Your Father?
 
 - **Thumbnail:** `LVL 1` baby Zeus + Kronos | `LVL 99` King Zeus + Kronos' shadow, label **KING OF GODS**
-- **Length:** ~1,390 words, about 10:00 at 140 wpm
+- **Length:** ~1,250 narration words (8:55 at 140 wpm), about 9:45 with pauses and action beats
 - **Core question:** "Will you become your father?" Asked in the hook, answered in the final level.
 - **Open loops:**
   - *the stone*: hook → L1 → L3 (Delphi) → outro
