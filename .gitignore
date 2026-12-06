@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 output/*_draft.mp4
 output/zeus/level1/*.wav
+output/zeus/level2/*.wav

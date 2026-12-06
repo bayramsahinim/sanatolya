@@ -1,0 +1,206 @@
+"""Shared plumbing for one LEVEL of an episode: narration timing, draft subtitles, sound mixing, render.
+
+    narr = Narration(LINES, lead=3.6, pause_after={...}, fixed={"d3": 4.2}, measured=None)
+    narr.V("a1"), narr.V("a1", 1), narr.word_t("a1", 3)
+
+Without a recorded take, line spans are estimated (~2.7 words/s); with `measured` (line -> (start, end) in
+the take, seconds) every scene and cue follows the real voice.
+"""
+import pathlib
+import subprocess
+
+import cairo
+import numpy as np
+
+from cinecode import hud, audio as A
+from cinecode.core import W, H, clamp
+
+FPS = 30
+
+
+class Narration:
+    def __init__(self, lines, lead=0.6, pause_after=None, fixed=None, measured=None, wps=2.7, gap=0.45):
+        self.lines = lines
+        self.text = dict(lines)
+        self.lead = lead
+        if measured:
+            self.vt = dict(measured)
+        else:
+            self.vt, t = {}, 0.0
+            for k, txt in lines:
+                words = len(txt.replace("...", " ").split())
+                d = (fixed or {}).get(k, words / wps + 0.18 * max(0, txt.count(".") - 1))
+                self.vt[k] = (round(t, 2), round(t + d, 2))
+                t += d + gap + (pause_after or {}).get(k, 0)
+
+    def V(self, k, i=0):
+        return self.vt[k][i] + self.lead
+
+    def word_t(self, k, n):
+        """Rough time the n-th word (0-based) of line k is spoken."""
+        a, b = self.V(k), self.V(k, 1)
+        tot = len(self.text[k].replace("...", " ").split())
+        return a + (b - a) * n / tot
+
+    def end(self):
+        return self.V(self.lines[-1][0], 1)
+
+    def speech_mask(self, n, sr):
+        """Stand-in voice activity (constant -18 dBFS) over the estimated spans, for ducking."""
+        v = np.zeros(n)
+        for k, _ in self.lines:
+            v[int(self.V(k) * sr):int(self.V(k, 1) * sr)] = 10 ** (-18 / 20)
+        return v
+
+
+def subtitle(cr, T, narr):
+    """Draft only: the narration as plain text, until the voice is recorded."""
+    for k, txt in narr.lines:
+        if narr.V(k) - 0.1 <= T <= narr.V(k, 1) + 0.25:
+            cr.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            cr.set_font_size(34)
+            rows, row = [], ""
+            for w in txt.split():
+                if cr.text_extents(row + " " + w).width > 1500 and row:
+                    rows.append(row)
+                    row = w
+                else:
+                    row = (row + " " + w).strip()
+            rows.append(row)
+            for i, r in enumerate(rows):
+                ext = cr.text_extents(r)
+                y = H - 70 - (len(rows) - 1 - i) * 46
+                cr.rectangle(W / 2 - ext.width / 2 - 14, y - 36, ext.width + 28, 46)
+                cr.set_source_rgba(0, 0, 0, 0.6)
+                cr.fill()
+                cr.move_to(W / 2 - ext.width / 2, y)
+                cr.set_source_rgb(1, 1, 1)
+                cr.show_text(r)
+
+
+def db(x):
+    return 10 ** (x / 20)
+
+
+def load_any(path, sr_out):
+    import soundfile as sf
+    x, sr = sf.read(path, always_2d=True)
+    return A.resample(x.mean(axis=1), sr, sr_out)
+
+
+class Mix:
+    """Mono SFX bus + music bed, voice first (speech at -18 dBFS RMS, the bed ~20 dB under it)."""
+
+    def __init__(self, end, sr=None):
+        self.sr = sr or A.SR
+        self.n = int((end + 0.5) * self.sr)
+        self.sfx = np.zeros(self.n)
+
+    def _place(self, x, t, pk, mx=None, rate=1.0, fade=0.3):
+        if rate != 1.0:
+            x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
+        if mx:
+            k = min(len(x), int(mx * self.sr))
+            f = min(k, int(fade * self.sr))
+            x = x[:k] * np.concatenate([np.ones(k - f), np.linspace(1, 0, f)])
+        A.add(self.sfx, x / (np.abs(x).max() + 1e-9) * db(pk), t)
+
+    def lib(self, name, t, pk, mx=None, rate=1.0):
+        from cinecode import sfxlib
+        self._place(A.resample(sfxlib.load(name), sfxlib.SR, self.sr), t, pk, mx, rate)
+
+    def bed(self, name, t0, t1, pk, fade=1.0):
+        """Loop a library ambience from t0 to t1 with fades (e.g. cave drips)."""
+        from cinecode import sfxlib
+        x = A.resample(sfxlib.load(name), sfxlib.SR, self.sr)
+        x = x / (np.abs(x).max() + 1e-9) * db(pk)
+        n = int((t1 - t0) * self.sr)
+        xf = int(0.3 * self.sr)
+        out = np.zeros(n + len(x))
+        pos, step = 0, len(x) - xf
+        while pos < n:
+            seg = x.copy()
+            seg[:xf] *= np.linspace(0, 1, xf)
+            seg[-xf:] *= np.linspace(1, 0, xf)
+            out[pos:pos + len(seg)] += seg
+            pos += step
+        out = out[:n]
+        f = min(n // 2, int(fade * self.sr))
+        out[:f] *= np.linspace(0, 1, f)
+        out[-f:] *= np.linspace(1, 0, f)
+        A.add(self.sfx, out, t0)
+
+    def retro(self, name, t, pk, sfx_dir="assets/audio/sfx_retro"):
+        self._place(A.lp(load_any(f"{sfx_dir}/{name}.wav", self.sr), 5500), t, pk)
+
+    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=6, end=None):
+        import soundfile as sf
+        sr, n = self.sr, self.n
+        vox = np.zeros(n)
+        if voice:
+            A.add(vox, load_any(voice, sr), narr.lead)
+            act = np.abs(vox) > 0.01
+            vox *= db(-18) / np.sqrt((vox[act] ** 2).mean())
+            activity = vox
+        else:
+            activity = narr.speech_mask(n, sr)
+        m, msr = sf.read(music, always_2d=True)
+        m = np.stack([A.resample(m[:, c], msr, sr) for c in range(2)], axis=1)
+        off = int(music_offset * sr)
+        m = m[off:off + n]
+        if len(m) < n:
+            m = np.pad(m, ((0, n - len(m)), (0, 0)))
+        m *= db(base_db) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
+        env = A.envelope_follow(activity, att=0.05, rel=0.6)
+        speaking = np.clip(env / (db(-18) * 0.6), 0, 1)
+        m *= (db(lift_db) * (1 - speaking) + speaking)[:, None]
+        fi, fo = int(1.0 * sr), int(1.5 * sr)
+        m[:fi] *= np.linspace(0, 1, fi)[:, None]
+        e = int((end or n / sr) * sr)
+        m[max(0, e - fo):e] *= np.linspace(1, 0, min(fo, e))[:, None]
+        m[e:] = 0
+        out = m + (vox + self.sfx)[:, None]
+        pk = np.abs(out).max()
+        if pk > db(-1.5):
+            out *= db(-1.5) / pk
+        return out.astype(np.float32)
+
+
+def render(out, frame_fn, end, audio_fn, frames=None, prefix="f", voiced=False, grain=0.006):
+    """frames=[t,...] -> PNG stills only; otherwise the full mp4 (with loudnorm only once the voice exists)."""
+    out = pathlib.Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    if frames is not None:
+        paths = []
+        for T in frames:
+            cr = cairo.Context(surf)
+            frame_fn(cr, T)
+            hud.crt(surf, T, grain=grain)
+            p = out.parent / f"{prefix}_{T:05.2f}.png"
+            surf.write_to_png(str(p))
+            paths.append(p)
+        return paths
+    import soundfile as sf
+    wav = out.with_suffix(".wav")
+    sf.write(str(wav), audio_fn(), A.SR)
+    silent = out.with_name(out.stem + "_v.mp4")
+    cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p",
+           str(silent)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for i in range(int(end * FPS)):
+        T = i / FPS
+        cr = cairo.Context(surf)
+        frame_fn(cr, T)
+        hud.crt(surf, T, grain=grain)
+        surf.flush()
+        p.stdin.write(bytes(surf.get_data()))
+    p.stdin.close()
+    p.wait()
+    af = "loudnorm=I=-14:TP=-1.5:LRA=11" if voiced else "volume=3dB"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
+                    "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+                    str(out)], check=True)
+    silent.unlink()
+    return [out, wav]

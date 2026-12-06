@@ -59,6 +59,18 @@ RHEA = Spec(
     hair_style="long_straight", outfit="robe", cloth=hexc("#2a9d8f"), cloth2=hexc("#e9c46a"), extras=("lashes", "lips"),
     torso_h=118, shoulder=54, waist=42, hem=70, leg_l=85, arm_l=90, arm_w=19, hand_r=13)
 
+NYMPH = Spec(
+    name="Nymph", head_r=66, eyes="big", iris=hexc("#2a9d8f"), skin=hexc("#f6d0b8"), hair=hexc("#6fbf73"),
+    brow=hexc("#4f9f53"), hair_style="long_straight", crown="laurel", outfit="robe", cloth=hexc("#b8e0d2"),
+    cloth2=hexc("#f2a6c0"), extras=("lashes", "lips"), torso_h=110, shoulder=50, waist=40, hem=64, leg_l=80,
+    arm_l=86, arm_w=18, hand_r=12)
+
+KOURES = Spec(
+    name="Kouretes warrior", head_r=68, jaw=0.5, iris=hexc("#6b3e1f"), skin=hexc("#d99a6c"), hair=hexc("#3a2416"),
+    brow=hexc("#2a1a10"), hair_style="curly_short", beard="short", crown="helmet", outfit="exomis",
+    cloth=hexc("#c0392b"), cloth2=hexc("#d9a33a"), extras=("bare_arms", "armband"), torso_h=120, shoulder=64,
+    waist=50, hem=58, leg_l=84, arm_l=94, arm_w=23)
+
 METIS = Spec(
     name="Metis", head_r=68, iris=hexc("#c98a1f"), skin=hexc("#e8b48f"), hair=hexc("#241a3a"),
     hair_style="bun", outfit="robe", cloth=hexc("#6a4c93"), cloth2=GOLD, extras=("owl_brooch", "lashes", "lips"),
@@ -123,6 +135,6 @@ SHEET_POSES = {
 
 CAST = {
     "zeus_child": ZEUS_CHILD, "zeus_young": ZEUS_YOUNG, "zeus_king": ZEUS_KING, "kronos": KRONOS,
-    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "rhea": RHEA, "metis": METIS, "hera": HERA, "prometheus": PROMETHEUS,
+    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "nymph": NYMPH, "koures": KOURES, "rhea": RHEA, "metis": METIS, "hera": HERA, "prometheus": PROMETHEUS,
     "poseidon": POSEIDON, "hades": HADES, "hermes": HERMES, "athena": ATHENA, "thetis": THETIS,
 }
