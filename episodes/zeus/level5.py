@@ -1,6 +1,24 @@
-"""LEVEL5 of "Your Life as Zeus": THREE BROTHERS, THREE LOTS."""
-VOICE = None
-TITLE = 'THREE BROTHERS, THREE LOTS'
+"""LEVEL 5 of "Your Life as Zeus": THREE BROTHERS, THREE LOTS.
+
+    python -m episodes.zeus.level5 [out.mp4] [--frames 5,12.5]
+"""
+import math
+
+import cairo
+import numpy as np
+
+from cinecode import hud, env as E, audio as A, levelkit as K
+from cinecode.chibi import (Chibi, Pose, INK, glow, prop_bolt, prop_trident, _fs, _smooth, _ell, _limb, _src,
+                            _sparkle, _poly)
+from cinecode.core import W, H, hexc, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
+from cinecode.motion import act, walk, recoil, hop, nod
+from episodes.zeus.cast import CAST
+from episodes.zeus.hook import cam, cached, flash, vignette, _vg, crown, MUSIC
+from episodes.zeus.hud_preview import chibi_portrait
+from episodes.zeus.levelbase import LevelBase
+from episodes.zeus.level3 import _temple, dust, BATTLE
+from episodes.zeus.level4 import helmet, ZEUS
+
 LINES = [
     ('v1', "Now someone has to rule. You could take it all. But you don't."),
     ('v2', 'You and your brothers shake three lots in a helmet.'),
@@ -10,3 +28,462 @@ LINES = [
     ('w3', "It's... not a happy marriage. But that's another video."),
     ('w4', 'For a moment, everything is perfect. Then the ground starts to shake.'),
 ]
+B = LevelBase("level5", LINES, pause_after={"v1": 0.3, "v3": 0.3, "w1": 0.3, "w3": 0.3})
+V, w, END = B.V, B.w, B.END
+SHOTS = B.shots([("rule", "v1"), ("lots", "v2"), ("draw", "v3"), ("king", "w1"), ("palace", "w2"),
+                 ("marriage", "w3"), ("shake", "w4")])
+T0 = B.T0
+
+PICKS = [w("v3", 1), w("v3", 5), w("v3", 10)]     # sea, underworld, sky
+REFUSE = w("v1", 11)                             # "But you don't."
+WED = w("w2", 7)                                 # "You marry Hera."
+QUAKE = w("w4", 8)                               # "...the ground starts to shake."
+RATTLE = (V("v2") + 0.5, B.next_t("lots") - 0.1)
+
+
+# ====================================================================== sets
+def set_summit(cr):
+    """Olympus after the war: clear dawn, a sea of gold clouds below."""
+    E.sky(cr, [(0, "#3a5aa8"), (0.45, "#8ab4e8"), (0.7, "#ffd8a8"), (0.82, "#fff0d0")], H * 0.8)
+    glow(cr, 1500, 620, 600, hexc("#fff3c4"), 0.55)
+    for (x, y, rx, ry) in ((200, 640, 300, 60), (700, 680, 340, 60), (1200, 660, 320, 56), (1700, 640, 300, 60)):
+        E.cloud(cr, x, y, rx, ry, lit="#fff8ee", shade_col="#f0c8b0")
+    _smooth(cr, [(-20, H), (-20, 820), (500, 790), (960, 780), (1400, 790), (1940, 820), (1940, H)], close=True, k=0.4)
+    _fs(cr, _vg(780, H, hexc("#e0d8c8"), hexc("#8a8270")), 0)
+    for k in range(9):                       # marble paving
+        cr.move_to(k * 240 - 100, 1080)
+        cr.line_to(800 + k * 60, 790)
+    _src(cr, INK, 0.12)
+    cr.set_line_width(3)
+    cr.stroke()
+
+
+def set_hall(cr):
+    """The new palace of Olympus: open marble colonnade over the sky, gold trim, a dais for twelve thrones."""
+    E.sky(cr, [(0, "#4a78c8"), (0.5, "#9cc4f0"), (0.8, "#ffe6c0")], 860)
+    glow(cr, 960, 300, 700, hexc("#fff3c4"), 0.5)
+    for (x, y, rx, ry) in ((260, 420, 220, 44), (980, 380, 260, 50), (1650, 440, 220, 44), (600, 640, 300, 50),
+                           (1400, 620, 320, 54)):
+        E.cloud(cr, x, y, rx, ry, lit="#fffaf0", shade_col="#f0d0b8")
+    # entablature with a frieze of little lightning bolts
+    cr.rectangle(0, 0, W, 130)
+    _fs(cr, _vg(0, 130, hexc("#fffaf0"), hexc("#d8ccb4")), 5)
+    cr.rectangle(0, 112, W, 18)
+    _src(cr, hexc("#ffc93a"))
+    cr.fill()
+    for x in range(40, W, 120):
+        _poly(cr, [(x, 30), (x - 14, 62), (x + 2, 62), (x - 10, 96), (x + 18, 52), (x + 2, 52), (x + 12, 30)])
+        _fs(cr, hexc("#ffc93a"), 2)
+    for x in range(80, W + 1, 352):            # fluted columns
+        cr.rectangle(x - 46, 130, 92, 740)
+        _fs(cr, _vg(130, 870, hexc("#fffaf0"), hexc("#cfc2a8")), 4)
+        for k in (-24, 0, 24):
+            cr.move_to(x + k, 160)
+            cr.line_to(x + k, 840)
+        _src(cr, INK, 0.12)
+        cr.set_line_width(3)
+        cr.stroke()
+        cr.rectangle(x - 60, 128, 120, 34)
+        _fs(cr, hexc("#ffc93a"), 4)
+        cr.rectangle(x - 60, 836, 120, 34)
+        _fs(cr, hexc("#e8dcc4"), 4)
+    for x in range(256, W, 352):               # hanging banners
+        cr.move_to(x - 40, 130)
+        cr.line_to(x + 40, 130)
+        cr.line_to(x + 40, 330)
+        cr.line_to(x, 300)
+        cr.line_to(x - 40, 330)
+        cr.close_path()
+        _fs(cr, _vg(130, 330, hexc("#1d3fa8"), hexc("#14286a")), 4)
+        _poly(cr, [(x + 4, 170), (x - 10, 210), (x + 2, 210), (x - 8, 250), (x + 14, 200), (x + 2, 200), (x + 10, 170)])
+        _fs(cr, hexc("#ffc93a"), 0)
+    # the dais
+    cr.rectangle(0, 860, W, H)
+    cr.set_source(_vg(860, H, hexc("#efe4cc"), hexc("#a8987a")))
+    cr.fill()
+    for y in (860, 900):
+        cr.rectangle(0, y - 3, W, 6)
+        _src(cr, hexc("#ffc93a"))
+        cr.fill()
+    cr.rectangle(640, 900, 640, 180)           # a red carpet
+    cr.set_source(_vg(900, H, hexc("#c0392b"), hexc("#7a1a14")))
+    cr.fill()
+    for x in (640, 1274):
+        cr.rectangle(x, 900, 6, 180)
+        _src(cr, hexc("#ffc93a"))
+        cr.fill()
+
+
+def throne(cr, x, y, s, lit, col="#ffc93a"):
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    if lit > 0:
+        glow(cr, 0, -120, 160, hexc(col), 0.6 * lit)
+    _smooth(cr, [(-70, 0), (-70, -150), (-50, -230), (0, -260), (50, -230), (70, -150), (70, 0)], k=0.2)
+    _fs(cr, _vg(-260, 0, hexc("#fffaf0"), hexc("#c9bfae")), 5)
+    cr.rectangle(-60, -90, 120, 30)
+    _fs(cr, mix(hexc("#c9bfae"), hexc(col), lit), 4)
+    cr.arc(0, -200, 18, 0, 2 * math.pi)
+    _fs(cr, mix(hexc("#a8987a"), hexc(col), lit), 3)
+    cr.restore()
+
+
+SHOT_KIND = {"card": "summit", "rule": "summit", "lots": "summit", "draw": "summit", "king": "sky", "palace": "hall",
+             "marriage": "hall", "shake": "hall"}
+
+
+def ambience_back(cr, kind, T):
+    if kind in ("summit", "sky"):
+        E.drifting_clouds(cr, T, [(300, 160, 200, 40, 10), (1200, 120, 240, 46, 7)])
+        E.birds(cr, T, n=4, y=260, seed=3, col=(1, 1, 1, 0.8), scale=0.7)
+        E.god_rays(cr, 1500, 600, math.pi * 1.1, 1.6, 1400, T, col="#fff3c4", a=0.14, n=8)
+
+
+def ambience_front(cr, kind, T):
+    if kind in ("summit", "sky"):
+        E.motes(cr, T, n=30, box=(0, 200, W, 800), col="#fff3c4", a=0.45)
+        E.grade(cr, "#ffd38a", 0.14)
+        E.vignette(cr, 0.3)
+    elif kind == "hall":
+        E.motes(cr, T, n=40, box=(0, 100, W, 900), col="#fff3c4", a=0.5, size=2.5, rise=8)
+        E.grade(cr, "#ffe0a0", 0.12)
+        E.vignette(cr, 0.35)
+
+
+def bg(cr, name, fn, T, kind=None):
+    cr.set_source_surface(cached(name, fn), 0, 0)
+    cr.paint()
+    ambience_back(cr, kind or name, T)
+
+
+# ====================================================================== drawings
+def lot_icon(cr, x, y, kind, s=1.0, a=1.0):
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    cr.push_group()
+    _ell(cr, 0, 0, 46, 40)
+    _fs(cr, _vg(-40, 40, hexc("#f4efe4"), hexc("#a8987a")), 5)
+    if kind == "sea":
+        for k in range(2):
+            cr.move_to(-30, -6 + k * 18)
+            for j in range(4):
+                cr.curve_to(-22 + j * 16, -18 + k * 18, -14 + j * 16, 6 + k * 18, -6 + j * 16, -6 + k * 18)
+            _src(cr, hexc("#1a8aa8"))
+            cr.set_line_width(6)
+            cr.stroke()
+    elif kind == "skull":
+        _ell(cr, 0, -6, 22, 20)
+        _fs(cr, hexc("#3a2a4a"), 0)
+        for sx in (-1, 1):
+            _ell(cr, sx * 8, -8, 6, 7)
+            _fs(cr, hexc("#f4efe4"), 0)
+        cr.rectangle(-12, 10, 24, 12)
+        _fs(cr, hexc("#3a2a4a"), 0)
+    else:
+        for (cx_, cy_, r) in ((-14, 4, 14), (4, -6, 18), (18, 6, 12)):
+            _ell(cr, cx_, cy_, r, r)
+            _fs(cr, hexc("#8ab4e8"), 0)
+        cr.rectangle(-28, 6, 56, 12)
+        _fs(cr, hexc("#8ab4e8"), 0)
+    cr.pop_group_to_source()
+    cr.paint_with_alpha(a)
+    cr.restore()
+
+
+def heart_icon(cr, x, y, r, col, crack=0.0):
+    cr.save()
+    cr.translate(x, y)
+    cr.move_to(0, r * 0.9)
+    cr.curve_to(-r * 1.6, -r * 0.2, -r * 0.6, -r * 1.3, 0, -r * 0.4)
+    cr.curve_to(r * 0.6, -r * 1.3, r * 1.6, -r * 0.2, 0, r * 0.9)
+    _fs(cr, hexc(col), 4)
+    if crack > 0:
+        cr.move_to(0, -r * 0.4)
+        cr.line_to(-r * 0.2 * crack, 0)
+        cr.line_to(r * 0.2 * crack, r * 0.3 * crack)
+        cr.line_to(0, r * 0.9 * crack)
+        _src(cr, INK)
+        cr.set_line_width(4)
+        cr.stroke()
+    cr.restore()
+
+
+# ====================================================================== shots
+def shot_card(cr, t, T):
+    bg(cr, "summit", set_summit, T)
+
+
+def shot_rule(cr, t, T):             # v1: you could take it all. But you don't.
+    bg(cr, "summit", set_summit, T)
+    cr.save()
+    cam(cr, 1.15 + 0.1 * ease_io(t / 5), 960, 620)
+    tempt = clamp((T - w("v1", 5)) / 0.6) * (1 - clamp((T - REFUSE) / 0.5))
+    zp = act(T, Pose(x=880, y=1010, s=1.5, expr="determined", arm_l=(20, 15), arm_r=(70, -60), look=(0.6, -0.1),
+                     hold_l=prop_bolt(150)),
+             [(w("v1", 5), dict(expr="sly", arm_r=(100, -80), look=(0.7, -0.3)), 0.6),
+              (REFUSE, dict(expr="kind", arm_r=(40, 20), look=(0.2, 0.3), head_tilt=-6), 0.5)])
+    J = Chibi(ZEUS).draw(cr, zp)
+    hx, hy = 880 + J["hand_r"][0] * 1.5, 1010 + J["hand_r"][1] * 1.5
+    # the old crown floats in his palm, tempting, then he sets it down on a stone
+    put = ease_io(clamp((T - REFUSE) / 0.6))
+    cx_ = hx + 30 + (1250 - hx - 30) * put
+    cy_ = hy - 60 + (930 - hy + 60) * put
+    E.rock(cr, 1250, 1010, 1.2, col="#c9bfae", seed=3)
+    glow(cr, cx_, cy_ - 20, 140, hexc("#ff7a2a"), 0.6 * tempt)
+    crown(cr, cx_, cy_, 0.55)
+    cr.restore()
+
+
+def shot_lots(cr, t, T):             # v2: you and your brothers shake three lots in a helmet
+    bg(cr, "summit", set_summit, T)
+    cr.save()
+    cam(cr, 1.25, 960, 640)
+    sh = math.sin(T * 26) * (RATTLE[0] < T < RATTLE[1])
+    for key, x, flip in (("poseidon", 560, False), ("hades", 1360, True)):
+        Chibi(CAST[key]).draw(cr, Pose(x=x, y=1010, s=1.35, flip=flip, expr="determined" if key == "poseidon" else "smug",
+                                       arm_l=(20, 15), arm_r=(70, -50), look=(0.6, 0.4), lean=4 * sh))
+    zp = Pose(x=960, y=1050, s=1.4, expr="grin", arm_l=(90 + 8 * sh, -110), arm_r=(90 - 8 * sh, -110), look=(0, 0.6))
+    J = Chibi(ZEUS).draw(cr, zp)
+    hx = 960 + (J["hand_l"][0] + J["hand_r"][0]) / 2 * 1.4
+    hy = 1050 + (J["hand_l"][1] + J["hand_r"][1]) / 2 * 1.4
+    cr.save()
+    cr.translate(hx, hy - 40)
+    cr.rotate(math.pi + 0.15 * sh)
+    helmet(cr, 0, 0, 1.2)
+    cr.restore()
+    for k in range(3):                        # lots jumping inside
+        lot_icon(cr, hx - 40 + k * 40, hy - 70 - abs(18 * math.sin(T * 26 + k * 2)) * (abs(sh) > 0), "", 0.45)
+    cr.restore()
+
+
+def shot_draw(cr, t, T):             # v3: Poseidon the sea, Hades the underworld, you the sky
+    bg(cr, "summit", set_summit, T)
+    panels = [("poseidon", "sea", "#1a6aa8", PICKS[0]), ("hades", "skull", "#2a1a3a", PICKS[1]),
+              ("zeus", "cloud", "#4a8ad8", PICKS[2])]
+    for i, (key, lot, col, at) in enumerate(panels):
+        a = clamp((T - at + 0.2) / 0.3)
+        if a <= 0:
+            continue
+        x0 = i * W / 3
+        cr.save()
+        cr.rectangle(x0 + 8, 0, W / 3 - 16, H)
+        cr.clip()
+        cr.set_source_rgba(*hexc(col)[:3], 0.85 * a)
+        cr.paint()
+        u = T - at
+        cx_ = x0 + W / 6
+        if lot == "sea":                     # a wave rises behind him
+            for k in range(4):
+                cr.move_to(x0, 760 - k * 70 + 30 * math.sin(T * 2 + k))
+                for j in range(6):
+                    cr.curve_to(x0 + j * 110 + 30, 720 - k * 70 + 40 * math.sin(T * 3 + j + k),
+                                x0 + j * 110 + 80, 800 - k * 70, x0 + (j + 1) * 110, 760 - k * 70)
+                cr.line_to(x0 + W / 3, H)
+                cr.line_to(x0, H)
+                cr.close_path()
+                _src(cr, mix(hexc("#2ec4b6"), hexc("#0f4c5c"), k / 4), 0.55)
+                cr.fill()
+        elif lot == "skull":
+            E.embers(cr, T, n=20, box=(x0, 300, W / 3, 700), col="#9b5de5")
+            glow(cr, cx_, 900, 300, hexc("#6f2dbd"), 0.6)
+        else:
+            glow(cr, cx_, 300, 300, hexc("#fff3c4"), 0.6)
+            for k in range(3):
+                E.cloud(cr, x0 + 80 + k * 200, 760 + 30 * (k % 2), 120, 30)
+        sp = ZEUS if key == "zeus" else CAST[key]
+        hold = {"poseidon": prop_trident(260), "zeus": prop_bolt(180)}.get(key)
+        pose = act(T, Pose(x=cx_, y=1010 - 30 * (1 - back_out(clamp(u / 0.4))), s=1.35, expr="neutral",
+                           arm_l=(20, 15), arm_r=(150, -30), look=(0, -0.4), hold_r=None),
+                   [(at + 0.5, dict(expr={"poseidon": "grin", "hades": "sad", "zeus": "grin"}[key],
+                                    arm_r=(165, -10) if key != "hades" else (30, 30),
+                                    hold_r=hold, head_tilt=8 if key == "hades" else 0), 0.35)])
+        Chibi(sp).draw(cr, pose)
+        lot_icon(cr, cx_, 220 - 30 * back_out(clamp(u / 0.4)), lot, 1.6)
+        cr.restore()
+
+
+def shot_king(cr, t, T):             # w1: the sky sees everything; king of them all
+    bg(cr, "summit", set_summit, T, kind="sky")
+    rise = ease_out(clamp((T - w("w1", 9)) / 0.8))
+    cr.save()
+    cam(cr, 1.0 + 0.15 * ease_io(t / 4), 960, 560)
+    # an eye in the sky opens: the sky sees everything
+    eye = clamp((T - w("w1", 3)) / 0.5) * (1 - clamp((T - w("w1", 9)) / 0.6))
+    if eye > 0:
+        glow(cr, 960, 200, 200, hexc("#fff3c4"), 0.7 * eye)
+        _ell(cr, 960, 200, 160, 70 * eye)
+        _fs(cr, hexc("#fffaf0"), 5)
+        _ell(cr, 960, 200, 50 * eye, 50 * eye)
+        _fs(cr, hexc("#4a8ad8"), 4)
+    for k, (key, x) in enumerate((("poseidon", 380), ("hades", 620), ("hera", 1300), ("demeter", 1540),
+                                  ("hestia", 1760))):
+        bow = ease_io(clamp((T - w("w1", 10) - k * 0.1) / 0.5))
+        Chibi(CAST[key]).draw(cr, Pose(x=x, y=1040, s=1.0, expr="kind" if key != "hades" else "smug",
+                                       arm_l=(20, 15), arm_r=(20, 15), lean=-14 * bow * (1 if x > 960 else -1),
+                                       head_tilt=10 * bow * (1 if x > 960 else -1), look=((960 - x) / 600, -0.3)))
+    Chibi(ZEUS).draw(cr, Pose(x=960, y=1010 - 160 * rise, s=1.45, expr="grin", arm_l=(20, 15), arm_r=(165, -10),
+                              hold_r=prop_bolt(200), look=(0, -0.2)))
+    for k in range(3):
+        E.cloud(cr, 860 + k * 100, 1030 - 160 * rise, 90 * rise, 26 * rise)
+    if rise > 0:
+        crown(cr, 960, 1010 - 160 * rise - 470 - 120 * (1 - ease_out(clamp((T - w("w1", 10)) / 0.4))), 0.6)
+    cr.restore()
+
+
+def shot_palace(cr, t, T):           # w2: you build a palace on Olympus; you marry Hera
+    bg(cr, "hall", set_hall, T, kind="hall")
+    cr.save()
+    cam(cr, 1.0, 960, 560)
+    for k in range(12):                      # twelve thrones rise and light up, one by one
+        u = clamp((T - V("w2") - 0.1 - k * 0.12) / 0.4)
+        if u <= 0:
+            continue
+        x = 140 + k * 149
+        throne(cr, x, 880 + 160 * (1 - back_out(u)), 0.95, clamp((T - V("w2") - 0.4 - k * 0.12) / 0.3),
+               col=["#2ec4b6", "#9b5de5", "#1d3fa8", "#7bab4a", "#e0703a", "#ffc93a"][k % 6])
+    wed = ease_io(clamp((T - WED + 0.3) / 0.7))
+    hp = Pose(x=1500 - 380 * wed, y=1040, s=1.35, expr="smug", arm_l=(20, 15), arm_r=(20, 15), look=(-0.7, 0))
+    if T < WED + 0.4:
+        hp = hp.but(**{k: v for k, v in walk(T, WED - 0.3, WED + 0.4, 1500, 1120).items() if k != "x"})
+    Chibi(CAST["hera"]).draw(cr, hp)
+    Chibi(ZEUS).draw(cr, act(T, Pose(x=800, y=1040, s=1.4, expr="grin", arm_l=(20, 15), arm_r=(20, 15),
+                                     look=(0.7, 0)), [(WED, dict(arm_r=(70, -40)), 0.4)]))
+    if T > WED + 0.3:
+        for k in range(5):
+            q = ((T - WED) * 0.8 + k / 5) % 1
+            heart_icon(cr, 960 + 80 * math.sin(k * 2 + T), 700 - 300 * q, 14 + 8 * (1 - q), "#ff6fa8")
+    cr.restore()
+
+
+def shot_marriage(cr, t, T):         # w3: not a happy marriage. But that's another video.
+    bg(cr, "hall", set_hall, T, kind="hall")
+    cr.save()
+    cam(cr, 1.3, 960, 620)
+    awk = clamp((T - V("w3") - 0.3) / 0.4)
+    Chibi(CAST["hera"]).draw(cr, act(T, Pose(x=1160, y=1040, s=1.4, expr="smug", arm_l=(20, 15), arm_r=(20, 15),
+                                             look=(-0.7, 0)),
+                                     [(V("w3") + 0.2, dict(expr="angry", arm_l=(70, -150), arm_r=(70, -150),
+                                                           look=(0.6, -0.2), head_tilt=-10), 0.35)]))
+    Chibi(ZEUS).draw(cr, act(T, Pose(x=760, y=1040, s=1.4, expr="grin", arm_l=(20, 15), arm_r=(20, 15),
+                                     look=(0.7, 0)),
+                             [(V("w3") + 0.5, dict(expr="scared", arm_r=(150, -150), look=(0.3, 0.4),
+                                                   head_tilt=8), 0.35)]))
+    heart_icon(cr, 960, 420 + 8 * math.sin(T * 3), 50, "#ff6fa8", crack=awk)
+    if awk > 0.5:
+        for k in range(3):                    # sweat drop on Zeus
+            q = (T * 1.4 + k / 3) % 1
+            cr.arc(830 + k * 14, 470 + 80 * q, 7, 0, 2 * math.pi)
+            _src(cr, (0.7, 0.85, 1, 0.8 * (1 - q)))
+            cr.fill()
+    cr.restore()
+
+
+def shot_shake(cr, t, T):            # w4: everything is perfect... then the ground starts to shake
+    q = clamp((T - QUAKE + 0.2) / 0.5)
+    rumble = q * (0.7 + 0.3 * math.sin(T * 13))
+    bg(cr, "hall", set_hall, T, kind="hall")
+    cr.save()
+    cam(cr, 1.05 + 0.05 * ease_io(t / 3), 960, 560, *shake(T, 22 * rumble, 61))
+    for k in range(12):
+        throne(cr, 140 + k * 149, 880, 0.95, 1.0 - 0.5 * q,
+               col=["#2ec4b6", "#9b5de5", "#1d3fa8", "#7bab4a", "#e0703a", "#ffc93a"][k % 6])
+    for k, (key, x) in enumerate((("poseidon", 380), ("hera", 700), ("hestia", 1260), ("demeter", 1560))):
+        Chibi(CAST[key]).draw(cr, Pose(x=x, y=1040 + hop(T, QUAKE + 0.1 + k * 0.07, 20, 0.3), s=1.1,
+                                       expr="happy" if q < 0.3 else "shocked", arm_l=(20, 15) if q < 0.3 else (120, -60),
+                                       arm_r=(20, 15) if q < 0.3 else (120, -60), look=(0, 0.5 * q)))
+    Chibi(ZEUS).draw(cr, Pose(x=960, y=1050, s=1.4, expr="happy" if q < 0.3 else "shocked", arm_l=(20, 15),
+                              arm_r=(40, 20), hold_r=prop_bolt(150), look=(0, 0.6 * q)))
+    if q > 0:                                # the floor cracks
+        u = ease_out(clamp((T - QUAKE) / 0.8))
+        for side in (-1, 1):
+            _smooth(cr, [(960, 1080), (960 + side * 200 * u, 1000), (960 + side * 420 * u, 1050),
+                         (960 + side * 700 * u, 980)], close=False, k=0.2)
+            _src(cr, INK)
+            cr.set_line_width(7)
+            cr.stroke()
+        for k in range(14):                  # dust trickling from the ceiling
+            v = ((T - QUAKE) * 1.3 + k * 0.17) % 1
+            cr.arc(100 + k * 130, -20 + 600 * v * v, 5, 0, 2 * math.pi)
+            _src(cr, (0.6, 0.55, 0.5, 0.7 * (1 - v)))
+            cr.fill()
+    cr.restore()
+    if q > 0:
+        cr.set_source_rgba(0.6, 0.05, 0.05, 0.18 * q * (0.6 + 0.4 * math.sin(T * 8)))
+        cr.paint()
+    fade = clamp((T - (END - 0.8)) / 0.7)
+    if fade > 0:
+        cr.set_source_rgba(0, 0, 0, fade)
+        cr.paint()
+
+
+SHOT_FN = {k[5:]: v for k, v in dict(globals()).items() if k.startswith("shot_")}
+
+
+# ====================================================================== HUD
+def hud_layer(cr, T):
+    hud.level_card(cr, T, 5, "THREE BROTHERS, THREE LOTS", total=9, dur=B.card)
+    hud.stage_tag(cr, T - (V("v1") + 0.3), "MOUNT OLYMPUS • AFTER THE WAR", dur=3.0)
+    hud.score_pop(cr, T - (REFUSE + 0.1), "POWER: DECLINED", 1250, 380, col=hud.CYAN, px=6)
+    if RATTLE[0] <= T < RATTLE[1]:
+        hud.chip(cr, "DRAWING LOTS...", 70, 90, px=5, bg=hud.GOLD, fg=(0.1, 0.05, 0.1))
+    for i, (at, name, col) in enumerate(zip(PICKS, ("SEA", "UNDERWORLD", "SKY"), (hud.CYAN, hud.MAGENTA, hud.GOLD))):
+        hud.score_pop(cr, T - (at + 0.3), name, W / 6 + i * W / 3, 420, col=col, px=8)
+    hud.player_card(cr, T - (w("w1", 9) + 0.2), "ZEUS", "KING OF GODS", lvl=99, portrait=chibi_portrait("zeus_young", "grin"),
+                    dur=3.0, accent=hud.GOLD)
+    if V("w2") + 0.2 <= T < B.next_t("palace"):
+        n = sum(1 for k in range(12) if T > V("w2") + 0.4 + k * 0.12)
+        hud.panel(cr, W - 380, 70, 310, 120, border=hud.GOLD, step=6)
+        hud.pixel_text(cr, "THRONES", W - 360, 92, 4, hud.WHITE)
+        hud.pixel_text(cr, f"{n}/12", W - 100, 130, 6, hud.GOLD, align="right")
+    hud.player_card(cr, T - (WED + 0.3), "HERA", "QUEEN OF GODS", portrait=chibi_portrait("hera", "smug"), dur=2.4,
+                    player="SPOUSE", accent=hud.MAGENTA, x=W - 720)
+    hud.score_pop(cr, T - (w("w3", 6) + 0.1), "ANOTHER VIDEO", 960, 260, col=hud.MAGENTA, px=6)
+    if T > QUAKE:
+        if int((T - QUAKE) * 4) % 2 == 0:
+            hud.chip(cr, "WARNING", W / 2 - 150, 120, px=8, bg=hud.RED)
+
+
+# ====================================================================== audio
+def rattle(d):
+    out = np.zeros(int(d * A.SR))
+    rng = np.random.default_rng(4)
+    t = 0.0
+    while t < d - 0.05:
+        x = A.bp(A.noise(0.04, int(t * 100)), 1800, 6000) * np.exp(-np.arange(int(0.04 * A.SR)) / (0.006 * A.SR))
+        A.add(out, x * rng.uniform(0.4, 1), t)
+        t += rng.uniform(0.03, 0.09)
+    return out
+
+
+def build_audio():
+    m = K.Mix(END)
+    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.bed("wind_grass", T0["rule"], T0["king"], -32, fade=0.8)
+    m.lib("magic_spell", w("v1", 5) - 0.1, -28)
+    m.retro("sfx_menu_select1", REFUSE + 0.1, -26)
+    m._place(rattle(RATTLE[1] - RATTLE[0]), RATTLE[0], -24)
+    m._place(A.lp(A.noise(1.6, 2), 700) * np.hanning(int(1.6 * A.SR)), PICKS[0] - 0.1, -22)     # the wave
+    m.lib("monster_roar_low", PICKS[1] + 0.1, -28, 1.2)
+    m.lib("thunder_clap", PICKS[2] + 0.1, -22, 2.0)
+    for at in PICKS:
+        m.retro("sfx_coin_double1", at + 0.3, -27)
+    m.lib("magic_spell", w("w1", 3), -26)
+    m.retro("sfx_sounds_powerup3", w("w1", 9) + 0.2, -24)
+    m._place(A.sfx_cheer(2.0), w("w1", 10), -30)
+    for k in range(12):
+        m.retro("sfx_menu_move1", V("w2") + 0.4 + k * 0.12, -32)
+    m.retro("sfx_sounds_fanfare1", WED + 0.3, -24)
+    m.retro("sfx_damage_hit2", V("w3") + 0.4, -26)
+    m.lib("cinematic_boom", QUAKE - 0.05, -16)
+    m.lib("rock_break_small", QUAKE + 0.2, -22)
+    m._place(A.lp(A.noise(END - QUAKE, 5), 120) * np.linspace(0.3, 1, int((END - QUAKE) * A.SR)), QUAKE, -16)
+    return m.render(MUSIC, music_offset=8, narr=B.N, voice=B.voice, end=END,
+                    music2=(BATTLE, QUAKE - 0.1, 60, 1.0, 0))
+
+
+frame = B.main(SHOT_FN, hud_layer, build_audio, kinds=SHOT_KIND, amb_front=ambience_front)
+
+if __name__ == "__main__":
+    B.cli(build_audio)
