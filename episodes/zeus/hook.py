@@ -847,14 +847,14 @@ def build_audio():
     if len(m) < n:
         m = np.pad(m, ((0, n - len(m)), (0, 0)))
     mrms = np.sqrt((m[: int(30 * SR)] ** 2).mean())
-    m *= _db(-33) / (mrms + 1e-9)             # under speech
+    m *= _db(-35) / (mrms + 1e-9)             # under speech
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
     gain = _db(8) * (1 - speaking) + 1.0 * speaking      # +8 dB lift in the gaps
     m *= gain[:, None]
-    # atmosphere: the bed swells from the stone scene to the starry sky and the level card
+    # atmosphere: the bed swells as the camera rises into the starry sky
     tt = np.arange(n) / SR
-    swell = np.clip((tt - 29.5) / (37.5 - 29.5), 0, 1)
+    swell = np.clip((tt - 34.85) / 1.6, 0, 1)
     m *= (_db(6) ** (swell * swell * (3 - 2 * swell)))[:, None]
     fi, fo = int(1.5 * SR), int(1.2 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
