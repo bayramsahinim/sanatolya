@@ -212,7 +212,36 @@ büyük kısmını zaten karşılıyor. Eklenmesi gerekenler:
 5. **Yatay 1920×1080, ~9:30.** ~220 çekim olduğu için sahne üretimi şablona bağlı (data-driven)
    olmalı, her çekimi elle kodlamak gerekmemeli.
 
-### 9.4 Telif uyarısı ⚠️
+### 9.4 Çok dilli yayın (Story Arcade'in yaptığı)
+Kanal her videoya **4–5 dublaj ses kanalı** ekliyor (YouTube'un çok dilli ses özelliği) ve
+**her dile/ülkeye ayrı küçük resim** hazırlıyor. Tek bir video, her pazarda yerel bir video
+gibi görünüyor ve bütün izlenmeler aynı videoda toplanıyor.
+
+Bundan çıkan önemli bir tasarım kuralı var: **görüntü bütün dillerde aynı.** Ses kanalları
+değişiyor ama video tek. O yüzden:
+- Videonun içindeki yazılar kısa ve evrensel olmalı: `PLAYER 1`, `LEVEL 3`, `VS`, `AGE 9`,
+  `1954`, sayılar, ikonlar. Uzun cümleler ve dile bağlı esprili yazılar kullanılmamalı.
+- Dile bağlı olan her şey sese, başlığa, açıklamaya ve küçük resme taşınmalı.
+- Seslendirme metni, dublajlar görüntüyle senkron kalacak şekilde yazılmalı. Bazı diller daha
+  uzun olduğu için (ör. Almanca, İspanyolca) çekimlerin sonunda nefes payı bırakılmalı, ya da
+  her dilin TTS'i çekim sürelerine sığacak şekilde hızlandırılıp yavaşlatılmalı.
+
+Cinecode'da bunu otomatikleştirebiliriz:
+1. `script.py` içinde her satır `{en, es, pt, hi, de, tr…}` biçiminde tutulur. Çeviriyi Gemini
+   yapar, insan kontrol eder.
+2. Her dil için TTS üretilir (Gemini TTS çok dilli). Satırlar zaman kilitli çekimlere
+   yerleştirilir; mevcut `voice_replace.py` mantığıyla aynı.
+3. Her dil için ayrı bir mix yapılır ve `VIDEO_audio_<dil>.m4a` dosyası çıkar. YouTube
+   Studio'da "Languages → Add dub" ile yüklenir.
+4. Küçük resim bir şablondan üretilir: DAY 1 | doruk hali + dile göre 2–3 kelimelik yazı
+   (`THE SNAP` / `EL CHASQUIDO` / `O ESTALO`…). Her dil için ayrı bir PNG çıkar.
+5. Başlık ve açıklama çevirileri bir CSV/JSON dosyasına yazılır ve Studio'daki "Translations"
+   bölümüne girilir.
+
+Dil seçiminde YouTube'un en büyük izleyici pazarları önceliklidir: İngilizce (ana dil),
+İspanyolca, Portekizce (Brezilya), Hintçe, sonra Almanca/Fransızca/Japonca/Türkçe.
+
+### 9.5 Telif uyarısı ⚠️
 Story Arcade, Marvel, DC, Toho/Legendary, Lucasfilm ve Hasbro gibi şirketlerin **telifli
 karakterlerini** kullanıyor. Bu fan içeriği "yorum/yeniden anlatım" çerçevesinde duruyor ama
 **Content ID / telif ihtarı ve para kazanma (monetization) riski** taşıyor. Seçenekler:
