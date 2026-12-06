@@ -462,16 +462,8 @@ def shot_life(cr, t, T):             # h3: climb with her, sleep against her, fi
     third = [word_t("h3", 0), word_t("h3", 4), word_t("h3", 7)]
     i = 0 if T < third[1] - 0.1 else (1 if T < third[2] - 0.1 else 2)
     tt = T - third[i]
-    if i == 0:                                       # climbing the rocks together
-        cr.set_source_surface(cached("meadow", set_meadow), 0, 0)
-        cr.paint()
-        cr.save()
-        cam(cr, 1.0, 960, 540)
-        up = ease_io(clamp(tt / 1.6))
-        draw_goat(cr, 600 + 500 * up, 860 - 360 * up, 0.75, expr="happy", broken_horn=True)
-        Chibi(CAST["zeus_child"]).draw(cr, Pose(x=480 + 500 * up, y=880 - 360 * up, s=0.9, expr="grin",
-                                                stride=math.sin(T * 9), arm_l=(150, -10), arm_r=(40, 40), lean=8))
-        cr.restore()
+    if i == 0:                                       # climbing the cliff together, ledge by ledge
+        climb(cr, T - (V("h3") - 0.3), T)
     elif i == 1:                                     # asleep against her, under the stars
         cr.set_source_surface(cached("cave", set_cave), 0, 0)
         cr.paint()
@@ -498,6 +490,78 @@ def shot_life(cr, t, T):             # h3: climb with her, sleep against her, fi
                      arm_l=(100, -10), arm_r=(110, -20), stride=0.5))
         cr.restore()
         hud.score_pop(cr, tt - 0.6, "+1 STR", 1300, 380, col=hud.GREEN, px=7)
+
+
+LEDGES = [(380, 960), (620, 840), (820, 720), (1040, 610), (1240, 500), (1460, 400), (1660, 310)]
+HOP = 0.36                                           # seconds per hop
+
+
+def set_cliff(cr):
+    _grad(cr, "#5fb0f0", "#e6f4ff", 0, H)
+    cr.paint()
+    for (x, y, rx, ry) in ((300, 200, 200, 50), (1500, 120, 240, 60)):
+        _cloud(cr, x, y, rx, ry, n=10, bump=0.14)
+        _fs(cr, hexc("#ffffff"), 5)
+    _smooth(cr, [(-50, 900), (400, 700), (800, 520), (1200, 380), (1600, 260), (1900, 200), (W + 50, 200),
+                 (W + 50, H + 50), (-50, H + 50)], k=0.3)
+    _fs(cr, _vg(200, H, hexc("#9a8a7a"), hexc("#4a3e34")), 7)
+    rng = np.random.default_rng(11)
+    _src(cr, INK, 0.25)
+    cr.set_line_width(4)
+    for _ in range(26):
+        x, y = rng.random() * W, 400 + rng.random() * 700
+        cr.move_to(x, y)
+        cr.line_to(x + 40 + rng.random() * 60, y + 20 - rng.random() * 40)
+    cr.stroke()
+    for (x, y) in LEDGES:
+        _smooth(cr, [(x - 120, y), (x + 120, y), (x + 100, y + 40), (x - 110, y + 46)], k=0.25)
+        _fs(cr, _vg(y, y + 46, hexc("#b8a894"), hexc("#7a6a58")), 6)
+        cr.rectangle(x - 110, y - 6, 220, 10)
+        _src(cr, hexc("#7fbf5a"))
+        cr.fill()
+
+
+def _hop(k, u):
+    """Position between ledge k and k+1 at u (0..1): crouch, parabolic jump, land."""
+    a, b = LEDGES[min(k, len(LEDGES) - 1)], LEDGES[min(k + 1, len(LEDGES) - 1)]
+    if u < 0.25:                                     # crouch
+        return a[0], a[1], 1 - 0.18 * math.sin(u / 0.25 * math.pi / 2), 0.0
+    v = (u - 0.25) / 0.75
+    x = a[0] + (b[0] - a[0]) * v
+    y = a[1] + (b[1] - a[1]) * v - 150 * math.sin(v * math.pi)
+    stretch = 1 + 0.12 * math.sin(v * math.pi) if v < 0.85 else 1 - 0.15 * math.sin((v - 0.85) / 0.15 * math.pi)
+    return x, y, stretch, v
+
+
+def climb(cr, t, T):
+    cr.set_source_surface(cached("cliff", set_cliff), 0, 0)
+    cr.paint()
+    gk, gu = divmod(t / HOP, 1)                      # goat hop index and phase
+    zk, zu = divmod(max(0.0, t - HOP * 0.8) / HOP, 1)  # Zeus follows one beat behind
+    gx, gy, gst, gv = _hop(int(gk) + 1, gu)
+    zx, zy, zst, zv = _hop(int(zk), zu)
+    cr.save()
+    cam(cr, 1.25, (gx + zx) / 2 + 60, (gy + zy) / 2 - 180)
+    for k in range(4):                               # pebbles kicked loose on landing
+        q = gu * 1.0
+        if int(gk) > 0 and q < 0.6:
+            lx, ly = LEDGES[min(int(gk) + 1, len(LEDGES) - 1)]
+            cr.arc(lx - 40 + k * 25, ly + 20 + 300 * q * q + k * 6, 6 + k % 2 * 3, 0, 2 * math.pi)
+            _fs(cr, hexc("#8a7a68"), 3)
+
+    def squashed(x, y, st, fn):
+        cr.save()
+        cr.translate(x, y)
+        cr.scale(1 / math.sqrt(st), st)
+        cr.translate(-x, -y)
+        fn()
+        cr.restore()
+    squashed(gx, gy, gst, lambda: draw_goat(cr, gx, gy, 0.7, expr="happy", broken_horn=True))
+    arms = (160, -20) if 0 < zv < 0.9 else (40, 40)
+    squashed(zx, zy, zst, lambda: Chibi(CAST["zeus_child"]).draw(
+        cr, Pose(x=zx, y=zy, s=0.85, expr="grin", arm_l=(160, -20), arm_r=arms, lean=10, legs=12 + 14 * (zv > 0),
+                 stride=0.8 if 0 < zv < 0.9 else 0)))
+    cr.restore()
 
 
 def shot_father(cr, t, T):           # h4: the closest thing to a father
@@ -704,7 +768,7 @@ def build_audio():
     m.retro("sfx_sounds_fanfare1", 0.15, -20)
     m.lib("whoosh_cinematic", V("f1") - 0.3, -26)
     m.bed("cave_drips", SHOTS[2][1], SHOTS[4][1] + 1.0, -30)
-    m.bed("bees_buzzing", word_t("f2", 3), word_t("f2", 3) + 3.5, -30)
+    m.bed("bees_buzzing", word_t("f2", 3) - 0.2, word_t("f2", 3) + 4.0, -7, fade=0.6)   # quiet file: peak -7 ~ -35 dB RMS
     m.lib("goat_bleat", BLEAT, -20)
     m.retro("sfx_sounds_pause1_in", BLEAT - 0.1, -27)
     m.lib("goat_bleat", V("f3") + 0.5, -26, rate=1.05)
@@ -712,8 +776,9 @@ def build_audio():
     m.lib("baby_cry", V("g3") + 0.2, -24, 2.0)
     m.lib("cinematic_boom", word_t("g1", 8) - 0.3, -18)
     # the Kouretes: drums underneath, a shield clang on every strike (they speed up on g3)
-    m.bed("war_drum_loop", V("g2") - 0.2, V("h1") + 0.3, -20, fade=0.4)
+    m.bed("war_drum_loop", V("g2") - 0.2, V("h1") + 0.3, -29, fade=0.6)
     T, last = SHOTS[5][1], SHOTS[7][1]
+    last_hit = -1.0
     rng = np.random.default_rng(2)
     while T < last:
         name, t0 = shot_at(T)
@@ -723,8 +788,9 @@ def build_audio():
             speed = 1.6 + 1.6 * clamp((T - t0) / 3.0)
         for i in range(4):
             ph = (T * speed + i * 0.33) % 1
-            if ph < speed / 30:              # the frame where this warrior strikes
-                m.lib("shield_hit", T, -26 + rng.uniform(-3, 1), rate=rng.uniform(0.9, 1.12))
+            if ph < speed / 30 and T - last_hit > 0.16:   # this warrior strikes (never a pile-up)
+                m.lib("shield_hit", T, -35 + rng.uniform(-3, 0), rate=rng.uniform(0.9, 1.12))
+                last_hit = T
         T += 1 / 30
     m.retro("sfx_sounds_powerup3", V("h1") + 0.2, -26)
     m.retro("sfx_menu_move1", V("h1") + 0.8, -28)
