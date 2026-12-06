@@ -710,6 +710,14 @@ export class Toon {
       for (let k = 0; k < 3; k++) { const y = bodyTop + 190 + k * 52; g.beginPath(); g.moveTo(cx - 34, y); g.lineTo(cx + 34, y); g.stroke(); } g.globalAlpha = 1;
     }
     if (L.pocket) { g.strokeStyle = shade(cloth, .55); g.lineWidth = 4; g.beginPath(); g.roundRect(cx - bw * .32, bodyTop + 200, 44, 40, 6); g.stroke(); }
+    if (L.print && !p.back) {                                                 // look.print: a T-shirt slogan across the chest ('TEXT' or { text, color, size, y })
+      const pr = typeof L.print === 'string' ? { text: L.print } : L.print; let fs = pr.size || 46;
+      g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      const fit = () => { g.font = `800 ${fs}px "Poppins", "Arial Black", sans-serif`; return g.measureText(pr.text).width; };
+      while (fit() > bw * .82 && fs > 14) fs -= 2;
+      const ty = bodyTop + (pr.y || 125);
+      g.strokeStyle = PLUM; g.lineWidth = fs * .22; g.strokeText(pr.text, cx, ty); g.fillStyle = pr.color || '#ffffff'; g.fillText(pr.text, cx, ty); g.restore();
+    }
     if (p.soot) { g.fillStyle = '#2a2234'; g.globalAlpha = .35 * p.soot; for (let k = 0; k < 9; k++) { g.beginPath(); g.ellipse(cx - 70 + (k * 47) % 150, bodyTop + 80 + (k * 71) % 240, 24, 15, k, 0, 6.29); g.fill(); } g.globalAlpha = 1; }
     g.restore();
     rimLight(g, bodyPath, bb, p.rim, lit);
