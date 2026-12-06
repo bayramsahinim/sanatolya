@@ -38,7 +38,7 @@ LINES = [
 ]
 CARD = 3.2                                   # LEVEL 2 card at the start
 N = K.Narration(LINES, lead=CARD + 0.5, measured=MEASURED,
-                pause_after={"f3": 0.5, "g1": 0.4, "h4": 0.8, "i1": 1.2, "i2": 0.9})
+                pause_after={"f3": 0.5, "g1": 0.4, "h1": 0.9, "h4": 0.8, "i1": 1.2, "i2": 0.9})
 V, word_t = N.V, N.word_t
 END = N.end() + 2.4
 
@@ -50,7 +50,8 @@ SHOTS = [("card", 0.0)] + [(nm, V(k) - 0.3) for nm, k in SHOT_LINES]
 BLEAT = word_t("f2", 13) + 0.1               # "...a goat named Amalthea"
 GOAT_IN = BLEAT - 0.8                        # she starts walking in from the right
 GOAT_SEEN = GOAT_IN + 0.3                    # her head is on screen: bleat here
-SNAP = word_t("h2", 2) + 0.15                # "You snap one..."
+SNAP = word_t("h2", 2) + 0.15
+GROW_D = V("h1", 1) - V("h1") + 1.6          # the growth montage (baby -> child -> boy), 1 s slower than before                # "You snap one..."
 DIES = word_t("i1", 9)                       # "...doesn't wake up."
 
 
@@ -483,7 +484,7 @@ def shot_louder(cr, t, T):           # g3: every time you cry, they get louder (
 def shot_grow(cr, t, T):             # h1: you grow up in that noise. Fast.
     cr.set_source_surface(cached("meadow", set_meadow), 0, 0)
     cr.paint()
-    q = clamp(t / (V("h1", 1) - V("h1") + 0.6))
+    q = clamp(t / GROW_D)
     stage = 0 if q < 0.33 else (1 if q < 0.66 else 2)
     pop = (q * 3) % 1
     k = back_out(clamp(pop / 0.25))
@@ -769,7 +770,7 @@ def hud_layer(cr, T):
     hud.stage_tag(cr, T - (V("g2") + 0.3), "THE KOURETES", dur=3.2, tag="ALLIES", accent=hud.GOLD)
     # AGE counter spins during the growth montage
     if V("h1") - 0.2 <= T < V("h2") - 0.3:
-        age = min(12, int(1 + 11 * clamp((T - V("h1")) / (V("h1", 1) - V("h1") + 0.4))))
+        age = min(12, int(1 + 11 * clamp((T - SHOTS[7][1]) / GROW_D)))
         hud.panel(cr, W - 330, 70, 260, 120, border=hud.CYAN, step=6)
         hud.pixel_text(cr, "AGE", W - 310, 92, 5, hud.WHITE)
         hud.pixel_text(cr, str(age), W - 100, 92, 10, (hud.GOLD, hud.ORANGE), align="right")
@@ -848,9 +849,8 @@ def build_audio():
     rng = np.random.default_rng(2)
     for T in strikes(SHOTS[5][1], SHOTS[7][1]):
         m.lib("shield_hit", T, -35 + rng.uniform(-3, 0), rate=rng.uniform(0.9, 1.12))
-    m.retro("sfx_sounds_powerup3", V("h1") + 0.2, -26)
-    m.retro("sfx_menu_move1", V("h1") + 0.8, -28)
-    m.retro("sfx_menu_move1", V("h1") + 1.4, -28)
+    for k in range(3):                       # the same power-up sound on every growth pop
+        m.retro("sfx_sounds_powerup3", SHOTS[7][1] + k * GROW_D / 3, -26)
     m.lib("rock_break_small", SNAP, -20, rate=1.2)
     m.lib("goat_bleat", SNAP + 0.15, -22, rate=1.1)
     m.retro("sfx_coin_double1", word_t("h2", 10) + 0.25, -25)
