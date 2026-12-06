@@ -30,8 +30,12 @@ CLIPS = {
     "corridor": (28.80, 30.46, 0.50),  # walk down the cell block
     "still":   (43.80, 45.74, 0.47),   # Lecter standing perfectly still in his cell
     "clar_lens": (67.02, 68.24, 0.42),  # Clarice, almost straight into the lens
-    "smile":   (77.27, 78.44, 0.50),   # Lecter, into the lens
-    "silence": (80.70, 82.24, 0.35),   # the trailer's "silence" card
+    "smile":   (77.70, 78.44, 0.50),   # Lecter, into the lens
+    "silence": (80.70, 83.78, 0.35),   # the trailer's "silence" card, then black (its real silence)
+    "fun":     (64.62, 68.25, 0.40),   # Lecter: "Oh, Clarice... more fun out of life" (original sound)
+    "cell":    (53.05, 54.02, 0.45),   # Lecter standing behind the bars
+    "clar_down": (61.00, 62.55, 0.50),  # Clarice, eyes down
+    "dark":    (68.58, 69.50, 0.40),   # Clarice in the dark
     "glass":   (38.00, 39.12, 0.40),   # the empty glass cell
 }
 

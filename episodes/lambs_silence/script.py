@@ -25,8 +25,8 @@ LINES = [
     ("first", "Look at his first appearance. He isn't pacing. He's standing perfectly still, as if he knew she was coming.",
      "Look at his|*first appearance.*|He isn't pacing.|He's standing|*perfectly still,*|as if he *knew*|she was coming."),
     # ---- Demme's camera
-    ("cam", "Then director Jonathan Demme does something unusual. The actors look almost straight into the lens.",
-     "Then director|*Jonathan Demme*|does something unusual.|The actors look|almost *straight*|*into the lens.*"),
+    ("cam", "Director Jonathan Demme has the actors look almost straight into the lens.",
+     "Director|*Jonathan Demme*|has the actors look|almost *straight*|*into the lens.*"),
     ("you", "So Lecter isn't just staring at Clarice. He's staring at you.",
      "So Lecter isn't just|staring at Clarice.|He's staring|*at you.*"),
     # ---- Silence
@@ -36,14 +36,24 @@ LINES = [
      "So your brain|fills the gap|with *dread.*"),
     # ---- Ending (loops back into the hook)
     ("end", "Next time you watch it, count his blinks.",
-     "Next time you watch it,|*count his blinks.*"),
+     "Next time|you watch it,|*count his blinks.*"),
     ("end2", "And try not to blink yourself.",
      "And try|*not to blink*|yourself."),
 ]
 
-# extra silence (s) after a line, beyond the default gap
-GAP_AFTER = {"hook2": 0.3, "stare": 0.25, "yet": 0.3, "first": 0.2, "cam": 0.1, "you": 0.45,
-             "silence": 0.9, "dread": 0.45, "end": 0.15}
+# extra silence (s) after a line, beyond the default gap (film bites add their own length)
+GAP_AFTER = {"hook2": 0.25, "stare": 0.2, "yet": 0.25, "first": 0.15, "you": 0.35,
+             "silence": 0.15, "dread": 0.4, "end": 0.12}
+
+# Film moments played with their original sound, between narration lines.
+# src: (start, end) in the trailer; hold: seconds at the start where the picture holds its first frame
+# (the line starts over a different shot in the trailer); subs: (trailer time, text) of the spoken words.
+BITES = {
+    "fun": {"after": "stare", "src": (64.62, 68.25), "lead": 0.25, "tail": 0.25,
+            "subs": [(64.70, 66.10, "\u201cOh, Clarice\u2026"), (66.10, 68.10, "you need to get more fun out of life.\u201d")]},
+    "thanks": {"after": "silence", "src": (81.55, 86.55), "lead": 0.1, "tail": 0.2,
+               "subs": [(83.15, 85.40, "\u201cThank you, Clarice.\u201d")]},
+}
 DEFAULT_GAP = 0.12
 LEAD_IN = 0.25
 TAIL = 1.3

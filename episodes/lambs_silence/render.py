@@ -9,7 +9,6 @@ usage:
 """
 import math
 import os
-import random
 import subprocess
 import sys
 
@@ -17,8 +16,8 @@ import cairo
 
 from cinecode.core import back_out, clamp, ease_io, ease_out, hexc, lerp, prog, rgrad, rrect, smooth, src, vgrad
 from episodes.ancestry_en import ui
-from episodes.lambs_silence import footage
-from episodes.lambs_silence.script import CAPTION, LINES
+from episodes.lambs_silence import footage, subs
+from episodes.lambs_silence.script import BITES, CAPTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, "build", "lambs_silence")
@@ -43,28 +42,38 @@ def E(l):
     return TL[l]["end"]
 
 
-CAPS = ui.Captions(TL, CAPTION, [l for l, _, _ in LINES], hl=RED, hl_fg=WHITE)
+CAPS = subs.Captions(TIMING, CAPTION, [l for l, _, _ in LINES], key_color=hexc("#FF5252"))
+BITE_T = TIMING["bites"]
 
 
 def word_t(line_id, word):
-    for t0, t1, words, end in CAPS.chunks:
-        if not (S(line_id) - 0.2 <= t0 <= E(line_id)):
-            continue
-        for w, _, tw in words:
-            if word.lower() in w.lower():
-                return tw
+    """Start time of the first caption word in a line containing `word`."""
+    toks = [tk.replace("*", "") for ch in CAPTION[line_id].split("|") for tk in ch.split()]
+    for tk, (t0, _) in zip(toks, TIMING["words"][line_id]):
+        if word.lower() in tk.lower():
+            return t0
     raise KeyError((line_id, word))
+
+
+def bite_span(name):
+    b = BITES[name]
+    return BITE_T[name], BITE_T[name] + b["src"][1] - b["src"][0]
+
+
+def bite_time(name, src_t):
+    """Video time at which trailer time src_t plays inside a film bite."""
+    return BITE_T[name] + src_t - BITES[name]["src"][0]
 
 
 # ------------------------------------------------------------------ layout
 PY, PW, PH = 395, 1080, 1215          # footage panel (8:9)
 SCALE = PW / footage.CW
-CAPTION_Y = 1475
+CAPTION_Y = 1330
 
 
 class Shot:
-    def __init__(self, clip, t0, t1, speed=0.5, z0=1.0, z1=1.1, focus=(0.5, 0.4), src0=0.0, fade=0.0, dim=0.0):
-        self.clip, self.t0, self.t1 = clip, t0, t1
+    def __init__(self, clip, t0, t1, speed=0.5, z0=1.0, z1=1.1, focus=(0.5, 0.4), src0=0.0, fade=0.0, dim=0.0, hold=0.0):
+        self.clip, self.t0, self.t1, self.hold = clip, t0, t1, hold
         self.speed, self.z0, self.z1, self.focus, self.src0, self.fade, self.dim = speed, z0, z1, focus, src0, fade, dim
 
 
@@ -72,20 +81,30 @@ def shots():
     t_foc = word_t("stare", "Focused") - 0.12
     t_std = word_t("first", "standing") - 0.3
     t_act = word_t("cam", "actors") - 0.12
+    t_drop = word_t("silence", "drops") - 0.12
+    f0, f1 = bite_span("fun")
+    h0, h1 = bite_span("thanks")
+    t_black = bite_time("thanks", footage.CLIPS["stare"][0])
     return [
         Shot("stare", -1, S("blink") - 0.15, 0.55, 1.0, 1.16, (0.5, 0.22)),
         Shot("clarice", S("blink") - 0.15, S("stare") - 0.1, 0.5, 1.0, 1.08, (0.5, 0.32)),
-        Shot("bars", S("stare") - 0.1, t_foc, 0.55, 1.04, 1.16, (0.42, 0.3)),
-        Shot("stare_b", t_foc, S("hop") - 0.1, 0.32, 1.1, 1.28, (0.5, 0.24)),
+        Shot("cell", S("stare") - 0.1, t_foc, 0.3, 1.04, 1.16, (0.45, 0.3)),
+        Shot("stare_b", t_foc, f0, 0.32, 1.1, 1.28, (0.5, 0.24)),
+        # film bite: the picture holds the first frame of the bars shot while "Oh, Clarice" starts
+        Shot("fun", f0, S("hop") - 0.1, 1.0, 1.0, 1.06, (0.45, 0.3), hold=65.10 - BITES["fun"]["src"][0]),
         Shot("lean", S("hop") - 0.1, S("yet") - 0.1, 0.3, 1.0, 1.1, (0.5, 0.4), dim=0.5),
         Shot("reflect", S("yet") - 0.1, S("first") - 0.1, 0.28, 1.0, 1.12, (0.3, 0.4)),
         Shot("corridor", S("first") - 0.1, t_std, 0.6, 1.0, 1.12, (0.5, 0.5)),
         Shot("still", t_std, S("cam") - 0.1, 0.5, 1.0, 1.22, (0.5, 0.3)),
-        Shot("clar_lens", S("cam") - 0.1, t_act, 0.28, 1.0, 1.1, (0.5, 0.34)),
-        Shot("smile", t_act, S("you") - 0.1, 0.4, 1.0, 1.14, (0.5, 0.36)),
+        Shot("clar_lens", S("cam") - 0.1, t_act, 0.4, 1.0, 1.1, (0.5, 0.34)),
+        Shot("smile", t_act, S("you") - 0.1, 0.3, 1.0, 1.14, (0.5, 0.36)),
         Shot("stare", S("you") - 0.1, S("silence") - 0.1, 0.5, 1.15, 1.38, (0.5, 0.2), src0=1.0),
-        Shot("silence", S("silence") - 0.1, word_t("silence", "drops") - 0.2, 0.55, 1.0, 1.04, (0.5, 0.5), fade=0.25),
-        Shot("glass", S("dread") - 0.45, S("end") - 0.1, 0.35, 1.0, 1.16, (0.4, 0.5), fade=0.5),
+        Shot("clar_down", S("silence") - 0.1, t_drop, 0.5, 1.0, 1.1, (0.5, 0.35)),
+        Shot("dark", t_drop, h0, 0.45, 1.0, 1.12, (0.45, 0.4)),
+        # film bite: the trailer's own silence: "silence" card, black, then the stare and a whisper
+        Shot("silence", h0, t_black, 1.0, 1.0, 1.03, (0.5, 0.5), src0=BITES["thanks"]["src"][0] - footage.CLIPS["silence"][0]),
+        Shot("stare", t_black, S("dread") - 0.3, 1.0, 1.0, 1.06, (0.5, 0.22)),
+        Shot("glass", S("dread") - 0.3, S("end") - 0.1, 0.35, 1.0, 1.16, (0.4, 0.5), fade=0.3),
         Shot("stare", S("end") - 0.1, DUR + 1, 0.55, 1.0, 1.25, (0.5, 0.22)),
     ]
 
@@ -105,9 +124,9 @@ def draw_shot(cx, sh, t, alpha=1.0):
     k = prog(t, sh.t0, sh.t1)
     z = lerp(sh.z0, sh.z1, ease_io(k) * 0.4 + k * 0.6)
     # heartbeat "thump" on the hook and the dread shot
-    z *= 1 + 0.006 * (heartbeat(t, S("hook2") - 0.1, S("blink") - 0.15) + heartbeat(t, S("dread") - 0.4, S("end")))
+    z *= 1 + 0.006 * (heartbeat(t, S("hook2") - 0.1, S("blink") - 0.15) + heartbeat(t, S("dread") - 0.15, S("end")))
     c = footage.clip(sh.clip)
-    surf, _arr = c.surface(sh.src0 + max(0.0, t - sh.t0) * sh.speed)
+    surf, _arr = c.surface(sh.src0 + max(sh.hold, max(0.0, t - sh.t0) * sh.speed))
     fx = 0.5 + (sh.focus[0] - 0.5) * (1 - 1 / z)
     fy = 0.5 + (sh.focus[1] - 0.5) * (1 - 1 / z)
     cx.save()
@@ -198,7 +217,7 @@ def blink_meter(cx, t):
     n = 18 * k
     ph = n % 1.0
     open_k = 1 - math.exp(-((ph - 0.5) ** 2) / 0.004) if 0 < n < 18 else 1.0
-    y = 1235
+    y = 1090
     rrect(cx, W / 2 - 250, y - 95, 500, 200, 26)
     src(cx, (0, 0, 0, 0.55 * a))
     cx.fill()
@@ -274,34 +293,33 @@ def viewfinder(cx, t):
     cx.line_to(mx, my + 60)
     src(cx, WHITE, 0.6 * a)
     cx.stroke()
-    ui.draw_text(cx, "THE LENS = YOU", W / 2, y1 - 24, 28, WHITE, spacing=3, alpha=0.9 * a)
 
 
-_WAVE = random.Random(5)
-WAVE = [(_WAVE.uniform(0.25, 1.0), _WAVE.uniform(0, 6.28), _WAVE.uniform(2, 7)) for _ in range(46)]
-
-
-def waveform(cx, t):
-    """The score as a waveform: it dies to a flat line when the music drops away."""
-    t_card = word_t("silence", "drops") - 0.2
-    t0, t1 = t_card - 0.25, S("dread") - 0.1
-    a = smooth(prog(t, t0, t0 + 0.3)) * (1 - smooth(prog(t, t1 - 0.4, t1)))
-    if a <= 0.003:
-        return
-    amp = 1 - ease_out(prog(t, t_card + 0.1, t_card + 0.9))
-    y = PY + PH * 0.47
-    n = len(WAVE)
-    bw = 14
-    gap = (900 - n * bw) / (n - 1)
-    for i, (m, ph, f) in enumerate(WAVE):
-        x = 90 + i * (bw + gap)
-        env = math.sin(math.pi * (i + 0.5) / n) ** 0.7
-        hgt = 6 + amp * env * m * (150 + 60 * math.sin(t * f + ph))
-        rrect(cx, x, y - hgt / 2, bw, hgt, bw / 2)
-        src(cx, BONE if amp > 0.02 else (0.55, 0.55, 0.55, 1), a)
+def film_chip(cx, t):
+    """'ORIGINAL SOUND' chip while a film moment plays with its own audio."""
+    for name in BITES:
+        t0, t1 = bite_span(name)
+        a = smooth(prog(t, t0, t0 + 0.25)) * (1 - smooth(prog(t, t1 - 0.25, t1)))
+        if a <= 0.003:
+            continue
+        s = "ORIGINAL SOUND"
+        ui.font(cx, 28)
+        w = cx.text_extents(s).x_advance + 30 + 28
+        x, y = W - 60 - w, PY + 70
+        rrect(cx, x, y - 34, w, 52, 10)
+        src(cx, (0, 0, 0, 0.55 * a))
         cx.fill()
-    if amp < 0.05:
-        ui.draw_text(cx, "MUSIC: OFF", W / 2, y + 150, 30, ui.CYAN, spacing=4, alpha=a * (1 - amp * 20))
+        # small speaker glyph
+        cx.move_to(x + 16, y - 14)
+        cx.line_to(x + 24, y - 14)
+        cx.line_to(x + 32, y - 22)
+        cx.line_to(x + 32, y + 6)
+        cx.line_to(x + 24, y - 2)
+        cx.line_to(x + 16, y - 2)
+        cx.close_path()
+        src(cx, WHITE, a)
+        cx.fill()
+        ui.draw_text(cx, s, x + 44, y + 3, 28, WHITE, align="left", alpha=a)
 
 
 # ------------------------------------------------------------------ header
@@ -311,6 +329,7 @@ def header_entries():
         (S("hook2") - 0.05, "YOU DIDN'T NOTICE", "your brain did", "", RED),
         (S("blink") - 0.05, "AVERAGE PERSON", "15–20 blinks / min", "", BONE),
         (S("stare") - 0.05, "NO BLINKING", "a predator's stare", "focused · waiting", RED),
+        (bite_span("fun")[0] - 0.05, "IN THE FILM", "Lecter to Clarice", "", BONE),
         (S("hop") - 0.05, "SCREEN TIME", "under 1/4 of the film", "about 16–25 min, depending on the count", BONE),
         (S("yet") - 0.05, "64TH ACADEMY AWARDS", "Best Actor", "Anthony Hopkins", BONE),
         (S("first") - 0.05, "FIRST APPEARANCE", "no pacing", "", BONE),
@@ -319,6 +338,7 @@ def header_entries():
         (S("you") - 0.05, "HE'S STARING AT", "you", "", RED),
         (S("silence") - 0.05, "THE SOUND", "silence", "", BONE),
         (word_t("silence", "drops") - 0.15, "THE MUSIC", "drops away", "", BONE),
+        (bite_span("thanks")[0] - 0.05, "IN THE FILM", "silence", "", RED),
         (S("dread") - 0.05, "WHAT FILLS THE GAP", "dread", "", RED),
         (S("end") - 0.05, "NEXT TIME", "count his blinks", "", BONE),
         (S("end2") - 0.05, "HANNIBAL LECTER", "0 blinks", "", RED),
@@ -355,9 +375,12 @@ def render_frame(t):
     blink_meter(cx, t)
     screen_time(cx, t)
     viewfinder(cx, t)
-    waveform(cx, t)
+    film_chip(cx, t)
+    for name, b in BITES.items():
+        for s0, s1, txt in b["subs"]:
+            subs.film_sub(cx, t, bite_time(name, s0), bite_time(name, s1), txt, CAPTION_Y, BONE)
     ui.header(cx, t, HEADERS)
-    CAPS.draw(cx, t, CAPTION_Y, size=62)
+    CAPS.draw(cx, t, CAPTION_Y)
     # no fade-out: the last shot is the first shot, so the Short loops
     return surf
 

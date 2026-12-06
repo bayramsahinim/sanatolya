@@ -16,7 +16,9 @@ import soundfile as sf
 from scipy import signal
 
 from cinecode import tts
-from episodes.lambs_silence.render import BUILD, CAPS, DUR, ROOT, S, E, word_t
+from episodes.lambs_silence import footage
+from episodes.lambs_silence.render import BUILD, CAPS, DUR, ROOT, S, E, bite_span, word_t
+from episodes.lambs_silence.script import BITES
 
 SR = 48000
 OUT_DIR = os.path.join(ROOT, "output")
@@ -125,7 +127,7 @@ def score(total):
     mus += gl
     sfx = np.zeros(n)
     heartbeat(sfx, S("hook2") - 0.1, S("blink") - 0.15, vol=0.9)
-    heartbeat(sfx, S("dread") - 0.4, S("end"), vol=1.0)
+    heartbeat(sfx, S("dread") - 0.15, S("end"), vol=1.0)
     add(sfx, hit(), 0.0)
     add(sfx, riser(1.2), word_t("you", "you.") - 1.2)
     add(sfx, hit() * 0.8, word_t("you", "you.") - 0.02)
@@ -137,7 +139,7 @@ def score(total):
     t_drop = word_t("silence", "drops") + 0.05
     g = ramp(n, t_drop, t_drop + 0.06, 1.0, 0.0) + ramp(n, S("end") - 0.2, S("end") + 1.2, 0.0, 0.9)
     mus *= np.clip(g, 0, 1)
-    sfx[int(t_drop * SR):int((S("dread") - 0.45) * SR)] *= 0.0
+    sfx[int(t_drop * SR):int((S("dread") - 0.2) * SR)] *= 0.0
     # build a little through the middle
     mus *= ramp(n, S("first"), S("you"), 0.85, 1.15)
     fi = int(0.05 * SR)
@@ -173,6 +175,31 @@ def envelope(x, hop=240, att=0.03, rel=0.35):
     return np.pad(e, (0, len(x) - len(e)))
 
 
+# film moments keep the trailer's own balance (one gain for all of them, so its silence stays silent);
+# Lecter's whispered "Thank you, Clarice" is lifted so it reads on a phone speaker
+BITE_GAIN_DB = 4.8   # puts the "fun" dialogue ~2 dB under the narration
+BITE_LIFT = {"thanks": [(83.10, 85.45, 9.0)]}
+
+
+def film_audio(n):
+    """The trailer's own sound for each film bite, placed on the timeline and level-set."""
+    out = np.zeros(n)
+    for name, b in BITES.items():
+        a, e = b["src"]
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-t", f"{e - a:.3f}", "-i", footage.SRC, "-vn",
+                              "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(np.float64)
+        x *= 10 ** (BITE_GAIN_DB / 20)
+        for s0, s1, g in BITE_LIFT.get(name, []):  # lift a quiet line, with 150 ms ramps
+            env = np.interp(np.arange(len(x)) / SR + a, [s0 - 0.15, s0, s1, s1 + 0.15], [1, 10 ** (g / 20), 10 ** (g / 20), 1])
+            x *= env
+        f = int(0.04 * SR)
+        x[:f] *= np.linspace(0, 1, f)
+        x[-f:] *= np.linspace(1, 0, f)
+        add(out, x, bite_span(name)[0])
+    return out
+
+
 def build_audio():
     n = int(DUR * SR)
     voice = signal.resample_poly(tts.read_wav(os.path.join(BUILD, "voice.wav")), 2, 1)
@@ -180,8 +207,11 @@ def build_audio():
     voice = polish_voice(voice)[:n]
     mus, sfx = score(DUR)
     mus = mus / (np.abs(mus).max() + 1e-9) * 0.5
+    film = film_audio(n)
     duck = 1 - 0.45 * np.clip(envelope(voice) / 0.25, 0, 1)
-    mixd = voice + mus * 0.42 * duck + sfx * 0.55 + room_tone(n)
+    f0, f1 = bite_span("fun")   # the trailer clip brings its own music: our score steps back
+    duck *= 1 - 0.8 * np.clip(ramp(n, f0 - 0.3, f0, 0, 1) - ramp(n, f1, f1 + 0.4, 0, 1), 0, 1)
+    mixd = voice + film + mus * 0.42 * duck + sfx * 0.55 + room_tone(n)
     raw = os.path.join(BUILD, "mix_raw.wav")
     sf.write(raw, mixd.astype(np.float32), SR)
     out = os.path.join(BUILD, "mix.wav")

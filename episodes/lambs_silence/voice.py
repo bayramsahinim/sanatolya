@@ -8,7 +8,7 @@ import os
 import numpy as np
 
 from cinecode import align, tts
-from episodes.lambs_silence.script import DEFAULT_GAP, GAP_AFTER, LEAD_IN, LINES, TAIL, TEXT
+from episodes.lambs_silence.script import BITES, CAPTION, DEFAULT_GAP, GAP_AFTER, LEAD_IN, LINES, TAIL, TEXT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "assets", "audio", "tts_lambs")
@@ -17,8 +17,8 @@ MODEL = "gemini-2.5-flash-preview-tts"
 # film-essay series voice: lower and calmer than the bright Just Needy narrator
 VOICE = "Charon"
 REL_DB = 30
-# per-line trim (dB) after level matching: the quiet last line still has to read over the returning score
-LINE_GAIN = {"end2": 1.5}
+# per-line trim (dB) after level matching
+LINE_GAIN = {"end2": 2.5}   # its soft, breathy delivery loses ~3 dB in the voice polish chain
 
 NOTES = ("A film-essay YouTube creator telling you something unsettling about a classic thriller, late at night. "
          "Voice: adult American male, low and calm, close to the microphone, intimate and controlled, "
@@ -140,18 +140,65 @@ def squeeze_pauses(c, keep=0.42):
     return np.concatenate(out)
 
 
+def _norm(w):
+    return "".join(ch for ch in w.lower() if ch.isalnum())
+
+
+def word_times(buf, timing):
+    """Per-line caption word timings from a speech recogniser (faster-whisper, local), mapped onto the
+    caption tokens; tokens it missed are interpolated between their matched neighbours."""
+    import difflib
+    from faster_whisper import WhisperModel
+    from scipy import signal
+    a16 = signal.resample_poly(buf, 2, 3).astype(np.float32)
+    model = WhisperModel("small.en", device="cpu", compute_type="int8")
+    out = {}
+    for l, _, _ in LINES:
+        s, e = timing[l]["start"], timing[l]["end"]
+        seg = a16[int((s - 0.05) * 16000):int((e + 0.1) * 16000)]
+        rec = [w for sg in model.transcribe(seg, word_timestamps=True, language="en")[0] for w in sg.words]
+        rw = [(_norm(w.word), s - 0.05 + w.start, s - 0.05 + w.end) for w in rec]
+        toks = [tk.replace("*", "") for ch in CAPTION[l].split("|") for tk in ch.split()]
+        tn = [_norm(tk) for tk in toks]
+        times = [None] * len(toks)
+        sm = difflib.SequenceMatcher(a=tn, b=[r[0] for r in rw], autojunk=False)
+        for blk in sm.get_matching_blocks():
+            for k in range(blk.size):
+                times[blk.a + k] = list(rw[blk.b + k][1:])
+        # interpolate gaps (e.g. "15" vs "fifteen")
+        known = [i for i, x in enumerate(times) if x]
+        for i in range(len(times)):
+            if times[i] is None:
+                lo = max([k for k in known if k < i], default=None)
+                hi = min([k for k in known if k > i], default=None)
+                t0 = times[lo][1] if lo is not None else s
+                t1 = times[hi][0] if hi is not None else e
+                n = (hi if hi is not None else len(times)) - (lo if lo is not None else -1)
+                j = i - (lo if lo is not None else -1)
+                times[i] = [t0 + (t1 - t0) * (j - 1) / n, t0 + (t1 - t0) * j / n]
+        for x in times:  # never before the line's real onset, never inverted
+            x[0] = round(max(x[0], s), 3)
+            x[1] = round(max(x[1], x[0] + 0.05), 3)
+        miss = len(toks) - len(known)
+        if miss:
+            print(f"  {l}: {miss} caption word(s) interpolated")
+        out[l] = times
+    return out
+
+
 def build():
     clips = {}
     raw = take_clips() if ENGINE == "takes" else {l: trim(tts.read_wav(line_path(l))) for l, _, _ in LINES}
     for l, _, _ in LINES:
         c = squeeze_pauses(raw[l])
-        db = align.envelope_db(c)
-        act = db > np.percentile(db, 95) - 20
-        frames = c[: len(db) * align.HOP].reshape(len(db), align.HOP)[act]
-        rms = np.sqrt((frames ** 2).mean() + 1e-12)
-        clips[l] = c * (10 ** ((-22 + LINE_GAIN.get(l, 0.0)) / 20) / rms)
+        # level-match on active speech (frames within 25 dB of the line's loudest), same measure as QA
+        fr = c[: len(c) // 240 * 240].reshape(-1, 240)
+        r = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+        act = r[r > r.max() - 25]
+        level = 10 * np.log10((10 ** (act / 10)).mean())
+        clips[l] = c * 10 ** ((-22 + LINE_GAIN.get(l, 0.0) - level) / 20)
     t = LEAD_IN
-    timing, parts = {}, []
+    timing, parts, bites = {}, [], {}
     for l, _, _ in LINES:
         c = clips[l]
         d = len(c) / tts.SR
@@ -160,6 +207,11 @@ def build():
                      "pauses": [(round(a, 3), round(b, 3)) for a, b in pauses if 0.1 < a and b < d - 0.1]}
         parts.append((t, c))
         t += d + DEFAULT_GAP + GAP_AFTER.get(l, 0.0)
+        for name, b in BITES.items():  # film moment with its own sound
+            if b["after"] == l:
+                t += b["lead"]
+                bites[name] = round(t, 3)
+                t += b["src"][1] - b["src"][0] + b["tail"]
     total = t + TAIL
     buf = np.zeros(int(total * tts.SR) + 1, np.float32)
     for st, c in parts:
@@ -167,7 +219,9 @@ def build():
         buf[a:a + len(c)] += c
     os.makedirs(BUILD, exist_ok=True)
     tts.write_wav(os.path.join(BUILD, "voice.wav"), buf)
-    json.dump({"duration": round(total, 3), "lines": timing}, open(os.path.join(BUILD, "timing.json"), "w"), indent=1)
+    words = word_times(buf, timing)
+    json.dump({"duration": round(total, 3), "lines": timing, "bites": bites, "words": words},
+              open(os.path.join(BUILD, "timing.json"), "w"), indent=1)
     print(f"voice track {total:.2f}s")
     for l, v in timing.items():
         print(f"  {l:8s} {v['start']:6.2f}-{v['end']:6.2f}")

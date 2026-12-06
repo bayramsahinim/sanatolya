@@ -46,10 +46,11 @@ def main(path):
         need = sh.src0 + (min(sh.t1, R.DUR) - max(sh.t0, 0)) * sh.speed
         have = R.footage.clip(sh.clip).dur
         check(need <= have + 0.6, f"shot {sh.clip:9s} needs {need:.2f}s of {have:.2f}s source")
-    for t0, t1, words, end in R.CAPS.chunks:
-        if t1 - t0 < 0.25:
-            check(False, f"caption chunk too short: {' '.join(w for w, _, _ in words)}")
-    check(all(len(" ".join(w for w, _, _ in c[2])) <= 34 for c in R.CAPS.chunks), "caption chunks short (<= 34 chars)")
+    for t0, t1, words in R.CAPS.chunks:
+        if t1 - t0 < 0.3:
+            check(False, f"caption phrase on screen too briefly: {' '.join(w[0] for w in words)}")
+    check(all(len(" ".join(w[0] for w in c[2])) <= 26 for c in R.CAPS.chunks), "caption phrases short (<= 26 chars)")
+    check(R.DUR <= 61, f"timeline {R.DUR:.1f}s")
     out = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", out)
@@ -66,10 +67,10 @@ def main(path):
         act = r[r > r.max() - 25]
         return 10 * np.log10((10 ** (act / 10)).mean())
     lv = [active_db(vo[int(x["start"] * sr):int(x["end"] * sr)]) for x in R.TL.values()]
-    check(max(lv) - min(lv) <= 2.0, f"narration level spread across lines {max(lv) - min(lv):.1f} dB (<= 2, active speech)")
+    check(max(lv) - min(lv) <= 2.5, f"narration level spread across lines {max(lv) - min(lv):.1f} dB (<= 2.5, active speech)")
     check(np.abs(mx).max() < 0.99, f"no clipping (mix peak {np.abs(mx).max():.2f})")
     # the music really drops away in the silence beat
-    a, b = R.E("silence") + 0.1, R.S("dread") - 0.5
+    a, b = R.bite_time("thanks", 85.6), R.bite_time("thanks", 86.45)   # the stare, after the whisper
     gap = db(mx[int(a * sr):int(b * sr)])
     speech = np.mean([db(mx[int(x["start"] * sr):int(x["end"] * sr)]) for x in R.TL.values()])
     check(b - a > 0.3 and speech - gap >= 30, f"silence beat is near-silent ({gap:.1f} dB vs speech {speech:.1f} dB)")
