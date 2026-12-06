@@ -407,7 +407,8 @@ def level_card(cx, t, n, title="", total=9, dur=3.0, final_label="FINAL", accent
 
 
 # ------------------------------------------------------------------ CHOOSE box
-def choose_box(cx, t, options, x=None, y=640, pick=None, pick_t=2.5, dur=None, title="CHOOSE", accent=MAGENTA):
+def choose_box(cx, t, options, x=None, y=640, pick=None, pick_t=2.5, dur=None, title="CHOOSE", accent=MAGENTA,
+               sel=None):
     """Options with a blinking cursor that wanders until `pick_t`, then locks on `pick` (index)."""
     a_in, a_out = _life(t, dur, 0.3, 0.25)
     if a_in <= 0 or a_out <= 0:
@@ -428,7 +429,7 @@ def choose_box(cx, t, options, x=None, y=640, pick=None, pick_t=2.5, dur=None, t
     locked = pick is not None and t >= pick_t
     if locked:
         sel = pick
-    else:
+    elif sel is None:
         sel = int(t / 0.55) % len(options)
     for i, o in enumerate(options):
         oy = y + 38 + i * rowh

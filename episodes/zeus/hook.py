@@ -1,0 +1,903 @@
+"""HOOK of "Your Life as Zeus": a fully animated ~41 s opening timed to the Charon narration.
+
+    python -m episodes.zeus.hook [out.mp4] [--frames 0,5,12]   (--frames = stills only, for checks)
+
+Scenes follow the narration sentence by sentence (timings measured from the take's pauses):
+A crib + PLAYER 1 · B Kronos swallows five · C the giant hand · D the prophecy + cracking crown ·
+E LVL 99 lightning · F the whisper returns · G CHOOSE + shadow becomes Kronos · H the stone in the
+blanket + ITEM GET · I the starry Sky (Ouranos) · J LEVEL 1 card.
+"""
+import math
+import pathlib
+import subprocess
+import sys
+
+import cairo
+import numpy as np
+
+from cinecode import hud, audio as A
+from cinecode.chibi import (Chibi, Pose, INK, draw_baby, bolt, glow, meander, prop_bolt, prop_sickle,
+                            _fs, _smooth, _ell, _limb2, _cloud, _src)
+from cinecode.core import W, H, hexc, shade, mix, clamp, prog, smooth, ease_out, ease_io, back_out, shake
+from cinecode.tts import read_wav
+from episodes.zeus.cast import CAST, SHEET_POSES
+
+FPS = 30
+LEAD = 0.5                      # voice starts this many seconds into the video
+VOICE = "assets/audio/tts_zeus/audition/v2_Charon.wav"
+# sentence (or phrase) spans in the voice take, seconds
+VT = dict(l1=(0.30, 1.76), l2=(1.88, 4.21), brothers=(4.39, 5.08), sisters=(5.22, 6.04), whole=(6.25, 7.64),
+          l4=(7.95, 9.91), l5=(10.27, 11.52), l6=(11.87, 13.30), l7=(13.66, 15.66), l8a=(16.13, 17.71),
+          l8b=(17.94, 19.27), l9=(19.58, 22.70), l10=(23.03, 24.14), trust=(24.38, 24.89), swallow=(25.20, 25.98),
+          l12=(26.55, 27.80), l13=(28.44, 29.38), l14=(29.70, 32.41), l15=(33.01, 33.97), l16=(34.51, 37.64))
+
+
+def V(k, i=0):
+    """Video time of a voice span start (i=0) or end (i=1)."""
+    return VT[k][i] + LEAD
+
+
+SHOTS = [("A", 0.0), ("B", 2.3), ("C", 8.35), ("D", 10.65), ("E", 16.5), ("F", 19.95), ("G", 23.4),
+         ("H", 30.05), ("I", 34.85), ("J", 38.4)]
+END = 41.6
+GULPS = [3.1, 3.7, 5.0, 5.85, 6.9]
+BABY_HAIR = ["#6b3e1f", "#1b1b2a", "#c98a1f", "#1f5f7a", "#18121f"]   # Hestia, Demeter, Hera, Poseidon, Hades
+
+
+# ====================================================================== camera
+def cam(cr, z, fx, fy, sx=0.0, sy=0.0):
+    z = max(1.0, z)
+    fx = clamp(fx, W / (2 * z), W - W / (2 * z))
+    fy = clamp(fy, H / (2 * z), H - H / (2 * z))
+    cr.translate(W / 2 + sx, H / 2 + sy)
+    cr.scale(z, z)
+    cr.translate(-fx, -fy)
+
+
+# ====================================================================== static sets (cached)
+_CACHE = {}
+
+
+def cached(name, fn):
+    if name not in _CACHE:
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        fn(cairo.Context(s))
+        _CACHE[name] = s
+    return _CACHE[name]
+
+
+def _grad(cr, top, bot, y0=0, y1=H):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    g.add_color_stop_rgba(0, *hexc(top))
+    g.add_color_stop_rgba(1, *hexc(bot))
+    cr.set_source(g)
+
+
+def _stone_wall(cr, top, bot, line_a=0.18):
+    _grad(cr, top, bot)
+    cr.paint()
+    cr.set_line_width(3)
+    _src(cr, INK, line_a)
+    for r, yy in enumerate(range(0, 900, 90)):
+        cr.move_to(0, yy)
+        cr.line_to(W, yy)
+        off = 0 if r % 2 == 0 else 110
+        for xx in range(-off, W, 220):
+            cr.move_to(xx, yy)
+            cr.line_to(xx, yy + 90)
+    cr.stroke()
+
+
+def _column(cr, x, w, y0, y1, col):
+    g = cairo.LinearGradient(x - w / 2, 0, x + w / 2, 0)
+    g.add_color_stop_rgba(0, *shade(hexc(col), 0.15))
+    g.add_color_stop_rgba(0.6, *hexc(col))
+    g.add_color_stop_rgba(1, *shade(hexc(col), -0.35))
+    cr.rectangle(x - w / 2, y0, w, y1 - y0)
+    cr.set_source(g)
+    cr.fill_preserve()
+    _src(cr, INK)
+    cr.set_line_width(6)
+    cr.stroke()
+    _src(cr, INK, 0.25)
+    cr.set_line_width(3)
+    for k in (-0.25, 0.0, 0.25):
+        cr.move_to(x + k * w, y0 + 40)
+        cr.line_to(x + k * w, y1 - 40)
+    cr.stroke()
+    for (yy, hh) in ((y0, 40), (y1 - 40, 40)):
+        cr.rectangle(x - w * 0.68, yy, w * 1.36, hh)
+        _fs(cr, shade(hexc(col), 0.05), 6)
+
+
+def _banner(cr, x, w, y0, y1, col, trim):
+    cr.move_to(x - w / 2, y0)
+    cr.line_to(x + w / 2, y0)
+    cr.line_to(x + w / 2, y1)
+    cr.line_to(x, y1 - 50)
+    cr.line_to(x - w / 2, y1)
+    cr.close_path()
+    _fs(cr, _vg(y0, y1, shade(hexc(col), 0.1), shade(hexc(col), -0.3)), 6)
+    meander(cr, x - w / 2 + 6, y0 + 20, x + w / 2 - 6, y0 + 48, hexc(trim), bg=shade(hexc(col), -0.45))
+    # sickle emblem
+    cr.arc(x, y0 + 190, 46, math.pi * 0.9, math.pi * 2.1)
+    _src(cr, INK)
+    cr.set_line_width(20)
+    cr.stroke()
+    cr.arc(x, y0 + 190, 46, math.pi * 0.9, math.pi * 2.1)
+    _src(cr, hexc(trim))
+    cr.set_line_width(10)
+    cr.stroke()
+
+
+def _vg(y0, y1, c0, c1):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    g.add_color_stop_rgba(0, *c0)
+    g.add_color_stop_rgba(1, *c1)
+    return g
+
+
+def _floor(cr, top, bot, y=860):
+    cr.rectangle(0, y, W, H - y)
+    cr.set_source(_vg(y, H, hexc(top), hexc(bot)))
+    cr.fill()
+    _src(cr, INK, 0.3)
+    cr.set_line_width(3)
+    for k in range(-12, 13):
+        cr.move_to(W / 2 + k * 120, y)
+        cr.line_to(W / 2 + k * 260, H)
+    for yy in (y + 40, y + 100, y + 180):
+        cr.move_to(0, yy)
+        cr.line_to(W, yy)
+    cr.stroke()
+    cr.rectangle(0, y - 6, W, 12)
+    _src(cr, INK)
+    cr.fill()
+
+
+def set_palace(cr, throne=False):
+    _stone_wall(cr, "#3a2c48", "#15101f")
+    for x in (150, 1770):
+        _column(cr, x, 130, 40, 860, "#6d6478")
+    for x in (520, 1400):
+        glow(cr, x, 360, 260, hexc("#ff7a1f"), 0.25)
+        _banner(cr, x, 210, 0, 560, "#7a1f2a", "#d9a33a")
+    if throne:
+        x = W / 2
+        _smooth(cr, [(x - 300, 860), (x - 300, 380), (x - 230, 300), (x - 170, 170), (x - 90, 260), (x, 120),
+                     (x + 90, 260), (x + 170, 170), (x + 230, 300), (x + 300, 380), (x + 300, 860)], k=0.15)
+        _fs(cr, _vg(120, 860, hexc("#5a5262"), hexc("#26202e")), 7)
+        meander(cr, x - 250, 330, x + 250, 362, hexc("#d9a33a"), bg=hexc("#3a1c22"))
+    _floor(cr, "#2a2033", "#0d0914")
+    g = cairo.RadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.95)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0)
+    g.add_color_stop_rgba(1, 0, 0, 0, 0.6)
+    cr.set_source(g)
+    cr.paint()
+
+
+def set_olympus(cr):
+    _grad(cr, "#2d5bd1", "#ffd9a0")
+    cr.paint()
+    glow(cr, 1500, 260, 520, hexc("#fff3c4"), 0.8)
+    for (cx_, cy_, rx, ry, c) in ((300, 760, 420, 120, "#ffffff"), (1650, 740, 460, 130, "#ffffff"),
+                                 (960, 880, 900, 170, "#f4f6ff"), (180, 980, 520, 160, "#e8ecff"),
+                                 (1750, 1000, 520, 160, "#e8ecff")):
+        _cloud(cr, cx_, cy_, rx, ry, n=14, bump=0.12)
+        _fs(cr, _vg(cy_ - ry, cy_ + ry, hexc(c), hexc("#c9d3f2")), 6)
+    for x in (210, 1710):
+        _column(cr, x, 110, 180, 720, "#f3eee2")
+
+
+def set_zeus_throne(cr):
+    set_olympus(cr)
+    x = W / 2
+    _smooth(cr, [(x - 280, 860), (x - 280, 380), (x - 200, 260), (x, 200), (x + 200, 260), (x + 280, 380),
+                 (x + 280, 860)], k=0.3)
+    _fs(cr, _vg(200, 860, hexc("#fff6e0"), hexc("#d8c9a8")), 7)
+    meander(cr, x - 230, 330, x + 230, 362, hexc("#ffc93a"), bg=hexc("#2f6fdb"))
+    glow(cr, x, 250, 120, hexc("#43b8ff"), 0.6)
+    bolt(cr, x - 25, 205, 90, 0.2)
+    _fs(cr, hexc("#fff6b0"), 5)
+
+
+def set_night(cr):
+    _stone_wall(cr, "#202a52", "#0c1028", 0.22)
+    # arched window with moon
+    x, y, w, h = 1350, 140, 360, 460
+    cr.move_to(x - w / 2, y + h)
+    cr.line_to(x - w / 2, y + w / 2)
+    cr.arc(x, y + w / 2, w / 2, math.pi, 2 * math.pi)
+    cr.line_to(x + w / 2, y + h)
+    cr.close_path()
+    path = cr.copy_path()
+    cr.set_source(_vg(y, y + h, hexc("#0b1640"), hexc("#3a3f8a")))
+    cr.fill()
+    cr.save()
+    cr.append_path(path)
+    cr.clip()
+    glow(cr, x + 60, y + 150, 220, hexc("#cfe2ff"), 0.6)
+    cr.arc(x + 60, y + 150, 62, 0, 2 * math.pi)
+    _src(cr, hexc("#f4f7ff"))
+    cr.fill()
+    rng = np.random.default_rng(3)
+    for _ in range(40):
+        cr.arc(x - w / 2 + rng.random() * w, y + rng.random() * h, 1.5 + rng.random() * 2, 0, 2 * math.pi)
+        _src(cr, (1, 1, 1, 0.7))
+        cr.fill()
+    cr.restore()
+    cr.append_path(path)
+    _src(cr, INK)
+    cr.set_line_width(26)
+    cr.stroke()
+    cr.append_path(path)
+    _src(cr, hexc("#5b5f7a"))
+    cr.set_line_width(14)
+    cr.stroke()
+    # moonbeam
+    cr.move_to(x - w / 2, y + h)
+    cr.line_to(x + w / 2, y + h)
+    cr.line_to(x - 80, 1080)
+    cr.line_to(x - 700, 1080)
+    cr.close_path()
+    _src(cr, hexc("#cfe2ff"), 0.08)
+    cr.fill()
+    glow(cr, 420, 520, 280, hexc("#ffb347"), 0.25)
+    _floor(cr, "#1c2246", "#080a1a")
+
+
+def set_sky_tall(cr_unused=None):
+    """Starfield twice the screen height (for the tilt-up)."""
+    if "sky" in _CACHE:
+        return _CACHE["sky"]
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H * 2)
+    cr = cairo.Context(s)
+    g = cairo.LinearGradient(0, 0, 0, H * 2)
+    for o, c in ((0, "#070418"), (0.5, "#1a1048"), (0.85, "#2a1d5c"), (1, "#3a2a70")):
+        g.add_color_stop_rgba(o, *hexc(c))
+    cr.set_source(g)
+    cr.paint()
+    rng = np.random.default_rng(9)
+    for _ in range(420):
+        x, y = rng.random() * W, rng.random() * H * 2
+        r = 1 + rng.random() ** 3 * 3.5
+        cr.arc(x, y, r, 0, 2 * math.pi)
+        _src(cr, (1, 1, 1, 0.35 + 0.6 * rng.random()))
+        cr.fill()
+    glow(cr, W * 0.3, H * 0.6, 500, hexc("#7a4fd8"), 0.18)
+    glow(cr, W * 0.75, H * 0.3, 420, hexc("#3a8cff"), 0.15)
+    # mountain silhouette at the bottom (the night room is below us)
+    _smooth(cr, [(0, H * 2), (0, H * 1.8), (300, H * 1.7), (620, H * 1.78), (900, H * 1.66), (1250, H * 1.76),
+                 (1600, H * 1.68), (W, H * 1.75), (W, H * 2)], k=0.3)
+    _src(cr, hexc("#0a0716"))
+    cr.fill()
+    _CACHE["sky"] = s
+    return s
+
+
+# ====================================================================== props + effects
+def cradle(cr, x, y, s):
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    _smooth(cr, [(-190, -130), (190, -130), (170, -40), (110, 0), (-110, 0), (-170, -40)], k=0.4)
+    _fs(cr, _vg(-130, 0, hexc("#8a5a34"), hexc("#4a2c18")), 6)
+    meander(cr, -150, -110, 150, -84, hexc("#ffc93a"), bg=hexc("#3a2416"))
+    for xx in (-140, 140):
+        _ell(cr, xx, 0, 22, 14)
+        _fs(cr, hexc("#3a2416"), 5)
+    cr.restore()
+
+
+def giant_hand(cr, x, y, s, ang, curl=0.0):
+    """Kronos' hand reaching along +x (rotated by ang), fingers spread, sleeve behind."""
+    skin = shade(CAST["kronos"].skin, -0.3)
+    cr.save()
+    cr.translate(x, y)
+    cr.rotate(ang)
+    cr.scale(s, s)
+    cr.rectangle(-900, -95, 820, 190)
+    _fs(cr, _vg(-95, 95, hexc("#8a2a32"), hexc("#4a1218")), 7)
+    meander(cr, -150, -95, -80, 95, hexc("#d9a33a"), bg=hexc("#3a1c22"))
+    cr.rectangle(-150, -95, 70, 190)
+    _src(cr, INK)
+    cr.set_line_width(7)
+    cr.stroke()
+    for i, (oy, ln) in enumerate(((-66, 150), (-22, 175), (24, 165), (66, 130))):
+        a1 = (0.08 * (i - 1.5)) + curl * 0.5
+        bx, by = 120 + math.cos(a1) * ln * 0.55, oy + math.sin(a1) * ln * 0.55
+        a2 = a1 + curl * 0.9
+        cx_, cy_ = bx + math.cos(a2) * ln * 0.5, by + math.sin(a2) * ln * 0.5
+        _limb2(cr, (100, oy), (bx, by), (cx_, cy_), 46, 40, skin, 7)
+    _limb2(cr, (40, -70), (95, -135), (150, -150 + curl * 60), 50, 42, skin, 7)
+    _ell(cr, 45, 0, 100, 88)
+    _fs(cr, skin, 7)
+    _src(cr, INK, 0.35)
+    cr.set_line_width(5)
+    for k in (-1, 1):
+        cr.move_to(20, k * 30)
+        cr.curve_to(60, k * 20, 90, k * 40, 120, k * 28)
+    cr.stroke()
+    cr.restore()
+
+
+def whisper(cr, x, y, t, a, r=150, col="#b04fff"):
+    """The prophecy: a purple spiral of smoke with an eye in its centre."""
+    if a <= 0:
+        return
+    c = hexc(col)
+    cr.save()
+    cr.push_group()
+    glow(cr, x, y, r * 1.6, c, 0.55)
+    for k in range(3):
+        cr.new_path()
+        for i in range(60):
+            th = i / 60 * 4 * math.pi
+            rr = r * (0.15 + th / (4 * math.pi)) * (1 + 0.05 * math.sin(t * 4 + i * 0.3))
+            ang = th + t * 1.6 + k * 2 * math.pi / 3
+            px, py = x + math.cos(ang) * rr, y + math.sin(ang) * rr * 0.7
+            cr.line_to(px, py) if i else cr.move_to(px, py)
+        _src(cr, shade(c, 0.3), 0.55)
+        cr.set_line_width(10 - k * 2)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.stroke()
+    # eye
+    bl = 1.0 if (t % 2.6) > 0.12 else 0.15
+    ew, eh = r * 0.42, r * 0.22 * bl
+    cr.move_to(x - ew, y)
+    cr.curve_to(x - ew * 0.4, y - eh * 1.6, x + ew * 0.4, y - eh * 1.6, x + ew, y)
+    cr.curve_to(x + ew * 0.4, y + eh * 1.6, x - ew * 0.4, y + eh * 1.6, x - ew, y)
+    cr.close_path()
+    _fs(cr, hexc("#fbefff"), 6, cel=False)
+    if bl > 0.5:
+        _ell(cr, x + math.sin(t * 1.3) * ew * 0.25, y, eh * 0.9, eh * 0.9)
+        _fs(cr, c, 0)
+        _ell(cr, x + math.sin(t * 1.3) * ew * 0.25, y, eh * 0.4, eh * 0.4)
+        _fs(cr, INK, 0)
+    for j in range(10):
+        ang = j * 0.63 + t * 0.7
+        rr = r * (0.9 + 0.4 * ((t * 0.4 + j * 0.13) % 1))
+        cr.arc(x + math.cos(ang) * rr, y + math.sin(ang) * rr * 0.7, 3 + j % 3, 0, 2 * math.pi)
+        _src(cr, (1, 0.85, 1, 0.8))
+        cr.fill()
+    cr.pop_group_to_source()
+    cr.paint_with_alpha(clamp(a))
+    cr.restore()
+
+
+def crown(cr, x, y, s, crack=0.0, rot=0.0):
+    cr.save()
+    cr.translate(x, y)
+    cr.rotate(rot)
+    cr.scale(s, s)
+    pts = [(-120, 60), (-120, -20), (-90, -90), (-60, -20), (-30, -110), (0, -30), (30, -110), (60, -20),
+           (90, -90), (120, -20), (120, 60)]
+    _smooth(cr, pts, k=0.05)
+    path = _fs(cr, _vg(-110, 60, hexc("#6a6470"), hexc("#2a2530")), 7)
+    for gx in (-60, 0, 60):
+        _ell(cr, gx, 25, 13, 13)
+        _fs(cr, hexc("#ff8a1f"), 4)
+    if crack > 0:
+        cr.save()
+        cr.append_path(path)
+        cr.clip()
+        cr.new_path()
+        lines = [[(0, -100), (-12, -40), (10, 0), (-6, 40), (8, 70)], [(10, 0), (50, 20), (70, 60)],
+                 [(-12, -40), (-55, -55)]]
+        for ln in lines:
+            n = len(ln) - 1
+            k = crack * n
+            cr.move_to(*ln[0])
+            for i in range(1, n + 1):
+                if k >= i:
+                    cr.line_to(*ln[i])
+                elif k > i - 1:
+                    f = k - (i - 1)
+                    cr.line_to(ln[i - 1][0] + (ln[i][0] - ln[i - 1][0]) * f, ln[i - 1][1] + (ln[i][1] - ln[i - 1][1]) * f)
+            _src(cr, hexc("#ffd36b"))
+            cr.set_line_width(6)
+            cr.stroke()
+        cr.restore()
+        glow(cr, 0, 0, 160, hexc("#ffb347"), 0.35 * crack)
+    cr.restore()
+
+
+def silhouette(cr, draw, a=0.75, col=(0.04, 0.02, 0.08)):
+    cr.push_group()
+    draw(cr)
+    pat = cr.pop_group()
+    cr.set_source_rgba(*col, a)
+    cr.mask(pat)
+
+
+def stone_bundle(cr, x, y, s, wrap):
+    """A grey stone that gets swaddled like a baby (wrap 0..1)."""
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    # flat blanket underneath
+    _ell(cr, 0, 40, 150 - 40 * wrap, 46)
+    _fs(cr, _vg(0, 80, hexc("#ffffff"), hexc("#c3cfdd")), 6)
+    # the stone (it peeks out as the 'head' when wrapped)
+    _smooth(cr, [(-62, -40), (-20, -78), (40, -70), (70, -20), (50, 30), (-30, 36), (-70, 0)], k=0.5)
+    _fs(cr, _vg(-80, 40, hexc("#a7a29a"), hexc("#55524f")), 6)
+    for (sx, sy) in ((-20, -30), (25, -10), (5, 15)):
+        cr.arc(sx, sy, 5, 0, 2 * math.pi)
+        _src(cr, INK, 0.3)
+        cr.fill()
+    if wrap > 0:
+        w = ease_io(wrap)
+        for side in (-1, 1):
+            cr.save()
+            cr.translate(side * 150 * (1 - w) + side * 10, 30)
+            cr.rotate(side * (1 - w) * 1.2)
+            _smooth(cr, [(-side * 0, -20 - 60 * w), (side * 0 - side * 120 * w, -30 * w), (-side * 110 * w, 60),
+                         (side * 40, 70), (side * 60, 0)], k=0.5)
+            _fs(cr, _vg(-80, 70, hexc("#ffffff"), hexc("#c9d4e2")), 6)
+            cr.restore()
+        if w > 0.6:
+            _src(cr, INK, 0.45 * (w - 0.6) / 0.4)
+            cr.set_line_width(4)
+            for pts in [[(-80, 10), (0, 30), (80, 0)], [(-60, 55), (8, 66), (60, 50)]]:
+                _smooth(cr, pts, close=False)
+                cr.stroke()
+    cr.restore()
+
+
+def sky_face(cr, x, y, a, t):
+    """Ouranos: a face drawn by stars."""
+    if a <= 0:
+        return
+    pts = []
+    for sx in (-1, 1):
+        for i in range(9):
+            th = i / 9 * 2 * math.pi
+            pts.append((x + sx * 230 + math.cos(th) * 95, y + math.sin(th) * 45))
+    for i in range(9):
+        th = math.pi * (0.15 + 0.7 * i / 8)
+        pts.append((x + math.cos(th) * 260, y + 120 + math.sin(th) * 110))
+    for i in range(5):
+        pts.append((x - 330 + i * 80, y - 110 - math.sin(i / 4 * math.pi) * 30))
+        pts.append((x + 10 + i * 80, y - 110 - math.sin(i / 4 * math.pi) * 30))
+    cr.save()
+    glow(cr, x, y + 30, 520, hexc("#7aa8ff"), 0.25 * a)
+    n = len(pts)
+    shown = int(n * clamp(a * 1.3))
+    _src(cr, hexc("#cfe2ff"), 0.25 * a)
+    cr.set_line_width(2.5)
+    for i in range(min(shown, 18) - 1):
+        if i % 9 != 8:
+            cr.move_to(*pts[i])
+            cr.line_to(*pts[i + 1])
+    cr.stroke()
+    for i, (px, py) in enumerate(pts[:shown]):
+        tw = 0.6 + 0.4 * math.sin(t * 5 + i)
+        glow(cr, px, py, 18, hexc("#cfe2ff"), 0.7 * a * tw)
+        cr.arc(px, py, 4, 0, 2 * math.pi)
+        _src(cr, (1, 1, 1, a))
+        cr.fill()
+    # pupils that open last
+    if a > 0.8:
+        for sx in (-1, 1):
+            glow(cr, x + sx * 230, y, 40, hexc("#ffffff"), (a - 0.8) * 4)
+    cr.restore()
+
+
+def vignette(cr, col, a):
+    if a <= 0:
+        return
+    g = cairo.RadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.9)
+    g.add_color_stop_rgba(0, *col[:3], 0)
+    g.add_color_stop_rgba(1, *col[:3], a)
+    cr.set_source(g)
+    cr.paint()
+
+
+def flash(cr, a, col=(1, 1, 1)):
+    if a > 0:
+        cr.set_source_rgba(*col, clamp(a))
+        cr.paint()
+
+
+def kronos_mouth(x, y, s):
+    sp = CAST["kronos"]
+    _, _, head_y = Chibi(sp)._geo(Pose())
+    return x, y + (head_y + sp.head_r * 0.72) * s
+
+
+# ====================================================================== scenes
+def scene_A(cr, t):          # 0 - 2.3: the crib in the dark, spotlight
+    cr.set_source_surface(cached("palace", set_palace), 0, 0)
+    cr.paint()
+    cr.set_source_rgba(0, 0, 0, 0.55)
+    cr.paint()
+    z = 1.0 + 0.08 * ease_io(t / 2.3)
+    cr.save()
+    cam(cr, z, 960, 640)
+    lt = clamp(t / 0.6)
+    cr.save()
+    cr.move_to(820, -50)
+    cr.line_to(1100, -50)
+    cr.line_to(1300, 960)
+    cr.line_to(620, 960)
+    cr.close_path()
+    g = cairo.LinearGradient(0, 0, 0, 960)
+    g.add_color_stop_rgba(0, 1, 0.95, 0.8, 0.0)
+    g.add_color_stop_rgba(1, 1, 0.95, 0.8, 0.22 * lt)
+    cr.set_source(g)
+    cr.fill()
+    cr.restore()
+    glow(cr, 960, 820, 330, hexc("#ffe9b0"), 0.45 * lt)
+    draw_baby(cr, 960, 860, 1.0, expr="neutral", spark=True)
+    cradle(cr, 960, 900, 1.15)
+    cr.restore()
+
+
+def scene_B(cr, t):          # 2.3 - 8.35: Kronos swallows five
+    T = t + 2.3
+    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
+    cr.paint()
+    z = 1.0 + 0.12 * ease_io(t / 6.0)
+    kx, ky, ks = 1060, 1010, 1.75
+    mx, my = kronos_mouth(kx, ky, ks)
+    cr.save()
+    cam(cr, z, 1000, 560)
+    # bounce on each gulp
+    bob = 0
+    for g in GULPS:
+        if 0 <= T - g < 0.35:
+            bob = -18 * math.sin((T - g) / 0.35 * math.pi)
+    expr = "furious" if any(-0.6 < T - g < 0.15 for g in GULPS) else "smug"
+    Chibi(CAST["kronos"]).draw(cr, SHEET_POSES["kronos"].but(x=kx, y=ky + bob, s=ks, expr=expr, arm_r=(20, 15),
+                                                            arm_l=(60, 40), hold_r=None))
+    for i, g in enumerate(GULPS):
+        fl = 0.8
+        p = (T - (g - fl)) / fl
+        if p < 0 or p > 1:
+            continue
+        p = ease_io(p)
+        x0, y0 = 60 + i * 30, 900 - i * 30
+        cxp, cyp = 380, 80
+        x = (1 - p) ** 2 * x0 + 2 * (1 - p) * p * cxp + p * p * mx
+        y = (1 - p) ** 2 * y0 + 2 * (1 - p) * p * cyp + p * p * my
+        sc = 1.25 * (1 - p) ** 0.7 + 0.15
+        cr.save()
+        cr.translate(x, y)
+        cr.rotate(p * 6 + i)
+        draw_baby(cr, 0, 100 * sc * 2, sc, expr="scared", hair=hexc(BABY_HAIR[i]), spark=False)
+        cr.restore()
+    cr.restore()
+
+
+def scene_C(cr, t):          # 8.35 - 10.65: the giant hand reaches for the crib
+    cr.set_source_surface(cached("palace", set_palace), 0, 0)
+    cr.paint()
+    cr.set_source_rgba(0, 0, 0, 0.45)
+    cr.paint()
+    sx, sy = shake(t, 6 * clamp((t - 0.6) / 1.5))
+    cr.save()
+    cam(cr, 1.12 + 0.1 * ease_io(t / 2.3), 960, 700, sx, sy)
+    for ex in (-60, 60):
+        glow(cr, 1300 + ex, 180, 50, hexc("#ff8a1f"), 0.9 * clamp((t - 0.2) / 0.5))
+    glow(cr, 960, 820, 300, hexc("#ffe9b0"), 0.3)
+    draw_baby(cr, 960, 860, 1.0, expr="scared", spark=False, look=(0.4, -0.4))
+    cradle(cr, 960, 900, 1.15)
+    p = ease_out(clamp(t / 2.2))
+    hx = 1900 - 620 * p
+    hy = -80 + 520 * p
+    giant_hand(cr, hx, hy, 1.15, math.radians(145), curl=0.15 + 0.35 * p)
+    cr.restore()
+    vignette(cr, hexc("#5a0010"), 0.75 * clamp(t / 0.8) * (0.85 + 0.15 * math.sin(t * 8)))
+
+
+def scene_D(cr, t):          # 10.65 - 16.5: the prophecy, the crown cracks
+    T = t + 10.65
+    cr.set_source_surface(cached("throne", lambda c: set_palace(c, throne=True)), 0, 0)
+    cr.paint()
+    z = 1.0 + 0.25 * ease_io(t / 5.85)
+    cr.save()
+    cam(cr, z, 980, 470)
+    a_w = clamp((T - V("l6")) / 0.8)
+    if a_w > 0:
+        vignette(cr, hexc("#2a0a40"), 0.7 * a_w)
+    expr = "sad" if T < V("l6") else ("scared" if T < V("l7") else "shocked")
+    lifted = T >= V("l7") - 0.2
+    kspec = CAST["kronos"].but(crown="none") if lifted else CAST["kronos"]
+    Chibi(kspec).draw(cr, SHEET_POSES["kronos"].but(x=960, y=1010, s=1.65, expr=expr, arm_r=(15, 20),
+                                                            arm_l=(15, 20), hold_r=None, look=(-0.5, -0.2)))
+    whisper(cr, 520, 380, T, a_w)
+    # the crown lifts off his head on "your son will take your throne"
+    if T >= V("l7") - 0.2:
+        p = ease_io(clamp((T - V("l7") + 0.2) / 1.4))
+        crack = clamp((T - V("l7") - 0.5) / 1.2)
+        crown(cr, 960 - 300 * p, 300 - 20 * p + 6 * math.sin(T * 3), 0.85 + 0.25 * p, crack=crack, rot=-0.3 * p)
+    cr.restore()
+
+
+def scene_E(cr, t):          # 16.5 - 19.95: LVL 99, lightning
+    T = t + 16.5
+    cr.set_source_surface(cached("olympus", set_olympus), 0, 0)
+    cr.paint()
+    strike = V("l8a") + 0.9
+    sx, sy = shake(T, 14 * clamp(1 - (T - strike) / 0.6)) if T > strike else (0, 0)
+    cr.save()
+    cam(cr, 1.05 + 0.08 * ease_io(t / 3.4), 900, 560, sx, sy)
+    up = clamp((T - strike + 0.5) / 0.4)
+    arm = (165 * up + 40 * (1 - up), -15 * up + 60 * (1 - up))
+    Chibi(CAST["zeus_king"]).draw(cr, SHEET_POSES["zeus_king"].but(x=760, y=950, s=1.55,
+                                                                  expr="angry" if T < strike + 0.8 else "smug",
+                                                                  arm_r=arm, hold_r=prop_bolt(200)))
+    if strike <= T < strike + 0.45:
+        for k, (x0, y0) in enumerate(((1250, -40), (1500, -40))):
+            cr.save()
+            jag = [(x0, y0)]
+            rng = np.random.default_rng(int(T * 30) + k)
+            for i in range(1, 9):
+                jag.append((x0 - i * 25 + rng.normal(0, 30), y0 + i * 105))
+            cr.move_to(*jag[0])
+            for p in jag[1:]:
+                cr.line_to(*p)
+            _src(cr, hexc("#43b8ff"), 0.6)
+            cr.set_line_width(28)
+            cr.stroke_preserve()
+            _src(cr, (1, 1, 0.85, 1))
+            cr.set_line_width(10)
+            cr.stroke()
+            cr.restore()
+    cr.restore()
+    flash(cr, 0.8 * clamp(1 - (T - strike) / 0.25) if T >= strike else 0)
+
+
+def scene_F(cr, t):          # 19.95 - 23.4: the whisper returns
+    T = t + 19.95
+    cr.set_source_surface(cached("zthrone", set_zeus_throne), 0, 0)
+    cr.paint()
+    a_w = clamp((T - V("l9") - 0.6) / 1.0)
+    cr.set_source_rgba(0.1, 0.0, 0.2, 0.45 * a_w)
+    cr.paint()
+    cr.save()
+    cam(cr, 1.0 + 0.22 * ease_io(t / 3.45), 1000, 420)
+    expr = "smug" if T < V("l9") + 1.6 else "shocked"
+    Chibi(CAST["zeus_king"]).draw(cr, Pose(x=960, y=1000, s=1.6, expr=expr, arm_l=(15, 10), arm_r=(15, 10),
+                                           look=(0.6, -0.1) if expr == "shocked" else (0, 0)))
+    whisper(cr, 1360, 360, T, a_w, r=130)
+    cr.restore()
+    vignette(cr, hexc("#2a0a40"), 0.7 * a_w)
+
+
+def scene_G(cr, t):          # 23.4 - 30.05: CHOOSE, the shadow becomes Kronos
+    T = t + 23.4
+    cr.set_source_surface(cached("palace", set_palace), 0, 0)
+    cr.paint()
+    morph = ease_io(clamp((T - V("l12")) / 0.9))
+    cr.save()
+    cam(cr, 1.0 + 0.06 * ease_io(t / 6.6), 960, 560)
+    glow(cr, 1350, 560, 760, hexc("#ffcf8a"), 0.55)
+    glow(cr, 200, 640, 380, hexc("#ffb347"), 0.45)
+
+    def shadow_of(key, s):
+        def d(c):
+            c.save()
+            c.translate(1250, 960)
+            c.transform(cairo.Matrix(1, 0, -0.35, 1, 0, 0))
+            c.translate(-1250, -960)
+            sp_pose = SHEET_POSES[key].but(x=1250, y=960, s=s, hold_r=None, hold_l=None,
+                                           arm_r=(25, 20), arm_l=(25, 20))
+            Chibi(CAST[key]).draw(c, sp_pose)
+            c.restore()
+        return d
+    if morph < 1:
+        silhouette(cr, shadow_of("zeus_king", 1.75), a=0.85 * (1 - morph))
+    if morph > 0:
+        silhouette(cr, shadow_of("kronos", 1.6 + 0.15 * morph), a=0.9 * morph)
+        for ex in (-55, 55):
+            glow(cr, 1250 + ex + 175, 400, 36, hexc("#ff8a1f"), 0.9 * morph)
+    Chibi(CAST["zeus_king"]).draw(cr, Pose(x=640, y=960, s=1.45, expr="shocked" if morph > 0.3 else "sad",
+                                           arm_l=(15, 10), arm_r=(15, 10), turn=0.3, look=(0.7, 0)))
+    cr.restore()
+
+
+def scene_H(cr, t):          # 30.05 - 34.85: the stone in the blanket
+    T = t + 30.05
+    cr.set_source_surface(cached("night", set_night), 0, 0)
+    cr.paint()
+    cr.save()
+    cam(cr, 1.06 + 0.14 * ease_io(t / 4.8), 860, 560)
+    sp = CAST["rhea"]
+    pose = Pose(x=760, y=980, s=1.55, expr="sad", arm_l=(25, -110), arm_r=(25, -110), look=(0, 0.4), head_tilt=-6)
+    fig = Chibi(sp)
+    fig.draw(cr, pose)
+    hip_y, sh_y, head_y = fig._geo(pose)
+    by = 980 + (sh_y * 0.75 + hip_y * 0.25) * 1.55
+    wrap = clamp((T - V("l14") - 0.9) / 1.6)
+    stone_bundle(cr, 760, by, 0.85, wrap)
+    cr.restore()
+
+
+def scene_I(cr, t):          # 34.85 - 38.4: up into the starry Sky
+    T = t + 34.85
+    sky = set_sky_tall()
+    p = ease_io(clamp(t / 2.4))
+    cr.set_source_surface(sky, 0, -H * (1 - p))
+    cr.paint()
+    sky_face(cr, W / 2, 430, clamp((T - V("l16") - 1.0) / 1.6), T)
+
+
+SCENES = {"A": scene_A, "B": scene_B, "C": scene_C, "D": scene_D, "E": scene_E, "F": scene_F, "G": scene_G,
+          "H": scene_H, "I": scene_I}
+
+
+# ====================================================================== HUD layer (independent of cuts)
+def hud_layer(cr, T):
+    hud.player_card(cr, T - V("l1"), "ZEUS", "KING OF GODS", lvl=1,
+                    portrait=lambda c, x, y, s: draw_baby(c, x, y + s * 0.95, s / 210, spark=False), dur=3.3,
+                    hearts=(3, 3))
+    keys = [(0, 0)] + [(g - 2.45, i + 1) for i, g in enumerate(GULPS)]
+    hud.counter(cr, T - 2.45, keys, 6, label="SWALLOWED", dur=8.2)
+    hud.stage_tag(cr, T - 2.7, "TITAN PALACE", dur=5.3)
+    hud.stage_tag(cr, T - 16.7, "OLYMPUS", dur=3.0, tag="FUTURE", accent=hud.GOLD)
+    hud.score_pop(cr, T - (V("l8b") - 0.1), "LVL 99", 760, 300, col=hud.GOLD, px=10)
+    # CHOOSE: cursor follows the narration, then the box shrinks into a '?' kept in the corner
+    t0 = 23.45
+    if T >= t0:
+        sel = None
+        if V("trust") <= T < V("swallow"):
+            sel = 0
+        elif T >= V("swallow"):
+            sel = 1
+        shrink = ease_io(clamp((T - V("l13") - 0.2) / 0.55))
+        if shrink < 1:
+            cr.save()
+            tx, ty = W - 130, 120
+            cx0, cy0 = W / 2, 300
+            k = 1 - 0.85 * shrink
+            cr.translate(cx0 + (tx - cx0) * shrink, cy0 + (ty - cy0) * shrink)
+            cr.scale(k, k)
+            cr.translate(-cx0, -cy0)
+            hud.choose_box(cr, T - t0, ["TRUST", "SWALLOW"], y=190, sel=sel)
+            cr.restore()
+        if shrink > 0.7 and T < 38.4:
+            a = clamp((shrink - 0.7) / 0.3)
+            pulse = 1 + 0.08 * math.sin(T * 5)
+            cr.save()
+            cr.translate(W - 130, 120)
+            cr.scale(pulse, pulse)
+            hud.panel(cr, -45, -45, 90, 90, border=hud.MAGENTA, step=6)
+            hud.pixel_text(cr, "?", 0, -28, 8, hud.GOLD, align="center", alpha=a)
+            cr.restore()
+    hud.item_get(cr, T - (V("l15") - 0.1), "STONE", icon=_stone_icon, x=1450, y=420, dur=1.9)
+    hud.level_card(cr, T - 38.4, 1, "THE STONE IN THE BLANKET", total=9, dur=END - 38.4 + 0.1)
+
+
+def _stone_icon(cr, x, y, size):
+    from episodes.zeus.hud_preview import stone_icon
+    stone_icon(cr, x, y, size)
+
+
+# ====================================================================== frame + audio
+def scene_at(T):
+    cur = SHOTS[0]
+    for sh in SHOTS:
+        if T >= sh[1]:
+            cur = sh
+    return cur
+
+
+def frame(cr, T):
+    name, t0 = scene_at(T)
+    cr.set_source_rgb(0, 0, 0)
+    cr.paint()
+    if name in SCENES:
+        SCENES[name](cr, T - t0)
+    # short white flash on every hard cut except into the level card
+    for nm, ts in SHOTS[1:-1]:
+        if 0 <= T - ts < 0.12:
+            flash(cr, 0.25 * (1 - (T - ts) / 0.12))
+    if T < 0.35:
+        flash(cr, 1 - T / 0.35, (0, 0, 0))
+    hud_layer(cr, T)
+
+
+def build_audio():
+    SR = A.SR
+    n = int((END + 0.5) * SR)
+    sfx = np.zeros(n)
+    v = read_wav(VOICE).astype(np.float64)
+    v = A.resample(v, 24000, SR)
+    voice = np.zeros(n)
+    A.add(voice, v * 0.95, LEAD)
+
+    def put(name, t, g=1.0):
+        A.add(sfx, A.get_sfx(name) * g, t)
+    put("whoosh", V("l1") - 0.05, 0.5)
+    put("beep2", V("l1") + 0.35, 0.35)
+    put("click", 2.45, 0.4)
+    for g in GULPS:
+        put("suck", g - 0.45, 0.35)
+        put("gulp", g - 0.05, 0.8)
+        put("beep", g + 0.05, 0.25)
+    for k in range(3):
+        put("heartbeat", 8.5 + k * 0.75, 0.9)
+    put("whoosh", 8.6, 0.4)
+    A.add(sfx, A.sfx_portal(2.6) * 0.35, V("l6"))
+    put("creak", V("l7") + 0.4, 0.6)
+    A.add(sfx, A.sfx_zap(0.9) * 0.5, V("l8a") + 0.85)
+    A.add(sfx, A.sfx_thunder(2.6) * 0.9, V("l8a") + 0.9)
+    put("ding", V("l8b") - 0.1, 0.45)
+    A.add(sfx, A.sfx_portal(2.4) * 0.35, V("l9") + 0.6)
+    put("beep2", 23.45, 0.4)
+    put("click", V("trust"), 0.5)
+    put("click", V("swallow"), 0.5)
+    A.add(sfx, A.music_sting("dun") * 0.55, V("l12") - 0.05)
+    put("whoosh", V("l13") + 0.2, 0.4)
+    put("pop", V("l13") + 0.75, 0.4)
+    A.add(sfx, A.sfx_crickets(4.8) * 0.15, 30.05)
+    put("sparkle", V("l15") - 0.1, 0.5)
+    put("ding", V("l15") + 0.1, 0.4)
+    put("whoosh", 34.9, 0.35)
+    # level jingle: rising glock arpeggio + kick
+    for i, m in enumerate((72, 76, 79, 84, 88)):
+        A.add(sfx, A.glock(m, 0.6) * 0.35, 38.5 + i * 0.09)
+    A.add(sfx, A.kick() * 0.6, 38.95)
+    for i, m in enumerate((60, 64, 67)):
+        A.add(sfx, A.pad(m, 2.2) * 0.12, 38.95)
+    # music bed with ducking
+    music = A.track("suspense", 38.6)
+    mus = np.zeros(n)
+    fade_n = int(0.6 * SR)
+    music[-fade_n:] *= np.linspace(1, 0, fade_n)
+    music[:int(0.8 * SR)] *= np.linspace(0, 1, int(0.8 * SR))
+    A.add(mus, music, 0.0)
+    env = A.envelope_follow(voice)
+    duck = 1 - 0.55 * np.clip(env / (env.max() * 0.35 + 1e-9), 0, 1)
+    mixd = voice + sfx * 0.8 + mus * 0.42 * duck
+    peak = np.abs(mixd).max()
+    mixd = mixd / peak * 0.89 if peak > 0.89 else mixd
+    return mixd.astype(np.float32)
+
+
+def render(out, frames=None):
+    out = pathlib.Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    if frames is not None:
+        paths = []
+        for T in frames:
+            cr = cairo.Context(surf)
+            frame(cr, T)
+            hud.crt(surf, T, grain=0.006)
+            p = out.parent / f"hook_{T:05.2f}.png"
+            surf.write_to_png(str(p))
+            paths.append(p)
+        return paths
+    import soundfile as sf
+    wav = out.with_suffix(".wav")
+    sf.write(str(wav), build_audio(), A.SR)
+    silent = out.with_name(out.stem + "_v.mp4")
+    cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p",
+           str(silent)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for i in range(int(END * FPS)):
+        T = i / FPS
+        cr = cairo.Context(surf)
+        frame(cr, T)
+        hud.crt(surf, T, grain=0.006)
+        surf.flush()
+        p.stdin.write(bytes(surf.get_data()))
+    p.stdin.close()
+    p.wait()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
+    silent.unlink()
+    return [out, wav]
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    fr = None
+    if "--frames" in args:
+        i = args.index("--frames")
+        fr = [float(x) for x in args[i + 1].split(",")]
+        args = args[:i] + args[i + 2:]
+    print(render(args[0] if args else "output/zeus/hook/hook.mp4", fr))
