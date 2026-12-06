@@ -48,6 +48,8 @@ SHOT_LINES = [("crete", "f1"), ("nursery", "f2"), ("goat", "f3"), ("cry", "g1"),
 SHOTS = [("card", 0.0)] + [(nm, V(k) - 0.3) for nm, k in SHOT_LINES]
 
 BLEAT = word_t("f2", 13) + 0.1               # "...a goat named Amalthea"
+GOAT_IN = BLEAT - 0.8                        # she starts walking in from the right
+GOAT_SEEN = GOAT_IN + 0.3                    # her head is on screen: bleat here
 SNAP = word_t("h2", 2) + 0.15                # "You snap one..."
 DIES = word_t("i1", 9)                       # "...doesn't wake up."
 
@@ -322,7 +324,7 @@ def shot_nursery(cr, t, T):          # f2: nymphs, bees with honey, the goat wit
             y = 300 + k * 70 + 40 * math.sin(T * 7 + k * 2) + 380 * ease_out(q) * (k == 0) * 0.5
             bee(cr, x, y, 0.9, T + k, honey=q < 0.95 or k)
     # goat walks in on "a goat named Amalthea"
-    q = ease_out(clamp((T - BLEAT + 0.8) / 1.0))
+    q = ease_out(clamp((T - GOAT_IN) / 1.0))
     if q > 0:
         draw_goat(cr, 2200 - 800 * q, 900, 0.95, expr="happy", broken_horn=False)
     cr.restore()
@@ -769,7 +771,7 @@ def build_audio():
     m.lib("whoosh_cinematic", V("f1") - 0.3, -26)
     m.bed("cave_drips", SHOTS[2][1], SHOTS[4][1] + 1.0, -30)
     m.bed("bees_buzzing", word_t("f2", 3) - 0.2, word_t("f2", 3) + 4.0, -7, fade=0.6)   # quiet file: peak -7 ~ -35 dB RMS
-    m.lib("goat_bleat", BLEAT, -20)
+    m.lib("goat_bleat", GOAT_SEEN, -20)
     m.retro("sfx_sounds_pause1_in", BLEAT - 0.1, -27)
     m.lib("goat_bleat", V("f3") + 0.5, -26, rate=1.05)
     m.lib("baby_cry", V("g1") + 0.4, -22, 2.6)
