@@ -607,6 +607,42 @@ def score_pop(cx, t, text, x, y, col=GOLD, px=7):
     cx.restore()
 
 
+def callout(cx, t, text, x, y, tx, ty, col=GOLD, px=5, dur=2.2):
+    """A deadpan label at (x, y) with a hand-drawn arrow that draws itself towards the point (tx, ty)."""
+    a_in, a_out = _life(t, dur, 0.2, 0.3)
+    if a_in <= 0 or a_out <= 0:
+        return
+    cx.save()
+    cx.push_group()
+    tw = pixel_width(text, px)
+    pad = px * 2
+    cx.rectangle(x - tw / 2 - pad, y - pad, tw + 2 * pad, px * 7 + 2 * pad)
+    cx.set_source_rgba(0.05, 0.03, 0.1, 0.85)
+    cx.fill_preserve()
+    _src(cx, col)
+    cx.set_line_width(4)
+    cx.stroke()
+    pixel_text(cx, text, x, y, px, col, align="center")
+    # arrow from the label edge to the target, slightly curved, drawn on over 0.3 s
+    sx, sy = x, (y + px * 7 + pad) if ty > y else (y - pad)
+    u = ease_out(clamp(t / 0.35))
+    ex, ey = sx + (tx - sx) * u, sy + (ty - sy) * u
+    mx, my = (sx + ex) / 2 + (ey - sy) * 0.18, (sy + ey) / 2 - (ex - sx) * 0.18
+    cx.move_to(sx, sy)
+    cx.curve_to(mx, my, mx, my, ex, ey)
+    cx.set_line_width(6)
+    cx.set_line_cap(1)
+    cx.stroke()
+    ang = math.atan2(ey - my, ex - mx)
+    for d in (2.6, -2.6):
+        cx.move_to(ex, ey)
+        cx.line_to(ex + 26 * math.cos(ang + d), ey + 26 * math.sin(ang + d))
+    cx.stroke()
+    cx.pop_group_to_source()
+    cx.paint_with_alpha(a_in * a_out)
+    cx.restore()
+
+
 # ------------------------------------------------------------------ mid-video subscribe beat
 def save_game(cx, t, x=None, y=560, dur=None, click_t=1.6):
     """'SAVE PROGRESS?' box: a pixel hand presses SUBSCRIBE, then 'SAVED' + bell."""

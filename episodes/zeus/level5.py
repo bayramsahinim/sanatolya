@@ -440,6 +440,8 @@ def hud_layer(cr, T):
     hud.player_card(cr, T - (WED + 0.3), "HERA", "QUEEN OF GODS", portrait=chibi_portrait("hera", "smug"), dur=2.4,
                     player="SPOUSE", accent=hud.MAGENTA, x=W - 720)
     hud.score_pop(cr, T - (w("w3", 6) + 0.1), "ANOTHER VIDEO", 960, 260, col=hud.MAGENTA, px=6)
+    hud.callout(cr, T - (w("v1", 5) + 0.2), "KRONOS' OLD CROWN", 1450, 330, 1130, 560, col=hud.ORANGE, dur=1.8)
+    hud.callout(cr, T - (V("w3") + 0.5), "MOOD: NO", 1500, 300, 1240, 520, col=hud.MAGENTA, dur=2.0)
     if T > QUAKE:
         if int((T - QUAKE) * 4) % 2 == 0:
             hud.chip(cr, "WARNING", W / 2 - 150, 120, px=8, bg=hud.RED)

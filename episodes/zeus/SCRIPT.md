@@ -237,7 +237,7 @@ Typhon. So tall, his head scrapes the stars. A hundred snake heads. Eyes of fire
 
 [The gods turn into animals and run off-screen. `PARTY: 1`.]
 
-The gods take one look… and run. They turn into animals and flee all the way to Egypt.
+The gods take one look… and run. They turn into animals and flee all the way to Egypt. Very godlike.
 You stay. Alone.
 
 [Bolts hit. The boss HP barely moves. The coils close in. `HP` drops to red.]
@@ -303,7 +303,7 @@ The son is never born. You're safe. So why does it feel like you lost?
 [Prometheus, a Titan, sculpts humans from clay, then steals a flame in a fennel stalk. `ITEM: FIRE`.]
 
 Your cousin Prometheus loves humans. He made them out of clay.
-He tricks you at a feast. Then he steals your fire and gives it to them.
+He tricks you at a feast. You get the bones, they get the meat. Then he steals your fire and gives it to them.
 
 [A mountain in the Caucasus. Chains. An eagle. A day/night cycle icon.]
 

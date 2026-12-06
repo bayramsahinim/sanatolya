@@ -1487,18 +1487,28 @@ def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
     cr.restore()
 
 
-def draw_typhon(cr, x, y, s, n_heads=7, eyes=hexc("#ff5a1f")):
-    """Boss monster: huge serpent body, wings, a crown of snake heads (simplified to n_heads)."""
+def draw_typhon(cr, x, y, s, n_heads=7, eyes=hexc("#ff5a1f"), t=None, rage=0.0, wing=0.0):
+    """Boss monster: huge serpent body, wings, a crown of snake heads (simplified to n_heads).
+    t animates the necks (sway, strikes), rage lunges them outwards, wing (0..1) spreads the wings."""
     o = 6
+    t = (CLOCK or 0.0) if t is None else t
+
+    def neck(i):
+        u = i / (n_heads - 1)
+        a = math.radians(-160 + u * 140 + 9 * math.sin(t * 1.4 + i * 1.7))
+        r = 1 + 0.08 * math.sin(t * 2.3 + i) + 0.25 * rage * max(0.0, math.sin(t * 5 + i * 2.1))
+        return math.cos(a) * 230 * r, -400 + math.sin(a) * 200 * r
     skin = hexc("#3f5a3a")
     belly = hexc("#9bb36a")
     cr.save()
     cr.translate(x, y)
     cr.scale(s, s)
     # wings
+    wf = 1 + 0.35 * wing + 0.05 * math.sin(t * 2.2)
     for side in (-1, 1):
-        _smooth(cr, [(side * 60, -330), (side * 230, -470), (side * 330, -430), (side * 300, -330),
-                     (side * 250, -360), (side * 230, -280), (side * 180, -310), (side * 120, -250)], k=0.3)
+        _smooth(cr, [(side * 60, -330), (side * 230 * wf, -470 - 40 * wing), (side * 330 * wf, -430 - 50 * wing),
+                     (side * 300 * wf, -330), (side * 250 * wf, -360), (side * 230 * wf, -280),
+                     (side * 180 * wf, -310), (side * 120, -250)], k=0.3)
         _fs(cr, hexc("#2a2440"), o)
     # coils
     for i, (cx_, cy_, rx, ry) in enumerate(((-120, -40, 150, 55), (110, -60, 140, 50), (0, -110, 120, 45))):
@@ -1519,9 +1529,7 @@ def draw_typhon(cr, x, y, s, n_heads=7, eyes=hexc("#ff5a1f")):
         cr.stroke()
     # snake heads on long necks
     for i in range(n_heads):
-        t = i / (n_heads - 1)
-        a = math.radians(-160 + t * 140)
-        nx, ny = math.cos(a) * 230, -400 + math.sin(a) * 200
+        nx, ny = neck(i)
         cr.move_to(0, -380)
         cr.curve_to(nx * 0.3, -470, nx * 0.7, ny - 40, nx, ny)
         _src(cr, INK)
@@ -1534,9 +1542,7 @@ def draw_typhon(cr, x, y, s, n_heads=7, eyes=hexc("#ff5a1f")):
         cr.set_line_width(24)
         cr.stroke()
     for i in range(n_heads):
-        t = i / (n_heads - 1)
-        a = math.radians(-160 + t * 140)
-        nx, ny = math.cos(a) * 230, -400 + math.sin(a) * 200
+        nx, ny = neck(i)
         f = 1 if nx >= 0 else -1
         cr.save()
         cr.translate(nx, ny)

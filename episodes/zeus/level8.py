@@ -3,7 +3,7 @@ VOICE = None
 TITLE = 'THE THIEF OF FIRE'
 LINES = [
     ('e1', 'Your cousin Prometheus loves humans. He made them out of clay.'),
-    ('e2', 'He tricks you at a feast. Then he steals your fire and gives it to them.'),
+    ('e2', 'He tricks you at a feast. You get the bones, they get the meat. Then he steals your fire and gives it to them.'),
     ('f1', 'You chain him to a mountain. Every day, an eagle eats his liver. Every night, it grows back.'),
     ('f2', 'Is that justice? Or is that what your father would do?'),
     ('g1', "Prometheus doesn't break. Because he knows a secret about you."),
