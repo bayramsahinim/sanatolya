@@ -17,6 +17,8 @@ MODEL = "gemini-2.5-flash-preview-tts"
 # film-essay series voice: lower and calmer than the bright Just Needy narrator
 VOICE = "Charon"
 REL_DB = 30
+# per-line trim (dB) after level matching: the quiet last line still has to read over the returning score
+LINE_GAIN = {"end2": 1.5}
 
 NOTES = ("A film-essay YouTube creator telling you something unsettling about a classic thriller, late at night. "
          "Voice: adult American male, low and calm, close to the microphone, intimate and controlled, "
@@ -42,6 +44,63 @@ def line_text(l):
 
 def line_path(l):
     return os.path.join(OUT, f"{l}_{tts.text_hash(line_text(l), VOICE, MODEL)}.wav")
+
+
+# Takes mode: the whole narration in two requests (consistent voice, fits a small daily quota);
+# each take is split back into lines with cinecode.align.
+ENGINE = "takes"
+TAKE_MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-3.8-flash-lite-tts"]
+TAKES = [["hook1", "hook2", "blink", "stare", "hop", "yet"],
+         ["first", "cam", "you", "silence", "dread", "end", "end2"]]
+
+
+def take_text(i):
+    return ("### DIRECTOR'S NOTES\n" + NOTES.replace("Speak only", "Leave a clear pause of about one second "
+            "between paragraphs.\nSpeak only") + "\n\n#### TRANSCRIPT\n" + "\n\n".join(TEXT[l] for l in TAKES[i]))
+
+
+def take_path(i, model):
+    return os.path.join(OUT, f"take_{i:02d}_{tts.text_hash(take_text(i), VOICE, model)}.wav")
+
+
+def find_take(i):
+    for m in TAKE_MODELS:
+        if os.path.exists(take_path(i, m)):
+            return take_path(i, m)
+    return None
+
+
+def synth_takes():
+    for i in range(len(TAKES)):
+        if find_take(i):
+            continue
+        expect = sum(align.syllables(TEXT[l]) * 0.22 + 1.0 for l in TAKES[i])
+        for m in TAKE_MODELS:
+            p = take_path(i, m)
+            try:
+                for _ in range(2):
+                    a = tts.synth(take_text(i), p, m, voice=VOICE)
+                    d = len(a) / tts.SR
+                    print(f"take {i} [{m}]: {d:.1f}s (expected ~{expect:.0f}s)", flush=True)
+                    if d < expect * 1.6:
+                        break
+                    os.remove(p)
+                if os.path.exists(p):
+                    break
+            except RuntimeError as e:
+                print(f"take {i} [{m}] failed: {str(e)[:160]}", flush=True)
+        if not find_take(i):
+            raise RuntimeError(f"take {i}: no model could synthesize it")
+
+
+def take_clips():
+    clips = {}
+    for i, ids in enumerate(TAKES):
+        audio = tts.read_wav(find_take(i))
+        segs = align.align(audio, [TEXT[l] for l in ids], rel_db=REL_DB)
+        for l, (s, e) in zip(ids, segs):
+            clips[l] = align.trim(audio, s, e, pre=0.05, post=0.15)
+    return clips
 
 
 def synth_all():
@@ -83,13 +142,14 @@ def squeeze_pauses(c, keep=0.42):
 
 def build():
     clips = {}
+    raw = take_clips() if ENGINE == "takes" else {l: trim(tts.read_wav(line_path(l))) for l, _, _ in LINES}
     for l, _, _ in LINES:
-        c = squeeze_pauses(trim(tts.read_wav(line_path(l))))
+        c = squeeze_pauses(raw[l])
         db = align.envelope_db(c)
         act = db > np.percentile(db, 95) - 20
         frames = c[: len(db) * align.HOP].reshape(len(db), align.HOP)[act]
         rms = np.sqrt((frames ** 2).mean() + 1e-12)
-        clips[l] = c * (10 ** (-22 / 20) / rms)
+        clips[l] = c * (10 ** ((-22 + LINE_GAIN.get(l, 0.0)) / 20) / rms)
     t = LEAD_IN
     timing, parts = {}, []
     for l, _, _ in LINES:
@@ -115,5 +175,5 @@ def build():
 
 
 if __name__ == "__main__":
-    synth_all()
+    synth_takes() if ENGINE == "takes" else synth_all()
     build()

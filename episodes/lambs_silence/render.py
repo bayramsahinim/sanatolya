@@ -81,10 +81,10 @@ def shots():
         Shot("reflect", S("yet") - 0.1, S("first") - 0.1, 0.28, 1.0, 1.12, (0.3, 0.4)),
         Shot("corridor", S("first") - 0.1, t_std, 0.6, 1.0, 1.12, (0.5, 0.5)),
         Shot("still", t_std, S("cam") - 0.1, 0.5, 1.0, 1.22, (0.5, 0.3)),
-        Shot("clar_lens", S("cam") - 0.1, t_act, 0.45, 1.0, 1.1, (0.5, 0.34)),
+        Shot("clar_lens", S("cam") - 0.1, t_act, 0.28, 1.0, 1.1, (0.5, 0.34)),
         Shot("smile", t_act, S("you") - 0.1, 0.4, 1.0, 1.14, (0.5, 0.36)),
         Shot("stare", S("you") - 0.1, S("silence") - 0.1, 0.5, 1.15, 1.38, (0.5, 0.2), src0=1.0),
-        Shot("silence", S("silence") - 0.1, word_t("silence", "drops") - 0.2, 1.0, 1.0, 1.04, (0.5, 0.5), fade=0.25),
+        Shot("silence", S("silence") - 0.1, word_t("silence", "drops") - 0.2, 0.55, 1.0, 1.04, (0.5, 0.5), fade=0.25),
         Shot("glass", S("dread") - 0.45, S("end") - 0.1, 0.35, 1.0, 1.16, (0.4, 0.5), fade=0.5),
         Shot("stare", S("end") - 0.1, DUR + 1, 0.55, 1.0, 1.25, (0.5, 0.22)),
     ]

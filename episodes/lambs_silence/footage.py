@@ -31,7 +31,7 @@ CLIPS = {
     "still":   (43.80, 45.74, 0.47),   # Lecter standing perfectly still in his cell
     "clar_lens": (67.02, 68.24, 0.42),  # Clarice, almost straight into the lens
     "smile":   (77.27, 78.44, 0.50),   # Lecter, into the lens
-    "silence": (80.70, 82.24, 0.47),   # the trailer's "silence" card
+    "silence": (80.70, 82.24, 0.35),   # the trailer's "silence" card
     "glass":   (38.00, 39.12, 0.40),   # the empty glass cell
 }
 

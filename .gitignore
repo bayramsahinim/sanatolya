@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 output/*_draft.mp4
 assets/footage/
+# contains third-party trailer footage: never commit (public repo)
+output/Silence_of_the_Lambs_*.mp4

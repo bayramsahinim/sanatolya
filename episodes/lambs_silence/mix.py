@@ -7,6 +7,7 @@ usage: python -m episodes.lambs_silence.mix audio     # build/lambs_silence/mix.
        python -m episodes.lambs_silence.mix final     # mux with build/lambs_silence/video_silent.mp4
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -184,8 +185,14 @@ def build_audio():
     raw = os.path.join(BUILD, "mix_raw.wav")
     sf.write(raw, mixd.astype(np.float32), SR)
     out = os.path.join(BUILD, "mix.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", out],
-                   check=True)
+    # loudness: measure, apply one static gain to -14 LUFS, catch the peaks with a limiter
+    # (single-pass loudnorm undershoots here because of the deliberate near-silent stretch)
+    st = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", "ebur128", "-f", "null", "-"],
+                        capture_output=True, text=True).stderr
+    lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", st)[-1])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
+                    f"volume={-14.0 - lufs:.2f}dB,alimiter=limit=0.82:attack=2:release=80:level=disabled",
+                    "-ar", "48000", out], check=True)
     print(out)
 
 

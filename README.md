@@ -78,3 +78,32 @@ python -m episodes.ancestry_en.mix audio        # score + mix + SRT
 python -m episodes.ancestry_en.mix final        # mux -> output/
 python -m episodes.ancestry_en.qa output/Just_Needy_What_If_Every_Human_Is_Related_EN.mp4
 ```
+
+## Episode: "Why Hannibal Lecter's Stare Works" (Silence of the Lambs, vertical Short)
+
+First episode of a film-psychology series: one scene detail, and why it works on you. Built on
+shots from the official MGM trailer (graded 8:9 crops, frame-blended slow motion, push-ins), with
+the channel's header block, word-timed captions and motion-graphic overlays. ~56 s, loops.
+
+The trailer and the rendered video are **not** in git (third-party footage, public repo):
+put the trailer at `assets/footage/silence_of_the_lambs_trailer.mp4`; the render goes to
+`output/Silence_of_the_Lambs_Why_Lecters_Stare_Works_EN.mp4` (ignored). Subtitles are committed.
+
+```
+episodes/lambs_silence/
+  script.py   narration + captions
+  voice.py    Gemini TTS (voice Charon) in two takes, split per line with cinecode.align
+  footage.py  trailer shot list -> graded raw frame stores (build/lambs_silence/clips)
+  render.py   shots, header, captions, overlays (blink meter, screen-time bar, viewfinder, waveform)
+  mix.py      procedural tension score that drops to silence on cue, heartbeat, mix, SRT, mux
+  qa.py       pre-delivery checks
+```
+
+```bash
+python -m episodes.lambs_silence.voice
+python -m episodes.lambs_silence.footage
+python -m episodes.lambs_silence.mix audio
+python -m episodes.lambs_silence.render video
+python -m episodes.lambs_silence.mix final
+python -m episodes.lambs_silence.qa output/Silence_of_the_Lambs_Why_Lecters_Stare_Works_EN.mp4
+```

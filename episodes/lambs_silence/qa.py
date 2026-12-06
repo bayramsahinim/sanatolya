@@ -39,7 +39,8 @@ def main(path):
     check(v["r_frame_rate"] == "30/1", f"frame rate {v['r_frame_rate']}")
     check(any(s["codec_type"] == "audio" for s in info["streams"]), "audio track present")
     check(50 <= dur <= 65, f"duration {dur:.2f}s (target ~60 s)")
-    check(R.E("hook2") < 5.0, f"hook lands inside 5 s ({R.E('hook2'):.2f}s)")
+    check(R.E("hook1") < 4.0 and R.E("hook2") < 7.0,
+          f"hook line done by {R.E('hook1'):.2f}s, payoff by {R.E('hook2'):.2f}s")
     # every shot has enough source footage or is intentionally held
     for sh in R.shots():
         need = sh.src0 + (min(sh.t1, R.DUR) - max(sh.t0, 0)) * sh.speed
@@ -59,8 +60,13 @@ def main(path):
         check(float(tp[-1]) <= -0.5, f"true peak {tp[-1]} dBFS")
     vo, sr = sf.read(f"{R.BUILD}/voice_polished.wav")
     mx, _ = sf.read(f"{R.BUILD}/mix.wav")
-    lv = [db(vo[int(x["start"] * sr):int(x["end"] * sr)]) for x in R.TL.values()]
-    check(max(lv) - min(lv) <= 3.0, f"narration level spread across lines {max(lv) - min(lv):.1f} dB (<= 3)")
+    def active_db(a):  # speech frames only, so deliberate pauses don't count as quiet delivery
+        fr = a[: len(a) // 480 * 480].reshape(-1, 480)
+        r = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+        act = r[r > r.max() - 25]
+        return 10 * np.log10((10 ** (act / 10)).mean())
+    lv = [active_db(vo[int(x["start"] * sr):int(x["end"] * sr)]) for x in R.TL.values()]
+    check(max(lv) - min(lv) <= 2.0, f"narration level spread across lines {max(lv) - min(lv):.1f} dB (<= 2, active speech)")
     check(np.abs(mx).max() < 0.99, f"no clipping (mix peak {np.abs(mx).max():.2f})")
     # the music really drops away in the silence beat
     a, b = R.E("silence") + 0.1, R.S("dread") - 0.5

@@ -19,8 +19,8 @@ LINES = [
     # ---- Screen time
     ("hop", "And Anthony Hopkins is on screen for less than a quarter of the film.",
      "And Anthony Hopkins|is on screen for|*less than a quarter*|of the film."),
-    ("yet", "Yet he won Best Actor, and he haunts every scene he isn't in.",
-     "Yet he won|*Best Actor,*|and he *haunts* every scene|he isn't in."),
+    ("yet", "Yet he won Best Actor, and he haunts even the scenes he's not in.",
+     "Yet he won|*Best Actor,*|and he *haunts* even|the scenes he's *not* in."),
     # ---- First appearance
     ("first", "Look at his first appearance. He isn't pacing. He's standing perfectly still, as if he knew she was coming.",
      "Look at his|*first appearance.*|He isn't pacing.|He's standing|*perfectly still,*|as if he *knew*|she was coming."),
