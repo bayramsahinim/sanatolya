@@ -18,8 +18,9 @@ from episodes.zeus.cast import CAST
 from episodes.zeus.hook import cam, cached, flash, vignette, _vg, _grad, MUSIC, BABY_HAIR
 from episodes.zeus.hud_preview import chibi_portrait
 
-VOICE = None
-MEASURED = None
+VOICE = "assets/audio/tts_zeus/level2_Charon.wav"   # None -> draft with estimated timing + subtitles
+MEASURED = ({k: tuple(v) for k, v in __import__("json").loads(
+    __import__("pathlib").Path(VOICE).with_suffix(".json").read_text()).items()} if VOICE else None)
 LINES = [
     ("f1", "Your mother hides you in a cave on the island of Crete."),
     ("f2", "Nymphs raise you. Bees bring you honey. And a goat named Amalthea gives you her milk."),

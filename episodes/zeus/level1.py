@@ -14,7 +14,7 @@ import sys
 import cairo
 import numpy as np
 
-from cinecode import hud, audio as A, env as E
+from cinecode import hud, audio as A, env as E, levelkit as K
 from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, glow, prop_sickle, _fs, _smooth, _ell, _limb, _cloud, _src,
                             _sparkle)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
@@ -26,8 +26,9 @@ from episodes.zeus.hud_preview import chibi_portrait, stone_icon
 
 FPS = 30
 LEAD = 0.6
-VOICE = None              # e.g. "assets/audio/tts_zeus/level1_Charon.wav" once recorded
-VT_MEASURED = {}          # line id -> (start, end) in the take, once recorded
+VOICE = "assets/audio/tts_zeus/level1_Charon.wav"   # None -> draft with estimated timing + subtitles
+_TAKE = __import__("json").loads(__import__("pathlib").Path(VOICE).with_suffix(".json").read_text()) if VOICE else {}
+VT_MEASURED = {k: tuple(v) for k, v in _TAKE.items() if not k.startswith("_")}   # line -> (start, end) in the take
 
 LINES = [
     ("a1", "Before you, there was the Sky. Your grandfather, Ouranos."),
@@ -65,7 +66,10 @@ def _estimate():
     return vt
 
 
-VT = VT_MEASURED or _estimate()
+if VT_MEASURED:   # the real take, with the dramatic beats pasted back in between lines
+    VT, PIECES = K.space_take(VT_MEASURED, [k for k, _ in LINES], PAUSE_AFTER)
+else:
+    VT, PIECES = _estimate(), None
 
 
 def V(k, i=0):
@@ -94,7 +98,8 @@ def _word_t(k, n_words_before):
     return a + (b - a) * n_words_before / tot
 
 
-GULPS5 = [_word_t("d3", i) + 0.25 for i in range(5)]
+GULPS5 = ([t - VT_MEASURED["d3"][0] + VT["d3"][0] + LEAD + 0.25 for t in _TAKE["_d3_names"]] if "_d3_names" in _TAKE
+          else [_word_t("d3", i) + 0.25 for i in range(5)])
 FIRST_GULP = _word_t("d2", 11) + 0.35          # "...and swallowed it."
 STONE_GULP = _word_t("e3", 2) + 0.1            # "He swallows it..."
 SWING = _word_t("c1", 12)
@@ -1184,10 +1189,7 @@ def build_audio():
     n = int((END + 0.5) * SR)
     vox = np.zeros(n)
     if VOICE:
-        v = _load(VOICE, SR)
-        A.add(vox, v, LEAD)
-        act = np.abs(vox) > 0.01
-        vox *= _db(-18) / np.sqrt((vox[act] ** 2).mean())
+        vox = K.voice_track(VOICE, PIECES, LEAD, n, SR)
     else:
         # stand-in for ducking: treat the estimated line spans as speech
         for k, _ in LINES:
@@ -1299,7 +1301,8 @@ def render(out, frames=None):
     p.stdin.close()
     p.wait()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11" if VOICE else "volume=3dB",   # no voice yet: keep the hook's levels "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11" if VOICE else "volume=3dB",   # no voice yet: keep the hook's levels
+                    "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", str(out)], check=True)
     silent.unlink()
     return [out, wav]

@@ -18,13 +18,41 @@ from cinecode.core import W, H, clamp
 FPS = 30
 
 
+def space_take(spans, order, pause_after=None):
+    """Add dramatic silences after some lines of a recorded take. spans: line -> (start, end) in the take.
+    Returns (spans on the new timeline, [(take_from, take_to, new_start), ...] pieces to paste)."""
+    pause_after = pause_after or {}
+    cuts = [0.0] + [(spans[a][1] + spans[b][0]) / 2 for a, b in zip(order, order[1:])] + [None]
+    new, pieces, shift = {}, [], 0.0
+    for i, k in enumerate(order):
+        new[k] = (round(spans[k][0] + shift, 3), round(spans[k][1] + shift, 3))
+        pieces.append((cuts[i], cuts[i + 1], cuts[i] + shift))
+        shift += pause_after.get(k, 0.0)
+    return new, pieces
+
+
+def voice_track(path, pieces, lead, n, sr):
+    """The take, cut into lines and pasted with the added silences, at -18 dBFS speech RMS."""
+    x = load_any(path, sr)
+    vox = np.zeros(n)
+    f = int(0.01 * sr)
+    for a, b, dst in pieces:
+        seg = x[int(a * sr):(int(b * sr) if b is not None else len(x))].copy()
+        seg[:f] *= np.linspace(0, 1, f)
+        seg[-f:] *= np.linspace(1, 0, f)
+        A.add(vox, seg, lead + dst)
+    act = np.abs(vox) > 0.01
+    return vox * db(-18) / np.sqrt((vox[act] ** 2).mean())
+
+
 class Narration:
     def __init__(self, lines, lead=0.6, pause_after=None, fixed=None, measured=None, wps=2.7, gap=0.45):
         self.lines = lines
         self.text = dict(lines)
         self.lead = lead
+        self.pieces = None
         if measured:
-            self.vt = dict(measured)
+            self.vt, self.pieces = space_take(measured, [k for k, _ in lines], pause_after)
         else:
             self.vt, t = {}, 0.0
             for k, txt in lines:
@@ -138,9 +166,7 @@ class Mix:
         sr, n = self.sr, self.n
         vox = np.zeros(n)
         if voice:
-            A.add(vox, load_any(voice, sr), narr.lead)
-            act = np.abs(vox) > 0.01
-            vox *= db(-18) / np.sqrt((vox[act] ** 2).mean())
+            vox = voice_track(voice, narr.pieces or [(0.0, None, 0.0)], narr.lead, n, sr)
             activity = vox
         else:
             activity = narr.speech_mask(n, sr)
