@@ -1013,7 +1013,7 @@ def render(out, frames=None):
     p.stdin.close()
     p.wait()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11" if VOICE else "volume=3dB",   # no voice yet: keep the hook's levels "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", str(out)], check=True)
     silent.unlink()
     return [out, wav]
