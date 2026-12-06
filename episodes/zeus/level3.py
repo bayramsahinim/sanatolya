@@ -14,8 +14,8 @@ import cairo
 import numpy as np
 
 from cinecode import hud, levelkit as K, env as E, audio as A
-from cinecode.chibi import (set_clock, Chibi, Pose, INK, glow, prop_cup, prop_sickle, _fs, _smooth, _ell, _limb,
-                            _src, _sparkle)
+from cinecode.chibi import (set_clock, Chibi, Pose, INK, glow, prop_cup, prop_sickle, prop_bolt, prop_trident,
+                            prop_torch, _fs, _smooth, _ell, _limb, _src, _sparkle, _poly)
 from cinecode.core import W, H, hexc, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from episodes.zeus.cast import CAST
 from episodes.zeus.hook import (cam, cached, flash, vignette, _vg, _column, paint_set, ambience_front as palace_front,
@@ -122,18 +122,70 @@ def set_grove(cr):
     _limb(cr, [(-20, 380), (200, 400), (380, 430)], 22, hexc("#3a2a20"), 5)
 
 
+def _temple(cr, x, base, w, h, cols, roof="#ffc93a", marble="#f4efe4", shade_="#c9bfae"):
+    """A marble temple on the summit: steps, columns, gilded pediment."""
+    for k in range(3):
+        cr.rectangle(x - w / 2 - 18 + k * 9, base - 12 * (k + 1), w + 36 - k * 18, 12)
+        _fs(cr, hexc(shade_ if k % 2 else marble), 3)
+    top = base - 36 - h
+    for i in range(cols):
+        cx_ = x - w / 2 + 12 + i * (w - 24) / (cols - 1)
+        cr.rectangle(cx_ - 7, top, 14, h)
+        _fs(cr, _vg(top, top + h, hexc(marble), hexc(shade_)), 2.5)
+    cr.rectangle(x - w / 2 - 6, top - 16, w + 12, 16)
+    _fs(cr, hexc(marble), 3)
+    _poly(cr, [(x - w / 2 - 14, top - 16), (x, top - 16 - h * 0.38), (x + w / 2 + 14, top - 16)])
+    _fs(cr, _vg(top - 16 - h * 0.38, top - 16, hexc("#fff1a8"), hexc(roof)), 3)
+    cr.arc(x, top - 16 - h * 0.38, 7, 0, 2 * math.pi)
+    _fs(cr, hexc("#fff6c8"), 2)
+
+
 def set_dawn(cr):
-    E.sky(cr, [(0, "#3a4a8a"), (0.35, "#c97a9a"), (0.62, "#ffb36a"), (0.78, "#ffe7a8")], H * 0.75)
-    glow(cr, 960, 700, 700, hexc("#ffd37a"), 0.5)
-    cr.arc(960, 700, 120, 0, 2 * math.pi)
-    _src(cr, hexc("#fff3c4"))
-    cr.fill()
-    E.range_(cr, H * 0.7, 150, 11, "#8a5a7a", top_col="#b8789a", peaks=6, snow="#ffe0e8")
-    E.haze(cr, H * 0.6, H * 0.76, "#ffb38a", 0.4)
-    _smooth(cr, [(-20, H), (-20, 880), (500, 850), (960, 840), (1400, 850), (1940, 880), (1940, H)], close=True, k=0.4)
-    _fs(cr, _vg(840, H, hexc("#6a8a3a"), hexc("#2a3a1a")), 0)
-    E.grass(cr, 850, H, 140, col="#4f7a2f", seed=2, h=30)
-    E.flowers(cr, 880, 1060, 50, seed=8)
+    """Mount Olympus in a storm: black clouds all round, one shaft of sun on the gods' golden halls."""
+    E.sky(cr, [(0, "#0c0f1e"), (0.35, "#1f2640"), (0.62, "#39405a"), (0.8, "#4a4a60")], H * 0.8)
+    for (x, y, rx, ry) in ((260, 120, 340, 90), (1660, 140, 360, 96), (700, 60, 300, 70), (1250, 50, 320, 70)):
+        E.cloud(cr, x, y, rx, ry, lit="#3a4260", shade_col="#141828", outline=0)
+    E.range_(cr, H * 0.68, 120, 11, "#232a3e", top_col="#2f3850", peaks=7, snow="#8a94b0")
+    E.haze(cr, H * 0.5, H * 0.7, "#5a6280", 0.4)
+    # the break in the clouds over the summit
+    glow(cr, 960, 160, 420, hexc("#ffe7a8"), 0.55)
+    glow(cr, 960, 200, 200, hexc("#fff6d8"), 0.7)
+    _smooth(cr, [(260, H * 0.78), (520, 560), (700, 420), (820, 300), (900, 245), (1020, 245), (1110, 300),
+                 (1230, 410), (1420, 560), (1680, H * 0.78)], close=True, k=0.35)
+    _fs(cr, _vg(240, H * 0.78, hexc("#5a5a72"), hexc("#20222e")), 0)
+    _smooth(cr, [(780, 330), (860, 262), (900, 245), (1020, 245), (1070, 268), (1150, 340), (1080, 360), (1010, 320),
+                 (960, 350), (900, 318), (840, 352)], close=True, k=0.3)
+    _fs(cr, hexc("#e8ecf4"), 0)
+    for (x, y, s_) in ((620, 470, 0.9), (1300, 470, 0.9)):
+        _smooth(cr, [(x - 160 * s_, y + 80), (x, y - 60 * s_), (x + 160 * s_, y + 80)], close=True, k=0.3)
+        _fs(cr, _vg(y - 60, y + 80, hexc("#4a4c62"), hexc("#262836")), 0)
+    # halls: a great temple on the peak, smaller ones on the shoulders, stairs between
+    _temple(cr, 960, 250, 230, 96, 8)
+    _temple(cr, 800, 316, 110, 54, 5)
+    _temple(cr, 1120, 316, 110, 54, 5)
+    _temple(cr, 620, 420, 90, 44, 4, roof="#ffd166")
+    _temple(cr, 1300, 420, 90, 44, 4, roof="#ffd166")
+    for (x0, y0, x1, y1) in ((690, 410, 770, 318), (1230, 410, 1150, 318)):
+        for k in range(9):
+            q = k / 8
+            cr.rectangle(x0 + (x1 - x0) * q - 10, y0 + (y1 - y0) * q, 20, 4)
+            _src(cr, hexc("#f4efe4"), 0.9)
+            cr.fill()
+    for x in (840, 1080):                       # golden banners
+        _poly(cr, [(x, 140), (x + 26, 150), (x, 160)])
+        _fs(cr, hexc("#ffc93a"), 2)
+        _limb(cr, [(x, 200), (x, 136)], 4, hexc("#f4efe4"), 1.5)
+    # storm clouds churning round the mountain's waist
+    for (x, y, rx, ry) in ((200, 560, 260, 50), (560, 590, 300, 56), (960, 600, 320, 60), (1360, 590, 300, 56),
+                           (1720, 560, 260, 50)):
+        E.cloud(cr, x, y, rx, ry, lit="#4a5270", shade_col="#1c2030", outline=0)
+    E.haze(cr, H * 0.6, H * 0.8, "#2a3048", 0.45)
+    # a bare rocky ledge
+    _smooth(cr, [(-20, H), (-20, 870), (400, 845), (960, 835), (1500, 850), (1940, 870), (1940, H)], close=True, k=0.4)
+    _fs(cr, _vg(835, H, hexc("#4a4a54"), hexc("#16161c")), 0)
+    for x, sd in ((120, 3), (330, 5), (1600, 7), (1820, 9)):
+        E.rock(cr, x, 930, 1.3, col="#5a5a66", seed=sd)
+    E.grass(cr, 845, H, 70, col="#3a4a30", seed=2, h=26)
 
 
 def set_delphi(cr):
@@ -173,8 +225,19 @@ def ambience_back(cr, kind, T):
         E.twinkle(cr, T, n=60, box=(0, 0, W, H * 0.6))
         E.shooting_star(cr, T, period=6.0, seed=3)
     elif kind == "dawn":
-        E.god_rays(cr, 960, 700, -math.pi / 2, 2.4, 1300, T, col="#fff3c4", a=0.16, n=9)
-        E.birds(cr, T, n=5, y=300, seed=4, col=(0.3, 0.15, 0.2, 0.7))
+        E.drifting_clouds(cr, T, [(300, 240, 260, 50, 22), (1200, 200, 300, 56, 16), (1700, 300, 220, 44, 26)],
+                          lit="#3a4260", shade_col="#141828", a=0.9)
+        for at, x, sd in STORM_BOLTS:            # distant lightning
+            u = T - at
+            if 0 <= u < 0.35:
+                sky_bolt(cr, x, 40, 520, sd, 1 - u / 0.35)
+        E.god_rays(cr, 960, 60, math.pi / 2, 0.9, 700, T, col="#fff3c4", a=0.28, n=7)
+        for k in range(14):                  # the halls glitter
+            ph = (T * 0.8 + k * 0.37) % 1
+            if ph < 0.25:
+                _sparkle(cr, 620 + (k * 97) % 700, 150 + (k * 53) % 290, 10 * math.sin(ph / 0.25 * math.pi),
+                         (1, 0.97, 0.8, 0.95))
+        E.birds(cr, T, n=6, y=330, seed=4, col=(1, 1, 1, 0.85), scale=0.7)
     elif kind == "delphi":
         E.drifting_clouds(cr, T, [(500, 120, 180, 40, 10), (1600, 200, 220, 44, 7)])
         E.birds(cr, T, n=3, y=260, seed=9, scale=0.7)
@@ -190,14 +253,50 @@ def ambience_front(cr, kind, T):
         E.grade(cr, "#5a7aff", 0.12)
         E.vignette(cr, 0.55)
     elif kind == "dawn":
-        E.motes(cr, T, n=40, box=(0, 200, W, 800), col="#fff3c4", a=0.5)
-        E.butterflies(cr, T, n=3, box=(0, 700, W, 250))
-        E.grade(cr, "#ffb36a", 0.18)
-        E.vignette(cr, 0.35)
+        wind_streaks(cr, T)
+        E.motes(cr, T, n=24, box=(0, 300, W, 700), col="#fff3c4", a=0.4)
+        E.grade(cr, "#4a6aff", 0.16)
+        E.vignette(cr, 0.6)
+        for at, x, sd in STORM_BOLTS:            # the whole sky lights up
+            u = T - at
+            if 0 <= u < 0.3:
+                cr.set_source_rgba(0.85, 0.9, 1, 0.35 * (1 - u / 0.3) * (1 if u < 0.06 or u > 0.12 else 0.4))
+                cr.paint()
     elif kind == "delphi":
         E.motes(cr, T, n=20, box=(0, 300, W, 700), col="#ffffff", a=0.3, size=2.5, rise=6)
         E.grade(cr, "#fff3c4", 0.12)
         E.vignette(cr, 0.3)
+
+
+def sky_bolt(cr, x, y, length, seed, a):
+    rng = np.random.default_rng(seed)
+    pts, px, py = [(x, y)], x, y
+    while py < y + length:
+        px += rng.uniform(-40, 40)
+        py += rng.uniform(30, 60)
+        pts.append((px, py))
+    for w, col, al in ((16, (0.6, 0.75, 1), 0.35), (5, (1, 1, 1), 1.0)):
+        cr.move_to(*pts[0])
+        for q in pts[1:]:
+            cr.line_to(*q)
+        cr.set_line_width(w)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        _src(cr, (*col, al * a))
+        cr.stroke()
+    glow(cr, x, y + length * 0.3, 260, hexc("#a8c4ff"), 0.5 * a)
+
+
+def wind_streaks(cr, T, n=16):
+    rng = np.random.default_rng(14)
+    for k in range(n):
+        y0, sp, ph = rng.uniform(150, 1000), rng.uniform(900, 1500), rng.random()
+        x = (T * sp + ph * (W + 600)) % (W + 600) - 300
+        y = y0 + 20 * math.sin(T * 2 + k)
+        cr.move_to(x, y)
+        cr.curve_to(x - 60, y + 6, x - 120, y - 6, x - 200, y + 4)
+        cr.set_line_width(2.5)
+        _src(cr, (0.85, 0.9, 1, 0.25))
+        cr.stroke()
 
 
 def bg(cr, name, setfn, T):
@@ -721,17 +820,96 @@ def shot_five(cr, t, T):             # m2: Poseidon. Hades. Hera. Demeter. Hesti
     cr.restore()
 
 
+def prop_bident(size=230):
+    def f(cr, x, y, ang, sp, back):
+        if not back:
+            return
+        glow(cr, x, y - size * 0.7, size * 0.45, hexc("#9b5de5"), 0.7)
+        _limb(cr, [(x, y + size * 0.35), (x, y - size * 0.55)], 10, hexc("#2a2030"), sp.outline * 0.8)
+        for dx in (-1, 1):
+            _poly(cr, [(x + dx * size * 0.09 - 7, y - size * 0.55), (x + dx * size * 0.09, y - size * 0.84),
+                       (x + dx * size * 0.09 + 7, y - size * 0.55)])
+            _fs(cr, hexc("#b08ae0"), sp.outline * 0.8)
+        _smooth(cr, [(x - size * 0.12, y - size * 0.6), (x + size * 0.12, y - size * 0.6), (x + size * 0.1, y - size * 0.5),
+                     (x - size * 0.1, y - size * 0.5)], k=0.2)
+        _fs(cr, hexc("#6f2dbd"), sp.outline * 0.8)
+    return f
+
+
+def prop_scepter(size=220):
+    def f(cr, x, y, ang, sp, back):
+        if not back:
+            return
+        _limb(cr, [(x, y + size * 0.35), (x, y - size * 0.6)], 9, hexc("#ffc93a"), sp.outline * 0.7)
+        cy_ = y - size * 0.7
+        glow(cr, x, cy_, size * 0.3, hexc("#3a86ff"), 0.6)
+        for k in range(5):                    # a peacock-feather crown
+            a = -math.pi / 2 + (k - 2) * 0.42
+            _ell(cr, x + math.cos(a) * 26, cy_ + math.sin(a) * 26, 12, 20, a + math.pi / 2)
+            _fs(cr, hexc("#1d9e8a"), 3)
+            _ell(cr, x + math.cos(a) * 30, cy_ + math.sin(a) * 30, 6, 6)
+            _fs(cr, hexc("#1d3fa8"), 2)
+        cr.arc(x, cy_, 13, 0, 2 * math.pi)
+        _fs(cr, hexc("#ffc93a"), 3)
+    return f
+
+
+def prop_wheat(size=170):
+    def f(cr, x, y, ang, sp, back):
+        if not back:
+            return
+        for k, dx in enumerate((-16, -6, 4, 14)):
+            tip = (x + dx * 1.8, y - size * (0.7 + 0.05 * (k % 2)))
+            _limb(cr, [(x + dx * 0.3, y + size * 0.2), tip], 4, hexc("#c9a227"), 2)
+            for j in range(5):
+                q = 0.55 + j * 0.09
+                px, py = x + dx * 0.3 + (tip[0] - x - dx * 0.3) * q, y + size * 0.2 + (tip[1] - y - size * 0.2) * q
+                for sd in (-1, 1):
+                    _ell(cr, px + sd * 6, py, 5, 9, sd * 0.5)
+                    _fs(cr, hexc("#f4d35e"), 2)
+        cr.rectangle(x - 16, y - 6, 32, 12)
+        _fs(cr, hexc("#7bab4a"), 3)
+    return f
+
+
+STORM_BOLTS = [(T0["family"] + 0.72, 1500, 3), (T0["family"] + 2.7, 330, 8), (T0["family"] + 4.6, 1720, 5)]
+
+FAMILY_GEAR = [("zeus_young", prop_bolt(170)), ("poseidon", prop_trident(250)), ("hades", prop_bident(240)),
+               ("hera", prop_scepter(220)), ("demeter", prop_wheat(170)), ("hestia", prop_torch(120))]
+
+
 def shot_family(cr, t, T):           # m3: for the first time in your life, you have a family
     bg(cr, "dawn", set_dawn, T)
     cr.save()
     cam(cr, 1.05 + 0.06 * ease_io(t / 5), 960, 640)
-    behind = [("poseidon", 480, "kind"), ("hades", 720, "smug"), ("hera", 1200, "smug"), ("demeter", 1440, "kind"),
-              ("hestia", 1660, "happy")]
+    gear = dict(FAMILY_GEAR)
+    behind = [("poseidon", 470, "determined"), ("hades", 710, "smug"), ("hera", 1210, "determined"),
+              ("demeter", 1450, "determined"), ("hestia", 1680, "determined")]
+    order = [k for k, _ in FAMILY_GEAR]
+
+    def arms(key):
+        """Weapon raised in the right hand once it has appeared."""
+        u = clamp((T - (T0["family"] + 0.7 + 0.22 * order.index(key))) / 0.35)
+        return u, (Pose().arm_r if u <= 0 else (40 + 110 * ease_out(u), 60 - 70 * ease_out(u)))
+
+    pops = []
     for k, (key, x, ex) in enumerate(behind):
-        Chibi(CAST[key]).draw(cr, Pose(x=x, y=940 - 30 * (k in (1, 2)), s=1.1, expr=ex, arm_l=(20, 15),
-                                       arm_r=(20, 15), look=((960 - x) / 600, 0.2)))
-    Chibi(CAST["zeus_young"]).draw(cr, Pose(x=960, y=1040, s=1.4, expr="happy", arm_l=(20, 15), arm_r=(20, 15),
-                                            look=(0, 0.1)))
+        u, ar = arms(key)
+        y = 940 - 30 * (k in (1, 2))
+        J = Chibi(CAST[key]).draw(cr, Pose(x=x, y=y, s=1.1, expr=ex, arm_l=(20, 15), arm_r=ar,
+                                           hold_r=gear[key] if u > 0 else None, look=((960 - x) / 600, 0.2)))
+        pops.append((u, x + J["hand_r"][0] * 1.1, y + J["hand_r"][1] * 1.1 - 120))
+    u, ar = arms("zeus_young")
+    J = Chibi(CAST["zeus_young"]).draw(cr, Pose(x=960, y=1040, s=1.4, expr="grin" if u > 0 else "happy",
+                                                arm_l=(20, 15), arm_r=ar, hold_r=gear["zeus_young"] if u > 0 else None,
+                                                look=(0, 0.1)))
+    pops.append((u, 960 + J["hand_r"][0] * 1.4, 1040 + J["hand_r"][1] * 1.4 - 120))
+    for u, px, py in pops:                    # a shine as each weapon appears
+        if 0 < u < 1:
+            glow(cr, px, py, 160, hexc("#fff3c4"), 0.9 * (1 - u))
+            for k in range(6):
+                a = k * math.pi / 3 + u * 2
+                _sparkle(cr, px + math.cos(a) * 90 * u, py + math.sin(a) * 90 * u, 14 * (1 - u), (1, 1, 0.85, 1))
     cr.restore()
 
 
@@ -897,9 +1075,9 @@ def hud_layer(cr, T):
         a = clamp(t / 0.4) * clamp((V("m3", 1) + 0.8 - T) / 0.3)
         cr.save()
         cr.push_group()
-        x0 = W / 2 - 6 * 110 / 2
+        x0 = 100
         hud.panel(cr, x0 - 30, 60, 6 * 110 + 60, 200, border=hud.GOLD, step=6)
-        hud.pixel_text(cr, "PARTY 6/6", W / 2, 78, 5, hud.WHITE, align="center")
+        hud.pixel_text(cr, "PARTY 6/6", x0 + 330, 78, 5, hud.WHITE, align="center")
         for i, key in enumerate(["zeus_young"] + SIBS):
             cx_ = x0 + i * 110 + 55
             cr.save()
@@ -912,6 +1090,7 @@ def hud_layer(cr, T):
         cr.paint_with_alpha(a)
         cr.restore()
     # n1/n2: Delphi
+    hud.stage_tag(cr, T - (T0["family"] + 0.5), "MOUNT OLYMPUS", dur=2.6, accent=hud.CYAN)
     hud.stage_tag(cr, T - (LAND + 0.3), "DELPHI • 'NAVEL OF THE WORLD'", dur=3.4, accent=hud.GOLD)
     hud.chip(cr, "TODAY", 70, 90, px=5, bg=hud.CYAN) if V("n2") <= T < V("n3") - 0.3 else None
     hud.item_get(cr, T - (V("n2") + 0.4), "THE OMPHALOS", icon=_omphalos_icon, x=1400, y=360, dur=2.2,
@@ -1024,6 +1203,12 @@ def build_audio():
         m.retro("sfx_coin_double1", at + 0.6, -27)
     m.lib("crowd_shouting", ANGRY, -26, 1.8)
     m.retro("sfx_sounds_fanfare1", V("m3") + 0.3, -22)
+    for i in range(6):                        # each weapon appears with a shine; Zeus's bolt crackles
+        m.retro("sfx_sounds_powerup3", T0["family"] + 0.7 + 0.22 * i, -30)
+    for at, _, _ in STORM_BOLTS:
+        m.lib("thunder_clap", at + 0.05, -24)
+    m.lib("lightning_strike", T0["family"] + 0.75, -26, 1.2)
+    m.bed("wind_grass", T0["family"], T0["delphi"] + 0.3, -26, fade=0.5)
     # Delphi
     m.lib("whoosh_cinematic", V("n1") - 0.4, -24)
     m.lib("heavy_impact", LAND, -18)
