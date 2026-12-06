@@ -722,7 +722,7 @@ def _crt_masks(h, w):
     return _CRT_CACHE[key]
 
 
-def crt(surface, t=0.0, fringe=2, grain=0.025, flicker=0.015, seed=0):
+def crt(surface, t=0.0, fringe=2, grain=0.012, flicker=0.015, seed=0):
     """In-place CRT look on an ARGB32 surface: RGB fringe, scanlines, vignette, grain, flicker."""
     surface.flush()
     h, w = surface.get_height(), surface.get_width()
