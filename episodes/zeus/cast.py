@@ -31,8 +31,8 @@ ZEUS_KING = Spec(
     torso_h=138, shoulder=76, waist=58, hem=68, leg_l=92, arm_l=104, arm_w=27, hand_r=17)
 
 KRONOS = Spec(
-    name="Kronos", head_r=82, jaw=0.9, head_w=1.05, skin=hexc("#8a8390"), eye_glow=hexc("#ff8a1f"),
-    hair=hexc("#38323d"), brow=hexc("#2c2830"), hair_style="wild", beard="big_dark", crown="spikes",
+    name="Kronos", head_r=82, jaw=0.9, head_w=1.05, skin=hexc("#a39ca6"), eye_glow=hexc("#ff8a1f"),
+    hair=hexc("#2b2530"), brow=hexc("#1f1a24"), hair_style="wild", beard="big_dark", crown="spikes",
     outfit="robe", cloth=hexc("#6b1f24"), cloth2=hexc("#3a3440"), extras=("bushy_brows", "wrinkles"),
     torso_h=150, shoulder=86, waist=70, hem=92, leg_l=95, arm_l=112, arm_w=30, hand_r=20, outline=6)
 

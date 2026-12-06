@@ -1040,16 +1040,16 @@ class Chibi:
                 cr.curve_to(fx + x * R - R * 0.05, R * 1.0, fx + x * R * 0.8, R * 1.3, fx + x * R * 0.55, R * 1.55)
                 cr.stroke()
         elif b == "big_dark":
-            _smooth(cr, [(-R * 1.0, R * 0.12), (-R * 1.04, R * 0.75), (-R * 0.7, R * 1.45), (-R * 0.25, R * 1.6),
-                         (fx, R * 1.95), (R * 0.25, R * 1.6), (R * 0.7, R * 1.45), (R * 1.04, R * 0.75),
-                         (R * 1.0, R * 0.12), (R * 0.7, R * 0.42), (fx, R * 0.5), (-R * 0.7, R * 0.42)], k=0.35)
-            _fs(cr, _vgrad(0, R * 1.9, shade(col, 0.08), shade(col, -0.1)), o)
-            _src(cr, INK, 0.35)
-            cr.set_line_width(o * 0.7)
-            for x in (-0.55, -0.15, 0.25, 0.6):
-                cr.move_to(fx + x * R, R * 0.75)
-                cr.line_to(fx + x * R * 0.7, R * 1.4)
-                cr.stroke()
+            _smooth(cr, [(-R * 0.94, R * 0.3), (-R * 0.98, R * 0.8), (-R * 0.68, R * 1.42), (-R * 0.28, R * 1.62),
+                         (fx, R * 1.95), (R * 0.28, R * 1.62), (R * 0.68, R * 1.42), (R * 0.98, R * 0.8),
+                         (R * 0.94, R * 0.3), (R * 0.62, R * 0.5), (fx, R * 0.56), (-R * 0.62, R * 0.5)], k=0.35)
+            bp = _fs(cr, _vgrad(0, R * 1.9, shade(col, 0.16), shade(col, -0.12)), o)
+            lines = []
+            for x in (-0.62, -0.32, 0.0, 0.32, 0.62):
+                x0 = fx + x * R
+                lines.append(((x0, R * 0.7), (x0 - R * 0.06, R * 1.0), (x0 * 0.85, R * 1.3), (x0 * 0.6, R * 1.6)))
+            _strands(cr, bp, shade(col, -0.35), lines, lw=o * 0.6,
+                     gloss=(fx - R * 0.4, R * 0.85, R * 0.16, R * 0.4, 0.3))
         elif b == "short":
             _smooth(cr, [(-R * 0.98, R * 0.0), (-R * 0.8, R * 0.7), (-R * 0.35, R * 1.02), (fx, R * 1.1),
                          (R * 0.35, R * 1.02), (R * 0.8, R * 0.7), (R * 0.98, R * 0.0), (R * 0.6, R * 0.38),
@@ -1229,91 +1229,208 @@ def draw_baby(cr, x, y, s, expr="scared", skin=hexc("#ffd8bd"), hair=hexc("#ffd7
     cr.restore()
 
 
+def _cloud(cr, cx, cy, rx, ry, n=12, bump=0.14, rot=0.0):
+    """Scalloped (fluffy wool) ellipse as one closed path."""
+    def pt(t, k=1.0):
+        x, y = math.cos(t) * rx * k, math.sin(t) * ry * k
+        return (cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot))
+    cr.move_to(*pt(0))
+    for i in range(n):
+        t0, t1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        tm = (t0 + t1) / 2
+        c = pt(tm, 1 + bump * 1.6)
+        cr.curve_to(*c, *c, *pt(t1))
+    cr.close_path()
+
+
+def _horn(cr, p0, p1, p2, p3, w0, w1, col, o, rings=3):
+    """Tapered curved horn along a bezier, with growth rings."""
+    def bz(t):
+        u = 1 - t
+        return (u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+                u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1])
+    n = 24
+    left, right, mids = [], [], []
+    for i in range(n + 1):
+        t = i / n
+        x, y = bz(t)
+        x2, y2 = bz(min(1, t + 0.01)) if t < 1 else bz(1)
+        x1, y1 = bz(max(0, t - 0.01))
+        dx, dy = x2 - x1, y2 - y1
+        ln = math.hypot(dx, dy) or 1
+        nx, ny = -dy / ln, dx / ln
+        w = (w0 + (w1 - w0) * t) / 2
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+        mids.append((x, y, nx, ny, w))
+    _poly(cr, left + right[::-1])
+    hp = _fs(cr, col, o)
+    cr.save()
+    cr.append_path(hp)
+    cr.clip()
+    _src(cr, shade(col, -0.3))
+    cr.set_line_width(o * 0.55)
+    for k in range(1, rings + 1):
+        x, y, nx, ny, w = mids[int(n * k / (rings + 1.6))]
+        cr.move_to(x + nx * w * 1.2, y + ny * w * 1.2)
+        cr.line_to(x - nx * w * 1.2, y - ny * w * 1.2)
+        cr.stroke()
+    cr.restore()
+
+
+def _sparkle(cr, x, y, r, col=(1, 1, 1, 1)):
+    cr.move_to(x, y - r)
+    for (ax, ay) in ((0.22, -0.22), (r, 0), (0.22, 0.22), (0, r), (-0.22, 0.22), (-r, 0), (-0.22, -0.22)):
+        if abs(ax) < 1 and abs(ay) < 1:
+            cr.line_to(x + ax * r, y + ay * r)
+        else:
+            cr.line_to(x + ax, y + ay)
+    cr.close_path()
+    _src(cr, col)
+    cr.fill()
+
+
 def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
-    """Amalthea: a big, gentle, cream-coloured goat (three-quarter side view, facing right)."""
-    body = hexc("#f3ead8") if not star else hexc("#e8f4ff")
-    dark = hexc("#d8c7a6") if not star else hexc("#b8d8ff")
+    """Amalthea: a round, fluffy, gentle chibi goat (three-quarter view, facing right)."""
+    wool = hexc("#fbf3e4") if not star else hexc("#eef7ff")
+    wool2 = hexc("#e6d6ba") if not star else hexc("#b9d9ff")
+    face = hexc("#fff8ee") if not star else hexc("#f4faff")
+    muzzle = hexc("#f7dccb") if not star else hexc("#dbe9ff")
+    horn = hexc("#d9b77c") if not star else hexc("#ffe9a6")
+    hoof = hexc("#5a4234") if not star else hexc("#6a7fb8")
     o = 5
     cr.save()
     cr.translate(x, y)
     cr.scale(s, s)
     if star:
-        glow(cr, 0, -120, 260, hexc("#8fd8ff"), 0.6)
-    # legs
-    for lx in (-85, -55, 45, 75):
-        _limb(cr, [(lx, -70), (lx + 2, -8)], 26, dark if lx in (-55, 75) else body, o)
-        _ell(cr, lx + 4, -6, 17, 10)
-        _fs(cr, hexc("#4a3a30"), o * 0.8)
-    # body
-    _smooth(cr, [(-130, -120), (-60, -150), (60, -150), (120, -125), (125, -75), (70, -58), (-70, -58),
-                 (-135, -78)], k=0.5)
-    _fs(cr, _vgrad(-150, -55, shade(body, 0.05), dark), o)
-    # tail
-    _smooth(cr, [(-128, -122), (-160, -150), (-150, -112)], k=0.5)
-    _fs(cr, body, o)
-    # neck + head (head drawn 1.45x for a chibi read)
-    _smooth(cr, [(70, -140), (110, -200), (150, -205), (140, -120), (110, -100)], k=0.5)
-    _fs(cr, body, o)
-    cr.save()
-    cr.translate(130, -190)
-    cr.scale(1.45, 1.45)
-    cr.translate(-130, 190)
-    # horns (behind head)
-    for i, hx in enumerate((118, 146)):
-        if broken_horn and i == 1:
-            _smooth(cr, [(hx - 8, -255), (hx - 2, -285), (hx + 12, -280), (hx + 8, -252)], k=0.3)
-            _fs(cr, hexc("#cdb68a"), o)
-            continue
-        cr.move_to(hx - 6, -255)
-        cr.curve_to(hx - 30, -300, hx - 70, -300, hx - 80, -262)
+        glow(cr, 20, -140, 300, hexc("#8fd8ff"), 0.55)
+    # far legs (shaded), near legs
+    for lx, col in ((-55, wool2), (55, wool2), (-88, wool), (88, wool)):
+        _limb2(cr, (lx, -95), (lx + 1, -45), (lx + 2, -16), 30, 26, col, o)
+        _smooth(cr, [(lx - 15, -18), (lx + 17, -18), (lx + 18, -2), (lx - 16, -2)], k=0.3)
+        _fs(cr, hoof, o * 0.8)
+        cr.move_to(lx + 1, -16)
+        cr.line_to(lx + 1, -4)
         _src(cr, INK)
-        cr.set_line_width(22)
-        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.set_line_width(o * 0.6)
         cr.stroke()
-        cr.move_to(hx - 6, -255)
-        cr.curve_to(hx - 30, -300, hx - 70, -300, hx - 80, -262)
-        _src(cr, hexc("#cdb68a"))
-        cr.set_line_width(12)
-        cr.stroke()
-    # head
-    _smooth(cr, [(100, -255), (165, -262), (205, -215), (200, -180), (170, -168), (120, -185), (95, -225)], k=0.5)
-    _fs(cr, _vgrad(-265, -165, shade(body, 0.08), body), o)
-    # ears
-    for ex_, ang in ((100, 0.6), (165, -0.5)):
-        _ell(cr, ex_, -238, 30, 12, ang)
-        _fs(cr, dark, o)
-    # beard
-    _smooth(cr, [(175, -175), (190, -140), (170, -150)], k=0.5)
-    _fs(cr, hexc("#ffffff"), o * 0.8)
-    # eye (big, kind)
-    if expr == "sleep":
-        cr.move_to(140, -222)
-        cr.curve_to(148, -212, 162, -212, 168, -222)
-        _src(cr, INK)
-        cr.set_line_width(o)
-        cr.stroke()
-    else:
-        _ell(cr, 154, -222, 15, 17)
-        _fs(cr, hexc("#ffffff"), o * 0.8)
-        _ell(cr, 157, -220, 9, 10)
-        _fs(cr, hexc("#6b4a2a"), 0)
-        _ell(cr, 157, -220, 4, 7)
-        _fs(cr, INK, 0)
-        _ell(cr, 160, -225, 3, 3)
-        _fs(cr, hexc("#ffffff"), 0)
-    # nose + smile
-    _ell(cr, 198, -196, 5, 4)
+    # short upturned goat tail
+    _smooth(cr, [(-118, -168), (-150, -205), (-138, -212), (-108, -182)], k=0.4)
+    _fs(cr, wool2, o)
+    # smooth body with a shaggy belly fringe
+    pts = [(-130, -150), (-110, -192), (-40, -204), (40, -200), (95, -185), (128, -150), (120, -100)]
+    for i in range(10):
+        xx = 110 - i * 24
+        pts.append((xx, -78 if i % 2 == 0 else -94))
+    pts += [(-128, -96)]
+    _smooth(cr, pts, k=0.35)
+    bp = _fs(cr, _vgrad(-205, -80, shade(wool, 0.04), wool2), o)
+    _strands(cr, bp, shade(wool2, -0.18), [((-90, -150), (-70, -140), (-60, -120), (-62, -100)),
+                                           ((-20, -165), (0, -150), (5, -125), (0, -100)),
+                                           ((50, -160), (66, -145), (70, -120), (66, -100))], lw=3.5,
+             gloss=(-50, -182, 60, 10, -0.05))
+    # neck
+    _smooth(cr, [(60, -195), (120, -215), (158, -180), (140, -128), (80, -125)], k=0.5)
+    _fs(cr, wool, o)
+    cr.move_to(70, -178)
+    cr.curve_to(95, -150, 135, -150, 152, -175)
+    _src(cr, INK)
+    cr.set_line_width(14 + o * 2)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.stroke()
+    cr.move_to(70, -178)
+    cr.curve_to(95, -150, 135, -150, 152, -175)
+    _src(cr, hexc("#c8323a") if not star else hexc("#5a8cff"))
+    cr.set_line_width(14)
+    cr.stroke()
+    _smooth(cr, [(100, -160), (124, -160), (130, -132), (94, -132)], k=0.4)
+    _fs(cr, hexc("#ffc93a"), o * 0.8)
+    _ell(cr, 112, -131, 5, 4)
     _fs(cr, INK, 0)
-    if expr in ("happy", "kind"):
-        cr.move_to(180, -182)
-        cr.curve_to(186, -176, 194, -176, 198, -184)
-        _src(cr, INK)
-        cr.set_line_width(o * 0.8)
-        cr.stroke()
-    _ell(cr, 178, -200, 9, 5)
-    _src(cr, hexc("#ff9aa2"), 0.6)
+    # ---- head (chibi-sized)
+    hx, hy = 128, -238
+    # horns behind head (far one first)
+    _horn(cr, (hx - 34, hy - 48), (hx - 50, hy - 105), (hx - 105, hy - 112), (hx - 120, hy - 70), 24, 7, shade(horn, -0.08), o)
+    if broken_horn:
+        _poly(cr, [(hx - 2, hy - 50), (hx - 14, hy - 92), (hx - 2, hy - 84), (hx + 6, hy - 98), (hx + 20, hy - 52)])
+        _fs(cr, horn, o)
+    else:
+        _horn(cr, (hx + 4, hy - 52), (hx - 6, hy - 115), (hx - 70, hy - 128), (hx - 88, hy - 86), 26, 7, horn, o)
+    # far ear
+    _ell(cr, hx - 62, hy + 2, 36, 15, 0.55)
+    _fs(cr, wool2, o)
+    # head shape
+    _smooth(cr, [(hx - 50, hy - 40), (hx + 10, hy - 58), (hx + 58, hy - 30), (hx + 66, hy + 20), (hx + 40, hy + 58),
+                 (hx - 10, hy + 62), (hx - 50, hy + 35), (hx - 60, hy - 5)], k=0.5)
+    _fs(cr, _vgrad(hy - 60, hy + 60, shade(face, 0.04), shade(face, -0.06)), o)
+    # forelock tuft
+    _cloud(cr, hx - 8, hy - 50, 30, 16, n=7, bump=0.3, rot=-0.15)
+    _fs(cr, wool, o)
+    # near ear (floppy, pink inside)
+    _ell(cr, hx + 74, hy - 18, 36, 15, -0.5)
+    _fs(cr, face, o)
+    _ell(cr, hx + 78, hy - 20, 22, 7, -0.5)
+    _src(cr, hexc("#ffb3b8"), 0.85)
     cr.fill()
-    cr.restore()
+    # muzzle
+    _ell(cr, hx + 22, hy + 34, 40, 27, -0.08)
+    _fs(cr, muzzle, o * 0.9, cel=False)
+    for nx_ in (hx + 12, hx + 36):
+        _ell(cr, nx_, hy + 26, 4.5, 3, 0.3 if nx_ > hx + 20 else -0.3)
+        _fs(cr, INK, 0)
+    if expr in ("happy", "kind"):
+        cr.move_to(hx + 6, hy + 40)
+        cr.curve_to(hx + 14, hy + 50, hx + 24, hy + 50, hx + 24, hy + 42)
+        cr.curve_to(hx + 24, hy + 50, hx + 36, hy + 50, hx + 42, hy + 40)
+    else:
+        cr.move_to(hx + 10, hy + 46)
+        cr.line_to(hx + 36, hy + 46)
+    _src(cr, INK)
+    cr.set_line_width(o * 0.75)
+    cr.stroke()
+    # goatee
+    _smooth(cr, [(hx + 10, hy + 56), (hx + 34, hy + 56), (hx + 26, hy + 92), (hx + 18, hy + 80)], k=0.5)
+    _fs(cr, wool, o * 0.8)
+    # eyes
+    for (ex_, ey_, r_) in ((hx - 22, hy - 6, 15), (hx + 30, hy - 8, 18)):
+        if expr == "sleep":
+            cr.move_to(ex_ - r_, ey_)
+            cr.curve_to(ex_ - r_ * 0.5, ey_ + r_ * 0.6, ex_ + r_ * 0.5, ey_ + r_ * 0.6, ex_ + r_, ey_)
+            _src(cr, INK)
+            cr.set_line_width(o)
+            cr.stroke()
+            continue
+        _ell(cr, ex_, ey_, r_, r_ * 1.12)
+        _fs(cr, INK, 0)
+        g = cairo.LinearGradient(0, ey_ - r_, 0, ey_ + r_)
+        g.add_color_stop_rgb(0, *hexc("#3a2516")[:3])
+        g.add_color_stop_rgb(1, *hexc("#9a6a3a")[:3] if not star else hexc("#5a8cff")[:3])
+        _ell(cr, ex_ + r_ * 0.08, ey_ + r_ * 0.08, r_ * 0.78, r_ * 0.9)
+        cr.set_source(g)
+        cr.fill()
+        _ell(cr, ex_ - r_ * 0.25, ey_ - r_ * 0.35, r_ * 0.3, r_ * 0.3)
+        _src(cr, (1, 1, 1, 1))
+        cr.fill()
+        _ell(cr, ex_ + r_ * 0.3, ey_ + r_ * 0.4, r_ * 0.13, r_ * 0.13)
+        cr.fill()
+        # lashes
+        _src(cr, INK)
+        cr.set_line_width(o * 0.6)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        for k in (0, 1):
+            a_ = -0.6 - k * 0.45
+            cr.move_to(ex_ + math.cos(a_) * r_, ey_ + math.sin(a_) * r_ * 1.1)
+            cr.line_to(ex_ + math.cos(a_) * r_ * 1.45, ey_ + math.sin(a_) * r_ * 1.5)
+            cr.stroke()
+    # blush
+    for (bx, by) in ((hx - 38, hy + 22), (hx + 56, hy + 16)):
+        _ell(cr, bx, by, 12, 7)
+        _src(cr, hexc("#ff8f9a"), 0.55)
+        cr.fill()
+    if star:
+        for (sx_, sy_, sr) in ((-170, -230, 16), (-60, -260, 10), (230, -270, 14), (250, -120, 9), (-200, -80, 11),
+                               (20, -300, 8)):
+            _sparkle(cr, sx_, sy_, sr, (1, 1, 0.85, 0.95))
     cr.restore()
 
 
@@ -1401,8 +1518,30 @@ def draw_typhon(cr, x, y, s, n_heads=7, eyes=hexc("#ff5a1f")):
     cr.restore()
 
 
+def _shackle(cr, x, y, ang, w, o, chain=True):
+    iron = hexc("#4a4f5c")
+    cr.save()
+    cr.translate(x, y)
+    cr.rotate(ang)
+    _smooth(cr, [(-w * 0.62, -9), (w * 0.62, -9), (w * 0.62, 9), (-w * 0.62, 9)], k=0.2)
+    _fs(cr, iron, o * 0.8)
+    _ell(cr, 0, 0, 3, 3)
+    _fs(cr, hexc("#9aa3ad"), 0)
+    if chain:
+        for i, (cx_, cy_, rr) in enumerate(((w * 0.2, 18, 0.0), (w * 0.28, 34, 1.4), (w * 0.22, 49, 0.2))):
+            _ell(cr, cx_, cy_, 6, 9, rr)
+            _src(cr, INK)
+            cr.set_line_width(7)
+            cr.stroke()
+            _ell(cr, cx_, cy_, 6, 9, rr)
+            _src(cr, iron)
+            cr.set_line_width(3.5)
+            cr.stroke()
+    cr.restore()
+
+
 def draw_hundred_hander(cr, x, y, s):
-    """A Hundred-Handed giant: grey-blue, a fan of muscular bent arms, three grim heads."""
+    """A Hundred-Handed giant: grey-blue, a fan of muscular arms, broken Tartarus shackles, three grim heads."""
     o = 6
     skin = hexc("#8aa0b8")
     cr.save()
@@ -1417,36 +1556,103 @@ def draw_hundred_hander(cr, x, y, s):
         ex_ = sx_ + side * math.sin(a) * 120
         ey_ = sy_ + math.cos(a) * 120
         a2 = a + math.radians(35)
-        hx_ = ex_ + side * math.sin(a2) * 105
-        hy_ = ey_ + math.cos(a2) * 105
-        _limb(cr, [(sx_, sy_), (ex_, ey_), (hx_, hy_)], 30, shade(skin, -0.04 * (i % 3)), o)
-        _ell(cr, hx_, hy_, 22, 20)
-        _fs(cr, shade(skin, -0.08), o)
-    for side in (-1, 1):
-        _limb(cr, [(side * 50, -150), (side * 62, -24)], 50, skin, o)
-        _ell(cr, side * 68, -14, 38, 18)
-        _fs(cr, shade(skin, -0.25), o)
-    _smooth(cr, [(-115, -150), (-140, -300), (-70, -370), (70, -370), (140, -300), (115, -150), (0, -130)], k=0.4)
-    _fs(cr, _vgrad(-370, -130, shade(skin, 0.12), shade(skin, -0.1)), o)
-    _src(cr, INK, 0.4)
-    cr.set_line_width(4.5)
-    for sd in (-1, 1):
-        cr.move_to(sd * 10, -320)
-        cr.curve_to(sd * 50, -300, sd * 80, -305, sd * 95, -325)
+        hx_ = ex_ + side * math.sin(a2) * 100
+        hy_ = ey_ + math.cos(a2) * 100
+        col = shade(skin, -0.05 * (i % 3))
+        _limb2(cr, (sx_, sy_), (ex_, ey_), (hx_, hy_), 36, 28, col, o)
+        ang = math.atan2(hy_ - ey_, hx_ - ex_)
+        if i % 3 == 1:
+            _shackle(cr, ex_ + (hx_ - ex_) * 0.78, ey_ + (hy_ - ey_) * 0.78, ang + math.pi / 2, 34, o,
+                     chain=(i % 2 == 1))
+        # fist
+        fx_, fy_ = hx_ + math.cos(ang) * 10, hy_ + math.sin(ang) * 10
+        _ell(cr, fx_, fy_, 23, 20, ang)
+        _fs(cr, shade(col, 0.02), o)
+        cr.move_to(fx_ + math.cos(ang + 1.9) * 12, fy_ + math.sin(ang + 1.9) * 12)
+        cr.line_to(fx_ + math.cos(ang + 0.6) * 15, fy_ + math.sin(ang + 0.6) * 15)
+        _src(cr, INK, 0.6)
+        cr.set_line_width(3.5)
         cr.stroke()
-    _smooth(cr, [(-100, -175), (100, -175), (85, -118), (-85, -118)], k=0.3)
+    # legs with ankle shackles
+    for side in (-1, 1):
+        _limb2(cr, (side * 52, -160), (side * 58, -90), (side * 62, -26), 58, 50, skin, o)
+        _shackle(cr, side * 62, -44, 0, 58, o, chain=(side == 1))
+        _smooth(cr, [(side * 62 - 36, -30), (side * 62 + 38, -30), (side * 62 + 44, -2), (side * 62 - 40, -2)], k=0.4)
+        _fs(cr, shade(skin, -0.22), o)
+    # torso
+    _smooth(cr, [(-115, -150), (-140, -300), (-70, -370), (70, -370), (140, -300), (115, -150), (0, -130)], k=0.4)
+    tp = _fs(cr, _vgrad(-370, -130, shade(skin, 0.12), shade(skin, -0.1)), o)
+    cr.save()
+    cr.append_path(tp)
+    cr.clip()
+    _src(cr, INK, 0.35)
+    cr.set_line_width(4.5)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    for sd in (-1, 1):
+        cr.move_to(sd * 8, -330)
+        cr.curve_to(sd * 45, -296, sd * 85, -300, sd * 100, -330)
+        cr.stroke()
+        for yy in (-268, -232, -198):
+            cr.move_to(sd * 12, yy)
+            cr.curve_to(sd * 30, yy + 6, sd * 44, yy + 4, sd * 52, yy - 4)
+            cr.stroke()
+    cr.move_to(0, -325)
+    cr.line_to(0, -180)
+    cr.stroke()
+    # old scars from Tartarus
+    _src(cr, hexc("#c9d6e6"), 0.7)
+    cr.set_line_width(3)
+    for (x0, y0, x1, y1) in ((-95, -260, -60, -230), (70, -215, 100, -250), (60, -345, 85, -320)):
+        cr.move_to(x0, y0)
+        cr.line_to(x1, y1)
+        cr.stroke()
+    cr.restore()
+    # loincloth + rope belt
+    _smooth(cr, [(-108, -178), (108, -178), (96, -108), (40, -96), (0, -118), (-40, -96), (-96, -108)], k=0.3)
     _fs(cr, hexc("#5b4a3a"), o)
-    for (hx, hy, r) in ((-82, -395, 40), (82, -395, 40), (0, -420, 52)):
-        _ell(cr, hx, hy, r, r * 0.95)
-        _fs(cr, skin, o)
+    meander(cr, -100, -132, 100, -114, hexc("#a38a5a"))
+    _smooth(cr, [(-112, -186), (112, -186), (112, -170), (-112, -170)], k=0.2)
+    _fs(cr, hexc("#a38a5a"), o * 0.8)
+    # three heads
+    for (hx, hy, r, mood) in ((-82, -395, 40, "grim"), (82, -395, 40, "grim"), (0, -422, 54, "boss")):
+        _ell(cr, hx - r * 0.95, hy + r * 0.1, r * 0.2, r * 0.26)
+        _fs(cr, shade(skin, -0.06), o * 0.8)
+        _ell(cr, hx + r * 0.95, hy + r * 0.1, r * 0.2, r * 0.26)
+        _fs(cr, shade(skin, -0.06), o * 0.8)
+        _ell(cr, hx, hy, r, r * 0.96)
+        _fs(cr, _vgrad(hy - r, hy + r, shade(skin, 0.1), shade(skin, -0.05)), o)
+        if mood == "boss":
+            _smooth(cr, [(hx - r * 0.82, hy + r * 0.35), (hx - r * 0.55, hy + r * 0.95), (hx, hy + r * 1.2),
+                         (hx + r * 0.55, hy + r * 0.95), (hx + r * 0.82, hy + r * 0.35), (hx + r * 0.4, hy + r * 0.66),
+                         (hx, hy + r * 0.72), (hx - r * 0.4, hy + r * 0.66)], k=0.45)
+            _fs(cr, hexc("#3d4656"), o * 0.85)
+            # wild hair tufts
+            for (tx, ty, rot) in ((-0.55, -0.82, -0.5), (0, -1.0, 0), (0.55, -0.82, 0.5)):
+                _poly(cr, [(hx + tx * r - r * 0.2, hy + ty * r + r * 0.12), (hx + tx * r + math.sin(rot) * r * 0.35,
+                           hy + ty * r - r * 0.28), (hx + tx * r + r * 0.2, hy + ty * r + r * 0.12)])
+                _fs(cr, hexc("#3d4656"), o * 0.8)
         for sdx in (-1, 1):
-            _ell(cr, hx + sdx * r * 0.36, hy, r * 0.15, r * 0.13)
-            _fs(cr, hexc("#ffe08a"), o * 0.6)
-            _poly(cr, [(hx + sdx * r * 0.12, hy - r * 0.2), (hx + sdx * r * 0.6, hy - r * 0.32),
-                       (hx + sdx * r * 0.58, hy - r * 0.2), (hx + sdx * r * 0.14, hy - r * 0.1)])
+            ex_, ey_ = hx + sdx * r * 0.36, hy - r * 0.02
+            _ell(cr, ex_, ey_, r * 0.17, r * 0.14)
+            _fs(cr, hexc("#fff3c4"), o * 0.55, cel=False)
+            _ell(cr, ex_ - sdx * r * 0.03, ey_ + r * 0.02, r * 0.08, r * 0.08)
+            _fs(cr, hexc("#d98b1f"), 0)
+            _ell(cr, ex_ - sdx * r * 0.03, ey_ + r * 0.02, r * 0.035, r * 0.035)
             _fs(cr, INK, 0)
-        cr.move_to(hx - r * 0.3, hy + r * 0.5)
-        cr.line_to(hx + r * 0.3, hy + r * 0.5)
+            # heavy brow
+            _poly(cr, [(hx + sdx * r * 0.1, hy - r * 0.12), (hx + sdx * r * 0.62, hy - r * 0.3),
+                       (hx + sdx * r * 0.62, hy - r * 0.16), (hx + sdx * r * 0.12, hy - r * 0.02)])
+            _fs(cr, hexc("#3d4656"), o * 0.5)
+        # nose
+        cr.move_to(hx - r * 0.02, hy + r * 0.05)
+        cr.curve_to(hx - r * 0.14, hy + r * 0.3, hx - r * 0.02, hy + r * 0.34, hx + r * 0.1, hy + r * 0.3)
+        _src(cr, INK)
+        cr.set_line_width(o * 0.6)
+        cr.stroke()
+        # grim mouth
+        my = hy + r * (0.55 if mood != "boss" else 0.5)
+        cr.move_to(hx - r * 0.3, my + r * 0.04)
+        cr.curve_to(hx - r * 0.1, my - r * 0.06, hx + r * 0.1, my - r * 0.06, hx + r * 0.3, my + r * 0.04)
         _src(cr, INK)
         cr.set_line_width(o * 0.8)
         cr.stroke()
