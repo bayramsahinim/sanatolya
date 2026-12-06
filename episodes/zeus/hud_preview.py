@@ -21,7 +21,7 @@ FPS = 30
 
 # ------------------------------------------------------------------ helpers
 def chibi_portrait(key, expr="determined", zoom=1.0):
-    sp = CAST[key]
+    sp = CAST[key] if isinstance(key, str) else key        # a cast key, or a Spec
 
     def f(cx, x, y, size):
         fig = Chibi(sp)
