@@ -336,21 +336,113 @@ def shot_lovers(cr, t, T):           # a2: he lay over the Earth; hated their ch
 
 
 def shot_buried(cr, t, T):           # a3: pushed back down, deep inside the Earth
-    cr.set_source_surface(cached("cutaway", set_cutaway), 0, 0)
-    cr.paint()
-    p = ease_in(clamp((T - V("a3") - 0.4) / 2.2))
-    sx, sy = shake(T, 5 * (p > 0 and p < 1))
+    """The starlight hand slams down, the ground splits open, the children fall into the hollow, it shuts."""
+    t0 = V("a3") + 0.3
+    hit = t0 + 0.7                                   # hand hits the ground
+    down = ease_in(clamp((T - t0) / 0.7))
+    split = ease_out(clamp((T - hit) / 0.35)) * (1 - ease_io(clamp((T - hit - 2.2) / 0.6)))
+    fall = ease_in(clamp((T - hit - 0.15) / 0.9))
+    since = T - hit
+    amp = 26 * math.exp(-max(0, since) * 3.5) if since > 0 else 3 * down
+    if 2.2 < since < 2.9:
+        amp = max(amp, 14 * (1 - (since - 2.2) / 0.7))       # second thud when it closes
+    sx, sy = shake(T, amp)
     cr.save()
     cr.translate(sx, sy)
-    for i, x in enumerate((660, 780, 900, 1020, 1140, 1260)):
-        y = 300 + (860 - 300) * clamp(p * (1.05 - i * 0.02))
-        little_titan(cr, x, y, 0.26, T, i)
-    # the Sky's hand, made of starlight, pressing down
-    hy = -120 + 480 * p
-    silhouette(cr, lambda c: giant_hand(c, 960, hy, 1.0, math.radians(90), curl=0.1), a=0.85,
+    cr.set_source_surface(cached("cutaway", set_cutaway), 0, 0)
+    cr.paint()
+    # the chasm: a jagged wedge from the grass to the hollow
+    if split > 0:
+        # jagged V: wide at the grass, narrowing toward the hollow
+        rng = np.random.default_rng(31)
+        ys = np.linspace(296, 860, 16)
+        left = [(960 - split * (230 * (1 - (y - 296) / 600) + 40) + rng.normal(0, 22) * split, y) for y in ys]
+        right = [(960 + split * (230 * (1 - (y - 296) / 600) + 40) + rng.normal(0, 22) * split, y) for y in ys]
+        cr.move_to(*left[0])
+        for pt in left[1:]:
+            cr.line_to(*pt)
+        for pt in reversed(right):
+            cr.line_to(*pt)
+        cr.close_path()
+        path = cr.copy_path()
+        cr.set_source(_vg(290, 880, hexc("#0a0604"), hexc("#000000")))
+        cr.fill()
+        cr.append_path(path)
+        _src(cr, hexc("#ff7a1f"), 0.8 * split)
+        cr.set_line_width(14)
+        cr.stroke()
+        cr.append_path(path)
+        _src(cr, INK)
+        cr.set_line_width(6)
+        cr.stroke()
+        glow(cr, 960, 880, 420 * split, hexc("#ff7a1f"), 0.5 * split)
+        # side cracks running out through the soil
+        for k, (ex, ey) in enumerate(((420, 460), (1500, 520), (560, 760), (1380, 780), (300, 360), (1640, 380))):
+            q = clamp((since - 0.05 * k) / 0.4)
+            if q <= 0:
+                continue
+            x0 = 960 + (-1 if ex < 960 else 1) * 150
+            cr.move_to(x0, 330 + k * 40)
+            mx_, my_ = (x0 + ex) / 2, (330 + k * 40 + ey) / 2 + 30
+            cr.line_to(x0 + (mx_ - x0) * min(1, q * 2), 330 + k * 40 + (my_ - 330 - k * 40) * min(1, q * 2))
+            if q > 0.5:
+                cr.line_to(mx_ + (ex - mx_) * (q - 0.5) * 2, my_ + (ey - my_) * (q - 0.5) * 2)
+            _src(cr, INK, 0.9 * split)
+            cr.set_line_width(7)
+            cr.stroke()
+    # the children: pressed down, then falling into the chasm
+    for i, x in enumerate((680, 790, 900, 1020, 1130, 1240)):
+        if T < hit:
+            y, xx, rot = 280 + 20 * down, x, 0
+        else:
+            f = clamp(fall * (1.15 - i * 0.04))
+            xx = x + (960 - x) * 0.55 * f
+            y = 280 + 600 * f
+            rot = (i - 2.5) * 0.4 * f
+        if y < 870:
+            cr.save()
+            cr.translate(xx, y)
+            cr.rotate(rot)
+            little_titan(cr, 0, 0, 0.26 * (1 - 0.3 * fall), T, i)
+            cr.restore()
+    # rock chunks + dust blown out of the ground
+    if since > 0:
+        rng = np.random.default_rng(5)
+        for k in range(22):
+            ang = -math.pi * (0.1 + 0.8 * rng.random())
+            v = 500 + 900 * rng.random()
+            tt = min(since, 1.6)
+            px = 960 + math.cos(ang) * v * tt
+            py = 300 + math.sin(ang) * v * tt + 1400 * tt * tt
+            if py < H + 60:
+                cr.save()
+                cr.translate(px, py)
+                cr.rotate(tt * (4 + 6 * rng.random()))
+                r = 10 + 22 * rng.random()
+                _smooth(cr, [(-r, -r * 0.6), (r * 0.3, -r), (r, -r * 0.1), (r * 0.5, r * 0.8), (-r * 0.7, r * 0.6)],
+                        k=0.3)
+                _fs(cr, hexc("#7a4f2c") if k % 3 else hexc("#3f8f4a"), 4)
+                cr.restore()
+        for k in range(8):
+            q = clamp(since / 1.4)
+            _cloud(cr, 960 + (k - 3.5) * 120 * (0.4 + q), 300 - 60 * q - (k % 3) * 20, 70 + 120 * q, 40 + 50 * q,
+                   n=9, bump=0.2)
+            _src(cr, (0.55, 0.45, 0.35, 0.55 * (1 - q)))
+            cr.fill()
+    # the Sky's hand, made of starlight, slamming down then lifting away
+    lift = ease_in(clamp((since - 0.6) / 1.0))
+    hy = -260 + 420 * down - 600 * lift
+    cr.save()
+    cr.rectangle(0, hy - 70, W, H)
+    cr.clip()
+    silhouette(cr, lambda c: giant_hand(c, 960, hy, 1.15, math.radians(90), curl=0.1), a=0.9,
                col=(0.45, 0.65, 1.0))
-    glow(cr, 960, hy + 120, 260, hexc("#7ad0ff"), 0.4)
     cr.restore()
+    glow(cr, 960, hy - 70, 150, hexc("#cfe2ff"), 0.8)
+    glow(cr, 960, hy + 140, 300, hexc("#7ad0ff"), 0.5)
+    cr.restore()
+    if since > 0:
+        flash(cr, 0.55 * clamp(1 - since / 0.2))
     vignette(cr, hexc("#000000"), 0.5)
 
 
@@ -559,31 +651,30 @@ def shot_first(cr, t, T):            # d2: Rhea gives birth; he takes the baby a
     kx, ky, ks = 1180, 1010, 1.6
     mx, my = kronos_mouth(kx, ky, ks)
     take = _word_t("d2", 8)
-    reach = ease_io(clamp((T - take + 0.6) / 0.6))
-    fly = clamp((T - (FIRST_GULP - 0.7)) / 0.7)
+    fly = clamp((T - take) / max(0.5, FIRST_GULP - take))
     bob = -16 * math.sin(clamp((T - FIRST_GULP) / 0.35) * math.pi) if T > FIRST_GULP else 0
     Chibi(CAST["kronos"]).draw(cr, SHEET_POSES["kronos"].but(x=kx, y=ky + bob, s=ks, hold_r=None,
                                                             expr="furious" if fly > 0 else "smug",
                                                             arm_l=(20, 15), arm_r=(20, 15)))
     rhea = CAST["rhea"]
     holding = fly <= 0
-    Chibi(rhea).draw(cr, Pose(x=520, y=1000, s=1.4, expr="kind" if reach < 0.2 else "scared",
+    Chibi(rhea).draw(cr, Pose(x=520, y=1000, s=1.4, expr="kind" if T < take - 0.8 else "scared",
                               arm_l=(25, -110), arm_r=(25, -110) if holding else (70, -20), look=(0.6, 0.2)))
+    hip_y, sh_y, _ = Chibi(rhea)._geo(Pose())
+    by0 = 1000 + (sh_y * 0.7 + hip_y * 0.3) * 1.4 + 70
     if holding:
-        hip_y, sh_y, _ = Chibi(rhea)._geo(Pose())
-        draw_baby(cr, 520, 1000 + (sh_y * 0.7 + hip_y * 0.3) * 1.4 + 70, 0.5, expr="happy" if reach < 0.2 else "scared",
-                  spark=False, hair=hexc(BABY_HAIR[0]))
-    if reach > 0 and holding:
-        giant_hand(cr, 1500 - 700 * reach, 560 + 120 * reach, 0.7, math.radians(160), curl=0.2 + 0.4 * reach)
-    if 0 < fly < 1:
+        draw_baby(cr, 520, by0, 0.5, expr="happy" if T < take - 0.8 else "scared", spark=False,
+                  hair=hexc(BABY_HAIR[0]))
+    elif fly < 1:
         p = ease_io(fly)
-        x0, y0 = 560, 820
-        x = (1 - p) ** 2 * x0 + 2 * (1 - p) * p * 900 + p * p * mx
-        y = (1 - p) ** 2 * y0 + 2 * (1 - p) * p * 200 + p * p * my
+        x0, y0 = 520, by0 - 80
+        x = (1 - p) ** 2 * x0 + 2 * (1 - p) * p * 860 + p * p * mx
+        y = (1 - p) ** 2 * y0 + 2 * (1 - p) * p * 180 + p * p * my
         cr.save()
         cr.translate(x, y)
         cr.rotate(p * 5)
-        draw_baby(cr, 0, 80, 0.5 * (1 - p) + 0.12, expr="scared", spark=False, hair=hexc(BABY_HAIR[0]))
+        draw_baby(cr, 0, 80 * (0.5 * (1 - p) + 0.12) / 0.5, 0.5 * (1 - p) + 0.12, expr="scared", spark=False,
+                  hair=hexc(BABY_HAIR[0]))
         cr.restore()
 
 
@@ -697,21 +788,26 @@ def shot_swap(cr, t, T):             # e2: he holds out his hand; she gives him 
     cr.save()
     cam(cr, 1.05 + 0.08 * ease_io(t / 5), 960, 600)
     give = _word_t("e2", 8)
-    reach = ease_io(clamp((T - V("e2") - 0.2) / 1.0))
-    hand_x, hand_y = 1560 - 520 * reach, 620 + 160 * reach
-    Chibi(CAST["kronos"]).draw(cr, SHEET_POSES["kronos"].but(x=1500, y=1010, s=1.6, expr="smug", hold_r=None,
-                                                            arm_l=(20, 15), arm_r=(20, 15), look=(-0.5, 0)))
+    reach = ease_io(clamp((T - V("e2") - 0.2) / 0.8))
+    kx, ky, ks = 1380, 1010, 1.6
+    kpose = SHEET_POSES["kronos"].but(x=kx, y=ky, s=ks, expr="smug", hold_r=None, arm_r=(20, 15),
+                                      arm_l=(20 + 70 * reach, 15 - 25 * reach), look=(-0.5, 0))
+    J = Chibi(CAST["kronos"]).draw(cr, kpose)
+    hx, hy = J["hand_l"]
+    hand_x, hand_y = kx + hx * ks, ky + hy * ks
     rhea = CAST["rhea"]
     p = ease_io(clamp((T - give) / 1.0))
     fig = Chibi(rhea)
-    pose = Pose(x=560, y=1000, s=1.45, expr="determined", arm_l=(25, -110) if p < 0.1 else (60, -30),
-                arm_r=(25, -110) if p < 0.1 else (75, -20), look=(0.8, 0.1), lean=6 * p)
+    rx = 640 + 180 * p
+    pose = Pose(x=rx, y=1000, s=1.45, expr="determined", arm_l=(25, -110) if p < 0.3 else (60, -30),
+                arm_r=(25, -110) if p < 0.3 else (75, -20), look=(0.8, 0.1), lean=6 * p,
+                stride=math.sin(p * math.pi * 2) * (0 < p < 1) * 0.6)
     fig.draw(cr, pose)
     hip_y, sh_y, _ = fig._geo(pose)
-    bx0, by0 = 560, 1000 + (sh_y * 0.75 + hip_y * 0.25) * 1.45
-    bx, by = bx0 + (hand_x - 60 - bx0) * p, by0 + (hand_y - 40 - by0) * p
+    bx0, by0 = rx, 1000 + (sh_y * 0.75 + hip_y * 0.25) * 1.45
+    q = ease_io(clamp((p - 0.4) / 0.6))
+    bx, by = bx0 + (hand_x - 20 - bx0) * q, by0 + (hand_y - 60 - by0) * q
     stone_bundle(cr, bx, by, 0.75, 1.0)
-    giant_hand(cr, hand_x + 160, hand_y + 30, 0.75, math.radians(180), curl=0.15 + 0.45 * p)
     # a wink of the stone under the blanket, for us only
     if p > 0.95:
         _sparkle(cr, bx - 30, by - 70, 22, (1, 1, 1, 0.9))
@@ -966,10 +1062,10 @@ def build_audio():
     m = m[off:off + n]
     if len(m) < n:
         m = np.pad(m, ((0, n - len(m)), (0, 0)))
-    m *= _db(-35) / (np.sqrt((m[: int(30 * SR)] ** 2).mean()) + 1e-9)
+    m *= _db(-41) / (np.sqrt((m[: int(30 * SR)] ** 2).mean()) + 1e-9)
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
-    m *= (_db(8) * (1 - speaking) + speaking)[:, None]
+    m *= (_db(6) * (1 - speaking) + speaking)[:, None]
     fi, fo = int(1.0 * SR), int(1.5 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
     m[-fo:] *= np.linspace(1, 0, fo)[:, None]
