@@ -42,6 +42,18 @@ KRONOS_OLD = KRONOS.but(
     cloth=hexc("#6e6460"), cloth2=hexc("#4a4240"), torso_h=110, shoulder=60, waist=54, hem=70, leg_l=75,
     arm_l=88, arm_w=22, hand_r=15, outline=5)
 
+KRONOS_YOUNG = KRONOS.but(
+    name="Kronos (young)", head_r=74, jaw=0.6, skin=hexc("#b3a9b0"), eye_glow=None, iris=hexc("#c2621f"),
+    hair=hexc("#2b2530"), brow=hexc("#1f1a24"), hair_style="wild", beard="short", crown="none",
+    outfit="exomis", cloth=hexc("#6b1f24"), cloth2=hexc("#3a3440"), extras=("bare_arms", "bushy_brows"),
+    torso_h=130, shoulder=70, waist=54, hem=62, leg_l=90, arm_l=100, arm_w=26, hand_r=18, outline=6)
+
+GAIA = Spec(
+    name="Gaia", head_r=72, iris=hexc("#3f8f4a"), skin=hexc("#c98e6a"), hair=hexc("#3f7f3a"),
+    brow=hexc("#2f5f2a"), hair_style="wavy_long", crown="laurel", outfit="robe", cloth=hexc("#6b8f3a"),
+    cloth2=hexc("#8a5a34"), extras=("lashes", "lips"), torso_h=126, shoulder=62, waist=52, hem=84, leg_l=86,
+    arm_l=94, arm_w=21, hand_r=14)
+
 RHEA = Spec(
     name="Rhea", head_r=68, iris=hexc("#2e8b57"), skin=hexc("#f2c09a"), hair=hexc("#8c3b22"),
     hair_style="long_straight", outfit="robe", cloth=hexc("#2a9d8f"), cloth2=hexc("#e9c46a"), extras=("lashes", "lips"),
@@ -96,6 +108,8 @@ SHEET_POSES = {
     "zeus_king": Pose(expr="angry", arm_l=(20, 15), arm_r=(165, -15), hold_r=prop_bolt(190)),
     "kronos": Pose(expr="furious", arm_l=(30, 40), arm_r=(150, -30), hold_r=prop_sickle(150)),
     "kronos_old": Pose(expr="sad", arm_l=(10, 30), arm_r=(10, 30), lean=0, legs=4),
+    "kronos_young": Pose(expr="determined", arm_l=(15, 15), arm_r=(40, 60), hold_r=prop_sickle(130)),
+    "gaia": Pose(expr="sad", arm_l=(25, -110), arm_r=(25, -110)),
     "rhea": Pose(expr="kind", arm_l=(30, 100), arm_r=(30, 100), turn=0.1),
     "metis": Pose(expr="sly", arm_l=(15, 15), arm_r=(60, 70), turn=-0.2, hold_r=prop_cup()),
     "hera": Pose(expr="smug", arm_l=(25, -125), arm_r=(25, -125), turn=0.15),
@@ -109,6 +123,6 @@ SHEET_POSES = {
 
 CAST = {
     "zeus_child": ZEUS_CHILD, "zeus_young": ZEUS_YOUNG, "zeus_king": ZEUS_KING, "kronos": KRONOS,
-    "kronos_old": KRONOS_OLD, "rhea": RHEA, "metis": METIS, "hera": HERA, "prometheus": PROMETHEUS,
+    "kronos_old": KRONOS_OLD, "kronos_young": KRONOS_YOUNG, "gaia": GAIA, "rhea": RHEA, "metis": METIS, "hera": HERA, "prometheus": PROMETHEUS,
     "poseidon": POSEIDON, "hades": HADES, "hermes": HERMES, "athena": ATHENA, "thetis": THETIS,
 }

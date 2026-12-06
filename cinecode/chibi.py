@@ -307,6 +307,7 @@ class Pose:
     arm_l: tuple = (12, 8)
     arm_r: tuple = (12, 8)
     legs: float = 6.0            # leg spread (deg)
+    stride: float = 0.0          # -1..1 running: lifts one foot (+ = right foot up)
     # face
     expr: str = "neutral"
     look: tuple = (0.0, 0.0)
@@ -387,6 +388,10 @@ class Chibi:
             hx = side * sp.waist * 0.42
             fx = hx + math.sin(a) * sp.leg_l
             fy = hip_y + math.cos(a) * sp.leg_l
+            lift = p.stride * side
+            if lift > 0:
+                fy -= lift * sp.leg_l * 0.42
+                fx += side * lift * sp.leg_w * 0.4
             if sp.outfit != "robe":
                 kx_, ky_ = (hx + fx) / 2, (hip_y + fy) / 2
                 _limb2(cr, (hx, hip_y), (kx_, ky_), (fx, fy - 6), sp.leg_w * 1.15, sp.leg_w * 0.92, sp.skin, sp.outline)
