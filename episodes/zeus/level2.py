@@ -10,7 +10,7 @@ import sys
 import cairo
 import numpy as np
 
-from cinecode import hud, levelkit as K
+from cinecode import hud, levelkit as K, env as E
 from cinecode.chibi import (Chibi, Pose, INK, draw_baby, draw_goat, glow, _fs, _smooth, _ell, _limb, _cloud, _src,
                             _sparkle, meander)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
@@ -55,116 +55,256 @@ GROW_D = V("h1", 1) - V("h1") + 1.6          # the growth montage (baby -> child
 DIES = word_t("i1", 9)                       # "...doesn't wake up."
 
 
-# ====================================================================== sets
+# ====================================================================== sets (static, cached) + ambience (per frame)
 def set_crete(cr):
-    _grad(cr, "#2a1d5c", "#ff9a6a", 0, H * 0.62)
-    cr.paint()
-    glow(cr, 1450, 560, 380, hexc("#ffd36b"), 0.7)
-    cr.arc(1450, 600, 90, 0, 2 * math.pi)
-    _src(cr, hexc("#ffe7a8"))
+    E.sky(cr, [(0, "#1d1450"), (0.35, "#5a2d6e"), (0.62, "#e0705a"), (0.75, "#ffb36a")], H * 0.66)
+    glow(cr, 1450, 600, 700, hexc("#ff9a5a"), 0.35)
+    glow(cr, 1450, 600, 300, hexc("#ffe7a8"), 0.8)
+    cr.arc(1450, 610, 88, 0, 2 * math.pi)
+    _src(cr, hexc("#fff0c4"))
     cr.fill()
-    cr.rectangle(0, H * 0.6, W, H)
-    cr.set_source(_vg(H * 0.6, H, hexc("#2f6f9a"), hexc("#0f2a4a")))
+    for (x, y, rx, ry) in ((300, 300, 260, 34), (900, 220, 340, 30), (1700, 360, 220, 26), (1200, 440, 300, 22)):
+        _ell(cr, x, y, rx, ry)
+        cr.set_source(_vg(y - ry, y + ry, hexc("#ffb38a"), hexc("#a85a7a")))
+        cr.fill()
+    # far islands in the haze
+    for (x, w, h, c) in ((1700, 260, 70, "#7a4a6a"), (1950, 380, 110, "#6a3f62"), (180, 200, 50, "#7a4a6a")):
+        _smooth(cr, [(x - w, H * 0.66), (x - w * 0.3, H * 0.66 - h), (x + w * 0.2, H * 0.66 - h * 0.8),
+                     (x + w, H * 0.66)], close=True, k=0.4)
+        _src(cr, hexc(c))
+        cr.fill()
+    E.haze(cr, H * 0.55, H * 0.67, "#ffb38a", 0.35)
+    cr.rectangle(0, H * 0.66, W, H)
+    cr.set_source(_vg(H * 0.66, H, hexc("#3a6a9a"), hexc("#0f2240")))
     cr.fill()
-    for k in range(9):
-        y = H * 0.62 + k * 38
-        cr.move_to(1300 - k * 30, y)
-        cr.line_to(1600 + k * 30, y)
-        _src(cr, hexc("#ffd36b"), 0.35 - k * 0.03)
-        cr.set_line_width(5)
+    for k in range(14):
+        y = H * 0.68 + k * k * 1.6 + k * 14
+        _src(cr, hexc("#1c3a62"), 0.6)
+        cr.set_line_width(3)
+        for x in range(-40, W, 160):
+            xx = x + (k * 53) % 160
+            cr.move_to(xx, y)
+            cr.curve_to(xx + 20, y - 6, xx + 40, y - 6, xx + 60, y)
         cr.stroke()
-    # the island + Mount Ida
-    _smooth(cr, [(80, 760), (300, 560), (520, 380), (640, 300), (780, 360), (1000, 520), (1200, 700), (1260, 780)],
+    # the island: slopes, forest, cliffs, path to the cave, Mount Ida with snow
+    _smooth(cr, [(40, 790), (260, 600), (470, 400), (640, 290), (800, 350), (1010, 520), (1220, 700), (1300, 800)],
             close=True, k=0.35)
-    _fs(cr, _vg(300, 780, hexc("#5f8f4a"), hexc("#2a4a2a")), 7)
-    _smooth(cr, [(560, 360), (640, 300), (720, 345), (680, 380), (620, 370)], k=0.4)
+    _fs(cr, _vg(280, 800, hexc("#6f9a52"), hexc("#2a4a2a")), 7)
+    cr.save()
+    _smooth(cr, [(40, 790), (260, 600), (470, 400), (640, 290), (800, 350), (1010, 520), (1220, 700), (1300, 800)],
+            close=True, k=0.35)
+    cr.clip()
+    E.range_(cr, 560, 120, 3, hexc("#5a8a46"), hexc("#7aa85a"), peaks=3)
+    E.haze(cr, 280, 520, "#ffb38a", 0.25)
+    rng = np.random.default_rng(14)
+    for _ in range(70):
+        x, y = 120 + rng.random() * 1100, 520 + rng.random() * 260
+        E.cypress(cr, x, y, 40 + 30 * rng.random(), "#2f5a34")
+    _src(cr, hexc("#c9a86a"), 0.9)
+    cr.set_line_width(6)
+    cr.move_to(1000, 790)
+    cr.curve_to(900, 720, 760, 690, 690, 650)
+    cr.stroke()
+    cr.restore()
+    _smooth(cr, [(560, 360), (640, 290), (730, 345), (690, 385), (640, 362), (600, 390)], k=0.4)
     _fs(cr, hexc("#f4f6ff"), 5)
-    # cave mouth
-    cr.move_to(560, 640)
-    cr.curve_to(560, 560, 700, 560, 700, 640)
+    cr.move_to(570, 650)
+    cr.curve_to(570, 565, 710, 565, 710, 650)
     cr.close_path()
-    _fs(cr, hexc("#120a06"), 6)
-    glow(cr, 630, 620, 70, hexc("#ffb347"), 0.6)
+    _fs(cr, _vg(565, 650, hexc("#1a0f08"), hexc("#000000")), 6)
+    glow(cr, 640, 630, 80, hexc("#ffb347"), 0.5)
+    _src(cr, hexc("#ffd36b"), 0.5)
+    cr.set_line_width(4)
+    cr.move_to(1300, 800)
+    cr.curve_to(900, 820, 400, 815, 40, 795)
+    cr.stroke()
 
 
 def set_cave(cr):
-    """Inside the cave: warm torchlight, a straw bed, stalactites."""
-    _grad(cr, "#4a3020", "#140b06")
-    cr.paint()
-    for (x, y, rx, ry) in ((120, 300, 300, 520), (1800, 280, 320, 540), (960, -80, 900, 260)):
-        _cloud(cr, x, y, rx, ry, n=11, bump=0.16)
-        _fs(cr, hexc("#2a1a10"), 6)
-    for i, x in enumerate(range(300, 1700, 130)):
-        h = 60 + (i * 37) % 90
-        _smooth(cr, [(x - 26, 120), (x + 26, 120), (x + 4, 120 + h), (x - 4, 120 + h)], k=0.3)
-        _fs(cr, hexc("#3a2616"), 5)
+    """Inside the cave: layered rock, a skylight with roots, honeycomb, jars, moss, a puddle."""
+    E.sky(cr, [(0, "#2a1a10"), (0.5, "#4a3020"), (1, "#140b06")])
+    # deep back chamber
+    _ell(cr, 960, 560, 620, 360)
+    cr.set_source(_vg(200, 920, hexc("#1a0f08"), hexc("#2a1a10")))
+    cr.fill()
+    # skylight with roots and greenery at the top
+    cr.save()
+    _ell(cr, 1250, 40, 170, 80)
+    cr.clip()
+    E.sky(cr, [(0, "#bfe6ff"), (1, "#7fbf5a")], 120)
+    cr.restore()
+    _ell(cr, 1250, 40, 170, 80)
+    _src(cr, INK)
+    cr.set_line_width(8)
+    cr.stroke()
+    for k, dx in enumerate((-120, -60, 20, 90, 140)):
+        _limb(cr, [(1250 + dx, 60), (1250 + dx + 10, 120 + 30 * (k % 3)), (1250 + dx - 6, 170 + 40 * (k % 2))],
+              7, hexc("#5a3a20"), 3)
+    # layered rock walls
+    for (pts, c0, c1) in (
+            ([(-50, -50), (520, -50), (420, 220), (300, 520), (380, 900), (-50, 900)], "#5a3e2a", "#2a1a10"),
+            ([(W + 50, -50), (1450, -50), (1560, 260), (1660, 560), (1560, 900), (W + 50, 900)], "#5a3e2a", "#2a1a10"),
+            ([(-50, -50), (W + 50, -50), (W + 50, 60), (1500, 110), (1100, 70), (700, 140), (300, 90), (-50, 120)],
+             "#4a3020", "#2a1a10")):
+        _smooth(cr, pts, k=0.25)
+        _fs(cr, _vg(-50, 900, hexc(c0), hexc(c1)), 7)
+    rng = np.random.default_rng(21)
+    _src(cr, INK, 0.3)
+    cr.set_line_width(4)
+    for _ in range(30):
+        x = rng.choice([rng.random() * 380, 1560 + rng.random() * 360])
+        y = 100 + rng.random() * 760
+        cr.move_to(x, y)
+        cr.line_to(x + rng.uniform(-40, 40), y + rng.uniform(20, 70))
+    cr.stroke()
+    for _ in range(18):
+        x = rng.choice([rng.random() * 380, 1560 + rng.random() * 360])
+        _ell(cr, x, 150 + rng.random() * 700, 30 + 30 * rng.random(), 10, rng.random())
+        _src(cr, hexc("#5a7a3a"), 0.55)
+        cr.fill()
+    # stalactites
+    for i, x in enumerate(range(260, 1720, 95)):
+        h = 50 + (i * 37) % 110
+        y0 = 90 + 20 * math.sin(i)
+        _smooth(cr, [(x - 24, y0), (x + 24, y0), (x + 5, y0 + h), (x - 5, y0 + h)], k=0.3)
+        _fs(cr, _vg(y0, y0 + h, hexc("#5a3e2a"), hexc("#3a2616")), 5)
+    # honeycomb on the wall (the bees' home)
+    for r_ in range(3):
+        for c_ in range(4 - r_ % 2):
+            hx, hy = 1660 + c_ * 34 + (r_ % 2) * 17, 300 + r_ * 30
+            cr.new_path()
+            for a in range(6):
+                cr.line_to(hx + 18 * math.cos(a * math.pi / 3 + math.pi / 6), hy + 18 * math.sin(a * math.pi / 3 + math.pi / 6))
+            cr.close_path()
+            _fs(cr, hexc("#ffb31f"), 3)
+    # torches in brackets
     for x in (380, 1540):
-        glow(cr, x, 420, 360, hexc("#ff9a3a"), 0.45)
         _limb(cr, [(x, 470), (x, 560)], 18, hexc("#6b4628"), 5)
-        _smooth(cr, [(x - 22, 470), (x, 400), (x + 22, 470)], k=0.4)
-        _fs(cr, hexc("#ffb347"), 4)
+        cr.rectangle(x - 22, 520, 44, 14)
+        _fs(cr, hexc("#6d6478"), 4)
+    # floor, rocks, jars, puddle
     cr.rectangle(0, 880, W, 200)
-    cr.set_source(_vg(880, H, hexc("#3a2616"), hexc("#140b05")))
+    cr.set_source(_vg(880, H, hexc("#4a3020"), hexc("#140b05")))
     cr.fill()
     cr.rectangle(0, 874, W, 12)
     _src(cr, INK)
     cr.fill()
-    # straw bed
+    for (x, y, sc, sd) in ((200, 905, 60, 1), (1720, 910, 70, 2), (560, 940, 34, 3), (1380, 950, 40, 4)):
+        E.rock(cr, x, y, sc, "#6e5a4a", sd, moss="#5a7a3a")
+    for (x, h, c) in ((1500, 90, "#b5652a"), (1560, 70, "#c97a3a"), (330, 80, "#a8552a")):
+        _smooth(cr, [(x - 30, 900), (x - 36, 900 - h * 0.6), (x - 14, 900 - h), (x + 14, 900 - h),
+                     (x + 36, 900 - h * 0.6), (x + 30, 900)], k=0.4)
+        _fs(cr, _vg(900 - h, 900, hexc(c), shade(hexc(c), -0.35)), 5)
+        meander(cr, x - 30, 900 - h * 0.62, x + 30, 900 - h * 0.5, hexc("#2a1a10"), bg=shade(hexc(c), -0.1))
+    _ell(cr, 1250, 990, 160, 26)
+    cr.set_source(_vg(965, 1015, hexc("#3a5a7a"), hexc("#1a2a3a")))
+    cr.fill()
+    # straw bed with a blanket edge and flowers
     _ell(cr, 960, 900, 260, 60)
     _fs(cr, _vg(840, 960, hexc("#e9c46a"), hexc("#b08a3a")), 6)
     _src(cr, hexc("#8a6a2a"), 0.7)
     cr.set_line_width(3)
-    for k in range(26):
-        a = k * 0.24
-        cr.move_to(960 + math.cos(a) * 200, 900 + math.sin(a) * 40)
-        cr.line_to(960 + math.cos(a + 0.3) * 250, 900 + math.sin(a + 0.3) * 52)
+    for k in range(40):
+        a = k * 0.157
+        cr.move_to(960 + math.cos(a) * 190, 900 + math.sin(a) * 38)
+        cr.line_to(960 + math.cos(a + 0.25) * 262, 900 + math.sin(a + 0.25) * 60)
     cr.stroke()
+    E.flowers(cr, 860, 880, 7, seed=3, x0=720, x1=1200, s=0.9)
 
 
 def set_cave_mouth(cr):
-    """Outside the cave in daylight: the dark arch on the left, a rocky slope, olive trees."""
-    _grad(cr, "#4fa3e8", "#cfeaff", 0, 700)
-    cr.paint()
-    for (x, y, rx, ry) in ((1400, 180, 220, 60), (600, 140, 180, 50)):
-        _cloud(cr, x, y, rx, ry, n=10, bump=0.14)
-        _fs(cr, hexc("#ffffff"), 5)
+    """Outside the cave in daylight: far ranges in haze, the cliff with the dark arch, olive trees, a meadow."""
+    E.sky(cr, [(0, "#3f8fe0"), (0.6, "#a8d8ff"), (1, "#e8f6ff")], 760)
+    glow(cr, 1700, 120, 420, hexc("#fff6d8"), 0.6)
+    E.range_(cr, 700, 300, 1, hexc("#9ab8d8"), hexc("#c8dcf0"), peaks=4, snow="#ffffff")
+    E.haze(cr, 420, 720, "#e8f6ff", 0.5)
+    E.range_(cr, 800, 200, 2, hexc("#7a9a6a"), hexc("#a8c08a"), peaks=6)
+    E.haze(cr, 600, 820, "#e8f6ff", 0.35)
+    for x in (900, 980, 1840):
+        E.cypress(cr, x, 830, 150, "#3f6a3a")
+    # the cliff with the cave
     _smooth(cr, [(-50, 900), (-50, 120), (300, 60), (620, 200), (760, 520), (820, 900)], k=0.35)
-    _fs(cr, _vg(60, 900, hexc("#9a8a7a"), hexc("#5a4a3e")), 7)
+    _fs(cr, _vg(60, 900, hexc("#a8988a"), hexc("#5a4a3e")), 7)
+    cr.save()
+    _smooth(cr, [(-50, 900), (-50, 120), (300, 60), (620, 200), (760, 520), (820, 900)], k=0.35)
+    cr.clip()
+    rng = np.random.default_rng(31)
+    for _ in range(22):
+        x, y = rng.random() * 760, 100 + rng.random() * 760
+        _ell(cr, x, y, 40 + 50 * rng.random(), 14 + 10 * rng.random(), rng.uniform(-0.4, 0.4))
+        _src(cr, (0, 0, 0, 0.12))
+        cr.fill()
+        _ell(cr, x - 6, y - 6, 30 + 30 * rng.random(), 6, rng.uniform(-0.4, 0.4))
+        _src(cr, (1, 1, 1, 0.12))
+        cr.fill()
+    for _ in range(10):
+        _ell(cr, rng.random() * 700, 80 + rng.random() * 300, 50, 16, rng.random())
+        _src(cr, hexc("#6a9a4a"), 0.8)
+        cr.fill()
+    cr.restore()
+    for k in range(7):                       # ivy hanging over the arch
+        x = 170 + k * 55
+        _limb(cr, [(x, 470), (x + 6, 520 + 20 * (k % 3)), (x - 4, 560 + 30 * (k % 2))], 8, hexc("#4f8f3f"), 3)
     cr.move_to(140, 880)
     cr.curve_to(140, 480, 560, 480, 560, 880)
     cr.close_path()
     _fs(cr, _vg(480, 880, hexc("#1a1008"), hexc("#000000")), 7)
-    for x in (1250, 1700):
-        _limb(cr, [(x, 880), (x - 10, 700), (x + 15, 600)], 34, hexc("#6b4628"), 6)
-        _cloud(cr, x + 10, 520, 170, 110, n=11, bump=0.2)
-        _fs(cr, _vg(420, 620, hexc("#7a9a4a"), hexc("#4a6a2a")), 6)
+    glow(cr, 350, 760, 120, hexc("#ff9a3a"), 0.25)
+    for x, sd in ((1250, 2), (1700, 5)):
+        E.olive(cr, x, 885, 0.95, seed=sd)
     cr.rectangle(0, 880, W, 200)
     cr.set_source(_vg(880, H, hexc("#c9a86a"), hexc("#7a5a3a")))
     cr.fill()
     cr.rectangle(0, 874, W, 12)
     _src(cr, INK)
     cr.fill()
+    E.grass(cr, 878, 900, 60, "#6a8a3a", seed=2, h=24)
+    for (x, y, sc, sd) in ((80, 1000, 70, 6), (1860, 1010, 80, 7), (620, 1040, 40, 8)):
+        E.rock(cr, x, y, sc, "#a8988a", sd)
 
 
 def set_meadow(cr):
-    _grad(cr, "#5fb0f0", "#e6f4ff", 0, 760)
-    cr.paint()
+    E.sky(cr, [(0, "#3f9ae8"), (0.65, "#b8e0ff"), (1, "#f0f8ff")], 780)
+    glow(cr, 1500, 140, 460, hexc("#fff6d8"), 0.6)
+    E.range_(cr, 650, 280, 11, hexc("#9ab0d0"), hexc("#c8d8ee"), peaks=3, snow="#ffffff")
+    E.haze(cr, 380, 680, "#f0f8ff", 0.45)
     _smooth(cr, [(-50, 760), (300, 520), (560, 420), (760, 520), (1000, 640), (1300, 480), (1600, 380),
                  (W + 50, 520), (W + 50, H + 50), (-50, H + 50)], k=0.35)
-    _fs(cr, _vg(380, 900, hexc("#9aa890"), hexc("#6a7a60")), 7)
+    _fs(cr, _vg(380, 900, hexc("#a8b898"), hexc("#6a7a60")), 7)
+    rng = np.random.default_rng(12)
+    for _ in range(26):
+        x = rng.random() * W
+        E.cypress(cr, x, 700 + rng.random() * 140, 50 + 40 * rng.random(), "#4a6a40")
+    E.haze(cr, 600, 860, "#f0f8ff", 0.3)
     _smooth(cr, [(-50, 880), (600, 820), (1300, 860), (W + 50, 820), (W + 50, H + 50), (-50, H + 50)], k=0.4)
-    _fs(cr, _vg(820, H, hexc("#7fbf5a"), hexc("#3f7f3a")), 7)
+    _fs(cr, _vg(820, H, hexc("#8fcf62"), hexc("#3f7f3a")), 7)
+    E.grass(cr, 840, 1070, 160, "#4f8f3a", seed=9, h=30)
+    E.flowers(cr, 860, 1070, 50, seed=4)
+    for (x, y, sc, sd) in ((150, 990, 60, 1), (1780, 1000, 70, 2)):
+        E.rock(cr, x, y, sc, "#9a8a7a", sd, moss="#6a9a4a")
 
 
 def set_autumn(cr):
-    _grad(cr, "#7a3a5a", "#ffb36a", 0, 820)
-    cr.paint()
-    glow(cr, 1500, 700, 420, hexc("#ffd36b"), 0.5)
+    E.sky(cr, [(0, "#4a2a5a"), (0.45, "#b0506a"), (0.8, "#ffb36a")], 860)
+    glow(cr, 1500, 700, 520, hexc("#ffd36b"), 0.55)
+    E.range_(cr, 760, 220, 21, hexc("#8a5a6a"), hexc("#b07a7a"), peaks=4)
+    E.haze(cr, 520, 790, "#ffb38a", 0.45)
+    E.range_(cr, 840, 120, 22, hexc("#9a5a3a"), hexc("#c07a4a"), peaks=7)
+    for x, sd in ((1250, 1), (1650, 3), (1850, 4)):
+        E.olive(cr, x, 860, 0.7, leaf="#d9823a", seed=sd)
+    E.haze(cr, 700, 880, "#ffb38a", 0.3)
     _smooth(cr, [(-50, 880), (600, 840), (1300, 870), (W + 50, 840), (W + 50, H + 50), (-50, H + 50)], k=0.4)
-    _fs(cr, _vg(840, H, hexc("#b0743a"), hexc("#5a3a1a")), 7)
-    # bare tree
+    _fs(cr, _vg(840, H, hexc("#c0843a"), hexc("#5a3a1a")), 7)
+    E.grass(cr, 850, 1060, 110, "#a8742a", seed=5, h=26)
+    rng = np.random.default_rng(9)
+    for k in range(60):
+        _ell(cr, rng.random() * W, 870 + rng.random() * 200, 12, 6, rng.random() * 3)
+        _src(cr, hexc(["#e76f2a", "#d9a33a", "#b5452a"][k % 3]))
+        cr.fill()
+    # bare tree with twigs
     _limb(cr, [(360, 880), (380, 600), (330, 380)], 46, hexc("#4a2c18"), 7)
-    for (a, b) in (((380, 560), (520, 420)), ((350, 450), (220, 330)), ((340, 400), (430, 300))):
+    for (a, b) in (((380, 560), (520, 420)), ((350, 450), (220, 330)), ((340, 400), (430, 300)),
+                   ((500, 440), (560, 380)), ((240, 340), (200, 280))):
         _limb(cr, [a, b], 20, hexc("#4a2c18"), 6)
 
 
@@ -173,6 +313,64 @@ def set_dusk_mouth(cr):
     cr.set_source_rgba(0.35, 0.12, 0.25, 0.45)
     cr.paint()
     glow(cr, 1500, 400, 600, hexc("#ff8a3a"), 0.35)
+
+
+SHOT_KIND = {"card": "crete", "crete": "crete", "nursery": "cave", "goat": "cave", "cry": "cave",
+             "kouretes": "mouth", "louder": "mouth", "grow": "meadow", "horn": "meadow", "father": "dusk",
+             "autumn": "autumn", "skin": "autumn", "truth": "dusk", "plan": "dusk"}
+
+
+def ambience_back(cr, kind, T):
+    """Animated things behind the characters (drawn right after the set)."""
+    if kind == "crete":
+        E.sea_glitter(cr, T, H * 0.67, H, 1150, 1750)
+        E.birds(cr, T, n=6, y=380, seed=2, col=(0.25, 0.1, 0.25, 0.8))
+    elif kind == "cave":
+        E.god_rays(cr, 1250, 40, math.pi * 0.62, 0.5, 1000, T, a=0.16)
+        for x in (380, 1540):
+            E.torch_flame(cr, x, 470, T, 1.0, seed=x)
+        E.drips(cr, T, (520, 760, 1150, 1420), 160, 880)
+    elif kind in ("mouth", "meadow"):
+        E.drifting_clouds(cr, T, [(200, 150, 160, 44, 12), (900, 110, 220, 54, 8), (1500, 210, 140, 38, 15)])
+        E.birds(cr, T, n=4, y=160, seed=5, scale=0.8)
+    elif kind == "dusk":
+        E.drifting_clouds(cr, T, [(400, 160, 200, 40, 8), (1300, 120, 240, 46, 6)], lit="#ffb38a",
+                          shade_col="#8a4a6a", a=0.85)
+        E.birds(cr, T, n=4, y=200, seed=8, col=(0.15, 0.05, 0.15, 0.8), scale=0.8)
+    elif kind == "autumn":
+        E.god_rays(cr, 1500, 700, math.pi, 1.2, 1300, T, col="#ffd36b", a=0.12, n=7)
+        E.birds(cr, T, n=5, y=260, seed=3, col=(0.2, 0.08, 0.15, 0.7), speed=50)
+
+
+def ambience_front(cr, kind, T):
+    """Animated things in front of everyone (screen space, after the shot)."""
+    if kind == "cave":
+        E.motes(cr, T, n=46, box=(900, 80, 800, 900), col="#fff3c4", a=0.55)
+        E.grade(cr, "#ff9a3a", 0.18)
+        E.vignette(cr, 0.55)
+    elif kind in ("mouth", "meadow"):
+        E.butterflies(cr, T, n=3, box=(0, 640, W, 240))
+        E.motes(cr, T, n=18, box=(0, 300, W, 700), col="#ffffff", a=0.35, size=2.5, rise=6)
+        E.grade(cr, "#fff3c4", 0.12)
+        E.vignette(cr, 0.3)
+    elif kind == "crete":
+        E.grade(cr, "#ff9a5a", 0.15)
+        E.vignette(cr, 0.4)
+    elif kind == "dusk":
+        E.fireflies(cr, T, n=18, box=(0, 560, W, 420))
+        E.grade(cr, "#ff8a5a", 0.15)
+        E.vignette(cr, 0.5)
+    elif kind == "autumn":
+        E.motes(cr, T, n=30, box=(600, 200, 1300, 800), col="#ffd36b", a=0.5)
+        E.grade(cr, "#ff9a3a", 0.15)
+        E.vignette(cr, 0.5)
+
+
+def bg(cr, name, setfn, T):
+    cr.set_source_surface(cached(name, setfn), 0, 0)
+    cr.paint()
+    ambience_back(cr, {"crete": "crete", "cave": "cave", "mouth": "mouth", "meadow": "meadow", "autumn": "autumn",
+                       "dusk": "dusk"}.get(name, ""), T)
 
 
 # ====================================================================== little drawings
@@ -289,13 +487,11 @@ def zeus_on_goat(cr, gx, gy, gs, spec_key, t, expr="grin"):
 
 # ====================================================================== shots
 def shot_card(cr, t, T):
-    cr.set_source_surface(cached("crete", set_crete), 0, 0)
-    cr.paint()
+    bg(cr, "crete", set_crete, T)
 
 
 def shot_crete(cr, t, T):            # f1: Rhea hides you in a cave on Crete
-    cr.set_source_surface(cached("crete", set_crete), 0, 0)
-    cr.paint()
+    bg(cr, "crete", set_crete, T)
     p = ease_io(clamp((T - V("f1")) / (V("f1", 1) - V("f1") + 0.4)))
     cr.save()
     cam(cr, 1.0 + 0.5 * p, 630, 600)
@@ -308,8 +504,7 @@ def shot_crete(cr, t, T):            # f1: Rhea hides you in a cave on Crete
 
 
 def shot_nursery(cr, t, T):          # f2: nymphs, bees with honey, the goat with milk
-    cr.set_source_surface(cached("cave", set_cave), 0, 0)
-    cr.paint()
+    bg(cr, "cave", set_cave, T)
     cr.save()
     cam(cr, 1.05, 960, 600)
     draw_baby(cr, 960, 880 + 3 * math.sin(T * 2), 0.75, expr="happy", spark=True)
@@ -332,8 +527,7 @@ def shot_nursery(cr, t, T):          # f2: nymphs, bees with honey, the goat wit
 
 
 def shot_goat(cr, t, T):             # f3: don't forget her
-    cr.set_source_surface(cached("cave", set_cave), 0, 0)
-    cr.paint()
+    bg(cr, "cave", set_cave, T)
     cr.save()
     cam(cr, 1.35, 1000, 700)
     draw_goat(cr, 1220, 900, 1.0, expr="kind")
@@ -343,8 +537,7 @@ def shot_goat(cr, t, T):             # f3: don't forget her
 
 
 def shot_cry(cr, t, T):              # g1: babies cry; if Kronos hears, it's over
-    cr.set_source_surface(cached("cave", set_cave), 0, 0)
-    cr.paint()
+    bg(cr, "cave", set_cave, T)
     over = word_t("g1", 8)
     cr.save()
     cam(cr, 1.4 + 0.15 * ease_io(clamp(t / 3)), 960, 720)
@@ -451,8 +644,7 @@ def strikes(t0, t1):
 
 
 def shot_kouretes(cr, t, T):         # g2: the Kouretes dance, smashing spears on shields
-    cr.set_source_surface(cached("mouth", set_cave_mouth), 0, 0)
-    cr.paint()
+    bg(cr, "mouth", set_cave_mouth, T)
     cr.save()
     cam(cr, 1.0 + 0.08 * ease_io(t / 5), 960, 560)
     for i, x in enumerate(KOURES_X):
@@ -461,8 +653,7 @@ def shot_kouretes(cr, t, T):         # g2: the Kouretes dance, smashing spears o
 
 
 def shot_louder(cr, t, T):           # g3: every time you cry, they get louder (same tempo, more of them)
-    cr.set_source_surface(cached("mouth", set_cave_mouth), 0, 0)
-    cr.paint()
+    bg(cr, "mouth", set_cave_mouth, T)
     cr.save()
     cam(cr, 1.1 + 0.06 * ease_io(clamp(t / 3.0)), 1100, 560)
     for i, x in enumerate(KOURES_X):
@@ -482,8 +673,7 @@ def shot_louder(cr, t, T):           # g3: every time you cry, they get louder (
 
 
 def shot_grow(cr, t, T):             # h1: you grow up in that noise. Fast.
-    cr.set_source_surface(cached("meadow", set_meadow), 0, 0)
-    cr.paint()
+    bg(cr, "meadow", set_meadow, T)
     q = clamp(t / GROW_D)
     stage = 0 if q < 0.33 else (1 if q < 0.66 else 2)
     pop = (q * 3) % 1
@@ -504,8 +694,7 @@ def shot_grow(cr, t, T):             # h1: you grow up in that noise. Fast.
 
 
 def shot_horn(cr, t, T):             # h2: you snap a horn; it fills with endless food
-    cr.set_source_surface(cached("meadow", set_meadow), 0, 0)
-    cr.paint()
+    bg(cr, "meadow", set_meadow, T)
     cr.save()
     cam(cr, 1.15, 980, 640)
     snapped = T >= SNAP
@@ -534,8 +723,7 @@ def shot_life(cr, t, T):             # h3: climb with her, sleep against her, fi
     if i == 0:                                       # climbing the cliff together, ledge by ledge
         climb(cr, T - (V("h3") - 0.3), T)
     elif i == 1:                                     # asleep against her, under the stars
-        cr.set_source_surface(cached("cave", set_cave), 0, 0)
-        cr.paint()
+        bg(cr, "cave", set_cave, T)
         cr.set_source_rgba(0.05, 0.05, 0.2, 0.55)
         cr.paint()
         cr.save()
@@ -548,8 +736,7 @@ def shot_life(cr, t, T):             # h3: climb with her, sleep against her, fi
             hud.pixel_text(cr, "Z", 760 + 40 * q + k * 10, 640 - 120 * q, 5 + k, hud.WHITE, alpha=1 - q)
         cr.restore()
     else:                                            # horn wrestling
-        cr.set_source_surface(cached("meadow", set_meadow), 0, 0)
-        cr.paint()
+        bg(cr, "meadow", set_meadow, T)
         cr.save()
         cam(cr, 1.2, 1000, 640)
         push = math.sin(T * 5) * 22
@@ -566,11 +753,12 @@ HOP = 0.36                                           # seconds per hop
 
 
 def set_cliff(cr):
-    _grad(cr, "#5fb0f0", "#e6f4ff", 0, H)
-    cr.paint()
-    for (x, y, rx, ry) in ((300, 200, 200, 50), (1500, 120, 240, 60)):
-        _cloud(cr, x, y, rx, ry, n=10, bump=0.14)
-        _fs(cr, hexc("#ffffff"), 5)
+    E.sky(cr, [(0, "#3f9ae8"), (0.6, "#b8e0ff"), (1, "#f0f8ff")])
+    glow(cr, 300, 160, 400, hexc("#fff6d8"), 0.6)
+    E.range_(cr, 760, 320, 13, hexc("#9ab0d0"), hexc("#c8d8ee"), peaks=3, snow="#ffffff")
+    E.haze(cr, 460, 800, "#f0f8ff", 0.5)
+    E.range_(cr, 900, 220, 14, hexc("#8aa07a"), hexc("#a8b898"), peaks=5)
+    E.haze(cr, 700, 950, "#f0f8ff", 0.4)
     _smooth(cr, [(-50, 900), (400, 700), (800, 520), (1200, 380), (1600, 260), (1900, 200), (W + 50, 200),
                  (W + 50, H + 50), (-50, H + 50)], k=0.3)
     _fs(cr, _vg(200, H, hexc("#9a8a7a"), hexc("#4a3e34")), 7)
@@ -588,6 +776,10 @@ def set_cliff(cr):
         cr.rectangle(x - 110, y - 6, 220, 10)
         _src(cr, hexc("#7fbf5a"))
         cr.fill()
+        E.grass(cr, y - 4, y + 2, 8, "#5f9f3f", seed=int(x), h=18, x0=x - 100, x1=x + 100)
+    rng = np.random.default_rng(15)
+    for _ in range(12):
+        E.rock(cr, rng.uniform(500, W), rng.uniform(600, 1050), rng.uniform(20, 40), "#8a7a68", int(rng.random() * 99))
 
 
 def _hop(k, u):
@@ -605,6 +797,8 @@ def _hop(k, u):
 def climb(cr, t, T):
     cr.set_source_surface(cached("cliff", set_cliff), 0, 0)
     cr.paint()
+    E.drifting_clouds(cr, T, [(200, 180, 180, 46, 14), (1100, 120, 240, 56, 9)])
+    E.birds(cr, T, n=4, y=200, seed=6, scale=0.9)
     gk, gu = divmod(t / HOP, 1)                      # goat hop index and phase
     zk, zu = divmod(max(0.0, t - HOP * 0.8) / HOP, 1)  # Zeus follows one beat behind
     gx, gy, gst, gv = _hop(int(gk) + 1, gu)
@@ -634,8 +828,7 @@ def climb(cr, t, T):
 
 
 def shot_father(cr, t, T):           # h4: the closest thing to a father
-    cr.set_source_surface(cached("dusk", set_dusk_mouth), 0, 0)
-    cr.paint()
+    bg(cr, "dusk", set_dusk_mouth, T)
     cr.save()
     cam(cr, 1.15 + 0.1 * ease_io(t / 4), 1100, 640)
     draw_goat(cr, 1240, 900, 1.0, expr="kind", broken_horn=True)
@@ -645,8 +838,7 @@ def shot_father(cr, t, T):           # h4: the closest thing to a father
 
 
 def shot_autumn(cr, t, T):           # i1: one morning, Amalthea doesn't wake up
-    cr.set_source_surface(cached("autumn", set_autumn), 0, 0)
-    cr.paint()
+    bg(cr, "autumn", set_autumn, T)
     gone = clamp((T - DIES) / 1.2)
     cr.save()
     cam(cr, 1.1 + 0.2 * ease_io(t / 5), 1000, 700)
@@ -674,8 +866,7 @@ def shot_autumn(cr, t, T):           # i1: one morning, Amalthea doesn't wake up
 
 
 def shot_skin(cr, t, T):             # i2: you keep her skin; the first thing you ever lose
-    cr.set_source_surface(cached("autumn", set_autumn), 0, 0)
-    cr.paint()
+    bg(cr, "autumn", set_autumn, T)
     cr.set_source_rgba(0.1, 0.08, 0.15, 0.5)
     cr.paint()
     cr.save()
@@ -687,8 +878,7 @@ def shot_skin(cr, t, T):             # i2: you keep her skin; the first thing yo
 
 
 def shot_truth(cr, t, T):            # j1: your mother tells you the truth
-    cr.set_source_surface(cached("dusk", set_dusk_mouth), 0, 0)
-    cr.paint()
+    bg(cr, "dusk", set_dusk_mouth, T)
     cr.save()
     cam(cr, 1.1, 900, 600)
     Chibi(CAST["rhea"]).draw(cr, Pose(x=640, y=930, s=1.35, expr="sad", arm_l=(40, 60), arm_r=(80, -30),
@@ -700,8 +890,7 @@ def shot_truth(cr, t, T):            # j1: your mother tells you the truth
 
 
 def shot_plan(cr, t, T):             # j2: how do you get five gods out of a Titan's stomach?
-    cr.set_source_surface(cached("dusk", set_dusk_mouth), 0, 0)
-    cr.paint()
+    bg(cr, "dusk", set_dusk_mouth, T)
     cr.set_source_rgba(0, 0, 0, 0.3)
     cr.paint()
     cr.save()
@@ -824,6 +1013,8 @@ def frame(cr, T):
     cr.set_source_rgb(0, 0, 0)
     cr.paint()
     SHOT_FN[name](cr, T - t0, T)
+    if name in SHOT_KIND:
+        ambience_front(cr, SHOT_KIND[name], T)
     for nm, ts in SHOTS[2:]:
         if 0 <= T - ts < 0.12:
             flash(cr, 0.2 * (1 - (T - ts) / 0.12))
