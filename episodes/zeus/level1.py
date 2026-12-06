@@ -50,7 +50,7 @@ LINES = [
 ]
 TEXT = dict(LINES)
 # extra breathing room after a line (dramatic beats)
-PAUSE_AFTER = {"a4": 0.6, "b2": 0.7, "c1": 0.5, "c3": 0.8, "d3": 0.6, "e3": 0.5}
+PAUSE_AFTER = {"a4": 0.5, "b2": 0.5, "c1": 0.4, "c3": 0.6, "d3": 0.5, "e3": 0.4}
 
 
 def _estimate():

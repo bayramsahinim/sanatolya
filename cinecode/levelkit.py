@@ -21,7 +21,7 @@ FPS = 30
 def space_take(spans, order, pause_after=None):
     """Add dramatic silences after some lines of a recorded take. spans: line -> (start, end) in the take.
     Returns (spans on the new timeline, [(take_from, take_to, new_start), ...] pieces to paste)."""
-    pause_after = pause_after or {}
+    pause_after = {k: min(v, 0.6) for k, v in (pause_after or {}).items()}   # keep the story moving
     cuts = [0.0] + [(spans[a][1] + spans[b][0]) / 2 for a, b in zip(order, order[1:])] + [None]
     new, pieces, shift = {}, [], 0.0
     for i, k in enumerate(order):

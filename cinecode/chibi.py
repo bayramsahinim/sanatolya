@@ -1593,7 +1593,7 @@ def _shackle(cr, x, y, ang, w, o, chain=True):
     cr.restore()
 
 
-def draw_hundred_hander(cr, x, y, s):
+def draw_hundred_hander(cr, x, y, s, t=None, lift=0.0, chained=True):
     """A Hundred-Handed giant: grey-blue, a fan of muscular arms, broken Tartarus shackles, three grim heads."""
     o = 6
     skin = hexc("#8aa0b8")
@@ -1604,7 +1604,8 @@ def draw_hundred_hander(cr, x, y, s):
     for i in range(n):
         side = -1 if i < n // 2 else 1
         k = (i if side < 0 else n - 1 - i) / (n // 2 - 1)
-        a = math.radians(70 + k * 100)
+        a = math.radians(70 + k * 100 + lift * (60 - k * 30)
+                         + (9 * math.sin(t * 2.2 + i * 1.3) if t is not None else 0))
         sx_, sy_ = side * 85, -300 + k * 60
         ex_ = sx_ + side * math.sin(a) * 120
         ey_ = sy_ + math.cos(a) * 120
@@ -1614,7 +1615,7 @@ def draw_hundred_hander(cr, x, y, s):
         col = shade(skin, -0.05 * (i % 3))
         _limb2(cr, (sx_, sy_), (ex_, ey_), (hx_, hy_), 36, 28, col, o)
         ang = math.atan2(hy_ - ey_, hx_ - ex_)
-        if i % 3 == 1:
+        if chained and i % 3 == 1:
             _shackle(cr, ex_ + (hx_ - ex_) * 0.78, ey_ + (hy_ - ey_) * 0.78, ang + math.pi / 2, 34, o,
                      chain=(i % 2 == 1))
         # fist
@@ -1629,7 +1630,8 @@ def draw_hundred_hander(cr, x, y, s):
     # legs with ankle shackles
     for side in (-1, 1):
         _limb2(cr, (side * 52, -160), (side * 58, -90), (side * 62, -26), 58, 50, skin, o)
-        _shackle(cr, side * 62, -44, 0, 58, o, chain=(side == 1))
+        if chained:
+            _shackle(cr, side * 62, -44, 0, 58, o, chain=(side == 1))
         _smooth(cr, [(side * 62 - 36, -30), (side * 62 + 38, -30), (side * 62 + 44, -2), (side * 62 - 40, -2)], k=0.4)
         _fs(cr, shade(skin, -0.22), o)
     # torso
@@ -1712,7 +1714,7 @@ def draw_hundred_hander(cr, x, y, s):
     cr.restore()
 
 
-def draw_cyclops(cr, x, y, s):
+def draw_cyclops(cr, x, y, s, arm_l=(30, 40), arm_r=(150, -40), hammer=True, lid=0.0, look=(0.0, 0.0), lean=0.0):
     sp = Spec(head_r=80, skin=hexc("#c58c6a"), hair=hexc("#4a2c1d"), hair_style="wild", outfit="loincloth",
               cloth=hexc("#6b4a2a"), cloth2=hexc("#3a2a1a"), shoulder=78, waist=62, hem=66, torso_h=130,
               leg_l=80, leg_w=30, arm_w=30, hand_r=20, beard="short", jaw=0.8)
@@ -1721,7 +1723,8 @@ def draw_cyclops(cr, x, y, s):
     cr.scale(s, s)
     fig = Chibi(sp)
     # draw everything but the face, then a single eye
-    p = Pose(arm_l=(30, 40), arm_r=(150, -40), hold_r=_hammer)
+    cr.rotate(math.radians(lean))
+    p = Pose(arm_l=arm_l, arm_r=arm_r, hold_r=_hammer if hammer else None)
     hip_y, sh_y, head_y = fig._geo(p)
     fig._legs(cr, p, hip_y)
     fig._hair_back(cr, p, head_y)
@@ -1735,10 +1738,18 @@ def draw_cyclops(cr, x, y, s):
     glow(cr, 0, -R * 0.05, R * 0.6, hexc("#ffcf5a"), 0.5)
     _ell(cr, 0, -R * 0.05, R * 0.34, R * 0.3)
     _fs(cr, hexc("#ffffff"), sp.outline)
-    _ell(cr, 0, -R * 0.03, R * 0.17, R * 0.17)
+    lx_, ly_ = look[0] * R * 0.12, look[1] * R * 0.08
+    _ell(cr, lx_, -R * 0.03 + ly_, R * 0.17, R * 0.17)
     _fs(cr, hexc("#d98b1f"), 0)
-    _ell(cr, 0, -R * 0.03, R * 0.08, R * 0.08)
+    _ell(cr, lx_, -R * 0.03 + ly_, R * 0.08, R * 0.08)
     _fs(cr, INK, 0)
+    if lid > 0:                                         # heavy, tired lid
+        cr.save()
+        _ell(cr, 0, -R * 0.05, R * 0.34, R * 0.3)
+        cr.clip()
+        cr.rectangle(-R * 0.4, -R * 0.4, R * 0.8, R * 0.62 * lid)
+        _fs(cr, shade(sp.skin, -0.12), sp.outline * 0.7)
+        cr.restore()
     _poly(cr, [(-R * 0.4, -R * 0.42), (R * 0.4, -R * 0.42), (R * 0.36, -R * 0.32), (-R * 0.36, -R * 0.32)])
     _fs(cr, sp.hair, sp.outline * 0.7)
     fig._moustache(cr, R, 0)
