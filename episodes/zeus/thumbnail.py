@@ -502,9 +502,9 @@ def draw(cr, title_right="LIKE", title_right2="FATHER?", left_tag="LVL 1", right
 
 
 VARIANTS = {
-    'zeus_A_like_father': dict(),
-    'zeus_B_youre_next': dict(title_right="YOU'RE", title_right2="NEXT"),
-    'zeus_C_tr': dict(title_right="BABA", title_right2="GİBİ Mİ?", left_tag="LVL 1"),
+    'zeus_1_king_of_gods': dict(title_right="KING OF", title_right2="GODS"),
+    'zeus_2_thunder_god': dict(title_right="THUNDER", title_right2="GOD"),
+    'zeus_3_the_storm': dict(title_right="THE", title_right2="STORM"),
 }
 
 
