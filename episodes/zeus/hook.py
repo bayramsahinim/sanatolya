@@ -829,9 +829,8 @@ def build_audio():
     # --- sfx: (file, video time, peak dBFS)
     cues = [("sfx_sounds_pause1_in", V("l1") - 0.1, -24), ("sfx_menu_select1", 2.4, -28)]
     cues += [("sfx_damage_hit2", g + 0.15, -32) for g in GULPS]
-    cues += [("sfx_movement_portal1", V("l6") - 0.2, -30), ("sfx_sounds_impact3", V("l7") + 0.5, -26),
-             ("sfx_exp_medium4", V("l8a") + 0.9, -22), ("sfx_sounds_powerup3", V("l8b") - 0.15, -27),
-             ("sfx_movement_portal1", V("l9") + 0.5, -30), ("sfx_sounds_pause1_in", 23.45, -26),
+    cues += [("sfx_sounds_impact3", V("l7") + 0.5, -26), ("sfx_sounds_powerup3", V("l8b") - 0.15, -27),
+             ("sfx_sounds_pause1_in", 23.45, -26),
              ("sfx_menu_move1", V("trust"), -26), ("sfx_menu_move1", V("swallow"), -26),
              ("sfx_sounds_pause1_out", V("l13") + 0.25, -27), ("sfx_coin_double1", V("l15") - 0.1, -25),
              ("sfx_sounds_fanfare1", 38.55, -18)]
@@ -861,6 +860,18 @@ def build_audio():
     end_i = int((END - 0.1) * SR)
     m[end_i - fo:end_i] *= np.linspace(1, 0, fo)[:, None]
     m[end_i:] = 0
+    # cinematic layer from the sound library (owner-supplied, Pixabay licence): (name, time, peak dB, max s)
+    from cinecode import sfxlib
+    lib = [("baby_cry", 8.6, -26, 1.6), ("magic_spell", V("l6") - 0.1, -24, None),
+           ("lightning_strike", V("l8a") + 0.88, -14, None), ("thunder_clap", V("l8a") + 1.0, -17, 4.0),
+           ("magic_spell", V("l9") + 0.5, -25, None), ("cinematic_boom", V("l12") - 0.05, -14, None),
+           ("whoosh_cinematic", 34.85, -20, None)]
+    for name, t, pk, mx in lib:
+        x = A.resample(sfxlib.load(name), sfxlib.SR, SR)
+        if mx:
+            k = int(mx * SR)
+            x = x[:k] * np.concatenate([np.ones(max(0, k - int(0.4 * SR))), np.linspace(1, 0, min(k, int(0.4 * SR)))])[:len(x[:k])]
+        A.add(sfx, x / (np.abs(x).max() + 1e-9) * _db(pk), t)
     # Kronos swallowing: the owner's three swallow takes in turn, each a little lower (titan-sized)
     for i, g in enumerate(GULPS):
         x = _load(f"{SFX_DIR}/user_swallow_{i % 3 + 1}.wav", SR)

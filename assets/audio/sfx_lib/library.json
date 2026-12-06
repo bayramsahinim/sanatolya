@@ -1,0 +1,301 @@
+{
+ "baby_cry": {
+  "file": "baby_cry.ogg",
+  "seconds": 7.37,
+  "tags": [
+   "baby",
+   "cry",
+   "zeus",
+   "level1",
+   "level2"
+  ],
+  "source": "Pixabay: freesound_community, angry-baby-cry-36152",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "cinematic_boom": {
+  "file": "cinematic_boom.ogg",
+  "seconds": 4.08,
+  "tags": [
+   "boom",
+   "hit",
+   "impact",
+   "transition"
+  ],
+  "source": "Pixabay: lordsonny, cinematic-boom-171285",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "crowd_shouting": {
+  "file": "crowd_shouting.ogg",
+  "seconds": 36.61,
+  "tags": [
+   "crowd",
+   "army",
+   "battle",
+   "shout"
+  ],
+  "source": "Pixabay: freesound_community, crowd-shouting-6325",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_1": {
+  "file": "door_creak_1.ogg",
+  "seconds": 1.71,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_2": {
+  "file": "door_creak_2.ogg",
+  "seconds": 0.35,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_3": {
+  "file": "door_creak_3.ogg",
+  "seconds": 2.72,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_4": {
+  "file": "door_creak_4.ogg",
+  "seconds": 2.73,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_5": {
+  "file": "door_creak_5.ogg",
+  "seconds": 1.95,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_6": {
+  "file": "door_creak_6.ogg",
+  "seconds": 1.95,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_7": {
+  "file": "door_creak_7.ogg",
+  "seconds": 0.3,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "door_creak_8": {
+  "file": "door_creak_8.ogg",
+  "seconds": 2.66,
+  "tags": [
+   "door",
+   "creak",
+   "tartarus",
+   "final"
+  ],
+  "source": "Pixabay: freesound_community, door-creak-28759",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "eagle_screech": {
+  "file": "eagle_screech.ogg",
+  "seconds": 2.0,
+  "tags": [
+   "eagle",
+   "bird",
+   "prometheus"
+  ],
+  "source": "Pixabay: koiroylers, eagle-355831",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "fire_crackle": {
+  "file": "fire_crackle.ogg",
+  "seconds": 17.23,
+  "tags": [
+   "fire",
+   "torch",
+   "forge",
+   "prometheus",
+   "ambience"
+  ],
+  "source": "Pixabay: dragon-studio, fire-crackling-sounds-427410",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "gagging": {
+  "file": "gagging.ogg",
+  "seconds": 1.15,
+  "tags": [
+   "gag",
+   "retch",
+   "kronos",
+   "level3"
+  ],
+  "source": "Pixabay: freesound_community, gagging-warped-90662",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "goat_bleat": {
+  "file": "goat_bleat.ogg",
+  "seconds": 1.47,
+  "tags": [
+   "goat",
+   "amalthea",
+   "level2"
+  ],
+  "source": "Pixabay: dragon-studio, goat-sound-390298",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "hammer_anvil": {
+  "file": "hammer_anvil.ogg",
+  "seconds": 25.18,
+  "tags": [
+   "forge",
+   "hammer",
+   "anvil",
+   "sickle",
+   "cyclops"
+  ],
+  "source": "Pixabay: freesound_community, hammer-and-anvil-32229",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "lightning_strike": {
+  "file": "lightning_strike.ogg",
+  "seconds": 1.01,
+  "tags": [
+   "lightning",
+   "thunder",
+   "zeus",
+   "bolt"
+  ],
+  "source": "Pixabay: dragon-studio, lightning-strike-386161",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "magic_spell": {
+  "file": "magic_spell.ogg",
+  "seconds": 3.49,
+  "tags": [
+   "magic",
+   "sparkle",
+   "prophecy",
+   "capella"
+  ],
+  "source": "Pixabay: universfield, magic-spell-278824",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "metal_door_slam": {
+  "file": "metal_door_slam.ogg",
+  "seconds": 4.73,
+  "tags": [
+   "door",
+   "gate",
+   "slam",
+   "tartarus",
+   "metal"
+  ],
+  "source": "Pixabay: audiopapkin, closing-large-metal-door-001-326819",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "monster_roar_low": {
+  "file": "monster_roar_low.ogg",
+  "seconds": 4.34,
+  "tags": [
+   "monster",
+   "roar",
+   "typhon",
+   "kronos"
+  ],
+  "source": "Pixabay: freesound_community, low-monster-roar-97413",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "rock_break_small": {
+  "file": "rock_break_small.ogg",
+  "seconds": 3.69,
+  "tags": [
+   "rock",
+   "stone",
+   "break",
+   "impact"
+  ],
+  "source": "Pixabay: lordsonny, small-rock-break-194553",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "sword_clash": {
+  "file": "sword_clash.ogg",
+  "seconds": 0.87,
+  "tags": [
+   "sword",
+   "clash",
+   "battle",
+   "metal"
+  ],
+  "source": "Pixabay: dragon-studio, sword-clashhit-393837",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "thunder_clap": {
+  "file": "thunder_clap.ogg",
+  "seconds": 6.61,
+  "tags": [
+   "thunder",
+   "storm",
+   "zeus"
+  ],
+  "source": "Pixabay: u_q2hb2391vb, thunder-clap-521194",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "vomit": {
+  "file": "vomit.ogg",
+  "seconds": 2.19,
+  "tags": [
+   "vomit",
+   "retch",
+   "kronos",
+   "level3"
+  ],
+  "source": "Pixabay: dragon-studio, vomit-386168",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "whoosh_cinematic": {
+  "file": "whoosh_cinematic.ogg",
+  "seconds": 2.02,
+  "tags": [
+   "whoosh",
+   "transition"
+  ],
+  "source": "Pixabay: lordsonny, whoosh-cinematic-161021",
+  "license": "Pixabay Content License (free, no attribution required)"
+ }
+}
