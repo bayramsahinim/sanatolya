@@ -828,7 +828,7 @@ def build_audio():
     vox *= _db(-18) / rms
     # --- sfx: (file, video time, peak dBFS)
     cues = [("sfx_sounds_pause1_in", V("l1") - 0.1, -24), ("sfx_menu_select1", 2.4, -28)]
-    cues += [("sfx_damage_hit2", g, -26) for g in GULPS]
+    cues += [("sfx_damage_hit2", g + 0.15, -32) for g in GULPS]
     cues += [("sfx_movement_portal1", V("l6") - 0.2, -30), ("sfx_sounds_impact3", V("l7") + 0.5, -26),
              ("sfx_exp_medium4", V("l8a") + 0.9, -22), ("sfx_sounds_powerup3", V("l8b") - 0.15, -27),
              ("sfx_movement_portal1", V("l9") + 0.5, -30), ("sfx_sounds_pause1_in", 23.45, -26),
@@ -861,6 +861,14 @@ def build_audio():
     end_i = int((END - 0.1) * SR)
     m[end_i - fo:end_i] *= np.linspace(1, 0, fo)[:, None]
     m[end_i:] = 0
+    # Kronos swallowing: a different real gulp for each child, pitched down so it sounds titan-sized
+    for i, g in enumerate(GULPS):
+        x = _load(f"{SFX_DIR}/swallow-0{i + 1}.flac", SR)
+        idx = np.arange(0, len(x) - 1, 0.78)          # slower playback = lower, bigger gulp
+        x = np.interp(idx, np.arange(len(x)), x)
+        x = x / (np.abs(x).max() + 1e-9) * _db(-15)
+        on = np.argmax(np.abs(x) > _db(-30))             # line the gulp onset up with the swallow frame
+        A.add(sfx, x[on:], g - 0.05)
     mono = vox + sfx
     out = m + mono[:, None]
     pk = np.abs(out).max()
