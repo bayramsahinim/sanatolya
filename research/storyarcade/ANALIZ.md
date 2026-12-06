@@ -1,8 +1,7 @@
 # Story Arcade (@storyarcadetv) — Format Analizi ve Üretim Rehberi
 
-Kaynak: kanaldaki 14 uzun videonun hepsi (Shorts yok). 13 tanesi Gemini ile görüntü ve ses
-birlikte izlenerek sahne sahne çözümlendi. Spider-Man videosu API kotası yüzünden analiz
-edilemedi. Video başına ayrıntılı dökümler `per_video/` klasöründe; küçük resimlerin toplu
+Kaynak: kanaldaki 14 uzun videonun hepsi (Shorts yok). Hepsi Gemini ile görüntü ve ses
+birlikte izlenerek sahne sahne çözümlendi.
 görünümü `thumbs_grid.jpg` dosyasında.
 
 ---
