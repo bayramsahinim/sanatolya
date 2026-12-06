@@ -798,62 +798,71 @@ def frame(cr, T):
     hud_layer(cr, T)
 
 
+SFX_DIR = "assets/audio/sfx_retro"
+MUSIC = "assets/audio/music/adventure_medieval.wav"
+
+
+def _db(x):
+    return 10 ** (x / 20)
+
+
+def _load(path, sr_out):
+    import soundfile as sf
+    x, sr = sf.read(path, always_2d=True)
+    x = x.mean(axis=1) if x.shape[1] > 1 else x[:, 0]
+    return A.resample(x, sr, sr_out)
+
+
 def build_audio():
+    """Voice first: speech at -18 dBFS RMS, music ~20 dB under speech (ducked), retro SFX kept small,
+    softened and mostly placed in the gaps between sentences. Returns stereo (n, 2)."""
+    import soundfile as sf
     SR = A.SR
     n = int((END + 0.5) * SR)
+    # --- voice
+    v = _load(VOICE, SR)
+    vox = np.zeros(n)
+    A.add(vox, v, LEAD)
+    act = np.abs(vox) > 0.01
+    rms = np.sqrt((vox[act] ** 2).mean())
+    vox *= _db(-18) / rms
+    # --- sfx: (file, video time, peak dBFS)
+    cues = [("sfx_sounds_pause1_in", V("l1") - 0.1, -24), ("sfx_menu_select1", 2.4, -28)]
+    cues += [("sfx_damage_hit2", g, -26) for g in GULPS]
+    cues += [("sfx_movement_portal1", V("l6") - 0.2, -30), ("sfx_sounds_impact3", V("l7") + 0.5, -26),
+             ("sfx_exp_medium4", V("l8a") + 0.9, -22), ("sfx_sounds_powerup3", V("l8b") - 0.15, -27),
+             ("sfx_movement_portal1", V("l9") + 0.5, -30), ("sfx_sounds_pause1_in", 23.45, -26),
+             ("sfx_menu_move1", V("trust"), -26), ("sfx_menu_move1", V("swallow"), -26),
+             ("sfx_sounds_pause1_out", V("l13") + 0.25, -27), ("sfx_coin_double1", V("l15") - 0.1, -25),
+             ("sfx_sounds_fanfare1", 38.55, -18)]
     sfx = np.zeros(n)
-    v = read_wav(VOICE).astype(np.float64)
-    v = A.resample(v, 24000, SR)
-    voice = np.zeros(n)
-    A.add(voice, v * 0.95, LEAD)
-
-    def put(name, t, g=1.0):
-        A.add(sfx, A.get_sfx(name) * g, t)
-    put("whoosh", V("l1") - 0.05, 0.5)
-    put("beep2", V("l1") + 0.35, 0.35)
-    put("click", 2.45, 0.4)
-    for g in GULPS:
-        put("suck", g - 0.45, 0.35)
-        put("gulp", g - 0.05, 0.8)
-        put("beep", g + 0.05, 0.25)
-    for k in range(3):
-        put("heartbeat", 8.5 + k * 0.75, 0.9)
-    put("whoosh", 8.6, 0.4)
-    A.add(sfx, A.sfx_portal(2.6) * 0.35, V("l6"))
-    put("creak", V("l7") + 0.4, 0.6)
-    A.add(sfx, A.sfx_zap(0.9) * 0.5, V("l8a") + 0.85)
-    A.add(sfx, A.sfx_thunder(2.6) * 0.9, V("l8a") + 0.9)
-    put("ding", V("l8b") - 0.1, 0.45)
-    A.add(sfx, A.sfx_portal(2.4) * 0.35, V("l9") + 0.6)
-    put("beep2", 23.45, 0.4)
-    put("click", V("trust"), 0.5)
-    put("click", V("swallow"), 0.5)
-    A.add(sfx, A.music_sting("dun") * 0.55, V("l12") - 0.05)
-    put("whoosh", V("l13") + 0.2, 0.4)
-    put("pop", V("l13") + 0.75, 0.4)
-    A.add(sfx, A.sfx_crickets(4.8) * 0.15, 30.05)
-    put("sparkle", V("l15") - 0.1, 0.5)
-    put("ding", V("l15") + 0.1, 0.4)
-    put("whoosh", 34.9, 0.35)
-    # level jingle: rising glock arpeggio + kick
-    for i, m in enumerate((72, 76, 79, 84, 88)):
-        A.add(sfx, A.glock(m, 0.6) * 0.35, 38.5 + i * 0.09)
-    A.add(sfx, A.kick() * 0.6, 38.95)
-    for i, m in enumerate((60, 64, 67)):
-        A.add(sfx, A.pad(m, 2.2) * 0.12, 38.95)
-    # music bed with ducking
-    music = A.track("suspense", 38.6)
-    mus = np.zeros(n)
-    fade_n = int(0.6 * SR)
-    music[-fade_n:] *= np.linspace(1, 0, fade_n)
-    music[:int(0.8 * SR)] *= np.linspace(0, 1, int(0.8 * SR))
-    A.add(mus, music, 0.0)
-    env = A.envelope_follow(voice)
-    duck = 1 - 0.55 * np.clip(env / (env.max() * 0.35 + 1e-9), 0, 1)
-    mixd = voice + sfx * 0.8 + mus * 0.42 * duck
-    peak = np.abs(mixd).max()
-    mixd = mixd / peak * 0.89 if peak > 0.89 else mixd
-    return mixd.astype(np.float32)
+    for name, t, pk in cues:
+        x = _load(f"{SFX_DIR}/{name}.wav", SR)
+        x = A.lp(x, 5500)                     # take the 8-bit edge off
+        x = x / (np.abs(x).max() + 1e-9) * _db(pk)
+        A.add(sfx, x, t)
+    # --- music bed (stereo), ducked under the voice
+    m, msr = sf.read(MUSIC, always_2d=True)
+    m = np.stack([A.resample(m[:, c], msr, SR) for c in range(2)], axis=1)[:n]
+    if len(m) < n:
+        m = np.pad(m, ((0, n - len(m)), (0, 0)))
+    mrms = np.sqrt((m[: int(30 * SR)] ** 2).mean())
+    m *= _db(-36) / (mrms + 1e-9)             # under speech
+    env = A.envelope_follow(vox, att=0.05, rel=0.6)
+    speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
+    gain = _db(8) * (1 - speaking) + 1.0 * speaking      # +8 dB lift in the gaps
+    m *= gain[:, None]
+    fi, fo = int(1.5 * SR), int(1.2 * SR)
+    m[:fi] *= np.linspace(0, 1, fi)[:, None]
+    end_i = int((END - 0.1) * SR)
+    m[end_i - fo:end_i] *= np.linspace(1, 0, fo)[:, None]
+    m[end_i:] = 0
+    mono = vox + sfx
+    out = m + mono[:, None]
+    pk = np.abs(out).max()
+    if pk > _db(-1.5):
+        out *= _db(-1.5) / pk
+    return out.astype(np.float32)
 
 
 def render(out, frames=None):
