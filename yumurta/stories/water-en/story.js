@@ -1,7 +1,7 @@
 // How to drink water (English) — a remake, beat for beat, of a deadpan stickman "tutorial" Short (the user's upload), in
 // the egg-head style with the bright reference look (toonify + REF_LOOK). The narration is word for word the same.
 // One set: a bright kitchen (mint walls, white tiles, a counter with a sink and a tap, a window, a fridge, a plant).
-// The hero wears a T-shirt that says BEGINNER (the user's idea, Dec 2026). Only the caption is text on screen; the gulp
+// The hero wears a T-shirt that says STUPID (the user's idea, Dec 2026). Only the caption is text on screen; the gulp
 // travelling down his throat and the confetti are graphics.
 // Beats: the title (wide) / Step one: Find a glass (he holds it up) / Step two: Fill it (glass under the tap, water rises)
 // / Step three: Lift it to your mouth (close-up) / Step four: Tip it slightly (it tilts, the water drains) / Step five:
@@ -9,7 +9,7 @@
 // Every cue is pinned to a word of voice/words.json: W('word', n).
 import * as THREE from 'three';
 import { stoneTex, woodTex, painted, flat, rng, shade } from '/engine/src/paint.js';
-import { Toon, blinkAt } from '/engine/src/toon.js';
+import { Toon, Arm3D, blinkAt } from '/engine/src/toon.js';
 import { CamPath, smoother } from '/engine/src/camera.js';
 import { Smoke } from '/engine/src/fx.js';
 import { toonify, REF_LOOK } from '/engine/src/toonworld.js';
@@ -131,7 +131,7 @@ function setWater(level) { const h = .15 * Math.max(.001, level); dyn.water.scal
 
 // ---------------------------------------------------------------- CAST
 export const LOOK = {
-  hero: { bodyW: 186, limb: 15, collar: false, cloth: '#2fa8d8', print: { text: 'BEGINNER', color: '#ffffff', size: 44, y: 120 },
+  hero: { bodyW: 186, limb: 15, collar: false, cloth: '#2fa8d8', print: { text: 'STUPID', color: '#ffffff', size: 54, y: 120 },
     hairStyle: 'spiky', hairColor: '#5a3a24', height: 1.72, pants: '#3a4a6a' },
 };
 
@@ -151,7 +151,7 @@ function cameraPath() {
     // "Step four: Tip it slightly.": in tight on the glass at his mouth
     { t: W('Step', 4) - .12, dur: .3, move: 'whip', pos: [.05, 1.5, .15], look: [.05, 1.48, -1.1], fov: 36, creep: .35 },
     // "Step five: Swallow.": his face and throat (the gulp)
-    { t: W('Step', 5) - .12, dur: .3, move: 'whip', pos: [.0, 1.4, .1], look: [0, 1.4, -1.1], fov: 38, creep: .3 },
+    { t: W('Step', 5) - .12, dur: .3, move: 'whip', pos: [.08, 1.36, .35], look: [.08, 1.36, -1.1], fov: 44, creep: .3 },
     // "Step six: Put the glass down.": back out, the counter
     { t: W('Step', 6) - .12, dur: .3, move: 'whip', pos: [.4, 1.3, 2.0], look: [.4, 1.15, -1.2], fov: 46, creep: .35 },
     // "Congratulations, you are hydrated.": push in on the proud face
@@ -172,6 +172,7 @@ export async function setup(ctx) {
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
   dyn.drops = new Smoke(scene, { color: '#8fd0ff', maxPoints: 80, H: ctx.H });
+  dyn.armR = new Arm3D(scene, cast.hero);   // his right arm in 3D, so the hand really grips the glass
   dyn.cam = cameraPath();
   toonify(scene);
 }
@@ -193,29 +194,40 @@ export function frame(t, ctx) {
   if (t < W('Step') - .12) p = { expr: 'neutral', look: 0, armR: [14, 10], armL: [14, 10] };
   else if (t < tFind - .1) { const s = Math.sin((t - W('Step')) * 3.2); p = { expr: 'focused', look: s * .5, gazeX: s * .7, armR: [14, 10], armL: [14, 10] }; }
   else if (t < tS2 - .12) { const k = ramp(t, tFind - .1, tFind + .35); p = { expr: 'neutral', look: .2, gazeX: .4, gazeY: .3 * k, armR: [lerp(14, 128, k), lerp(10, 30, k)], armL: [14, 10] }; glassAt = 'hand'; }
-  else if (t < tS3 - .12) { p = { expr: 'focused', look: .45, gazeX: .8, gazeY: -.2, armR: [72, 0], armL: [14, 10] }; glassAt = t < tFill - .2 ? 'hand' : 'G0'; level = ramp(t, tFill + .05, tFill + 1.5); }
+  else if (t < tS3 - .12) { p = { expr: 'focused', look: .45, gazeX: .8, gazeY: -.2, armR: t > tFill + .1 ? [14, 10] : [72, 0], armL: [14, 10] }; glassAt = t < tFill - .2 ? 'hand' : 'G0'; level = ramp(t, tFill + .05, tFill + 1.5); }
   else if (t < tS6 - .12) {
     const up = ramp(t, tLift - .05, W('mouth') + .1);
     p = { expr: t >= tSw - .05 && t < tSw + .7 ? 'surprised' : 'neutral', look: 0, gazeY: lerp(.4, -.1, up), lookY: lerp(.25, 0, up), armR: [lerp(60, 34, up), lerp(0, -128, up)], armL: [14, 10] };
     glassAt = up > .02 ? 'mouth' : 'hand'; level = 1 - .9 * ramp(t, tTip + .15, tTip + 1.2);
     tilt = ramp(t, tTip - .05, tTip + .4) * (1 - ramp(t, W('Step', 5) - .2, W('Step', 5) + .2));
-    if (t >= W('Step', 5) - .2) { glassAt = 'chest'; }
+    if (t >= W('Step', 5) - .2) { glassAt = 'chin'; }
   }
-  else if (t < tCon - .1) { const k = ramp(t, tPut - .05, W('down') + .1), back = ramp(t, W('down') + .25, W('down') + .6); p = { expr: 'neutral', look: .2, gazeX: .5, gazeY: -.3, armR: [lerp(lerp(30, 72, k), 14, back), lerp(-60, 0, k)], armL: [14, 10] }; glassAt = k < .95 ? 'hand' : 'G1'; level = .1; }
+  else if (t < tCon - .1) { const k = ramp(t, tPut - .05, W('down') + .1), back = ramp(t, W('down') + .25, W('down') + .6); p = { expr: 'neutral', look: .2, gazeX: .5, gazeY: -.3, armR: [lerp(lerp(30, 72, k), 14, back), lerp(-60, 0, k)], armL: [14, 10] }; glassAt = k < .95 ? 'hand' : 'G1'; level = .1; p.release = back > 0; }
   else { p = { expr: 'proud', look: 0, armL: [150, 20], armR: [150, 20], bob: Math.abs(Math.sin(t * 8)) * 7 }; glassAt = 'G1'; level = .1;
     dyn.sparkle.wisps.push({ n: 22, size: .05, alpha: .85, speed: .5, seed: 3, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [HERO.x + Math.cos(a) * (.55 + u * .2), .6 + ((i * .37 + u) % 1) * 1.4, HERO.z + Math.sin(a) * .2 + .1]; } }); }
-  const H = put('hero', HERO.x, HERO.z, { blink: bl(3, tFind, tSw, tCon), ...p });
+  let H = put('hero', HERO.x, HERO.z, { blink: bl(3, tFind, tSw, tCon), ...p });
 
   // ---- the glass: where it is this frame
-  const hand = H.hand(1), mouth = H.toWorld(40, MOUTH_Y).add(V(0, -.165, .16)), chest = H.toWorld(175, 430).add(V(0, 0, .2));
-  const pos = { none: null, hand: hand && hand.clone().add(V(0, -.07, .06)), mouth, chest, G0, G1 }[glassAt];
+  const hand = H.hand(1), sh = H.shoulder(1), side = Math.sign(sh.x - HERO.x) || 1;
+  const mouth = H.toWorld(40, MOUTH_Y).add(V(0, -.165, .16)), chin = mouth.clone().add(V(side * .08, -.15, .08));
+  const inHand = hand && hand.clone().add(V(0, -.07, .06));
+  const pos = { none: null, hand: inHand, mouth, chin, G0, G1 }[glassAt];
   // the hand-off between the hand and the counter / the mouth is smoothed
-  if (glassAt === 'G0' && hand) { const k = ramp(t, tFill - .2, tFill + .05); dyn.glass.position.copy(hand.clone().add(V(0, -.07, .06)).lerp(G0, k)); }
-  else if (glassAt === 'mouth' && hand) { const k = ramp(t, tLift - .05, W('mouth') + .1); dyn.glass.position.copy(hand.clone().add(V(0, -.07, .06)).lerp(mouth, k)); }
+  if (glassAt === 'G0' && hand) { const k = ramp(t, tFill - .2, tFill + .05); dyn.glass.position.copy(inHand.lerp(G0, k)); }
+  else if (glassAt === 'mouth' && hand) { const k = ramp(t, tLift - .05, W('mouth') + .1); dyn.glass.position.copy(inHand.lerp(mouth, k)); }
+  else if (glassAt === 'chin') { const k = ramp(t, W('Step', 5) - .2, W('Step', 5) + .2); dyn.glass.position.copy(mouth.clone().lerp(chin, k)); }
   else if (pos) dyn.glass.position.copy(pos);
   dyn.glass.visible = !!pos;
   dyn.glass.rotation.set(0, 0, .75 * tilt);
   if (tilt > 0) { const th = .75 * tilt; dyn.glass.position.add(V(.16 * Math.sin(th), .16 * (1 - Math.cos(th)), 0)); }   // pivot about the rim, which stays at the mouth
+  // ---- his hand on the glass: whenever he holds it, the card's right arm is left out and a 3D arm grips the glass side
+  const held = pos && !(glassAt === 'G1' && (p.release || t >= tCon - .1)) && !(glassAt === 'G0' && t > tFill + .1);   // he lets go under the tap
+  if (held) {
+    H = put('hero', HERO.x, HERO.z, { blink: bl(3, tFind, tSw, tCon), ...p, noArmR: true });
+    const th = .75 * tilt, up = V(-Math.sin(th), Math.cos(th), 0);           // the glass axis (tilted)
+    const grip = dyn.glass.position.clone().add(up.multiplyScalar(.075)).add(V(side * .05 * Math.cos(th), 0, .015));
+    dyn.armR.set(1, grip, { sag: .05 });
+  } else dyn.armR.hide();
   if (t < tFill - .2) level = 0;
   setWater(level);
   // the stream from the tap while filling
