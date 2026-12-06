@@ -183,8 +183,9 @@ class Mix:
             m = np.pad(m, ((0, n - len(m)), (0, 0)))
         return m * db(base_db) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
 
-    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=6, end=None, music2=None):
-        """music2 = (path, t_switch, offset, xfade_s, db_offset): crossfade into a second track at t_switch."""
+    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=6, end=None, music2=None, dips=()):
+        """music2 = (path, t_switch, offset, xfade_s, db_offset): crossfade into a second track at t_switch.
+        dips = [(t0, t1, db), ...]: the music sinks (or swells) by db between t0 and t1, with 0.8 s ramps."""
         import soundfile as sf
         sr, n = self.sr, self.n
         vox = np.zeros(n)
@@ -202,6 +203,10 @@ class Mix:
             m2[k:k + len(seg)] = seg
             w = np.clip((np.arange(n) / sr - ts) / xf, 0, 1)[:, None]
             m = m * (1 - w) + m2 * np.sqrt(w)
+        tt = np.arange(n) / sr
+        for t0, t1, d in dips:
+            ramp = np.clip(np.minimum((tt - t0) / 0.8, (t1 - tt) / 0.8), 0, 1)
+            m *= (1 + (db(d) - 1) * ramp)[:, None]
         env = A.envelope_follow(activity, att=0.05, rel=0.6)
         speaking = np.clip(env / (db(-18) * 0.6), 0, 1)
         m *= (db(lift_db) * (1 - speaking) + speaking)[:, None]
