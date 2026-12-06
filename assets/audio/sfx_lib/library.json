@@ -192,6 +192,19 @@
   "source": "Pixabay: freesound_community, hammer-and-anvil-32229",
   "license": "Pixabay Content License (free, no attribution required)"
  },
+ "heavy_impact": {
+  "file": "heavy_impact.ogg",
+  "seconds": 2.16,
+  "tags": [
+   "impact",
+   "boulder",
+   "rock",
+   "delphi",
+   "boom"
+  ],
+  "source": "Pixabay: dragon-studio, hard-heavy-impact-515256",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
  "lightning_strike": {
   "file": "lightning_strike.ogg",
   "seconds": 1.01,
@@ -286,6 +299,19 @@
    "level3"
   ],
   "source": "Pixabay: dragon-studio, vomit-386168",
+  "license": "Pixabay Content License (free, no attribution required)"
+ },
+ "war_drum_loop": {
+  "file": "war_drum_loop.ogg",
+  "seconds": 7.06,
+  "tags": [
+   "drums",
+   "war",
+   "curetes",
+   "level2",
+   "battle"
+  ],
+  "source": "Pixabay: freesound_community, war-drum-loop-103870",
   "license": "Pixabay Content License (free, no attribution required)"
  },
  "whoosh_cinematic": {

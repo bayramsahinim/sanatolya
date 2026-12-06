@@ -21,6 +21,7 @@ Yeni ses eklemek: `python -m cinecode.sfxlib ingest <dosya> <ad> [--split] --tag
 | `gagging` | 1.15 s | gag, retch, kronos, level3 | Pixabay: freesound_community, gagging-warped-90662 | Pixabay Content License (free, no attribution required) |
 | `goat_bleat` | 1.47 s | goat, amalthea, level2 | Pixabay: dragon-studio, goat-sound-390298 | Pixabay Content License (free, no attribution required) |
 | `hammer_anvil` | 25.18 s | forge, hammer, anvil, sickle, cyclops | Pixabay: freesound_community, hammer-and-anvil-32229 | Pixabay Content License (free, no attribution required) |
+| `heavy_impact` | 2.16 s | impact, boulder, rock, delphi, boom | Pixabay: dragon-studio, hard-heavy-impact-515256 | Pixabay Content License (free, no attribution required) |
 | `lightning_strike` | 1.01 s | lightning, thunder, zeus, bolt | Pixabay: dragon-studio, lightning-strike-386161 | Pixabay Content License (free, no attribution required) |
 | `magic_spell` | 3.49 s | magic, sparkle, prophecy, capella | Pixabay: universfield, magic-spell-278824 | Pixabay Content License (free, no attribution required) |
 | `metal_door_slam` | 4.73 s | door, gate, slam, tartarus, metal | Pixabay: audiopapkin, closing-large-metal-door-001-326819 | Pixabay Content License (free, no attribution required) |
@@ -29,4 +30,5 @@ Yeni ses eklemek: `python -m cinecode.sfxlib ingest <dosya> <ad> [--split] --tag
 | `sword_clash` | 0.87 s | sword, clash, battle, metal | Pixabay: dragon-studio, sword-clashhit-393837 | Pixabay Content License (free, no attribution required) |
 | `thunder_clap` | 6.61 s | thunder, storm, zeus | Pixabay: u_q2hb2391vb, thunder-clap-521194 | Pixabay Content License (free, no attribution required) |
 | `vomit` | 2.19 s | vomit, retch, kronos, level3 | Pixabay: dragon-studio, vomit-386168 | Pixabay Content License (free, no attribution required) |
+| `war_drum_loop` | 7.06 s | drums, war, curetes, level2, battle | Pixabay: freesound_community, war-drum-loop-103870 | Pixabay Content License (free, no attribution required) |
 | `whoosh_cinematic` | 2.02 s | whoosh, transition | Pixabay: lordsonny, whoosh-cinematic-161021 | Pixabay Content License (free, no attribution required) |
