@@ -12,7 +12,7 @@ import re
 import subprocess
 
 OUT = pathlib.Path("output/zeus")
-PARTS = ["hook", "level1", "level2", "level3", "level4", "level5", "level6", "level7", "level8", "level9",
+PARTS = ["teaser", "hook", "level1", "level2", "level3", "level4", "level5", "level6", "level7", "level8", "level9",
          "final", "endscreen"]
 VIDEO = {}
 
@@ -58,7 +58,7 @@ def cues(mod, off):
 
 
 def chapters(offs):
-    names = {"hook": "Intro", "level1": "LEVEL 1 - The Stone in the Blanket",
+    names = {"teaser": "Intro", "level1": "LEVEL 1 - The Stone in the Blanket",
              "level2": "LEVEL 2 - The Cave That Couldn't Cry", "level3": "LEVEL 3 - Bring Them Back Up",
              "level4": "LEVEL 4 - Ten Years of Thunder", "level5": "LEVEL 5 - Three Brothers, Three Lots",
              "level6": "LEVEL 6 - The Storm Beneath", "level7": "LEVEL 7 - The Wife Who Was Too Wise",
@@ -97,7 +97,7 @@ def main():
     offs, t, srt = [], 0.0, []
     for p, path in zip(PARTS, paths):
         offs.append((p, t))
-        if p != "endscreen":
+        if p not in ("endscreen", "teaser"):
             srt += cues(importlib.import_module(f"episodes.zeus.{p}"), t)
         t += duration(path)
     (OUT / "zeus_full.srt").write_text(
