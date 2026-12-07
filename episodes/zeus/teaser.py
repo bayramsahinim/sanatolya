@@ -28,6 +28,16 @@ def T0(part, shot):
     return d[shot]
 
 
+LINES = [("lv1", "Level one: your own father wants to eat you."),
+         ("goat", "A goat raises you."),
+         ("throw", "You make your father throw up your brothers and sisters."),
+         ("war", "Ten years of war."),
+         ("monster", "A monster as big as the sky."),
+         ("axe", "An axe... to your head."),
+         ("tied", "Your own family ties you up."),
+         ("lv99", "Level ninety-nine: king of the gods."),
+         ("door", "But one door... you swore you'd never open.")]
+
 # (part, shot, seconds into the shot, clip length)
 CLIPS = [("level1", "run", 0.3, 0.75),          # baby Zeus in the crib, moonlight
          ("level1", "gulp", 0.6, 0.45),          # Kronos swallows the stone
