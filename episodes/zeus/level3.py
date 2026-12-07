@@ -1219,7 +1219,8 @@ def build_audio():
     m.lib("monster_roar_low", CALL + 0.2, -24)
     m.lib("crowd_shouting", CALL + 0.4, -24, END - CALL - 1.2)
     m.bed("war_drum_loop", CALL - 0.3, END - 0.6, -24, fade=0.6)
-    return m.render(MUSIC, music_offset=160, narr=N, voice=VOICE, end=END,
+    from episodes.zeus.hook import MAGIC
+    return m.render(MAGIC, music_offset=40, narr=N, voice=VOICE, end=END,
                     music2=(BATTLE, V("n3") - 0.4, 36, 1.5, 3))
 
 

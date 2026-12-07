@@ -919,6 +919,7 @@ def frame(cr, T):
 
 SFX_DIR = "assets/audio/sfx_retro"
 MUSIC = "assets/audio/music/adventure_medieval.ogg"
+MAGIC = "assets/audio/music/magical_fantasy.ogg"      # an 80 s piece, looped: calm wonder and mystery
 
 
 def _db(x):

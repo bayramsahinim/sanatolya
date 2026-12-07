@@ -15,7 +15,7 @@ from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, draw_goat, g
                             _sparkle, meander)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from episodes.zeus.cast import CAST
-from episodes.zeus.hook import cam, cached, flash, vignette, _vg, _grad, MUSIC, BABY_HAIR
+from episodes.zeus.hook import cam, cached, flash, vignette, _vg, _grad, MUSIC, MAGIC, BABY_HAIR
 from episodes.zeus.hud_preview import chibi_portrait
 
 VOICE = "assets/audio/tts_zeus/level2_Charon.wav"   # None -> draft with estimated timing + subtitles
@@ -1053,7 +1053,7 @@ def build_audio():
     m.retro("sfx_sounds_pause1_in", word_t("i2", 3) + 0.1, -29)
     m.lib("cinematic_boom", word_t("j1", 7) - 0.1, -22)
     m.retro("sfx_sounds_pause1_out", V("j2") + 0.8, -27)
-    return m.render(MUSIC, music_offset=95, narr=N, voice=VOICE, end=END)
+    return m.render(MAGIC, music_offset=12, narr=N, voice=VOICE, end=END)
 
 
 if __name__ == "__main__":

@@ -32,6 +32,7 @@ Pindar, Olympian 2; Eratosthenes, Catasterismi; Hyginus, De Astronomica. Where t
 we picked one version and said so.
 
 Music:
+"Magical Fantasy" by Dmitriy Sevostyanov (dspromusic)
 "Final Battle of the Dark Wizards" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
