@@ -74,7 +74,10 @@ class Narration:
         return self.vt[k][i] + self.lead
 
     def word_t(self, k, n):
-        """Rough time the n-th word (0-based) of line k is spoken."""
+        """Time the n-th word (0-based) of line k is spoken: measured if the take has word times, else rough."""
+        wt = getattr(self, "take", None) and self.take.get("_w_" + k)
+        if wt and 0 <= n < len(wt) and wt[n] is not None:
+            return self.take_t(wt[n])
         a, b = self.V(k), self.V(k, 1)
         tot = len(self.text[k].replace("...", " ").split())
         return a + (b - a) * n / tot

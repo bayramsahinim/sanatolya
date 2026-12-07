@@ -145,6 +145,68 @@ def transcribe_align(audio, lines, sr=tts.SR, models=("gemini-3.5-flash", "gemin
     return spans, tr
 
 
+def whisper_words(audio, sr=tts.SR):
+    """Local ASR (faster-whisper base.en) word timings: [(word, start, end)]."""
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+    a = resample_poly(np.asarray(audio, np.float32), 16000, sr).astype(np.float32)
+    m = WhisperModel("base.en", device="cpu", compute_type="int8")
+    segs, _ = m.transcribe(a, word_timestamps=True, language="en")
+    return [(w.word.strip(), w.start, w.end) for sg in segs for w in sg.words]
+
+
+def whisper_align(audio, lines, sr=tts.SR):
+    """Match the ASR words to the script; each line runs from its first word to its last, and the cut between
+    two lines moves into the pause between them when there is one. Also returns each word's start."""
+    import difflib
+    ww = whisper_words(audio, sr)
+    tw = [_norm(w) for w, _, _ in ww]
+    sw, sline = [], []
+    for li, (_, t) in enumerate(lines):
+        for w in t.replace("...", " ").replace("—", " ").split():
+            if _norm(w):
+                sw.append(_norm(w))
+                sline.append(li)
+    sm = difflib.SequenceMatcher(None, sw, tw, autojunk=False)
+    st, en = [None] * len(sw), [None] * len(sw)
+    for a, b, n in sm.get_matching_blocks():
+        for k in range(n):
+            st[a + k], en[a + k] = ww[b + k][1], ww[b + k][2]
+    print(f"whisper matched {sum(x is not None for x in st)}/{len(sw)} script words")
+    # fill gaps by interpolation between known neighbours
+    known = [i for i in range(len(sw)) if st[i] is not None]
+    for i in range(len(sw)):
+        if st[i] is None:
+            lo = max([k for k in known if k < i], default=None)
+            hi = min([k for k in known if k > i], default=None)
+            t0 = en[lo] if lo is not None else 0.0
+            t1 = st[hi] if hi is not None else len(audio) / sr
+            j0 = lo if lo is not None else -1
+            j1 = hi if hi is not None else len(sw)
+            f = (i - j0) / (j1 - j0)
+            st[i] = t0 + (t1 - t0) * f
+            en[i] = st[i] + 0.2
+    P = find_pauses(audio, min_len=0.08, rel_db=34)[0]
+    spans, words = [], {}
+    for li, (lid, _) in enumerate(lines):
+        idx = [k for k in range(len(sw)) if sline[k] == li]
+        spans.append([max(0.0, st[idx[0]] - 0.06), en[idx[-1]] + 0.06])
+        words["_w_" + lid] = [round(st[k], 3) for k in idx]
+    for i in range(len(spans) - 1):
+        e, s2 = spans[i][1], spans[i + 1][0]
+        cand = [p for p in P if p[1] > e - 0.25 and p[0] < s2 + 0.25]
+        if cand:
+            p = max(cand, key=lambda q: q[1] - q[0])
+            spans[i][1], spans[i + 1][0] = p[0], p[1]
+        elif s2 < e:
+            spans[i][1] = spans[i + 1][0] = (e + s2) / 2
+    s0, e0 = speech_bounds(audio)
+    spans[0][0] = min(spans[0][0], s0)
+    spans[-1][1] = max(spans[-1][1], e0)
+    out = {lid: [round(a, 3), round(b, 3)] for (lid, _), (a, b) in zip(lines, spans)}
+    return out, words
+
+
 def record(level, model=None):
     mod = importlib.import_module(f"episodes.zeus.{level}")
     lines = mod.LINES
@@ -160,13 +222,9 @@ def record(level, model=None):
             print(mdl, "failed:", str(e)[:200])
     if audio is None:
         raise SystemExit("no take")
-    try:
-        spans, tr = transcribe_align(audio, lines)
-        picks = tr
-    except RuntimeError as e:
-        print("falling back to pause matching:", e)
-        spans, picks = boundaries(audio, lines)
-    (OUT / f"{level}_Charon.json").write_text(json.dumps(spans, indent=1) + "\n")
+    spans, wordt = whisper_align(audio, lines)
+    picks = None
+    (OUT / f"{level}_Charon.json").write_text(json.dumps({**spans, **wordt}) .replace('], "', '],\n "') + "\n")
     words = sum(len(t.split()) for _, t in lines)
     print(f"take {len(audio) / tts.SR:.1f}s, {words / (len(audio) / tts.SR) * 60:.0f} wpm")
     for (lid, t), (a, b) in zip(lines, spans.values()):
