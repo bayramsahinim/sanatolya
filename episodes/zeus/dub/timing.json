@@ -1,0 +1,993 @@
+{
+ "teaser": [
+  {
+   "id": "born",
+   "en": "If you were born as Zeus... your own father would try to eat you.",
+   "start": 0.3,
+   "end": 4.14
+  },
+  {
+   "id": "goat",
+   "en": "A goat would raise you in a cave.",
+   "start": 4.23,
+   "end": 6.28
+  },
+  {
+   "id": "throw",
+   "en": "You'd make your father throw up your brothers and sisters... then lock him in a pit at the bottom of the world.",
+   "start": 6.62,
+   "end": 12.0
+  },
+  {
+   "id": "wife",
+   "en": "You'd swallow your own wife. And your daughter would climb out of your head.",
+   "start": 12.14,
+   "end": 16.35
+  },
+  {
+   "id": "tied",
+   "en": "And the family you saved? One night, they'd tie you to your own bed.",
+   "start": 16.53,
+   "end": 20.35
+  }
+ ],
+ "hook": [
+  {
+   "id": "l1",
+   "en": "You are Zeus.",
+   "start": 0.77,
+   "end": 2.11
+  },
+  {
+   "id": "l2",
+   "en": "Your father has eaten five of his children.",
+   "start": 2.42,
+   "end": 4.77
+  },
+  {
+   "id": "brothers",
+   "en": "Your brothers.",
+   "start": 5.08,
+   "end": 5.65
+  },
+  {
+   "id": "sisters",
+   "en": "Your sisters.",
+   "start": 5.8,
+   "end": 6.52
+  },
+  {
+   "id": "whole",
+   "en": "Swallowed whole.",
+   "start": 6.68,
+   "end": 7.75
+  },
+  {
+   "id": "l4",
+   "en": "And now, he's reaching for you.",
+   "start": 8.17,
+   "end": 10.09
+  },
+  {
+   "id": "l5",
+   "en": "Why would a father do that?",
+   "start": 10.57,
+   "end": 11.58
+  },
+  {
+   "id": "l6",
+   "en": "Because of one prophecy.",
+   "start": 12.04,
+   "end": 13.44
+  },
+  {
+   "id": "l7",
+   "en": "Your son will take your throne.",
+   "start": 13.88,
+   "end": 16.01
+  },
+  {
+   "id": "l8a",
+   "en": "One day, you'll throw lightning.",
+   "start": 16.55,
+   "end": 18.36
+  },
+  {
+   "id": "l8b",
+   "en": "You'll rule the sky.",
+   "start": 18.68,
+   "end": 19.84
+  },
+  {
+   "id": "l9",
+   "en": "And a voice will whisper that same prophecy to you.",
+   "start": 20.26,
+   "end": 22.89
+  },
+  {
+   "id": "l10",
+   "en": "So what will you do?",
+   "start": 23.55,
+   "end": 24.47
+  },
+  {
+   "id": "trust",
+   "en": "Trust them?",
+   "start": 24.99,
+   "end": 25.44
+  },
+  {
+   "id": "swallow",
+   "en": "Or swallow them?",
+   "start": 26.0,
+   "end": 26.83
+  },
+  {
+   "id": "l12",
+   "en": "Will you become your father?",
+   "start": 27.51,
+   "end": 28.67
+  },
+  {
+   "id": "l13",
+   "en": "Hold on to your answer.",
+   "start": 29.54,
+   "end": 30.34
+  },
+  {
+   "id": "l14",
+   "en": "Tonight, your mother wraps a stone in a blanket.",
+   "start": 31.11,
+   "end": 33.83
+  },
+  {
+   "id": "l15",
+   "en": "Don't forget that stone.",
+   "start": 34.36,
+   "end": 35.59
+  },
+  {
+   "id": "l16",
+   "en": "But to understand your father, you have to meet his.",
+   "start": 36.33,
+   "end": 39.71
+  }
+ ],
+ "level1": [
+  {
+   "id": "a1",
+   "en": "Before you, there was the Sky. Your grandfather, Ouranos.",
+   "start": 0.74,
+   "end": 4.99
+  },
+  {
+   "id": "a2",
+   "en": "Every night, he lay over the Earth. And he hated what they made together: his own children.",
+   "start": 5.31,
+   "end": 10.76
+  },
+  {
+   "id": "a3",
+   "en": "So he pushed them back down, deep inside the Earth.",
+   "start": 11.09,
+   "end": 14.1
+  },
+  {
+   "id": "a4",
+   "en": "The Earth was their mother, Gaia. And it hurt her.",
+   "start": 14.44,
+   "end": 17.75
+  },
+  {
+   "id": "b1",
+   "en": "So she made a sickle of grey stone and asked her sons: who will stop him?",
+   "start": 18.78,
+   "end": 23.68
+  },
+  {
+   "id": "b2",
+   "en": "Five of them said nothing. Only the youngest said yes. Kronos. Your father.",
+   "start": 24.22,
+   "end": 29.86
+  },
+  {
+   "id": "c1",
+   "en": "That night, he hid in the dark. When the Sky came down, he swung.",
+   "start": 30.95,
+   "end": 35.42
+  },
+  {
+   "id": "c2",
+   "en": "The Sky fled, forever. And Kronos took the throne.",
+   "start": 36.26,
+   "end": 40.06
+  },
+  {
+   "id": "c3",
+   "en": "But as Ouranos rose away, he shouted a curse: One day, your own son will do the same to you.",
+   "start": 40.55,
+   "end": 46.96
+  },
+  {
+   "id": "d1",
+   "en": "So Kronos made sure he'd never have a son.",
+   "start": 48.06,
+   "end": 50.93
+  },
+  {
+   "id": "d2",
+   "en": "Every time your mother Rhea gave birth, he took the baby... and swallowed it.",
+   "start": 51.24,
+   "end": 55.77
+  },
+  {
+   "id": "d3",
+   "en": "Hestia. Demeter. Hera. Hades. Poseidon.",
+   "start": 56.17,
+   "end": 60.0
+  },
+  {
+   "id": "e1",
+   "en": "Then you're born. Rhea runs into the night.",
+   "start": 61.03,
+   "end": 63.97
+  },
+  {
+   "id": "e2",
+   "en": "And when Kronos holds out his hand, she gives him a stone, wrapped in a blanket.",
+   "start": 64.23,
+   "end": 68.69
+  },
+  {
+   "id": "e3",
+   "en": "He swallows it without even looking.",
+   "start": 69.07,
+   "end": 71.08
+  },
+  {
+   "id": "e4",
+   "en": "Was it really that easy? For now, yes.",
+   "start": 72.14,
+   "end": 75.51
+  },
+  {
+   "id": "cl",
+   "en": "But a baby can't stay quiet forever. And your father is listening.",
+   "start": 76.07,
+   "end": 80.36
+  }
+ ],
+ "level2": [
+  {
+   "id": "f1",
+   "en": "Your mother hides you in a cave on the island of Crete.",
+   "start": 0.74,
+   "end": 3.56
+  },
+  {
+   "id": "f2",
+   "en": "Nymphs raise you. Bees bring you honey. And a goat named Amalthea gives you her milk.",
+   "start": 3.95,
+   "end": 9.91
+  },
+  {
+   "id": "f3",
+   "en": "Don't forget her, either.",
+   "start": 10.32,
+   "end": 11.93
+  },
+  {
+   "id": "g1",
+   "en": "But babies cry. And if Kronos hears you, it's over.",
+   "start": 12.55,
+   "end": 14.65
+  },
+  {
+   "id": "g2",
+   "en": "So warriors called the Kouretes dance outside the cave all day, smashing spears on shields.",
+   "start": 15.41,
+   "end": 20.95
+  },
+  {
+   "id": "g3",
+   "en": "Every time you cry, they get louder.",
+   "start": 21.28,
+   "end": 23.23
+  },
+  {
+   "id": "h1",
+   "en": "You grow up in that noise. Fast.",
+   "start": 23.64,
+   "end": 26.11
+  },
+  {
+   "id": "h2",
+   "en": "You snap one of Amalthea's horns by accident, and it fills with food that never runs out.",
+   "start": 26.95,
+   "end": 31.42
+  },
+  {
+   "id": "h3",
+   "en": "You climb with her. Sleep against her. Learn to fight against her horns.",
+   "start": 31.78,
+   "end": 35.48
+  },
+  {
+   "id": "h4",
+   "en": "She's the closest thing you have to a father.",
+   "start": 35.85,
+   "end": 37.96
+  },
+  {
+   "id": "i1",
+   "en": "But goats don't live forever. One morning, Amalthea doesn't wake up.",
+   "start": 39.52,
+   "end": 43.5
+  },
+  {
+   "id": "i2",
+   "en": "You keep her skin. It's the first thing you ever lose.",
+   "start": 48.37,
+   "end": 51.59
+  },
+  {
+   "id": "j1",
+   "en": "Then your mother tells you the truth. Five brothers and sisters. Still alive. Still inside him.",
+   "start": 55.69,
+   "end": 62.55
+  },
+  {
+   "id": "j2",
+   "en": "How do you get five gods out of a Titan's stomach?",
+   "start": 63.22,
+   "end": 65.84
+  }
+ ],
+ "level3": [
+  {
+   "id": "k1",
+   "en": "You can't beat Kronos in a fight. Not yet. You need a plan. And a smart friend.",
+   "start": 0.71,
+   "end": 6.52
+  },
+  {
+   "id": "k2",
+   "en": "Her name is Metis. The cleverest Titan alive.",
+   "start": 7.3,
+   "end": 10.78
+  },
+  {
+   "id": "k3",
+   "en": "She mixes a drink. Honey, wine... and something very bitter.",
+   "start": 11.29,
+   "end": 15.75
+  },
+  {
+   "id": "l1",
+   "en": "You sneak into your father's hall dressed as a servant.",
+   "start": 16.77,
+   "end": 19.39
+  },
+  {
+   "id": "l2",
+   "en": "Does he recognize you? He doesn't even look at you. Just like he never looked at that stone.",
+   "start": 19.88,
+   "end": 24.42
+  },
+  {
+   "id": "l3",
+   "en": "He drinks. Then he starts to choke.",
+   "start": 25.35,
+   "end": 27.94
+  },
+  {
+   "id": "m1",
+   "en": "The first thing he throws up... is the stone.",
+   "start": 29.08,
+   "end": 32.06
+  },
+  {
+   "id": "m2",
+   "en": "Then Poseidon. Hades. Hera. Demeter. Hestia. Fully grown. And very angry.",
+   "start": 33.21,
+   "end": 38.64
+  },
+  {
+   "id": "m3",
+   "en": "For the first time in your life, you have a family.",
+   "start": 39.85,
+   "end": 43.02
+  },
+  {
+   "id": "n1",
+   "en": "The stone lands at Delphi. People will call it the navel of the world.",
+   "start": 44.17,
+   "end": 47.68
+  },
+  {
+   "id": "n2",
+   "en": "You can still see it there today.",
+   "start": 48.56,
+   "end": 49.99
+  },
+  {
+   "id": "n3",
+   "en": "And Kronos? He wipes his mouth, and calls every Titan to war.",
+   "start": 51.11,
+   "end": 55.43
+  }
+ ],
+ "level4": [
+  {
+   "id": "p1",
+   "en": "The Titans hold Mount Othrys. You hold Mount Olympus. For ten years, nobody wins.",
+   "start": 0.45,
+   "end": 6.83
+  },
+  {
+   "id": "p2",
+   "en": "Then your grandmother Gaia whispers a secret.",
+   "start": 7.59,
+   "end": 10.36
+  },
+  {
+   "id": "p3",
+   "en": "Your father has prisoners in Tartarus. The same ones the Sky locked away. He promised to free them. He never did.",
+   "start": 10.81,
+   "end": 17.89
+  },
+  {
+   "id": "q1",
+   "en": "Three Cyclopes, the greatest smiths who ever lived.",
+   "start": 18.84,
+   "end": 22.3
+  },
+  {
+   "id": "q2",
+   "en": "And three giants with a hundred arms and fifty heads each.",
+   "start": 22.54,
+   "end": 26.35
+  },
+  {
+   "id": "q3",
+   "en": "You go down into the dark and break their chains. Don't forget them.",
+   "start": 26.87,
+   "end": 30.81
+  },
+  {
+   "id": "r1",
+   "en": "To thank you, the Cyclopes forge three gifts.",
+   "start": 31.89,
+   "end": 34.81
+  },
+  {
+   "id": "r2",
+   "en": "For Hades, a helmet that makes him invisible.",
+   "start": 35.17,
+   "end": 37.42
+  },
+  {
+   "id": "r3",
+   "en": "For Poseidon, a trident that shakes the earth.",
+   "start": 37.87,
+   "end": 40.41
+  },
+  {
+   "id": "r4",
+   "en": "And for you... lightning.",
+   "start": 40.79,
+   "end": 42.6
+  },
+  {
+   "id": "s1",
+   "en": "You stretch Amalthea's skin over your arm. Arrows bounce off it.",
+   "start": 43.83,
+   "end": 47.64
+  },
+  {
+   "id": "s2",
+   "en": "They'll call it the Aegis. She's still protecting you.",
+   "start": 48.03,
+   "end": 51.17
+  },
+  {
+   "id": "t1",
+   "en": "You throw the first bolt. Forests burn. The sea boils.",
+   "start": 52.17,
+   "end": 56.2
+  },
+  {
+   "id": "t2",
+   "en": "The Hundred-Handers hurl three hundred rocks at a time. The sky goes dark with them.",
+   "start": 56.64,
+   "end": 61.39
+  },
+  {
+   "id": "u1",
+   "en": "The Titans fall. You lock them in Tartarus, the prison your father wouldn't open.",
+   "start": 62.6,
+   "end": 66.98
+  },
+  {
+   "id": "u2",
+   "en": "Atlas, their general, gets a special punishment. He has to hold up the sky. Forever.",
+   "start": 67.66,
+   "end": 73.21
+  },
+  {
+   "id": "u3",
+   "en": "You won. So why can't you stop staring at your father's empty throne?",
+   "start": 74.62,
+   "end": 78.85
+  }
+ ],
+ "level5": [
+  {
+   "id": "v1",
+   "en": "Now someone has to rule. You could take it all. But you don't.",
+   "start": 0.45,
+   "end": 5.18
+  },
+  {
+   "id": "v2",
+   "en": "You and your brothers shake three lots in a helmet.",
+   "start": 5.77,
+   "end": 8.42
+  },
+  {
+   "id": "v3",
+   "en": "Poseidon pulls the sea. Hades pulls the underworld. You pull the sky.",
+   "start": 8.79,
+   "end": 13.3
+  },
+  {
+   "id": "w1",
+   "en": "And because the sky sees everything, you become king of them all.",
+   "start": 13.95,
+   "end": 17.82
+  },
+  {
+   "id": "w2",
+   "en": "You build a palace on Olympus. You marry Hera.",
+   "start": 18.51,
+   "end": 21.5
+  },
+  {
+   "id": "w3",
+   "en": "It's... not a happy marriage. But that's another video.",
+   "start": 21.71,
+   "end": 25.29
+  },
+  {
+   "id": "w4",
+   "en": "For a moment, everything is perfect. Then the ground starts to shake.",
+   "start": 26.19,
+   "end": 31.69
+  }
+ ],
+ "level6": [
+  {
+   "id": "x1",
+   "en": "Gaia isn't happy. You locked her children in the dark. Just like the Sky did.",
+   "start": 0.45,
+   "end": 5.27
+  },
+  {
+   "id": "x2",
+   "en": "So she sends her last and worst child.",
+   "start": 5.72,
+   "end": 8.56
+  },
+  {
+   "id": "x3",
+   "en": "Typhon. So tall, his head scrapes the stars. A hundred snake heads. Eyes of fire.",
+   "start": 8.95,
+   "end": 14.99
+  },
+  {
+   "id": "y1",
+   "en": "The gods take one look... and run. They turn into animals and flee all the way to Egypt. Very godlike.",
+   "start": 15.89,
+   "end": 22.7
+  },
+  {
+   "id": "y2",
+   "en": "You stay. Alone.",
+   "start": 23.4,
+   "end": 25.44
+  },
+  {
+   "id": "y3",
+   "en": "You hit him with bolt after bolt. But he keeps coming.",
+   "start": 26.17,
+   "end": 29.05
+  },
+  {
+   "id": "y4",
+   "en": "He wraps you in his coils, grabs your own sickle, and cuts the tendons from your hands and feet.",
+   "start": 29.35,
+   "end": 34.52
+  },
+  {
+   "id": "y5",
+   "en": "Then he hides them in a cave.",
+   "start": 34.98,
+   "end": 36.64
+  },
+  {
+   "id": "z1",
+   "en": "The king of the gods lies on the floor. He can't even stand.",
+   "start": 37.34,
+   "end": 40.78
+  },
+  {
+   "id": "z2",
+   "en": "This is the lowest you'll ever fall. If you're still with him, hit subscribe.",
+   "start": 41.78,
+   "end": 46.48
+  },
+  {
+   "id": "z3",
+   "en": "Because the hardest fight in your life isn't against a monster. It's against yourself.",
+   "start": 46.7,
+   "end": 50.94
+  },
+  {
+   "id": "z4",
+   "en": "Still holding on to your answer?",
+   "start": 52.0,
+   "end": 53.08
+  },
+  {
+   "id": "z5",
+   "en": "Your son Hermes sneaks into the cave and steals them back.",
+   "start": 54.05,
+   "end": 57.09
+  },
+  {
+   "id": "z6",
+   "en": "You rise. And this time, you don't miss.",
+   "start": 57.52,
+   "end": 60.71
+  },
+  {
+   "id": "z7",
+   "en": "You throw a whole mountain on him. Mount Etna.",
+   "start": 61.17,
+   "end": 63.76
+  },
+  {
+   "id": "z8",
+   "en": "They say every time it erupts, that's Typhon, still trying to get out.",
+   "start": 64.65,
+   "end": 68.43
+  },
+  {
+   "id": "cl",
+   "en": "The biggest monster in the world couldn't beat you. Your next enemy isn't even born yet.",
+   "start": 68.98,
+   "end": 73.84
+  }
+ ],
+ "level7": [
+  {
+   "id": "a1",
+   "en": "Your first wife is Metis. The friend who saved your family. The one who brewed the drink.",
+   "start": 0.45,
+   "end": 6.26
+  },
+  {
+   "id": "a2",
+   "en": "Then Gaia tells you a prophecy.",
+   "start": 7.09,
+   "end": 9.85
+  },
+  {
+   "id": "a3",
+   "en": "Metis will have a daughter. Then a son. And that son will be king of gods and men.",
+   "start": 10.4,
+   "end": 16.25
+  },
+  {
+   "id": "a4",
+   "en": "Sound familiar?",
+   "start": 17.11,
+   "end": 17.81
+  },
+  {
+   "id": "b1",
+   "en": "You know how this goes. You lived it.",
+   "start": 18.79,
+   "end": 20.93
+  },
+  {
+   "id": "b2",
+   "en": "You could tell her. You could trust her.",
+   "start": 21.59,
+   "end": 23.9
+  },
+  {
+   "id": "b3",
+   "en": "Instead, you smile. Can you really turn into anything? Show me. Something small.",
+   "start": 25.02,
+   "end": 30.77
+  },
+  {
+   "id": "b4",
+   "en": "She becomes a drop of water.",
+   "start": 30.77,
+   "end": 33.7
+  },
+  {
+   "id": "b5",
+   "en": "And you swallow her.",
+   "start": 34.52,
+   "end": 36.22
+  },
+  {
+   "id": "c1",
+   "en": "Just like your father.",
+   "start": 37.24,
+   "end": 38.53
+  },
+  {
+   "id": "d1",
+   "en": "Months later, you get the worst headache in history.",
+   "start": 39.85,
+   "end": 42.93
+  },
+  {
+   "id": "d2",
+   "en": "Someone splits your head open with an axe... and out steps a woman in full armor.",
+   "start": 43.29,
+   "end": 48.39
+  },
+  {
+   "id": "d3",
+   "en": "Athena. Metis' daughter. Goddess of wisdom.",
+   "start": 49.25,
+   "end": 52.57
+  },
+  {
+   "id": "d4",
+   "en": "The son is never born. You're safe. So why does it feel like you lost?",
+   "start": 53.51,
+   "end": 58.5
+  },
+  {
+   "id": "cl",
+   "en": "And down on Earth, someone in your own family is about to steal from you.",
+   "start": 59.05,
+   "end": 63.08
+  }
+ ],
+ "level8": [
+  {
+   "id": "e1",
+   "en": "Your cousin Prometheus loves humans. He made them out of clay.",
+   "start": 0.45,
+   "end": 4.47
+  },
+  {
+   "id": "e2",
+   "en": "He tricks you at a feast. You get the bones, they get the meat. Then he steals your fire and gives it to them.",
+   "start": 5.03,
+   "end": 11.16
+  },
+  {
+   "id": "f1",
+   "en": "You chain him to a mountain. Every day, an eagle eats his liver. Every night, it grows back.",
+   "start": 12.01,
+   "end": 18.29
+  },
+  {
+   "id": "f2",
+   "en": "Is that justice? Or is that what your father would do?",
+   "start": 19.26,
+   "end": 22.86
+  },
+  {
+   "id": "g1",
+   "en": "Prometheus doesn't break. Because he knows a secret about you.",
+   "start": 24.16,
+   "end": 28.06
+  },
+  {
+   "id": "g2",
+   "en": "A sea goddess, Thetis, will have a son greater than his father.",
+   "start": 28.95,
+   "end": 32.65
+  },
+  {
+   "id": "g3",
+   "en": "If that father is you, you fall.",
+   "start": 33.24,
+   "end": 35.94
+  },
+  {
+   "id": "h1",
+   "en": "Centuries later, he trades that secret for his freedom.",
+   "start": 37.24,
+   "end": 40.2
+  },
+  {
+   "id": "h2",
+   "en": "And this time, you choose differently.",
+   "start": 41.0,
+   "end": 43.28
+  },
+  {
+   "id": "h3",
+   "en": "You don't swallow anyone. You let Thetis marry a mortal man.",
+   "start": 44.2,
+   "end": 48.44
+  },
+  {
+   "id": "h4",
+   "en": "Their son will be greater than his father. His name is Achilles.",
+   "start": 49.34,
+   "end": 53.4
+  },
+  {
+   "id": "cl",
+   "en": "But while you're watching the future... your own family is watching you.",
+   "start": 53.95,
+   "end": 57.84
+  }
+ ],
+ "level9": [
+  {
+   "id": "i1",
+   "en": "Not everyone loves their king.",
+   "start": 0.45,
+   "end": 2.83
+  },
+  {
+   "id": "i2",
+   "en": "One night, while you sleep, Hera, Poseidon and Athena tie you down with a hundred knots.",
+   "start": 4.99,
+   "end": 10.32
+  },
+  {
+   "id": "i3",
+   "en": "You wake up in chains. In your own palace. By your own family.",
+   "start": 10.75,
+   "end": 14.93
+  },
+  {
+   "id": "i4",
+   "en": "Just like the Sky. Just like Kronos. Is this how it ends?",
+   "start": 16.03,
+   "end": 20.05
+  },
+  {
+   "id": "j1",
+   "en": "But Thetis runs for help. And she comes back with an old friend.",
+   "start": 21.4,
+   "end": 24.74
+  },
+  {
+   "id": "j2",
+   "en": "One of the Hundred-Handers you freed from Tartarus.",
+   "start": 25.23,
+   "end": 28.18
+  },
+  {
+   "id": "j3",
+   "en": "He sits down beside your throne. Nobody dares move.",
+   "start": 29.11,
+   "end": 32.25
+  },
+  {
+   "id": "j4",
+   "en": "The rebellion ends without a single blow.",
+   "start": 33.36,
+   "end": 35.64
+  },
+  {
+   "id": "j5",
+   "en": "You freed them once. They never forgot.",
+   "start": 36.77,
+   "end": 39.48
+  },
+  {
+   "id": "cl",
+   "en": "But one prisoner never got a second chance. Your father. And he's still down there... waiting.",
+   "start": 40.03,
+   "end": 46.81
+  }
+ ],
+ "final": [
+  {
+   "id": "k1",
+   "en": "Ages pass. Your children rule beside you: Athena, Apollo, Artemis, Hermes.",
+   "start": 0.45,
+   "end": 6.4
+  },
+  {
+   "id": "k2",
+   "en": "Not inside you. Beside you.",
+   "start": 6.72,
+   "end": 9.08
+  },
+  {
+   "id": "k3",
+   "en": "So, trust or swallow? You did both.",
+   "start": 10.05,
+   "end": 13.02
+  },
+  {
+   "id": "l1",
+   "en": "Some stories say your father stayed in Tartarus forever.",
+   "start": 13.565,
+   "end": 16.765
+  },
+  {
+   "id": "l2",
+   "en": "But others say you went down there one more time.",
+   "start": 17.165,
+   "end": 19.745
+  },
+  {
+   "id": "l3",
+   "en": "To the deepest prison in the universe. To the man who swallowed you... or tried to.",
+   "start": 20.475,
+   "end": 25.755
+  },
+  {
+   "id": "l4",
+   "en": "He's old now. Smaller than you remember.",
+   "start": 26.855,
+   "end": 29.415
+  },
+  {
+   "id": "l5",
+   "en": "And you open the door.",
+   "start": 30.645,
+   "end": 31.795
+  },
+  {
+   "id": "m1",
+   "en": "You make him king of the Isles of the Blessed, a paradise at the edge of the world, where heroes rest.",
+   "start": 32.945,
+   "end": 39.315
+  },
+  {
+   "id": "n1",
+   "en": "Your grandfather locked his children in the dark. Your father ate his.",
+   "start": 40.655,
+   "end": 44.675
+  },
+  {
+   "id": "n2",
+   "en": "You did it too, once.",
+   "start": 45.205,
+   "end": 46.555
+  },
+  {
+   "id": "n3",
+   "en": "But you're the first one who opened the door.",
+   "start": 47.725,
+   "end": 50.055
+  },
+  {
+   "id": "o1",
+   "en": "And above Crete, there's a bright star the Romans called Capella. The little goat.",
+   "start": 51.455,
+   "end": 55.935
+  },
+  {
+   "id": "o2",
+   "en": "You put her there.",
+   "start": 56.645,
+   "end": 57.655
+  },
+  {
+   "id": "o3",
+   "en": "So... did you become your father? The myths don't agree. So you decide.",
+   "start": 59.075,
+   "end": 65.355
+  }
+ ],
+ "endscreen": []
+}
