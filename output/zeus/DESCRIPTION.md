@@ -1,0 +1,47 @@
+# YouTube upload kit: "Your Life as Zeus"
+
+- **Video:** `output/zeus/zeus_full.mp4` (1920×1080, 30 fps, 11:51)
+- **Subtitles:** `output/zeus/zeus_full.srt` (English). Upload in YouTube Studio → Subtitles.
+- **End screen:** the last 20 s. Put a video element in each frame (left "NEXT LIFE", right
+  "BONUS LEVEL") and the subscribe element in the red circle.
+
+## Title (suggestion)
+Your Life as Zeus: Will You Become Your Father?
+
+## Description
+
+You're born a god, and your father wants to eat you. Trust them, or swallow them?
+Play through Zeus' life, level by level, from a stone in a blanket to the door of Tartarus.
+
+0:00 Intro
+0:39 LEVEL 1 - The Stone in the Blanket
+1:57 LEVEL 2 - The Cave That Couldn't Cry
+3:03 LEVEL 3 - Bring Them Back Up
+4:04 LEVEL 4 - Ten Years of Thunder
+5:29 LEVEL 5 - Three Brothers, Three Lots
+6:06 LEVEL 6 - The Storm Beneath
+7:20 LEVEL 7 - The Wife Who Was Too Wise
+8:25 LEVEL 8 - The Thief of Fire
+9:24 LEVEL 9 - Chains on Olympus
+10:09 FINAL - The Door to Tartarus
+
+So... did Zeus become his father? Tell us in the comments.
+
+Sources: Hesiod, Theogony and Works and Days; Apollodorus, Library 1.1-1.6; Homer, Iliad 1.396-406;
+Pindar, Olympian 2; Eratosthenes, Catasterismi; Hyginus, De Astronomica. Where the myths disagree,
+we picked one version and said so.
+
+Music:
+"Final Battle of the Dark Wizards" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+[ADVENTURE MUSIC CREDIT: copy the attribution line from the original upload's page, if it asks for one]
+
+Sound effects: Pixabay (Pixabay Content License); retro SFX by Juhani Junkala (CC0).
+
+#Zeus #GreekMythology #Mythology
+
+## Before publishing (checklist)
+- [ ] Adventure music (`adventure_medieval.ogg`): check the source's licence and fill in the line above.
+- [ ] Swallow sound effects (`user_swallow_1..3`): check the source's licence.
+- [ ] Kevin MacLeod: check the line above against the track's incompetech page.

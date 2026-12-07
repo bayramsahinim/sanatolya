@@ -1316,4 +1316,4 @@ if __name__ == "__main__":
         i = args.index("--frames")
         fr = [float(x) for x in args[i + 1].split(",")]
         args = args[:i] + args[i + 2:]
-    print(render(args[0] if args else "output/zeus/level1/level1_draft.mp4", fr))
+    print(render(args[0] if args else "output/zeus/level1/level1.mp4", fr))

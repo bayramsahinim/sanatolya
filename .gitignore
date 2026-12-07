@@ -6,3 +6,4 @@ output/zeus/level1/*.wav
 output/zeus/level2/*.wav
 output/zeus/level3/*.wav
 output/zeus/*/l*_*.png
+output/zeus/zeus_full.mp4

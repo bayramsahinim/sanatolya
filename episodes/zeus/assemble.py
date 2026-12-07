@@ -14,7 +14,7 @@ import subprocess
 OUT = pathlib.Path("output/zeus")
 PARTS = ["hook", "level1", "level2", "level3", "level4", "level5", "level6", "level7", "level8", "level9",
          "final", "endscreen"]
-VIDEO = {"level1": "level1_draft.mp4", "level2": "level2_draft.mp4"}
+VIDEO = {}
 
 
 def part_path(p):

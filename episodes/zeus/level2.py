@@ -1064,5 +1064,5 @@ if __name__ == "__main__":
         i = args.index("--frames")
         fr = [float(x) for x in args[i + 1].split(",")]
         args = args[:i] + args[i + 2:]
-    print(K.render(args[0] if args else "output/zeus/level2/level2_draft.mp4", frame, END, build_audio, fr,
+    print(K.render(args[0] if args else "output/zeus/level2/level2.mp4", frame, END, build_audio, fr,
                    prefix="l2", voiced=VOICE is not None))
