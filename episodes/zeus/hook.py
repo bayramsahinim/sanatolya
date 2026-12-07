@@ -67,7 +67,7 @@ def V(k, i=0):
 SHOTS = [("A", 0.0), ("B", 2.3), ("C", 8.35), ("D", 10.65), ("E", 16.5), ("F", 19.95), ("G", 23.4),
          ("H", 30.05), ("I", 34.85), ("J", 38.4)]
 SHOTS = [(n, R(t)) for n, t in SHOTS]
-END = R(41.6)
+END = R(38.4) + 2.0
 GULPS = [R(g) for g in (3.1, 3.7, 5.0, 5.85, 6.9)]
 CARD_T = R(38.4)
 BABY_HAIR = ["#6b3e1f", "#1b1b2a", "#c98a1f", "#1f5f7a", "#18121f"]   # Hestia, Demeter, Hera, Poseidon, Hades
@@ -950,7 +950,7 @@ def build_audio():
              ("sfx_sounds_pause1_in", R(23.45), -26),
              ("sfx_menu_move1", V("trust"), -26), ("sfx_menu_move1", V("swallow"), -26),
              ("sfx_sounds_pause1_out", V("l13") + 0.25, -27), ("sfx_coin_double1", V("l15") - 0.1, -25),
-             ("sfx_sounds_fanfare1", R(38.55), -18)]
+             ("sfx_sounds_fanfare1", R(38.55), -27)]
     sfx = np.zeros(n)
     for name, t, pk in cues:
         x = _load(f"{SFX_DIR}/{name}.wav", SR)
@@ -966,7 +966,7 @@ def build_audio():
     m *= _db(-35) / (mrms + 1e-9)             # under speech
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
-    gain = _db(8) * (1 - speaking) + 1.0 * speaking      # +8 dB lift in the gaps
+    gain = _db(4) * (1 - speaking) + 1.0 * speaking      # +4 dB lift in the gaps
     m *= gain[:, None]
     # atmosphere: the bed swells as the camera rises into the starry sky
     tt = np.arange(n) / SR
@@ -998,7 +998,7 @@ def build_audio():
         x = x / (np.abs(x).max() + 1e-9) * _db(-15)
         on = np.argmax(np.abs(x) > _db(-30))             # line the gulp onset up with the swallow frame
         A.add(sfx, x[on:], g - 0.05)
-    mono = vox + sfx * (1 - 0.55 * speaking)          # effects step back under the voice
+    mono = vox + sfx * (1 - 0.75 * speaking)          # effects step back under the voice (-12 dB)
     out = m + mono[:, None]
     pk = np.abs(out).max()
     if pk > _db(-1.5):
@@ -1038,7 +1038,7 @@ def render(out, frames=None):
     p.stdin.close()
     p.wait()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
+                    "-af", "volume=3dB", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
     silent.unlink()
     return [out, wav]
 

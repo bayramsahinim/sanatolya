@@ -18,13 +18,19 @@ from cinecode.core import W, H, clamp
 FPS = 30
 
 
-def space_take(spans, order, pause_after=None):
-    """Add dramatic silences after some lines of a recorded take. spans: line -> (start, end) in the take.
+def space_take(spans, order, pause_after=None, skip=()):
+    """Add dramatic silences after some lines of a recorded take, and cut the lines in `skip` out of it.
+    spans: line -> (start, end) in the take.
     Returns (spans on the new timeline, [(take_from, take_to, new_start), ...] pieces to paste)."""
     pause_after = {k: min(v, 0.6) for k, v in (pause_after or {}).items()}   # keep the story moving
     cuts = [0.0] + [(spans[a][1] + spans[b][0]) / 2 for a, b in zip(order, order[1:])] + [None]
     new, pieces, shift = {}, [], 0.0
     for i, k in enumerate(order):
+        if k in skip:
+            t = round(cuts[i] + shift, 3)
+            new[k] = (t, t)
+            shift -= cuts[i + 1] - cuts[i]
+            continue
         new[k] = (round(spans[k][0] + shift, 3), round(spans[k][1] + shift, 3))
         pieces.append((cuts[i], cuts[i + 1], cuts[i] + shift))
         shift += pause_after.get(k, 0.0)
@@ -46,7 +52,7 @@ def voice_track(path, pieces, lead, n, sr):
 
 
 class Narration:
-    def __init__(self, lines, lead=0.6, pause_after=None, fixed=None, measured=None, wps=2.7, gap=0.45):
+    def __init__(self, lines, lead=0.6, pause_after=None, fixed=None, measured=None, wps=2.7, gap=0.45, skip=()):
         self.lines = lines
         self.text = dict(lines)
         self.lead = lead
@@ -54,7 +60,7 @@ class Narration:
         if measured:
             self.take = dict(measured)
             self.vt, self.pieces = space_take({k: v for k, v in measured.items() if not k.startswith("_")},
-                                              [k for k, _ in lines], pause_after)
+                                              [k for k, _ in lines], pause_after, skip)
         else:
             self.vt, t = {}, 0.0
             for k, txt in lines:
@@ -186,7 +192,7 @@ class Mix:
             m = np.pad(m, ((0, n - len(m)), (0, 0)))
         return m * db(base_db) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
 
-    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=6, end=None, music2=None, dips=()):
+    def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=3, end=None, music2=None, dips=()):
         """music2 = (path, t_switch, offset, xfade_s, db_offset): crossfade into a second track at t_switch.
         dips = [(t0, t1, db), ...]: the music sinks (or swells) by db between t0 and t1, with 0.8 s ramps."""
         import soundfile as sf
@@ -212,14 +218,18 @@ class Mix:
             m *= (1 + (db(d) - 1) * ramp)[:, None]
         env = A.envelope_follow(activity, att=0.05, rel=0.6)
         speaking = np.clip(env / (db(-18) * 0.6), 0, 1)
-        m *= (db(lift_db) * (1 - speaking) + speaking)[:, None]
-        fi, fo = int(1.0 * sr), int(1.5 * sr)
+        # a gentle lift in the gaps between lines, but none once the narration is over: the part ends quietly
+        t_last = narr.end() + 0.2
+        lift = np.where(tt < t_last, 1.0, np.clip(1 - (tt - t_last) / 0.6, 0, 1))
+        m *= (1 + (db(lift_db) - 1) * (1 - speaking) * lift)[:, None]
+        fi = int(1.0 * sr)
         m[:fi] *= np.linspace(0, 1, fi)[:, None]
         e = int((end or n / sr) * sr)
-        m[max(0, e - fo):e] *= np.linspace(1, 0, min(fo, e))[:, None]
+        k0 = min(int(t_last * sr), e - int(0.6 * sr))          # the bed slides out under the last line's tail
+        m[k0:e] *= np.linspace(1, 0, e - k0)[:, None] ** 1.5
         m[e:] = 0
-        # effects step back under the narration (-7 dB while speaking), so the voice always leads
-        sfx = self.sfx * (1 - 0.55 * speaking)
+        # effects step back under the narration (-12 dB while speaking), so the voice always leads
+        sfx = self.sfx * (1 - 0.75 * speaking)
         out = m + (vox + sfx)[:, None]
         pk = np.abs(out).max()
         if pk > db(-1.5):
@@ -259,7 +269,7 @@ def render(out, frame_fn, end, audio_fn, frames=None, prefix="f", voiced=False, 
         p.stdin.write(bytes(surf.get_data()))
     p.stdin.close()
     p.wait()
-    af = "loudnorm=I=-14:TP=-1.5:LRA=11" if voiced else "volume=3dB"
+    af = "volume=3dB"          # the full episode is loudness-normalised once, in assemble
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
                     "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
                     str(out)], check=True)

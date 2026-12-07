@@ -37,6 +37,8 @@ def cues(mod, off):
     out = []
     for k, text in mod.LINES:
         a, b = mod.V(k), mod.V(k, 1)
+        if b - a < 0.05:
+            continue
         parts = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
         groups, cur = [], ""
         for s in parts:
@@ -78,10 +80,20 @@ def main():
     lst = OUT / "concat.txt"
     lst.write_text("".join(f"file '{p.resolve()}'\n" for p in paths))
     full = OUT / "zeus_full.mp4"
+    raw = OUT / "zeus_full_raw.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
-                    str(full)], check=True)
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", str(raw)], check=True)
     lst.unlink()
+    # one loudness normalisation for the whole episode (two-pass, linear), so parts keep their relative levels
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af",
+                        "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    js = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    af = ("loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
+          "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**js)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-c:v", "copy", "-af", af,
+                    "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(full)], check=True)
+    raw.unlink()
     offs, t, srt = [], 0.0, []
     for p, path in zip(PARTS, paths):
         offs.append((p, t))

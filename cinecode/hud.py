@@ -353,7 +353,7 @@ def level_card(cx, t, n, title="", total=9, dur=3.0, final_label="FINAL", accent
         pixel_text(cx, label, W / 2, 290, 30, (shade(GOLD, 0.4), ORANGE), align="center", outline=9)
         cx.restore()
         if title:
-            pixel_text(cx, title, W / 2, 530, 7, WHITE, align="center", reveal=prog(t2, 0.35, 0.35 + 0.03 * len(title)))
+            pixel_text(cx, title, W / 2, 530, 7, WHITE, align="center", reveal=prog(t2, 0.25, 0.25 + 0.018 * len(title)))
         # progress track
         x0, x1, ty = 360, W - 360, 680
         nodes = total + 1

@@ -976,7 +976,7 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.bed("cave_drips", T0["gaia"], T0["typhon"], -32, fade=0.6)
     m.lib("heartbeat", V("x1") + 0.3, -32, 2.0)
     m.lib("magic_spell", SKYLIKE - 0.1, -28)

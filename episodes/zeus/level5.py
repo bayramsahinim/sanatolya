@@ -461,7 +461,7 @@ def rattle(d):
 
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.bed("wind_grass", T0["rule"], T0["king"], -32, fade=0.8)
     m.lib("magic_spell", w("v1", 5) - 0.1, -28)
     m.retro("sfx_menu_select1", REFUSE + 0.1, -26)

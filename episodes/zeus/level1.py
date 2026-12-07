@@ -82,7 +82,7 @@ def frac(T, k):
     return clamp((T - a) / max(0.01, b - a))
 
 
-END = V("e4", 1) + 2.6
+END = V("e4", 1) + 1.4
 # shot -> line it starts on (cut lands a hair before the line)
 SHOT_LINES = [("cosmos", "a1"), ("lovers", "a2"), ("buried", "a3"), ("gaia", "a4"), ("forge", "b1"),
               ("brothers", "b2"), ("ambush", "c1"), ("fled", "c2"), ("curse", "c3"), ("throne", "d1"),
@@ -1257,11 +1257,11 @@ def build_audio():
     m *= _db(-41) / (np.sqrt((m[: int(30 * SR)] ** 2).mean()) + 1e-9)
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
-    m *= (_db(6) * (1 - speaking) + speaking)[:, None]
+    m *= (_db(3) * (1 - speaking) + speaking)[:, None]
     fi, fo = int(1.0 * SR), int(1.5 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
     m[-fo:] *= np.linspace(1, 0, fo)[:, None]
-    sfx = sfx * (1 - 0.55 * speaking)                  # effects step back under the voice
+    sfx = sfx * (1 - 0.75 * speaking)                  # effects step back under the voice (-12 dB)
     mono = (vox if VOICE else 0) + sfx
     out = m + np.asarray(mono)[:, None] if VOICE else m + sfx[:, None]
     pk = np.abs(out).max()
@@ -1302,7 +1302,7 @@ def render(out, frames=None):
     p.stdin.close()
     p.wait()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy",
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11" if VOICE else "volume=3dB",   # no voice yet: keep the hook's levels
+                    "-af", "volume=3dB" if VOICE else "volume=3dB",   # no voice yet: keep the hook's levels
                     "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", str(out)], check=True)
     silent.unlink()

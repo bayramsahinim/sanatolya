@@ -16,6 +16,8 @@ from episodes.zeus.cast import CAST
 from episodes.zeus.hook import cam, cached, flash, vignette, _vg, paint_set, set_palace, crown, whisper, MUSIC
 from episodes.zeus.hud_preview import chibi_portrait
 from episodes.zeus.levelbase import LevelBase
+from episodes.zeus.tartarus import set_pit, set_dungeon, pit_fx, gate
+from episodes.zeus.army import army, soldier, clash_sparks, TITAN, GOD
 from episodes.zeus.level1 import set_forge, anvil, sparks
 from episodes.zeus.level3 import set_dawn, sky_bolt, wind_streaks, big_stone, dust, speed_lines, BATTLE, set_othrys
 
@@ -106,56 +108,13 @@ def set_thessaly(cr):
 
 
 def set_tartarus(cr):
-    """The pit: a shaft of rock falling away into red darkness."""
-    cr.set_source(_vg(0, H, hexc("#0c0810"), hexc("#2a0808")))
-    cr.paint()
-    for side in (-1, 1):
-        pts = [(W / 2 + side * 1100, -20)]
-        rng = np.random.default_rng(5 + side)
-        for k in range(12):
-            y = -20 + k * 100
-            pts.append((W / 2 + side * (520 - 220 * (k / 11) + rng.uniform(-50, 50)), y))
-        pts.append((W / 2 + side * 1100, H + 20))
-        _smooth(cr, pts, close=True, k=0.3)
-        _fs(cr, _vg(0, H, hexc("#2a2028"), hexc("#140c10")), 5)
-        for k in range(8):
-            y = rng.uniform(60, H - 60)
-            x = W / 2 + side * (420 - 160 * y / H + rng.uniform(0, 60))
-            cr.move_to(x, y)
-            cr.line_to(x + side * rng.uniform(40, 90), y + rng.uniform(10, 40))
-            _src(cr, INK, 0.5)
-            cr.set_line_width(4)
-            cr.stroke()
-    glow(cr, W / 2, H + 80, 700, hexc("#ff3a1a"), 0.55)
-    glow(cr, W / 2, H + 40, 300, hexc("#ffb347"), 0.5)
+    """The pit: three layers of rock walls with bronze plates, chains, lava far below (see tartarus.py)."""
+    set_pit(cr)
 
 
 def set_cell(cr):
-    """A dungeon deep down: rough walls, iron rings, a dead forge."""
-    cr.set_source(_vg(0, H, hexc("#1a1418"), hexc("#0a0608")))
-    cr.paint()
-    rng = np.random.default_rng(8)
-    for k in range(70):
-        x, y = rng.uniform(0, W), rng.uniform(0, 860)
-        _ell(cr, x, y, rng.uniform(40, 90), rng.uniform(24, 50), rng.uniform(0, 3))
-        _src(cr, hexc("#2a2228"), 0.8)
-        cr.fill_preserve()
-        _src(cr, INK, 0.5)
-        cr.set_line_width(3)
-        cr.stroke()
-    for x in (360, 960, 1560):
-        _ell(cr, x, 360, 22, 22)
-        _src(cr, hexc("#5a5a66"))
-        cr.set_line_width(9)
-        cr.stroke()
-    cr.rectangle(0, 860, W, H)
-    cr.set_source(_vg(860, H, hexc("#2a2026"), hexc("#0c080a")))
-    cr.fill()
-    cr.rectangle(0, 856, W, 8)
-    _src(cr, INK)
-    cr.fill()
-    E.rock(cr, 140, 960, 1.4, col="#3a3238", seed=2)
-    E.rock(cr, 1800, 980, 1.6, col="#3a3238", seed=4)
+    """A dungeon deep down: cut-stone walls, iron rings, a barred vent glowing red."""
+    set_dungeon(cr)
 
 
 def set_sea_forest(cr):
@@ -204,7 +163,9 @@ def ambience_back(cr, kind, T):
                 _ell(cr, x + 40 * math.sin(T * 0.5 + j), 760 - 380 * q, 40 + 80 * q, 30 + 50 * q)
                 _src(cr, (0.15, 0.1, 0.12, 0.35 * (1 - q)))
                 cr.fill()
-    elif kind in ("pit", "cell"):
+    elif kind == "pit":
+        pit_fx(cr, T)
+    elif kind == "cell":
         E.embers(cr, T, n=30, box=(300, 200, 1300, 880), col="#ff6a3a")
     elif kind == "storm":
         E.drifting_clouds(cr, T, [(300, 240, 260, 50, 22), (1200, 200, 300, 56, 16)], lit="#3a4260",
@@ -366,9 +327,10 @@ def shot_card(cr, t, T):
 def shot_war(cr, t, T):              # p1: Othrys vs Olympus, ten years, nobody wins
     bg(cr, "thessaly", set_thessaly, T)
     cr.save()
-    cam(cr, 1.0 + 0.08 * ease_io(t / 7), 960, 560)
-    # volleys crossing the plain: fire from Othrys, gold from Olympus
-    for k in range(10):
+    z = 1.0 + 0.1 * ease_io(clamp(t / 7))
+    cam(cr, z, 960, 560 + 60 * ease_io(clamp(t / 7)))
+    # volleys crossing the sky: fire from Othrys, gold from Olympus
+    for k in range(14):
         for side, (x0, x1, col) in enumerate(((420, 1500, "#ff6a3a"), (1520, 420, "#ffe08a"))):
             u = ((T - T0["war"]) * 0.7 + k * 0.23 + side * 0.11) % 1.6
             if u > 1:
@@ -380,22 +342,16 @@ def shot_war(cr, t, T):              # p1: Othrys vs Olympus, ten years, nobody 
             cr.fill()
             glow(cr, x, y, 30, hexc(col), 0.5)
             if u > 0.93:
-                glow(cr, x1, 720, 80, hexc(col), 0.6 * (1 - (u - 0.93) / 0.07))
-    # tiny armies clashing in the middle
-    rng = np.random.default_rng(2)
-    for k in range(40):
-        side = -1 if k < 20 else 1
-        x = 960 + side * (40 + rng.uniform(0, 380)) + side * 25 * math.sin(T * 3 + k)
-        y = 760 + rng.uniform(0, 160)
-        cr.save()
-        cr.translate(x, y)
-        cr.scale(0.5, 0.5)
-        _ell(cr, 0, -40, 14, 14)
-        _fs(cr, hexc("#3a1a1a") if side < 0 else hexc("#e0d0b0"), 3)
-        cr.rectangle(-10, -28, 20, 30)
-        _fs(cr, hexc("#5a1a1a") if side < 0 else hexc("#2f6fdb"), 3)
-        _limb(cr, [(side * -10, -30), (side * -10 + side * 20 * math.sin(T * 6 + k), -80)], 3, hexc("#c0c0c0"), 1.5)
-        cr.restore()
+                glow(cr, x1, 760, 90, hexc(col), 0.6 * (1 - (u - 0.93) / 0.07))
+    # two armies, rank behind rank, meeting in the middle
+    army(cr, T, -1, 900, y_back=730, y_front=880, rows=4, per_row=14, spread=900, seed=1, advance=1)
+    army(cr, T, 1, 1020, y_back=730, y_front=880, rows=4, per_row=14, spread=900, seed=2, advance=1)
+    clash_sparks(cr, T, 960, 700, 860)
+    dust(cr, 960, 900, (T * 0.6) % 2.5, a=0.5, n=12, w=3.0)
+    # the front line, big and close: Titan warriors against the gods' soldiers
+    for i, (x, kit, ph) in enumerate(((300, TITAN, 0.0), (650, TITAN, 1.3), (1270, GOD, 0.7), (1620, GOD, 2.1))):
+        side = -1 if kit is TITAN else 1
+        soldier(cr, x + -side * 30 * math.sin(T * 1.3 + ph), 1200, 1.9, side, T, ph=ph, kit=kit, lw=7)
     cr.restore()
 
 
@@ -776,6 +732,8 @@ def shot_rocks(cr, t, T):            # t2: three hundred rocks at a time; the sk
     dark = clamp((T - ROCKS_T - 1.0) / 2.0)
     cr.save()
     cam(cr, 1.0, 960, 560)
+    # the Titan host on the far side, about to be buried
+    army(cr, T, 1, 1150, y_back=700, y_front=860, rows=3, per_row=12, spread=820, seed=5, kit=TITAN)
     for k, x in enumerate((240, 520, 800)):
         throw = (T - ROCKS_T + k * 0.3) % 1.4 / 1.4
         draw_hundred_hander(cr, x, 1060, 0.7, t=T * 2 + k, lift=-0.4 + 1.6 * math.sin(math.pi * throw) ** 2,
@@ -792,6 +750,10 @@ def shot_rocks(cr, t, T):            # t2: three hundred rocks at a time; the sk
         x = x0 + (x1 - x0) * u
         y = y0 + (y1 - y0) * u - rng.uniform(500, 800) * math.sin(math.pi * u)
         big_stone(cr, x, y, rng.uniform(0.18, 0.4), u * 6 + k, slime=0)
+        if u > 0.9:                                  # impact: a puff of dust where it lands
+            _ell(cr, x1, y1 + 10, 60 * (u - 0.9) * 10, 22 * (u - 0.9) * 10)
+            _src(cr, (0.55, 0.45, 0.4, 0.6 * (1 - (u - 0.9) * 10)))
+            cr.fill()
     cr.restore()
     if dark > 0:
         cr.set_source_rgba(0.04, 0.02, 0.05, 0.6 * dark)
@@ -800,6 +762,7 @@ def shot_rocks(cr, t, T):            # t2: three hundred rocks at a time; the sk
 
 def shot_fall(cr, t, T):             # u1: the Titans fall; the gate of Tartarus slams shut
     paint_set(cr, "tartarus", set_tartarus)
+    pit_fx(cr, T)
     cr.save()
     shut = ease_in(clamp((T - GATE + 0.5) / 0.5))
     cam(cr, 1.0, 960, 540, *shake(T, 30 * recoil(T, GATE, d=1.0), 51))
@@ -817,21 +780,8 @@ def shot_fall(cr, t, T):             # u1: the Titans fall; the gate of Tartarus
             cr.set_source_rgba(0.08, 0.02, 0.04, 0.9)
             cr.mask(pat)
             cr.restore()
-    # bronze doors swing shut over the pit
-    for side in (-1, 1):
-        wdt = 560
-        x_edge = W / 2 + side * (wdt + 300 * (1 - shut))
-        cr.save()
-        x0 = min(x_edge, W / 2 + side * (300 * (1 - shut)))
-        cr.rectangle(x0 if side > 0 else x_edge, 0, wdt, H)
-        _fs(cr, _vg(0, H, hexc("#b8863a"), hexc("#5a3a12")), 8)
-        for yy in (180, 540, 900):
-            cr.rectangle((x0 if side > 0 else x_edge) + 30, yy - 30, wdt - 60, 60)
-            _fs(cr, hexc("#8a5a1f"), 5)
-            for k in range(6):
-                cr.arc((x0 if side > 0 else x_edge) + 70 + k * 85, yy, 10, 0, 2 * math.pi)
-                _fs(cr, hexc("#ffd166"), 3)
-        cr.restore()
+    # the bronze gate swings shut over the pit, and the bar drops across it
+    gate(cr, 1 - shut, T, bar=clamp((T - GATE - 0.2) / 0.3) if T > GATE else None)
     if T > GATE:
         dust(cr, W / 2, 1060, T - GATE, w=3.0, n=14)
     cr.restore()
@@ -946,7 +896,7 @@ def _aegis_icon(cr, x, y, size):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.lib("war_drum_loop", 0, -32)
     m.bed("war_drum_loop", V("p1") - 0.2, T0["gaia"] + 0.2, -28, fade=0.6)
     m.lib("crowd_shouting", V("p1") + 0.2, -30, T0["gaia"] - V("p1"))

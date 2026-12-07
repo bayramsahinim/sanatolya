@@ -626,7 +626,7 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.bed("wind_grass", T0["clay"], T0["feast"], -34, fade=0.6)
     for k in range(5):
         m._place(A.sfx_pop(), ALIVE + k * 0.15, -28)

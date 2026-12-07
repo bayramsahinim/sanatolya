@@ -549,7 +549,7 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m._place(A.sfx_crickets(T0["vision"] - T0["metis"]), T0["metis"], -34, fade=0.5, mx=T0["vision"] - T0["metis"])
     m.retro("sfx_sounds_pause1_in", DRINK, -28)
     m.lib("magic_spell", V("a2") - 0.1, -24)

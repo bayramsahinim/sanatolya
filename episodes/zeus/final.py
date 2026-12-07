@@ -16,6 +16,7 @@ from episodes.zeus.hook import cam, cached, flash, _vg, sky_face, stone_bundle, 
 from episodes.zeus.hud_preview import chibi_portrait
 from episodes.zeus.levelbase import LevelBase
 from episodes.zeus.level4 import ZEUS, set_tartarus, set_gate, chain
+from episodes.zeus.tartarus import pit_fx, gate
 from episodes.zeus.level5 import set_hall, throne
 from episodes.zeus.level7 import water_drop, sepia
 from episodes.zeus.level8 import ACHILLES
@@ -40,7 +41,8 @@ LINES = [
     ('o3', "So... did you become your father? The myths don't agree. So you decide."),
 ]
 B = LevelBase("final", LINES, pause_after={"k2": 0.5, "k3": 0.3, "k5": 0.6, "l2": 0.3, "l3": 0.4, "l4": 0.5,
-                                           "l5": 0.6, "m1": 0.6, "n2": 0.4, "n3": 0.8, "o2": 0.8}, tail=4.0)
+                                           "l5": 0.6, "m1": 0.6, "n2": 0.4, "n3": 0.8, "o2": 0.8}, tail=4.0,
+               skip={"k4", "k5"})             # the itemised recap is cut: the four panels say it in a beat
 V, w, END = B.V, B.w, B.END
 SHOTS = B.shots([("court", "k1"), ("beside", "k2"), ("both", "k3"), ("legend", "l1"), ("descend", "l2"),
                  ("prison", "l3"), ("old", "l4"), ("door", "l5"), ("isles", "m1"), ("three", "n1"),
@@ -48,7 +50,7 @@ SHOTS = B.shots([("court", "k1"), ("beside", "k2"), ("both", "k3"), ("legend", "
 T0 = B.T0
 KIDS = [("athena", w("k1", 7)), ("apollo", w("k1", 8)), ("artemis", w("k1", 9)), ("hermes", w("k1", 10))]
 INSIDE, BESIDE = V("k2"), w("k2", 3)
-SWAL, CHAINED, LETGO, FAMILY = w("k4", 1), w("k4", 4), w("k5", 2), w("k5", 7)
+SWAL, CHAINED, LETGO, FAMILY = [w("k3", 5) + 0.3 * i for i in range(4)]     # "...you did BOTH": four quick panels
 TRIED = w("l3", 13)
 OPEN_T = w("l5", 3)
 PANELS = [V("n1"), w("n1", 7), V("n2"), V("n3")]
@@ -129,59 +131,17 @@ def ambience_front(cr, kind, T):
         E.vignette(cr, 0.55)
 
 
-def bg(cr, name, fn):
+def bg(cr, name, fn, T=None):
     cr.set_source_surface(cached(name, fn), 0, 0)
     cr.paint()
+    if name == "tartarus" and T is not None:
+        pit_fx(cr, T)
 
 
 # ====================================================================== drawings
-def bronze_gate(cr, open_, T, light=0.0):
+def bronze_gate(cr, open_, T, light=0.0, bar=None):
     """The bronze gate of Tartarus (from LEVEL 4), swinging open from the middle."""
-    cr.save()
-    if light > 0:
-        g = cairo.LinearGradient(960, 0, 960, H)
-        g.add_color_stop_rgba(0, 1, 0.95, 0.75, 0.9 * light)
-        g.add_color_stop_rgba(1, 1, 0.85, 0.5, 0.6 * light)
-        cr.rectangle(560, 160, 800, 860)
-        cr.set_source(g)
-        cr.fill()
-    for side in (-1, 1):
-        wd = 400 * (1 - 0.85 * ease_io(open_))
-        x0 = 960 + side * 400
-        x1 = x0 - side * wd
-        _poly(cr, [(x0, 160), (x1, 160 - 30 * open_), (x1, 1020 + 30 * open_), (x0, 1020)])
-        _fs(cr, _vg(160, 1020, hexc("#b0783a"), hexc("#5a3a1a")), 8)
-        for k in range(4):
-            y = 260 + k * 200
-            cr.move_to(x0, y)
-            cr.line_to(x1, y - 10 * open_ * side * 0)
-            _src(cr, INK, 0.5)
-            cr.set_line_width(10)
-            cr.stroke()
-        # inset panels and bronze studs
-        for k in range(4):
-            ya, yb = 185 + k * 200, 235 + k * 200 + 150
-            xa = x0 - side * wd * 0.12
-            xb = x0 - side * wd * 0.88
-            _poly(cr, [(xa, ya), (xb, ya), (xb, yb - 40), (xa, yb - 40)])
-            _src(cr, INK, 0.18)
-            cr.fill_preserve()
-            _src(cr, hexc("#e0a85a"), 0.55)
-            cr.set_line_width(4)
-            cr.stroke()
-        for k in range(9):
-            for xf in (0.05, 0.95):
-                _ell(cr, x0 - side * wd * xf, 190 + k * 100, 9, 9)
-                _src(cr, hexc("#ffd27a"))
-                cr.fill_preserve()
-                _src(cr, INK, 0.7)
-                cr.set_line_width(3)
-                cr.stroke()
-        _ell(cr, x1 + side * 40 * (1 - open_), 600, 22, 22)
-        _src(cr, hexc("#ffc93a"))
-        cr.set_line_width(8)
-        cr.stroke()
-    cr.restore()
+    gate(cr, open_, T, light=light, bar=bar)
 
 
 def mini_panel(cr, x, y, w_, h_, title, col, draw, a=1.0, sep=False):
@@ -264,8 +224,10 @@ def shot_beside(cr, t, T):           # k2: not inside you; beside you
     cr.restore()
 
 
-def shot_both(cr, t, T):             # k3-k5: trust or swallow? you did both
-    void(cr)
+def shot_both(cr, t, T):             # k3: trust or swallow? you did both
+    shot_beside(cr, t + 3.0, T)          # the court stays behind, dimmed, so the cut is not to black
+    cr.set_source_rgba(0.03, 0.02, 0.08, 0.62)
+    cr.paint()
     cr.save()
     cam(cr, 1.0, 960, 540)
 
@@ -310,7 +272,7 @@ def shot_both(cr, t, T):             # k3-k5: trust or swallow? you did both
 
 
 def shot_legend(cr, t, T):           # l1: some stories say your father stayed in Tartarus forever
-    bg(cr, "tartarus", set_tartarus)
+    bg(cr, "tartarus", set_tartarus, T)
     cr.save()
     cam(cr, 1.0 + 0.3 * ease_io(t / 4), 960, 640)
     cr.push_group()
@@ -322,7 +284,7 @@ def shot_legend(cr, t, T):           # l1: some stories say your father stayed i
 
 
 def shot_descend(cr, t, T):          # l2: but others say you went down there one more time
-    bg(cr, "tartarus", set_tartarus)
+    bg(cr, "tartarus", set_tartarus, T)
     cr.save()
     cam(cr, 1.1, 960, 560)
     for k in range(9):                          # a stair of rocks winding down into the red
@@ -342,14 +304,14 @@ def shot_descend(cr, t, T):          # l2: but others say you went down there on
 
 
 def shot_prison(cr, t, T):           # l3: the deepest prison; the man who swallowed you... or tried to
-    bg(cr, "tartarus", set_tartarus)
+    bg(cr, "tartarus", set_tartarus, T)
     cr.save()
     cam(cr, 1.0 + 0.1 * ease_io(t / 5), 960, 560)
     eyes = clamp((T - w("l3", 7)) / 0.5)
     glow(cr, 960, 560, 300, hexc("#ff3a1a"), 0.3 * eyes)
     for sx in (-1, 1):                          # two eyes in the dark behind the gate
         glow(cr, 960 + sx * 60, 480, 40, hexc("#ff7a2a"), eyes)
-    bronze_gate(cr, 0.0, T)
+    bronze_gate(cr, 0.0, T, bar=1.0)
     Chibi(ZEUS).draw(cr, Pose(x=960, y=1060, s=1.3, expr="determined", arm_l=(20, 15), arm_r=(20, 15),
                               look=(0, -0.4)))
     s = back_out(clamp((T - TRIED) / 0.4))
@@ -359,7 +321,7 @@ def shot_prison(cr, t, T):           # l3: the deepest prison; the man who swall
 
 
 def shot_old(cr, t, T):              # l4: he's old now; smaller than you remember
-    bg(cr, "tartarus", set_tartarus)
+    bg(cr, "tartarus", set_tartarus, T)
     cr.save()
     cam(cr, 1.0 + 0.4 * ease_io(t / 5), 960, 700)
     _ell(cr, 960, 1040, 260, 40)
@@ -372,14 +334,14 @@ def shot_old(cr, t, T):              # l4: he's old now; smaller than you rememb
 
 
 def shot_door(cr, t, T):             # l5: and you open the door
-    bg(cr, "tartarus", set_tartarus)
+    bg(cr, "tartarus", set_tartarus, T)
     op = ease_io(clamp((T - OPEN_T) / 1.2))
     cr.save()
     cam(cr, 1.0, 960, 560, *shake(T, 6 * recoil(T, OPEN_T, d=0.6), 3))
     Chibi(CAST["kronos_old"]).draw(cr, Pose(x=960, y=900, s=0.95, expr="sad" if op < 0.5 else "shocked",
                                             arm_l=(10, 30) if op < 0.5 else (150, -150), arm_r=(10, 30),
                                             legs=4, look=(0, 0.2)))
-    bronze_gate(cr, op, T, light=op)
+    bronze_gate(cr, op, T, light=op, bar=1 - clamp((T - OPEN_T + 0.7) / 0.5))
     Chibi(ZEUS).draw(cr, act(T, Pose(x=1440, y=1060, s=1.2, flip=True, expr="neutral", arm_l=(20, 15), arm_r=(20, 15),
                                      look=(-0.6, -0.2)),
                              [(OPEN_T - 0.3, dict(arm_r=(80, -10)), 0.3)]))
@@ -404,7 +366,9 @@ def shot_isles(cr, t, T):            # m1: king of the Isles of the Blessed, whe
 
 
 def shot_three(cr, t, T):            # n1-n3: grandfather locked; father ate; you too, once; but you opened the door
-    void(cr, "#120818")
+    set_isles(cr)                        # the golden isle stays behind the three panels
+    cr.set_source_rgba(0.06, 0.03, 0.1, 0.6)
+    cr.paint()
 
     def sky_panel(c):
         c.set_source_rgb(0.05, 0.05, 0.15)
@@ -536,7 +500,7 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_fanfare1", 0.15, -20)
+    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     for key, at in KIDS:
         m.retro("sfx_coin_double1", at, -26)
     m._place(A.sfx_bonk(), INSIDE + 0.3, -30)
