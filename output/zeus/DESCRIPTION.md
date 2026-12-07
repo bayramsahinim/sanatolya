@@ -43,5 +43,5 @@ Sound effects: Pixabay (Pixabay Content License); retro SFX by Juhani Junkala (C
 
 ## Before publishing (checklist)
 - [ ] Adventure music (`adventure_medieval.ogg`): check the source's licence and fill in the line above.
-- [ ] Swallow sound effects (`user_swallow_1..3`): check the source's licence.
+- [x] Swallow sound effects (`user_swallow_1..3`): cleared by the owner.
 - [ ] Kevin MacLeod: check the line above against the track's incompetech page.
