@@ -19,6 +19,7 @@ from episodes.zeus.levelbase import LevelBase
 from episodes.zeus.tartarus import set_pit, set_dungeon, pit_fx, gate
 from episodes.zeus.army import army, soldier, clash_sparks, TITAN, GOD
 from episodes.zeus.level1 import set_forge, anvil, sparks
+from episodes.zeus import fx
 from episodes.zeus.level3 import set_dawn, sky_bolt, wind_streaks, big_stone, dust, speed_lines, BATTLE, set_othrys
 
 LINES = [
@@ -131,6 +132,30 @@ def set_sea_forest(cr):
         E.cypress(cr, x, 700 + 30 * math.sin(k), 200 + 40 * ((k * 7) % 3), col="#1f3a24")
 
 
+def set_inferno(cr):
+    """Night coast under the storm: far ranges, the sea to the right (the forest is drawn live, it burns)."""
+    E.sky(cr, [(0, "#07070f"), (0.45, "#1a1430"), (1, "#3a2440")], H * 0.62)
+    E.range_(cr, H * 0.5, 160, 33, "#120e1e", top_col="#1e1830", peaks=6)
+    E.range_(cr, H * 0.57, 90, 34, "#1a1426", top_col="#261c34", peaks=9)
+    cr.rectangle(0, H * 0.6, W, H)
+    cr.set_source(_vg(H * 0.6, H, hexc("#16243e"), hexc("#060a14")))
+    cr.fill()
+    # the forested shore: a dark land mass sloping down to the water on the right
+    _smooth(cr, [(-20, H), (-20, H * 0.6), (500, H * 0.6), (950, H * 0.63), (1250, H * 0.72), (1330, H * 0.8),
+                 (1200, H)], close=True, k=0.4)
+    _fs(cr, _vg(H * 0.6, H, hexc("#141c12"), hexc("#050805")), 0)
+
+
+FOREST = []                                          # (x, y, h, row): far rows first
+for _row, (_y, _h, _n, _x1) in enumerate(((655, 110, 26, 1150), (705, 170, 18, 1180), (800, 260, 12, 1250))):
+    _r = np.random.default_rng(40 + _row)
+    for _k in range(_n):
+        _x = 20 + (_x1 - 40) * (_k + _r.random() * 0.8) / _n
+        FOREST.append((_x, _y + _r.uniform(-10, 14) + (_x > 950) * (_x - 950) * 0.25, _h * _r.uniform(0.8, 1.15),
+                       _row))
+IMPACT = (560, 700)
+
+
 def set_gate(cr):
     set_tartarus(cr)
     cr.rectangle(420, 120, 1080, 900)
@@ -148,7 +173,7 @@ def set_sky_dome(cr):
 
 SHOT_KIND = {"card": "thessaly", "war": "thessaly", "gaia": "dusk", "prison": "pit", "cyclopes": "cell",
              "handers": "cell", "free": "cell", "forge": "forge", "helm": "forge", "trident": "forge", "bolt": "forge",
-             "aegis": "storm", "aegis2": "storm", "firstbolt": "storm", "rocks": "thessaly", "fall": "pit",
+             "aegis": "storm", "aegis2": "storm", "firstbolt": "inferno", "rocks": "thessaly", "fall": "pit",
              "atlas": "atlas", "throne": "palace"}
 
 
@@ -702,27 +727,77 @@ def shot_firstbolt(cr, t, T):        # t1: the first bolt; forests burn; the sea
             glow(cr, 960 + 900 * u, 500 - 300 * u, 120, hexc("#4fc3ff"), 0.9)
         cr.restore()
         return
-    bg(cr, "seaforest", set_sea_forest, T, kind="storm")
     v = T - hit
+    paint_set(cr, "inferno", set_inferno)
+    reach = 140 + 1500 * ease_out(clamp((T - BURN + 1.0) / 3.2))   # the fire front racing out from the strike
+    blaze = clamp(v / 2.5)
+    fl = fx.lightning_flicker(T, seed=4, rate=0.9)
+    # storm clouds, lit orange from below as the forest burns
+    fx.clouds_band(cr, T, 40, 260, col="#120e1c", lit=("#ff7a3a" if blaze > 0.2 else "#3a3a6a"),
+                   a=0.95, seed=3, speed=14, n=14)
+    if fl > 0:
+        cr.set_source_rgba(0.6, 0.65, 1.0, 0.25 * fl)
+        cr.paint()
     cr.save()
-    cam(cr, 1.0, 960, 560, *shake(T, 22 * recoil(T, hit, d=1.0), 41))
-    sky_bolt(cr, 560, -20, 720, 7, clamp(1 - v / 0.6) + 0.2 * (v < 0.1))
-    for k, x in enumerate(range(60, 1000, 70)):
-        burn = clamp((T - BURN + 0.2 - abs(x - 560) / 900) / 0.5)
-        flame_tree(cr, x, 700 + 30 * math.sin(k), T, k, burn)
-    boil = clamp((T - BOIL + 0.3) / 0.6)
-    for k in range(40):                      # the boiling sea
-        q = (T * 1.2 + k * 0.37) % 1
-        x = 1150 + (k * 97) % 760
-        y = 760 + (k * 53) % 300
-        _ell(cr, x, y - 20 * q, 8 + 16 * q, 6 + 12 * q)
-        _src(cr, (0.85, 0.95, 1, 0.8 * boil * (1 - q)))
-        cr.set_line_width(3)
+    cam(cr, 1.0 + 0.07 * ease_io(clamp(v / 3.4)), 820, 600, *shake(T, 26 * recoil(T, hit, d=1.1), 41))
+    # sky glow over the fire
+    glow(cr, IMPACT[0], 520, 900 * blaze + 200, hexc("#ff5a1a"), 0.4 * blaze)
+    # smoke columns rising from the burning forest, behind the trees
+    for k, x in enumerate((180, 380, 560, 760, 950)):
+        on = clamp((reach - abs(x - IMPACT[0])) / 300)
+        if on > 0:
+            fx.smoke(cr, x, 640, T, seed=k, h=800, w=1.4, a=0.8 * on, drift=90, dark="#3e2c2c", lit="#ff8a3a")
+    # the forest: three rows; each tree chars and bursts into flame as the front reaches it
+    for (x, y, h, row) in FOREST:
+        d = math.hypot(x - IMPACT[0], (y - IMPACT[1]) * 2.0)
+        burn = clamp((reach - d) / 220)
+        base = mix(hexc(["#16261a", "#13221a", "#0e1a12"][row]), hexc("#140806"), burn)
+        if burn > 0:                                 # the blaze behind it, its black skeleton, licks in front
+            fx.flame(cr, x, y - h * 0.05, h * (0.7 + 0.6 * burn) * burn, T, seed=int(x) % 97, a=min(1, burn * 1.5),
+                     wide=1.3)
+        fx.silhouette_pine(cr, x, y, h, base)
+        if burn > 0:
+            fx.flame(cr, x, y, h * 0.45 * burn, T, seed=int(x) % 89 + 5, a=0.85 * min(1, burn * 1.5), wide=1.5)
+    # the strike: shockwave ring and a fireball where it hit
+    if v < 1.2:
+        u = v / 1.2
+        cr.save()
+        cr.translate(*IMPACT)
+        cr.scale(1, 0.3)
+        cr.arc(0, 0, 60 + 900 * ease_out(u), 0, 2 * math.pi)
+        _src(cr, (1, 0.9, 0.7, 0.8 * (1 - u)))
+        cr.set_line_width(26 * (1 - u) + 4)
         cr.stroke()
-        _ell(cr, x, y - 160 * q, 30 + 40 * q, 20 + 30 * q)
-        _src(cr, (0.9, 0.9, 0.95, 0.25 * boil * (1 - q)))
-        cr.fill()
+        cr.restore()
+        glow(cr, IMPACT[0], IMPACT[1] - 40, 380 * (1 - u * 0.5), hexc("#fff0c0"), 0.9 * (1 - u))
+    sky_bolt(cr, IMPACT[0], -20, IMPACT[1] + 10, 7, clamp(1 - v / 0.5) + 0.25 * (v < 0.1))
+    # the sea: orange reflections, then it boils and throws up walls of steam
+    boil = clamp((T - BOIL + 0.3) / 0.6)
+    for k in range(14):
+        yy = 690 + k * 26
+        wob = 30 * math.sin(T * 2 + k)
+        cr.move_to(1260 + k * 14 + wob, yy)
+        cr.line_to(1900 + wob, yy)
+        _src(cr, (1, 0.5, 0.2, 0.12 * blaze * (1 - k / 14)))
+        cr.set_line_width(5)
+        cr.stroke()
+    if boil > 0:
+        for k in range(46):
+            q = (T * 1.4 + k * 0.37) % 1
+            x = 1300 + (k * 97) % 620
+            y = 690 + (k * 53) % 380
+            _ell(cr, x, y - 14 * q, 8 + 18 * q, 5 + 11 * q)
+            _src(cr, (0.9, 0.97, 1, 0.85 * boil * (1 - q)))
+            cr.set_line_width(3)
+            cr.stroke()
+        for k, x in enumerate((1380, 1560, 1740, 1880)):
+            fx.steam(cr, x, 760 + 30 * (k % 2), T, seed=k + 10, h=520, w=1.4, a=0.55 * boil)
     cr.restore()
+    fx.sparks_up(cr, T, (0, 250, 1300, 700), n=int(70 * blaze), seed=6, speed=220, swirl=60)
+    fx.heat_tint(cr, 0.16 * blaze)
+    # near-foreground trees in silhouette (they frame the shot and catch fire last)
+    for (x, h) in ((70, 560), (1850, 480)):
+        fx.silhouette_pine(cr, x, H + 40, h, (0.02, 0.02, 0.03))
     if v < 0.25:
         flash(cr, 1.0 - v / 0.25)
 
@@ -787,21 +862,172 @@ def shot_fall(cr, t, T):             # u1: the Titans fall; the gate of Tartarus
     cr.restore()
 
 
-def shot_atlas(cr, t, T):            # u2: Atlas holds up the sky, forever
-    bg(cr, "skydome", set_sky_dome, T, kind="atlas")
-    load = ease_out(clamp((T - w("u2", 9)) / 0.7))
-    cr.save()
-    cam(cr, 1.0 + 0.12 * ease_io(t / 5), 960, 520)
-    sink = 30 * load + 6 * math.sin(T * 1.8) * load
-    sky_sphere(cr, 960, 230 + 300 * (1 - load) - 300 * (1 - load) + sink * 0.6, 280, T)
-    Chibi(CAST["atlas"]).draw(cr, Pose(x=960, y=880 + sink * 0.3, s=1.45, expr="pain" if load > 0.4 else "angry",
-                                       arm_l=(165, -30), arm_r=(165, -30), legs=40 + 20 * load, lean=2 * math.sin(T * 1.8)))
-    for k in range(3):                       # sweat
-        q = (T * 1.5 + k / 3) % 1
-        cr.arc(900 + k * 60, 500 + 120 * q, 6, 0, 2 * math.pi)
-        _src(cr, (0.7, 0.85, 1, 0.8 * (1 - q) * load))
+def set_cosmos(cr):
+    """The edge of the world: deep space above, a sea of cloud far below."""
+    E.sky(cr, [(0, "#04030c"), (0.55, "#120a2a"), (0.85, "#3a1f4a"), (1, "#7a3a5a")], H)
+    rng = np.random.default_rng(21)
+    for k in range(420):
+        r = 0.7 + 1.6 * rng.random() ** 4
+        _ell(cr, rng.random() * W, rng.random() * H * 0.85, r, r)
+        _src(cr, (1, 1, 1, 0.25 + 0.6 * rng.random()))
         cr.fill()
+    fx.nebula(cr, 420, 260, 360, "#5a2a8a", a=0.22, seed=3)
+    fx.nebula(cr, 1500, 380, 420, "#1f4a8a", a=0.2, seed=4)
+    fx.nebula(cr, 1100, 120, 260, "#8a2a5a", a=0.15, seed=5)
+
+
+def celestial_sphere(cr, x, y, r, T, lit=1.0):
+    """The sky itself, as a vast globe: deep blue, its stars and constellations, the golden band of the zodiac."""
+    glow(cr, x, y, r * 1.35, hexc("#7a6aff"), 0.35 * lit)
+    _ell(cr, x, y, r, r)
+    g = cairo.RadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r)
+    g.add_color_stop_rgb(0, 0.22, 0.26, 0.62)
+    g.add_color_stop_rgb(0.7, 0.07, 0.07, 0.25)
+    g.add_color_stop_rgb(1, 0.03, 0.02, 0.1)
+    cr.set_source(g)
+    cr.fill_preserve()
+    _src(cr, INK)
+    cr.set_line_width(8)
+    cr.stroke()
+    cr.save()
+    _ell(cr, x, y, r, r)
+    cr.clip()
+    rot = T * 0.08
+    # meridians and parallels turning with the heavens
+    cr.set_line_width(2)
+    for k in range(6):
+        ph = rot + k * math.pi / 6
+        rx = abs(math.cos(ph)) * r
+        _ell(cr, x, y, max(1, rx), r)
+        _src(cr, (0.6, 0.7, 1, 0.18))
+        cr.stroke()
+    for k in range(1, 5):
+        yy = y - r + 2 * r * k / 5
+        hw = math.sqrt(max(0, r * r - (yy - y) ** 2))
+        _ell(cr, x, yy, hw, hw * 0.12)
+        _src(cr, (0.6, 0.7, 1, 0.14))
+        cr.stroke()
+    # the zodiac: a tilted golden band
+    cr.save()
+    cr.translate(x, y)
+    cr.rotate(-0.35)
+    cr.scale(1, 0.28)
+    cr.arc(0, 0, r * 0.98, 0, 2 * math.pi)
     cr.restore()
+    _src(cr, (1, 0.82, 0.4, 0.55))
+    cr.set_line_width(14)
+    cr.stroke()
+    rng = np.random.default_rng(8)
+    stars = []
+    for k in range(120):
+        lon, lat = rng.uniform(0, 2 * math.pi), math.asin(rng.uniform(-1, 1))
+        lon += rot
+        if math.cos(lon) < 0:
+            continue
+        px, py = x + r * math.cos(lat) * math.sin(lon), y - r * math.sin(lat)
+        tw = 0.6 + 0.4 * math.sin(T * 3 + k)
+        sz = 3 + 9 * (k % 5 == 0)
+        _sparkle(cr, px, py, sz * tw + 3, (1, 1, 0.92, 0.95 * tw))
+        stars.append((px, py))
+    for i in range(0, min(len(stars) - 1, 24), 3):        # a few constellation threads
+        (x0, y0), (x1, y1) = stars[i], stars[i + 1]
+        if math.hypot(x1 - x0, y1 - y0) < r * 0.45:
+            cr.move_to(x0, y0)
+            cr.line_to(x1, y1)
+    _src(cr, (0.75, 0.85, 1, 0.35))
+    cr.set_line_width(2)
+    cr.stroke()
+    # night side shading
+    sh = cairo.RadialGradient(x - r * 0.4, y - r * 0.5, r * 0.4, x, y, r * 1.05)
+    sh.add_color_stop_rgba(0, 0, 0, 0, 0)
+    sh.add_color_stop_rgba(1, 0, 0, 0.05, 0.6)
+    cr.rectangle(x - r, y - r, 2 * r, 2 * r)
+    cr.set_source(sh)
+    cr.fill()
+    cr.restore()
+
+
+def _peak(cr, x, y, crack):
+    _smooth(cr, [(x - 1100, y + 900), (x - 420, y + 220), (x - 180, y + 40), (x - 40, y - 6), (x + 60, y - 4),
+                 (x + 200, y + 50), (x + 460, y + 260), (x + 1150, y + 900)], k=0.3)
+    _fs(cr, _vg(y - 10, y + 700, hexc("#3a3048"), hexc("#0c0812")), 6)
+    # cold rim light from the sky above
+    cr.move_to(x - 150, y + 22)
+    cr.curve_to(x - 60, y - 4, x + 40, y - 6, x + 165, y + 30)
+    _src(cr, (0.6, 0.6, 1, 0.55))
+    cr.set_line_width(6)
+    cr.stroke()
+    if crack > 0:
+        rng = np.random.default_rng(2)
+        for k in range(5):
+            cx_, cy_ = x + rng.uniform(-120, 120), y + 6
+            cr.move_to(cx_, cy_)
+            for j in range(4):
+                cx_ += rng.uniform(-40, 40)
+                cy_ += 60 * crack
+                cr.line_to(cx_, cy_)
+        _src(cr, (1, 0.6, 0.3, 0.8))
+        cr.set_line_width(4)
+        cr.stroke()
+
+
+def shot_atlas(cr, t, T):            # u2: Atlas holds up the sky, forever
+    paint_set(cr, "cosmos", set_cosmos)
+    LOAD = w("u2", 10) + 0.1                      # "...hold up the sky"
+    FOREVER = w("u2", 14)
+    load = ease_in(clamp((T - (LOAD - 0.9)) / 0.9))
+    hit = T - LOAD
+    out = ease_io(clamp((T - FOREVER + 0.3) / 2.4))
+    punch = 0.08 * math.sin(math.pi * clamp(hit / 0.8)) if hit > 0 else 0.0
+    k = 0.8 - 0.16 * load + punch - 0.24 * out                  # wide on the sky, a punch-in on the impact, then pull back
+    sx, sy = shake(T, 30 * recoil(T, LOAD, d=0.9), 61) if hit > 0 else (0, 0)
+    # the sea of clouds far below
+    fx.clouds_band(cr, T, 930 - 60 * out, 220, col="#3a2a4a", lit="#c87aa0", a=0.9, seed=11, speed=18, n=12,
+                   scale=1.2)
+    cr.save()
+    cr.translate(960 + sx, 930 + sy)
+    cr.scale(k, k)
+    cr.translate(-960, -1010)
+    bend = 60 * ease_out(clamp(hit / 0.35)) if hit > 0 else 0.0
+    bend -= 18 * clamp((hit - 0.4) / 1.0) if hit > 0.4 else 0.0      # he forces it back up, a little
+    breathe = 6 * math.sin(T * 1.6) * clamp(hit)
+    feet = 1010
+    expr = "angry" if T < LOAD - 0.9 else ("furious" if hit < 0 else "pain")
+    pose = Pose(x=960, y=feet + bend * 0.15, s=1.95, expr=expr, look=(0, -0.6) if hit < 0 else (0, 0.2),
+                arm_l=(172, -6), arm_r=(172, -6), legs=26 + 22 * clamp(hit * 3), lean=1.5 * math.sin(T * 1.6))
+    hy = Chibi(CAST["atlas"]).draw(cairo.Context(cairo.ImageSurface(cairo.FORMAT_A8, 4, 4)), pose)["hand_l"][1]
+    hand_y = pose.y + hy * pose.s
+    sr = 980
+    cy = hand_y + 10 - sr + bend * 0.3 - 420 * (1 - load) + breathe    # the sky comes down onto his hands
+    celestial_sphere(cr, 960, cy, sr, T)
+    _peak(cr, 960, feet, clamp(hit / 0.4) if hit > 0 else 0.0)
+    Chibi(CAST["atlas"]).draw(cr, pose)
+    # rim light from the sphere on his outline, sweat, and dust shaken off the peak
+    glow(cr, 960, hand_y + 80, 520, hexc("#9a8aff"), 0.25 * load)
+    if hit > 0:
+        for j in range(4):
+            q = (T * 1.3 + j / 4) % 1
+            cr.arc(890 + j * 46, hand_y + 200 + 200 * q, 9, 0, 2 * math.pi)
+            _src(cr, (0.75, 0.9, 1, 0.8 * (1 - q)))
+            cr.fill()
+        if hit < 1.4:
+            dust(cr, 960, feet + 20, hit, w=3.4, n=16)
+    cr.restore()
+    # forever: the days race past -- a sun and a moon wheel around the world again and again
+    if out > 0:
+        for i, (col, rr) in enumerate((("#ffd36b", 30), ("#e8eeff", 22))):
+            a = (T - FOREVER) * 4.2 + i * math.pi
+            px, py = 960 + math.cos(a) * 820, 520 + math.sin(a) * 430
+            glow(cr, px, py, rr * 5, hexc(col), 0.5 * out)
+            _ell(cr, px, py, rr, rr)
+            _src(cr, (*hexc(col)[:3], out))
+            cr.fill()
+        day = 0.5 + 0.5 * math.sin((T - FOREVER) * 4.2)
+        cr.set_source_rgba(1, 0.85, 0.6, 0.08 * day * out)
+        cr.paint()
+    fx.sparks_up(cr, T, (300, 200, 1300, 900), n=24, seed=9, col="#c8b8ff", speed=40, swirl=30)
+    if 0 <= hit < 0.15:
+        flash(cr, 0.4 * (1 - hit / 0.15))
 
 
 def shot_throne(cr, t, T):           # u3: you won; you stare at your father's empty throne
@@ -930,7 +1156,9 @@ def build_audio():
     m.lib("whoosh_cinematic", THROW - 0.2, -22)
     m.lib("lightning_strike", THROW + 0.3, -14)
     m.lib("thunder_clap", THROW + 0.45, -16, 3.5)
-    m.lib("fire_crackle", BURN, -22, 3.0)
+    m.lib("fire_crackle", BURN - 0.6, -20, 3.4)
+    m.lib("cinematic_boom", THROW + 0.4, -22)                          # the forest goes up
+    m._place(A.lp(A.noise(3.0, 5), 400) * np.linspace(0.2, 1, int(3.0 * A.SR)) ** 0.7, BURN - 0.5, -26)   # roar
     m._place(A.lp(A.noise(2.5, 3), 900) * np.linspace(0, 1, int(2.5 * A.SR)) ** 0.5, BOIL - 0.2, -24)
     for k in range(6):
         m.lib("heavy_impact", ROCKS_T + 0.9 + k * 0.45, -26 - 2 * (k % 2), rate=1.1 + 0.05 * k)
@@ -940,7 +1168,11 @@ def build_audio():
     m.lib("heavy_impact", GATE, -14)
     m.lib("cinematic_boom", GATE + 0.05, -16)
     m.lib("monster_roar_low", V("u2") + 0.2, -28)
-    m.lib("heavy_impact", w("u2", 9), -22, rate=0.8)
+    m._place(A.lp(A.noise(1.0, 7), 250) * np.linspace(0, 1, int(1.0 * A.SR)) ** 2, w("u2", 10) - 0.9, -26)  # it comes down
+    m.lib("heavy_impact", w("u2", 10) + 0.1, -16, rate=0.7)
+    m.lib("cinematic_boom", w("u2", 10) + 0.12, -18)
+    m.lib("rock_break_small", w("u2", 10) + 0.2, -22, rate=0.7)
+    m.lib("magic_spell", w("u2", 14) + 0.1, -28, rate=0.7)              # forever...
     m.lib("heartbeat", V("u3") + 0.4, -30, 3.0)
     return m.render(BATTLE, music_offset=42, narr=B.N, voice=B.voice, end=END,
                     music2=(MUSIC, T0["throne"] - 0.3, 205, 1.8, -4))

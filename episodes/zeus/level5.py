@@ -18,6 +18,7 @@ from episodes.zeus.hud_preview import chibi_portrait
 from episodes.zeus.levelbase import LevelBase
 from episodes.zeus.level3 import _temple, dust, BATTLE
 from episodes.zeus.level4 import helmet, ZEUS
+from episodes.zeus import fx
 
 LINES = [
     ('v1', "Now someone has to rule. You could take it all. But you don't."),
@@ -301,50 +302,198 @@ def shot_lots(cr, t, T):             # v2: you and your brothers shake three lot
     cr.restore()
 
 
+def realm_sea(cr, x0, w, T):
+    """Poseidon's lot: inside a great wave -- deep teal, light shafts from the surface, bubbles, foam crests."""
+    cr.rectangle(x0, 0, w, H)
+    cr.set_source(_vg(0, H, hexc("#3fb6d8"), hexc("#062a44")))
+    cr.fill()
+    fx.shafts(cr, x0 + w * 0.6, -60, math.pi / 2 + 0.15, 0.9, 1100, T, col="#c8f4ff", a=0.22, n=7, seed=2)
+    # caustic ripples
+    for k in range(10):
+        y = 120 + k * 60
+        cr.move_to(x0, y + 10 * math.sin(T * 2 + k))
+        for j in range(8):
+            cr.line_to(x0 + (j + 1) * w / 8, y + 12 * math.sin(T * 2.4 + j * 1.3 + k))
+        _src(cr, (0.8, 0.97, 1, 0.07))
+        cr.set_line_width(3)
+        cr.stroke()
+    # swelling wave walls with foam lips, rolling across
+    for k in range(4):
+        base = 700 - k * 120
+        col = mix(hexc("#1fa3b8"), hexc("#0a3a5a"), k / 4)
+        cr.move_to(x0, H)
+        pts = []
+        for j in range(9):
+            xx = x0 + j * w / 8
+            yy = base + 50 * math.sin(T * (1.6 + 0.3 * k) + j * 0.9 + k * 2)
+            pts.append((xx, yy))
+            cr.line_to(xx, yy)
+        cr.line_to(x0 + w, H)
+        cr.close_path()
+        _src(cr, col, 0.45)
+        cr.fill()
+        for (xx, yy) in pts:
+            _ell(cr, xx, yy, 26, 9)
+            _src(cr, (1, 1, 1, 0.35 - k * 0.07))
+            cr.fill()
+    rng = np.random.default_rng(3)
+    for k in range(40):
+        q = (T * (0.2 + 0.25 * rng.random()) + rng.random()) % 1
+        bx = x0 + rng.random() * w + 14 * math.sin(T * 3 + k)
+        by = H - q * (H + 40)
+        r = 3 + 7 * rng.random()
+        _ell(cr, bx, by, r, r)
+        _src(cr, (0.9, 1, 1, 0.6 * (1 - q)))
+        cr.set_line_width(2)
+        cr.stroke()
+    # a school of little fish flashing past
+    for k in range(7):
+        fx_ = x0 + ((T * 160 + k * 90) % (w + 200)) - 100
+        fy = 380 + 40 * math.sin(k * 1.7) + 10 * math.sin(T * 5 + k)
+        _ell(cr, fx_, fy, 16, 7)
+        _src(cr, (0.85, 0.95, 1, 0.55))
+        cr.fill()
+        _poly(cr, [(fx_ - 14, fy), (fx_ - 26, fy - 8), (fx_ - 26, fy + 8)])
+        cr.fill()
+
+
+def realm_under(cr, x0, w, T):
+    """Hades' lot: a cavern under the world -- the green-glowing Styx, ghost wisps, purple fire, hanging rock."""
+    cr.rectangle(x0, 0, w, H)
+    cr.set_source(_vg(0, H, hexc("#0a0612"), hexc("#1e0f2e")))
+    cr.fill()
+    fx.nebula(cr, x0 + w / 2, 520, 420, "#4a1a6a", a=0.25, seed=7, T=T)
+    # stalactites
+    rng = np.random.default_rng(12)
+    for k in range(9):
+        sx_ = x0 + (k + 0.5) * w / 9 + rng.uniform(-20, 20)
+        ln = rng.uniform(90, 260)
+        _poly(cr, [(sx_ - 34, -10), (sx_ + 34, -10), (sx_ + 4, ln), (sx_ - 4, ln)])
+        _fs(cr, _vg(0, ln, hexc("#2a1a3a"), hexc("#120a1a")), 4)
+    # the river Styx, glowing
+    glow(cr, x0 + w / 2, 1010, 500, hexc("#3aff9a"), 0.25)
+    for k in range(5):
+        y = 960 + k * 26
+        cr.move_to(x0, y)
+        for j in range(8):
+            cr.line_to(x0 + (j + 1) * w / 8, y + 8 * math.sin(T * 1.5 + j + k))
+        _src(cr, (0.3, 1, 0.65, 0.22 - k * 0.03))
+        cr.set_line_width(10)
+        cr.stroke()
+    # purple fire on two braziers
+    for bx in (x0 + 80, x0 + w - 80):
+        _poly(cr, [(bx - 40, 760), (bx + 40, 760), (bx + 22, 800), (bx - 22, 800)])
+        _fs(cr, hexc("#3a2a4a"), 4)
+        cr.rectangle(bx - 8, 800, 16, 150)
+        _fs(cr, hexc("#2a1a3a"), 4)
+        glow(cr, bx, 700, 200, hexc("#9b5de5"), 0.5)
+        for j, (col, sc) in enumerate((("#6f2dbd", 1.0), ("#b38aff", 0.65), ("#f0e0ff", 0.3))):
+            fl = 0.85 + 0.2 * math.sin(T * 13 + j + bx)
+            hh = 120 * sc * fl
+            ww = 38 * sc
+            sw = 10 * math.sin(T * 8 + j + bx)
+            cr.move_to(bx - ww, 760)
+            cr.curve_to(bx - ww, 760 - hh * 0.5, bx + sw, 760 - hh * 0.8, bx + sw, 760 - hh)
+            cr.curve_to(bx + sw, 760 - hh * 0.8, bx + ww, 760 - hh * 0.5, bx + ww, 760)
+            cr.close_path()
+            _src(cr, hexc(col), 0.9)
+            cr.fill()
+    # drifting souls
+    for k in range(7):
+        q = (T * 0.12 + k / 7) % 1
+        gx = x0 + (k + 0.5) * w / 7 + 30 * math.sin(T + k)
+        gy = 900 - 700 * q
+        a = 0.5 * math.sin(math.pi * q)
+        glow(cr, gx, gy, 60, hexc("#9affd0"), a * 0.6)
+        _smooth(cr, [(gx - 18, gy + 30), (gx - 20, gy - 10), (gx, gy - 30), (gx + 20, gy - 10), (gx + 18, gy + 30),
+                     (gx + 6, gy + 18), (gx, gy + 34), (gx - 6, gy + 18)], k=0.4)
+        _src(cr, (0.85, 1, 0.92, a))
+        cr.fill()
+        for ex in (-7, 7):
+            _ell(cr, gx + ex, gy - 6, 3.5, 5)
+            _src(cr, (0.1, 0.2, 0.2, a * 1.4))
+            cr.fill()
+    fx.fog(cr, T, 780, 220, col="#6a4a8a", a=0.3, seed=2, speed=25, n=4)
+
+
+def realm_sky(cr, x0, w, T):
+    """Your lot: the open sky above the clouds -- sun, rays, a sea of cloud, a far storm flickering."""
+    cr.rectangle(x0, 0, w, H)
+    cr.set_source(_vg(0, H, hexc("#1f5fbf"), hexc("#bfe6ff")))
+    cr.fill()
+    sx_, sy_ = x0 + w * 0.7, 230
+    fx.shafts(cr, sx_, sy_, math.pi * 0.6, 2.4, 1100, T, col="#fff6d0", a=0.22, n=9, seed=5)
+    glow(cr, sx_, sy_, 300, hexc("#fff3c4"), 0.85)
+    _ell(cr, sx_, sy_, 70, 70)
+    _src(cr, hexc("#fffbe6"))
+    cr.fill()
+    fl = fx.lightning_flicker(T, seed=9, rate=0.8)
+    if fl > 0:                                   # a storm far off, lighting up its cloud
+        glow(cr, x0 + 120, 420, 200, hexc("#c8d8ff"), 0.6 * fl)
+    fx.clouds_band(cr, T, 600, 160, col="#ffffff", lit="#ffe0b0", a=0.95, seed=4, speed=22, n=9, scale=0.9)
+    fx.clouds_band(cr, T, 820, 220, col="#f4f8ff", lit="#ffffff", a=1.0, seed=6, speed=35, n=9, scale=1.1)
+    # an eagle circling
+    a = T * 0.9
+    ex, ey = x0 + w / 2 + math.cos(a) * 180, 330 + math.sin(a) * 60
+    flap = math.sin(T * 9) * 0.5
+    cr.move_to(ex - 46, ey - 12 * flap)
+    cr.curve_to(ex - 20, ey - 20 - 10 * flap, ex - 6, ey - 4, ex, ey)
+    cr.curve_to(ex + 6, ey - 4, ex + 20, ey - 20 - 10 * flap, ex + 46, ey - 12 * flap)
+    _src(cr, (0.25, 0.18, 0.12, 0.85))
+    cr.set_line_width(6)
+    cr.stroke()
+
+
+REALMS = {"sea": realm_sea, "skull": realm_under, "cloud": realm_sky}
+
+
 def shot_draw(cr, t, T):             # v3: Poseidon the sea, Hades the underworld, you the sky
     bg(cr, "summit", set_summit, T)
-    panels = [("poseidon", "sea", "#1a6aa8", PICKS[0]), ("hades", "skull", "#2a1a3a", PICKS[1]),
-              ("zeus", "cloud", "#4a8ad8", PICKS[2])]
-    for i, (key, lot, col, at) in enumerate(panels):
-        a = clamp((T - at + 0.2) / 0.3)
+    cr.set_source_rgba(0, 0, 0, 0.35 * clamp((T - PICKS[0] + 0.2) / 0.3))
+    cr.paint()
+    panels = [("poseidon", "sea", PICKS[0]), ("hades", "skull", PICKS[1]), ("zeus", "cloud", PICKS[2])]
+    for i, (key, lot, at) in enumerate(panels):
+        a = clamp((T - at + 0.2) / 0.35)
         if a <= 0:
             continue
-        x0 = i * W / 3
-        cr.save()
-        cr.rectangle(x0 + 8, 0, W / 3 - 16, H)
-        cr.clip()
-        cr.set_source_rgba(*hexc(col)[:3], 0.85 * a)
-        cr.paint()
+        pw = W / 3
+        x0 = i * pw
         u = T - at
-        cx_ = x0 + W / 6
-        if lot == "sea":                     # a wave rises behind him
-            for k in range(4):
-                cr.move_to(x0, 760 - k * 70 + 30 * math.sin(T * 2 + k))
-                for j in range(6):
-                    cr.curve_to(x0 + j * 110 + 30, 720 - k * 70 + 40 * math.sin(T * 3 + j + k),
-                                x0 + j * 110 + 80, 800 - k * 70, x0 + (j + 1) * 110, 760 - k * 70)
-                cr.line_to(x0 + W / 3, H)
-                cr.line_to(x0, H)
-                cr.close_path()
-                _src(cr, mix(hexc("#2ec4b6"), hexc("#0f4c5c"), k / 4), 0.55)
-                cr.fill()
-        elif lot == "skull":
-            E.embers(cr, T, n=20, box=(x0, 300, W / 3, 700), col="#9b5de5")
-            glow(cr, cx_, 900, 300, hexc("#6f2dbd"), 0.6)
-        else:
-            glow(cr, cx_, 300, 300, hexc("#fff3c4"), 0.6)
-            for k in range(3):
-                E.cloud(cr, x0 + 80 + k * 200, 760 + 30 * (k % 2), 120, 30)
+        # the panel tears open from its centre line, then the world inside keeps living
+        open_ = ease_out(a)
+        cx_ = x0 + pw / 2
+        cr.save()
+        cr.rectangle(cx_ - (pw / 2 - 6) * open_, 0, (pw - 12) * open_, H)
+        cr.clip()
+        cr.save()
+        drift = 20 * math.sin(T * 0.4 + i)               # a slow camera drift inside each world
+        cr.translate(drift, 0)
+        REALMS[lot](cr, x0 - 30, pw + 60, T)
+        cr.restore()
         sp = ZEUS if key == "zeus" else CAST[key]
         hold = {"poseidon": prop_trident(260), "zeus": prop_bolt(180)}.get(key)
-        pose = act(T, Pose(x=cx_, y=1010 - 30 * (1 - back_out(clamp(u / 0.4))), s=1.35, expr="neutral",
+        react = {"poseidon": "grin", "hades": "angry", "zeus": "proud"}[key]
+        pose = act(T, Pose(x=cx_, y=1010 - 30 * (1 - back_out(clamp(u / 0.4))), s=1.35, expr="shocked",
                            arm_l=(20, 15), arm_r=(150, -30), look=(0, -0.4), hold_r=None),
-                   [(at + 0.5, dict(expr={"poseidon": "grin", "hades": "sad", "zeus": "grin"}[key],
-                                    arm_r=(165, -10) if key != "hades" else (30, 30),
-                                    hold_r=hold, head_tilt=8 if key == "hades" else 0), 0.35)])
+                   [(at + 0.5, dict(expr=react, arm_r=(165, -10) if key != "hades" else (30, 30),
+                                    hold_r=hold, head_tilt=8 if key == "hades" else 0,
+                                    look=(0, 0) if key != "hades" else (0.3, 0.4)), 0.35)])
+        # a rim of the realm's own light on the brother
+        glow(cr, cx_, 760, 260, hexc({"sea": "#7fe8ff", "skull": "#9b5de5", "cloud": "#fff3c4"}[lot]), 0.35)
         Chibi(sp).draw(cr, pose)
-        lot_icon(cr, cx_, 220 - 30 * back_out(clamp(u / 0.4)), lot, 1.6)
+        lot_icon(cr, cx_, 200 - 30 * back_out(clamp(u / 0.4)), lot, 1.6)
+        # the realm's mood over everything in the panel
+        E.grade(cr, {"sea": "#2ab8d8", "skull": "#7a3aaa", "cloud": "#ffd38a"}[lot], 0.18)
+        E.vignette(cr, 0.35)
         cr.restore()
+        # glowing gold dividers between the worlds
+        for xx in (cx_ - (pw / 2 - 6) * open_, cx_ + (pw / 2 - 6) * open_):
+            cr.move_to(xx, 0)
+            cr.line_to(xx, H)
+            _src(cr, (1, 0.85, 0.45, 0.9 * a))
+            cr.set_line_width(5)
+            cr.stroke()
+            glow(cr, xx, H / 2, 120, hexc("#ffd36b"), 0.15 * a)
 
 
 def shot_king(cr, t, T):             # w1: the sky sees everything; king of them all

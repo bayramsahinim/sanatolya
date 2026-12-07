@@ -553,7 +553,6 @@ def build_audio():
     m._place(A.sfx_crickets(T0["vision"] - T0["metis"]), T0["metis"], -34, fade=0.5, mx=T0["vision"] - T0["metis"])
     m.retro("sfx_sounds_pause1_in", DRINK, -28)
     m.lib("magic_spell", V("a2") - 0.1, -24)
-    m.retro("sfx_movement_portal1", T0["vision"] + 0.1, -26)
     m.retro("sfx_coin_double1", DAUGHTER + 0.1, -28)
     m.lib("heartbeat", SON, -28, 2.0)
     m.lib("cinematic_boom", KING, -22)

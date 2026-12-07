@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 
 import cairo
 
-from .core import hexc, mix, shade
+from .core import hexc, mix, shade, ease_in
 
 INK = hexc("#15101d")
 D2R = math.pi / 180
@@ -365,7 +365,12 @@ EXPR = {
     "sleep":    (1.0, 0.0, 0.0, 0.0, "flat", 1.0),
     "determined": (0.3, 0.35, 0.05, 0.4, "flat", 1.0),
     "kind":     (0.25, -0.15, -0.05, -0.2, "smile", 1.0),
+    "cry":      (0.55, -0.6, -0.08, -0.7, "wail", 1.0),
+    "worried":  (0.2, -0.35, -0.12, -0.5, "wobble", 0.85),
+    "awe":      (0.0, -0.05, -0.22, -0.25, "o", 1.15),
+    "proud":    (0.55, 0.1, -0.05, 0.1, "smile", 1.0),
 }
+EMOTE_ON = True                  # manga marks (tears, sweat, anger vein, blush) on top of the face
 
 
 # ------------------------------------------------------------------ the figure
@@ -689,7 +694,124 @@ class Chibi:
                 cr.fill()
         self._hair_front(cr, R, t)
         self._crown(cr, R, t)
+        if EMOTE_ON:
+            self._emote(cr, R, fx, p.expr)
         cr.restore()
+
+    def _emote(self, cr, R, fx, expr):
+        """Manga marks that make a mood read at a glance (and keep moving: tears roll, sweat slides, veins throb)."""
+        sp = self.sp
+        o = sp.outline
+        t = CLOCK or 0.0
+        big = sp.eyes == "big"
+        ey = R * (0.05 if big else 0.0)
+        ex = R * 0.38
+        if expr in ("happy", "grin", "kind", "proud") and not big:
+            for s in (-1, 1):
+                _ell(cr, fx + s * R * 0.55, R * 0.36, R * 0.14, R * 0.07)
+                _src(cr, hexc("#ff7f86"), 0.35)
+                cr.fill()
+        if expr in ("angry", "furious"):
+            # throbbing cross vein on the forehead + a red flush
+            k = 1 + 0.18 * math.sin(t * 9)
+            cx_, cy_ = fx + R * 0.52, -R * 0.62
+            cr.save()
+            cr.translate(cx_, cy_)
+            cr.scale(1.6 * k * R / 70, 1.6 * k * R / 70)
+            for a in (0.0, math.pi / 2, math.pi, 1.5 * math.pi):
+                cr.save()
+                cr.rotate(a + 0.785)
+                cr.move_to(4, -9)
+                cr.curve_to(8, -4, 8, 4, 4, 9)
+                cr.restore()
+            _src(cr, hexc("#e0303a"))
+            cr.set_line_width(4.5)
+            cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            cr.stroke()
+            cr.restore()
+            for s in (-1, 1):
+                _ell(cr, fx + s * R * 0.5, R * 0.3, R * 0.18, R * 0.08)
+                _src(cr, hexc("#ff4a4a"), 0.3 if expr == "angry" else 0.45)
+                cr.fill()
+        if expr in ("scared", "shocked", "worried"):
+            # a sweat drop sliding down the temple, and gloom lines for real fear
+            q = (t * 0.6) % 1
+            sx, sy = fx + R * 0.86, -R * 0.45 + R * 0.35 * q
+            cr.save()
+            cr.translate(sx, sy)
+            cr.scale(R / 70, R / 70)
+            cr.move_to(0, -18)
+            cr.curve_to(4, -6, 12, 2, 12, 9)
+            cr.curve_to(12, 17, -12, 17, -12, 9)
+            cr.curve_to(-12, 2, -4, -6, 0, -18)
+            _src(cr, hexc("#bfe8ff"), 0.95)
+            cr.fill_preserve()
+            _src(cr, hexc("#3a7fc0"))
+            cr.set_line_width(2.6)
+            cr.stroke()
+            _ell(cr, -4, 7, 3, 4)
+            _src(cr, (1, 1, 1, 0.9))
+            cr.fill()
+            cr.restore()
+            if expr == "scared":
+                for k in range(4):
+                    xx = fx - R * 0.45 + k * R * 0.3
+                    cr.move_to(xx, -R * 0.85)
+                    cr.line_to(xx, -R * (0.45 + 0.08 * (k % 2)))
+                _src(cr, hexc("#4a4aa0"), 0.45)
+                cr.set_line_width(o * 0.7)
+                cr.stroke()
+        if expr in ("sad", "cry"):
+            # tears: one welling drop for sad, two streams for crying
+            streams = (-1, 1) if expr == "cry" else (1,)
+            for s in streams:
+                x0 = fx + s * ex + s * R * 0.08
+                y0 = ey + R * 0.16
+                if expr == "cry":
+                    ln = R * (0.55 + 0.08 * math.sin(t * 6 + s))
+                    cr.move_to(x0 - R * 0.05, y0)
+                    cr.curve_to(x0 - R * 0.07, y0 + ln * 0.4, x0 + R * 0.06, y0 + ln * 0.7, x0, y0 + ln)
+                    cr.line_to(x0 + R * 0.1, y0 + ln)
+                    cr.curve_to(x0 + R * 0.14, y0 + ln * 0.6, x0 + R * 0.05, y0 + ln * 0.3, x0 + R * 0.08, y0)
+                    cr.close_path()
+                    _src(cr, hexc("#9fd8ff"), 0.85)
+                    cr.fill_preserve()
+                    _src(cr, hexc("#3a7fc0"), 0.8)
+                    cr.set_line_width(o * 0.45)
+                    cr.stroke()
+                    for k in range(2):                  # drops falling off the chin
+                        q = (t * 1.4 + k * 0.5 + (s + 1) * 0.13) % 1
+                        _ell(cr, x0 + R * 0.03, y0 + ln + q * R * 0.6, R * 0.04, R * 0.055)
+                        _src(cr, hexc("#9fd8ff"), 0.9 * (1 - q))
+                        cr.fill()
+                else:
+                    q = (t * 0.35) % 1
+                    yy = y0 + R * 0.5 * ease_in(q)
+                    cr.save()
+                    cr.translate(x0, yy)
+                    cr.scale(R / 70, R / 70)
+                    cr.move_to(0, -9)
+                    cr.curve_to(3, -3, 7, 1, 7, 5)
+                    cr.curve_to(7, 10, -7, 10, -7, 5)
+                    cr.curve_to(-7, 1, -3, -3, 0, -9)
+                    _src(cr, hexc("#bfe8ff"), 0.95 * (1 - q * 0.6))
+                    cr.fill_preserve()
+                    _src(cr, hexc("#3a7fc0"), 0.9 * (1 - q * 0.6))
+                    cr.set_line_width(2)
+                    cr.stroke()
+                    cr.restore()
+                    # wet shine along the lower lid
+                    cr.move_to(x0 - R * 0.2, ey + R * 0.15)
+                    cr.curve_to(x0 - R * 0.1, ey + R * 0.2, x0 + R * 0.0, ey + R * 0.2, x0 + R * 0.05, ey + R * 0.15)
+                    _src(cr, hexc("#bfe8ff"), 0.8)
+                    cr.set_line_width(o * 0.6)
+                    cr.stroke()
+        if expr == "awe":
+            for k in range(3):
+                a = -math.pi / 2 + (k - 1) * 0.5
+                q = 0.5 + 0.5 * math.sin(t * 5 + k)
+                _sparkle(cr, fx + math.cos(a) * R * 1.25, -R * 0.2 + math.sin(a) * R * 1.25, R * (0.08 + 0.05 * q),
+                         hexc("#fff3b0"))
 
     def _eyes(self, cr, R, fx, p, lid, lt, pup):
         sp = self.sp
@@ -906,6 +1028,17 @@ class Chibi:
         elif kind == "smirk":
             cr.move_to(fx - w * 0.6, my + R * 0.02)
             cr.curve_to(fx, my + R * 0.06, fx + w * 0.6, my, fx + w * 0.9, my - R * 0.06)
+            cr.stroke()
+        elif kind == "wail":
+            t = CLOCK or 0.0
+            hh = R * (0.1 + 0.025 * math.sin(t * 11))
+            _smooth(cr, [(fx - w * 0.75, my + hh * 0.6), (fx - w * 0.3, my - hh * 0.5), (fx + w * 0.3, my - hh * 0.5),
+                         (fx + w * 0.75, my + hh * 0.6), (fx, my + hh * 1.1)], k=0.35)
+            _fs(cr, hexc("#7a2430"), o)
+        elif kind == "wobble":
+            cr.move_to(fx - w * 0.7, my + R * 0.03)
+            for i in range(1, 7):
+                cr.line_to(fx - w * 0.7 + i * w * 1.4 / 6, my + R * (0.03 if i % 2 == 0 else -0.015))
             cr.stroke()
         elif kind == "o":
             _ell(cr, fx, my + R * 0.02, R * 0.07, R * 0.09)
@@ -1339,8 +1472,23 @@ def _sparkle(cr, x, y, r, col=(1, 1, 1, 1)):
     cr.fill()
 
 
-def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
-    """Amalthea: a round, fluffy, gentle chibi goat (three-quarter view, facing right)."""
+def draw_goat_horn(cr, x, y, s, ang=0.0, star=False):
+    """Amalthea's near horn on its own (the one that snaps), base at (x, y), same size as on draw_goat(s)."""
+    horn = hexc("#d9b77c") if not star else hexc("#ffe9a6")
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    cr.rotate(ang)
+    _horn(cr, (0, 0), (-10, -63), (-74, -76), (-92, -34), 26, 7, horn, 5)
+    # the broken end: a jagged, paler cross-section
+    _poly(cr, [(-14, 4), (-6, -6), (0, 2), (8, -6), (14, 4), (0, 10)])
+    _fs(cr, shade(horn, 0.18), 4)
+    cr.restore()
+
+
+def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False, head_dip=0.0):
+    """Amalthea: a round, fluffy, gentle chibi goat (three-quarter view, facing right).
+    expr: happy | kind | neutral | sleep | wince (eyes squeezed) | dead (eyes shut, no breath)."""
     wool = hexc("#fbf3e4") if not star else hexc("#eef7ff")
     wool2 = hexc("#e6d6ba") if not star else hexc("#b9d9ff")
     face = hexc("#fff8ee") if not star else hexc("#f4faff")
@@ -1352,9 +1500,9 @@ def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
     cr.translate(x, y)
     cr.scale(s, s)
     off = _life_phase("goat", round(x / 400))
-    br = _breath(off, 0.015 if expr != "sleep" else 0.008)
+    br = 0.0 if expr == "dead" else _breath(off, 0.015 if expr != "sleep" else 0.008)
     cr.scale(1 - br * 0.4, 1 + br)
-    closed = expr == "sleep" or _blinking(off, 4.2)
+    closed = expr in ("sleep", "dead", "wince") or _blinking(off, 4.2)
     if star:
         glow(cr, 20, -140, 300, hexc("#8fd8ff"), 0.55)
     # far legs (shaded), near legs
@@ -1382,7 +1530,12 @@ def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
                                            ((-20, -165), (0, -150), (5, -125), (0, -100)),
                                            ((50, -160), (66, -145), (70, -120), (66, -100))], lw=3.5,
              gloss=(-50, -182, 60, 10, -0.05))
-    # neck
+    # neck (head_dip, degrees: the head and neck bow forward, about the base of the neck)
+    if head_dip:
+        cr.save()
+        cr.translate(90, -150)
+        cr.rotate(math.radians(head_dip))
+        cr.translate(-90, 150)
     _smooth(cr, [(60, -195), (120, -215), (158, -180), (140, -128), (80, -125)], k=0.5)
     _fs(cr, wool, o)
     cr.move_to(70, -178)
@@ -1484,7 +1637,17 @@ def draw_goat(cr, x, y, s, broken_horn=False, expr="happy", star=False):
         for (sx_, sy_, sr) in ((-170, -230, 16), (-60, -260, 10), (230, -270, 14), (250, -120, 9), (-200, -80, 11),
                                (20, -300, 8)):
             _sparkle(cr, sx_, sy_, sr, (1, 1, 0.85, 0.95))
+    if head_dip:
+        cr.restore()
     cr.restore()
+
+
+def goat_horn_base(x, y, s, head_dip=0.0):
+    """Screen position of the near horn's base for draw_goat(x, y, s, head_dip=...) (breathing ignored)."""
+    px, py = 128 + 4 - 90, -238 - 52 + 150
+    a = math.radians(head_dip)
+    rx, ry = px * math.cos(a) - py * math.sin(a), px * math.sin(a) + py * math.cos(a)
+    return x + (90 + rx) * s, y + (-150 + ry) * s
 
 
 def draw_typhon(cr, x, y, s, n_heads=7, eyes=hexc("#ff5a1f"), t=None, rage=0.0, wing=0.0):

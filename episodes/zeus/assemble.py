@@ -94,15 +94,6 @@ def soundtrack(paths, out):
         x = x[:len(mix) - k]
         mix[k:k + len(x)] += x
         t += d
-    blip = A.lp(K.load_any("assets/audio/sfx_retro/sfx_movement_portal1.wav", A.SR), 5000)
-    blip = blip / (np.abs(blip).max() + 1e-9) * 10 ** (-30 / 20)
-    t = 0.0
-    for p, d in zip(PARTS, durs):
-        t += d
-        if p in ("teaser", "final") or p == PARTS[-1]:
-            continue
-        k = int((t - 0.2) * A.SR)
-        mix[k:k + len(blip)] += blip[:len(mix) - k, None]
     sf.write(str(out), mix[:int(total * A.SR)].astype(np.float32), A.SR)
 
 

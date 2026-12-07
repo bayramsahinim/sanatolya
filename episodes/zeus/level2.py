@@ -11,8 +11,8 @@ import cairo
 import numpy as np
 
 from cinecode import hud, levelkit as K, env as E
-from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, draw_goat, glow, _fs, _smooth, _ell, _limb, _cloud, _src,
-                            _sparkle, meander)
+from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, draw_goat, draw_goat_horn, goat_horn_base, glow, _fs, _smooth, _ell, _limb, _cloud, _src,
+                            _sparkle, meander, _poly)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from episodes.zeus.cast import CAST
 from episodes.zeus.hook import cam, cached, flash, vignette, _vg, _grad, MUSIC, MAGIC, BABY_HAIR
@@ -39,7 +39,7 @@ LINES = [
 ]
 CARD = K.HEAD + 0.3                                   # LEVEL 2 card at the start
 N = K.Narration(LINES, lead=CARD - 0.3, measured=MEASURED,
-                pause_after={"f3": 0.5, "g1": 0.4, "h1": 0.9, "h4": 0.8, "i1": 1.2, "i2": 0.9})
+                pause_after={"f3": 0.5, "g1": 0.4, "h1": 0.6, "h4": 0.6, "i1": 4.0, "i2": 3.4}, cap=4.0)
 V, word_t = N.V, N.word_t
 END = N.end() + K.TAIL
 
@@ -47,13 +47,19 @@ SHOT_LINES = [("crete", "f1"), ("nursery", "f2"), ("goat", "f3"), ("cry", "g1"),
               ("louder", "g3"), ("grow", "h1"), ("horn", "h2"), ("life", "h3"), ("father", "h4"),
               ("autumn", "i1"), ("skin", "i2"), ("truth", "j1"), ("plan", "j2")]
 SHOTS = [("card", 0.0)] + [(nm, 0.0 if i == 0 else V(k) - 0.3) for i, (nm, k) in enumerate(SHOT_LINES)]
+SHOTS.insert([n for n, _ in SHOTS].index("skin"), ("dig", 0.0))
 
 BLEAT = word_t("f2", 13) + 0.1               # "...a goat named Amalthea"
 GOAT_IN = BLEAT - 0.8                        # she starts walking in from the right
 GOAT_SEEN = GOAT_IN + 0.3                    # her head is on screen: bleat here
-SNAP = word_t("h2", 2) + 0.15
-GROW_D = V("h1", 1) - V("h1") + 1.6          # the growth montage (baby -> child -> boy), 1 s slower than before                # "You snap one..."
+SNAP = word_t("h2", 7) + 0.05                # "...by accident": the horn gives way
+GROW_D = V("h1", 1) - V("h1") + 1.6          # the growth montage (baby -> child -> boy)
 DIES = word_t("i1", 9)                       # "...doesn't wake up."
+SOUL = DIES + 0.9                            # her spirit leaves, rising to the sky
+DIG = DIES + 2.3                             # cut: you dig her grave
+FLOWER = V("i2", 1) + 0.3                    # a flower on the mound
+STAR = V("i2", 1) + 1.3                      # tilt up: her star
+SHOTS[[n for n, _ in SHOTS].index("dig")] = ("dig", DIG)
 
 
 # ====================================================================== sets (static, cached) + ambience (per frame)
@@ -318,7 +324,7 @@ def set_dusk_mouth(cr):
 
 SHOT_KIND = {"card": "crete", "crete": "crete", "nursery": "cave", "goat": "cave", "cry": "cave",
              "kouretes": "mouth", "louder": "mouth", "grow": "meadow", "horn": "meadow", "father": "dusk",
-             "autumn": "autumn", "skin": "autumn", "truth": "dusk", "plan": "dusk"}
+             "autumn": "autumn", "dig": "autumn", "skin": "autumn", "truth": "dusk", "plan": "dusk"}
 
 
 def ambience_back(cr, kind, T):
@@ -694,27 +700,160 @@ def shot_grow(cr, t, T):             # h1: you grow up in that noise. Fast.
     glow(cr, 960, 700, 300 * (1 - pop), hexc("#ffffff"), 0.5 * (1 - pop))
 
 
-def shot_horn(cr, t, T):             # h2: you snap a horn; it fills with endless food
+FOODS = [("#e63946", 22), ("#7bc043", 20), ("#f4a261", 19), ("#9b5de5", 17), ("#ffd166", 21), ("#ff8fab", 16),
+         ("#e63946", 18), ("#7bc043", 23)]
+
+
+BOY = CAST["zeus_child"].but(torso_h=104, leg_l=70, arm_l=80)
+
+
+def _hand_at(chibi, pose, hand):
+    """Screen position of a hand for a pose (Chibi.draw reports hands in the body's own unscaled frame)."""
+    scratch = cairo.Context(cairo.ImageSurface(cairo.FORMAT_A8, 4, 4))
+    hx, hy = chibi.draw(scratch, pose)[hand]
+    sg = -1 if pose.flip else 1
+    a = math.radians(pose.lean)
+    hx, hy = hx * math.cos(a) - hy * math.sin(a), hx * math.sin(a) + hy * math.cos(a)
+    return pose.x + sg * hx * pose.s, pose.y + hy * pose.s
+
+
+def _reach(chibi, pose, target, hand="hand_r"):
+    """Pick the arm angle whose hand height meets the target, then slide the body so the hand lands on it."""
+    best = None
+    for ang in range(80, 176, 4):
+        q = pose.but(**{"arm_r" if hand == "hand_r" else "arm_l": (ang, -15)})
+        hx, hy = _hand_at(chibi, q, hand)
+        if best is None or abs(hy - target[1]) < best[0]:
+            best = (abs(hy - target[1]), q, hx)
+    _, q, hx = best
+    return q.but(x=q.x + target[0] - hx)
+
+
+def _fruit(cr, x, y, r, col, spin=0.0):
+    _ell(cr, x, y, r, r * 0.92, spin)
+    _fs(cr, hexc(col), 3.5)
+    _ell(cr, x - r * 0.3, y - r * 0.35, r * 0.28, r * 0.2)
+    _src(cr, (1, 1, 1, 0.55))
+    cr.fill()
+    cr.move_to(x, y - r * 0.9)
+    cr.line_to(x + r * 0.15, y - r * 1.3)
+    _src(cr, INK)
+    cr.set_line_width(3)
+    cr.stroke()
+
+
+def shot_horn(cr, t, T):             # h2: a horn-wrestling game; the horn snaps; it fills with endless food
     bg(cr, "meadow", set_meadow, T)
+    t0 = SHOTS[[n for n, _ in SHOTS].index("horn")][1]
+    since = T - SNAP
+    snapped = since >= 0
+    gs = 1.05
+    # the game: you grab her horn with both hands and pull; she pulls back, harder each time
+    play = clamp((T - t0) / max(0.1, SNAP - t0))
+    tug = math.sin((T - t0) * 6.5) * (6 + 12 * play) if not snapped else 0.0
+    strain = ease_in(clamp((T - (SNAP - 0.5)) / 0.5)) if not snapped else 0.0
+    sh = shake(T, 9 * clamp(1 - since / 0.35)) if 0 <= since < 0.35 else (0, 0)
+    z = 1.2 + 0.12 * play if not snapped else 1.32 - 0.12 * ease_io(clamp(since / 1.2))
     cr.save()
-    cam(cr, 1.15, 980, 640)
-    snapped = T >= SNAP
-    pull = ease_in(clamp((T - (SNAP - 0.8)) / 0.8))
-    draw_goat(cr, 1080, 900, 1.05, expr="happy" if snapped and T > SNAP + 1.2 else ("neutral" if snapped else "kind"),
-              broken_horn=snapped)
-    Chibi(CAST["zeus_child"]).draw(cr, Pose(x=1390 + 30 * pull + 60 * snapped * clamp((T - SNAP) / 0.3), y=900,
-                                            s=1.15, expr="shocked" if snapped else "grin",
-                                            arm_l=(140, -20), arm_r=(140, -20), lean=-14 * pull, flip=True))
-    if snapped:
-        fill = clamp((T - word_t("h2", 10)) / 1.4)
-        q = ease_out(clamp((T - SNAP) / 0.5))
-        hx, hy = 1250 + 60 * q, 660 + 190 * q - 120 * math.sin(q * math.pi)
+    cam(cr, z, 1120, 660, *sh)
+    # the goat leans back against the pull, recoils at the snap, then comes back to nuzzle you
+    recoil = -50 * math.sin(math.pi * clamp(since / 0.7)) if snapped else 0.0
+    back = 40 * ease_io(clamp((since - 1.6) / 0.8)) if snapped else 0.0
+    gx = 1000 - tug * 0.5 - 14 * strain + recoil + back
+    gexpr = ("neutral" if play > 0.6 else "kind") if not snapped else (
+        "wince" if since < 0.6 else ("neutral" if since < 1.6 else "happy"))
+    dip = (38 + 6 * math.sin((T - t0) * 6.5)) if not snapped else 38 * (1 - ease_out(clamp(since / 0.5)))
+    draw_goat(cr, gx, 900, gs, expr=gexpr, broken_horn=snapped, head_dip=dip)
+    hbx, hby = goat_horn_base(gx, 900, gs, dip)
+    kid = Chibi(BOY)
+    if not snapped:
+        # head to head: you grab her horn with both hands and push; she pushes back, harder each time
+        pose = Pose(x=1400, y=900, s=1.35, expr="grin" if play < 0.5 else ("determined" if strain < 0.3 else "angry"),
+                    flip=True, lean=-16 - 8 * strain + tug * 0.3, legs=30, stride=0.5 * math.sin(T * 7),
+                    look=(0.8, 0.3))
+        grip = (hbx - 10 * gs, hby - 40 * gs)
+        pose = _reach(kid, pose, grip)
+        pose = pose.but(arm_l=(30, 75))
+        kid.draw(cr, pose)
+        if strain > 0:                                           # the creak before the break
+            for k in range(3):
+                a = -1.2 + k * 0.6
+                ln = 30 * strain
+                cr.move_to(hbx + math.cos(a) * 20, hby - 30 + math.sin(a) * 20)
+                cr.line_to(hbx + math.cos(a) * (20 + ln), hby - 30 + math.sin(a) * (20 + ln))
+            _src(cr, hud.WHITE, 0.8 * strain)
+            cr.set_line_width(5)
+            cr.stroke()
+    else:
+        # you fly back and land on your bottom, the horn in your hands
+        fly = ease_out(clamp(since / 0.45))
+        hop = 70 * math.sin(math.pi * clamp(since / 0.45))
+        kx = 1330 + 190 * fly
+        sit = clamp(since / 0.45)
+        fill = clamp((T - word_t("h2", 10)) / 0.8)
+        expr = "shocked" if since < 0.9 else ("worried" if fill <= 0 else ("awe" if fill < 0.9 else "grin"))
+        pose = Pose(x=kx, y=900 - hop + 40 * sit, s=1.25, expr=expr, flip=True, arm_l=(70, -50), arm_r=(95, -40),
+                    lean=8 * sit, legs=70 * sit, look=(0.6, 0.2) if fill <= 0 else (-0.3, 0.5))
+        kid.draw(cr, pose)
+        hx_, hy_ = _hand_at(kid, pose, "hand_r")
+        ang = -0.9 + 0.9 * fly + (0.15 * math.sin(T * 3) if fill > 0 else 0)
         if fill > 0:
-            glow(cr, hx, hy, 220, hexc("#ffd36b"), 0.6 * fill)
-        cornucopia(cr, hx, hy, 0.7, fill)
-        if T < SNAP + 0.25:
-            flash(cr, 0.5 * (1 - (T - SNAP) / 0.25))
+            glow(cr, hx_ - 30, hy_ - 30, 150 + 30 * math.sin(T * 6), hexc("#ffd36b"), 0.55 * fill)
+        draw_goat_horn(cr, hx_ + 10, hy_ + 5, gs, ang)
+        # endless food: fruit keeps tumbling out of the broken end and piling up beside you
+        if fill > 0:
+            mx, my = hx_ + 10, hy_ + 5
+            rate = 8.0
+            n = int((T - word_t("h2", 10)) * rate)
+            rng = np.random.default_rng(31)
+            pile = []
+            for i in range(min(n + 1, 60)):
+                c, r = FOODS[i % len(FOODS)]
+                r *= 1.05
+                born = word_t("h2", 10) + i / rate
+                q = T - born
+                if q < 0:
+                    continue
+                vx, vy = -160 - 140 * rng.random(), -260 - 120 * rng.random()
+                land_x = mx - 60 - 220 * rng.random()
+                land_y = 975 + 25 * rng.random() - 9 * (i // 7)
+                fly_t = 0.7
+                if q < fly_t:
+                    u = q / fly_t
+                    x = mx + (land_x - mx) * u
+                    y = my + vy * u + (land_y - my - vy) * u * u
+                    _fruit(cr, x, y, r, c, spin=q * 8)
+                else:
+                    pile.append((land_y, land_x, r, c))
+            for (y, x, r, c) in sorted(pile):
+                _fruit(cr, x, y, r, c)
+        # the snap itself: a burst and horn chips at the goat's head
+        if since < 0.5:
+            u = since / 0.5
+            hud_burst(cr, hbx - 10, hby - 40, u)
     cr.restore()
+    if 0 <= since < 0.12:
+        flash(cr, 0.55 * (1 - since / 0.12))
+
+
+def hud_burst(cr, x, y, u):
+    """A comic impact star with flying chips (u: 0..1 over the burst)."""
+    k = back_out(clamp(u / 0.3)) * (1 - clamp((u - 0.6) / 0.4))
+    pts = []
+    for i in range(16):
+        a = i / 16 * 2 * math.pi
+        r = (70 if i % 2 else 30) * k
+        pts.append((x + math.cos(a) * r, y + math.sin(a) * r))
+    if k > 0.02:
+        _poly(cr, pts)
+        _fs(cr, hexc("#fff3b0"), 4)
+    rng = np.random.default_rng(3)
+    for i in range(7):
+        a = -math.pi * (0.1 + 0.8 * rng.random())
+        d = 40 + 140 * u
+        cx_, cy_ = x + math.cos(a) * d, y + math.sin(a) * d + 200 * u * u
+        _poly(cr, [(cx_ - 7, cy_), (cx_, cy_ - 9), (cx_ + 8, cy_ + 2), (cx_ - 1, cy_ + 8)])
+        _fs(cr, (*hexc("#d9b77c")[:3], 1 - u), 3)
 
 
 def shot_life(cr, t, T):             # h3: climb with her, sleep against her, fight her horns
@@ -838,44 +977,239 @@ def shot_father(cr, t, T):           # h4: the closest thing to a father
     cr.restore()
 
 
-def shot_autumn(cr, t, T):           # i1: one morning, Amalthea doesn't wake up
-    bg(cr, "autumn", set_autumn, T)
-    gone = clamp((T - DIES) / 1.2)
-    cr.save()
-    cam(cr, 1.1 + 0.2 * ease_io(t / 5), 1000, 700)
-    draw_goat(cr, 1000, 1010, 1.0, expr="sleep", broken_horn=True)
-    Chibi(CAST["zeus_young"].but(extras=("bare_arms",))).draw(
-        cr, Pose(x=1420, y=1010, s=1.15, flip=True, expr="neutral" if gone < 0.3 else "sad",
-                 arm_l=(95, -20), arm_r=(80, -30), head_tilt=8 + 8 * gone, look=(0.6, 0.6), lean=10))
-    # a mound of fallen leaves hides their legs (she is lying down, he is kneeling)
-    _smooth(cr, [(520, 1100), (600, 960), (900, 935), (1250, 940), (1580, 965), (1660, 1100)], k=0.4)
-    _fs(cr, _vg(930, 1100, hexc("#c8742f"), hexc("#7a3f1a")), 4)
-    rng = np.random.default_rng(4)
+def _leaf_mound(cr, x0, x1, y, seed=4):
+    _smooth(cr, [(x0, y + 90), (x0 + 80, y - 50), (x0 + 380, y - 75), (x1 - 330, y - 70), (x1 - 80, y - 45),
+                 (x1, y + 90)], k=0.4)
+    _fs(cr, _vg(y - 75, y + 90, hexc("#c8742f"), hexc("#7a3f1a")), 4)
+    rng = np.random.default_rng(seed)
     for k in range(40):
-        x, y = 620 + rng.random() * 960, 950 + rng.random() * 110
-        _ell(cr, x, y, 16, 8, rng.random() * 3)
+        x, yy = x0 + 100 + rng.random() * (x1 - x0 - 200), y - 60 + rng.random() * 110
+        _ell(cr, x, yy, 16, 8, rng.random() * 3)
         _fs(cr, hexc(["#e76f2a", "#d9a33a", "#b5452a"][k % 3]), 3)
+
+
+def _desaturate(cr, a):
+    if a <= 0:
+        return
+    cr.set_source_rgba(0.25, 0.2, 0.3, a)
+    cr.set_operator(cairo.OPERATOR_SATURATE)
+    cr.paint()
+    cr.set_operator(cairo.OPERATOR_OVER)
+
+
+YOUNG = CAST["zeus_young"].but(extras=("bare_arms",))
+
+
+def shot_autumn(cr, t, T):           # i1: one morning, Amalthea doesn't wake up -- and she really is gone
+    bg(cr, "autumn", set_autumn, T)
+    since = T - DIES
+    gone = clamp(since / 1.2)
+    cr.save()
+    cam(cr, 1.15 + 0.25 * ease_io(clamp(t / 6.0)), 1080, 760)
+    # her head sinks as the last breath goes out of her
+    dip = 8 + 42 * ease_io(clamp((since + 0.2) / 0.9))
+    draw_goat(cr, 1000, 1010, 1.0, expr="sleep" if since < 0 else "dead", broken_horn=True, head_dip=dip)
+    # you kneel beside her and nudge her, softly at first, then harder
+    nudge = 0.0 if since > 0 else math.sin(T * 7) * (4 + 6 * clamp((T - V("i1")) / 3))
+    if since < -2.2:
+        expr = "happy"
+    elif since < 0:
+        expr = "worried"
+    elif since < 0.5:
+        expr = "shocked"
+    else:
+        expr = "cry"
+    soul = clamp((T - SOUL) / 2.2)
+    look = (-0.6, 0.6) if soul <= 0 else (-0.3, -0.9)
+    hug = ease_out(clamp((since - 0.5) / 0.6))
+    Chibi(YOUNG).draw(cr, Pose(x=1400 - 90 * hug, y=1010, s=1.15, flip=True, expr=expr, look=look,
+                               arm_l=(15 + 10 * hug, 15), arm_r=(80 + 40 * hug, -30 + 20 * hug),
+                               head_tilt=8 + 10 * gone, lean=10 + nudge + 14 * hug))
+    _leaf_mound(cr, 520, 1660, 1010)
+    # her spirit: a pale, starry Amalthea that rises out of her and drifts up into the sky
+    if 0 < soul < 1:
+        cr.save()
+        cr.push_group()
+        draw_goat(cr, 1000, 1010 - 520 * ease_in(soul), 1.0, expr="kind", broken_horn=True, star=True)
+        cr.pop_group_to_source()
+        cr.paint_with_alpha(0.55 * math.sin(math.pi * soul) ** 0.6)
+        cr.restore()
+        glow(cr, 1020, 820 - 520 * ease_in(soul), 260, hexc("#cfe8ff"), 0.4 * math.sin(math.pi * soul))
     cr.restore()
     leaves(cr, T)
-    # grey the world as she goes
+    _desaturate(cr, 0.45 * gone)
     if gone > 0:
-        cr.set_source_rgba(0.25, 0.2, 0.3, 0.45 * gone)
-        cr.set_operator(cairo.OPERATOR_SATURATE)
-        cr.paint()
-        cr.set_operator(cairo.OPERATOR_OVER)
         vignette(cr, hexc("#000000"), 0.6 * gone)
 
 
-def shot_skin(cr, t, T):             # i2: you keep her skin; the first thing you ever lose
+def _hole(cr, x, y, w, depth):
+    _ell(cr, x, y, w, 34 + 12 * depth)
+    _fs(cr, hexc("#3a2414"), 4)
+    _ell(cr, x, y + 8, w * 0.85, (26 + 10 * depth))
+    _src(cr, hexc("#1a0e08"), 0.8)
+    cr.fill()
+
+
+def _dirt_pile(cr, x, y, h):
+    _smooth(cr, [(x - 40 - 140 * h, y + 30), (x - 60 * h, y - 30 - 90 * h), (x + 60 * h, y - 34 - 90 * h),
+                 (x + 40 + 140 * h, y + 30)], k=0.45)
+    _fs(cr, _vg(y - 120 * h, y + 30, hexc("#7a4a26"), hexc("#3a2414")), 4)
+    rng = np.random.default_rng(8)
+    for k in range(int(10 * h)):
+        _ell(cr, x + (rng.random() - 0.5) * 220 * h, y - rng.random() * 70 * h, 9, 6)
+        _fs(cr, hexc("#5a3418"), 2.5)
+
+
+def _stick(cr, x, y, ang, sp, back=False):
+    """A rough wooden digging stick, gripped in the middle."""
+    if not back:
+        return
+    cr.save()
+    cr.translate(x, y)
+    cr.rotate(ang + 1.3)
+    cr.move_to(-120, 0)
+    cr.line_to(110, 0)
+    _src(cr, INK)
+    cr.set_line_width(20)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.stroke()
+    cr.move_to(-120, 0)
+    cr.line_to(110, 0)
+    _src(cr, hexc("#8a5a32"))
+    cr.set_line_width(11)
+    cr.stroke()
+    cr.restore()
+
+
+def shot_dig(cr, t, T):              # (pause) you dig her grave with your own hands, in the rain
     bg(cr, "autumn", set_autumn, T)
-    cr.set_source_rgba(0.1, 0.08, 0.15, 0.5)
+    cr.set_source_rgba(0.12, 0.1, 0.22, 0.55)
     cr.paint()
     cr.save()
-    cam(cr, 1.2, 960, 640)
-    Chibi(CAST["zeus_young"]).draw(cr, Pose(x=960, y=930, s=1.35, expr="sad", arm_l=(40, 60), arm_r=(20, 10),
-                                            look=(-0.4, 0.4), head_tilt=-6))
+    cam(cr, 1.25, 960, 700)
+    dig = clamp(t / 2.0)
+    _dirt_pile(cr, 640, 1000, 0.35 + 0.65 * dig)
+    _hole(cr, 960, 1010, 230, dig)
+    # you kneel at the hole; arms rake the earth out, one after the other
+    ph = t * 5.0
+    stab = 0.5 + 0.5 * math.sin(ph)                         # raise the digging stick, drive it down
+    Chibi(YOUNG).draw(cr, Pose(x=1150, y=985, s=1.2, flip=True, expr="cry", look=(-0.4, 0.8),
+                               lean=18 + 10 * (1 - stab), head_tilt=12, arm_l=(15, 20), legs=34,
+                               arm_r=(55 + 70 * stab, -20 - 30 * stab), hold_r=_stick))
+    # clods of earth thrown onto the pile
+    for k in range(6):
+        q = (t * 1.6 + k / 6) % 1
+        x = 980 - 340 * q
+        y = 990 - 220 * math.sin(math.pi * q)
+        _ell(cr, x, y, 10, 8, q * 6)
+        _fs(cr, hexc("#5a3418"), 2.5)
     cr.restore()
-    leaves(cr, T, n=14, a=0.7)
+    from cinecode import props as P
+    P.rain(cr, T, 0, W, 0, H, density=1.2, alpha=0.8)
+    _desaturate(cr, 0.45)
+    vignette(cr, hexc("#000000"), 0.65)
+
+
+def _fleece(cr, x, y, s, front=False):
+    """Amalthea's white fleece worn as a cape (behind the body) or over the shoulders (front)."""
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    if not front:
+        _cloud(cr, 0, 95, 92, 115, n=12, bump=0.2)
+        _fs(cr, _vg(-20, 210, hexc("#efe4cf"), hexc("#b8a684")), 5)
+    else:
+        for sx_ in (-1, 1):
+            _cloud(cr, sx_ * 62, 6, 46, 30, n=8, bump=0.3)
+            _fs(cr, hexc("#fbf3e4"), 4.5)
+    cr.restore()
+
+
+def _grave(cr, x, y, flower):
+    _smooth(cr, [(x - 260, y + 20), (x - 180, y - 60), (x + 160, y - 66), (x + 250, y + 20)], k=0.45)
+    _fs(cr, _vg(y - 70, y + 20, hexc("#7a4a26"), hexc("#3a2414")), 5)
+    # the stone, with her horn carved in it
+    _smooth(cr, [(x - 70, y - 40), (x - 76, y - 190), (x, y - 232), (x + 76, y - 190), (x + 70, y - 40)], k=0.3)
+    _fs(cr, _vg(y - 232, y - 40, hexc("#b8b0a8"), hexc("#6e6660")), 5)
+    draw_goat_horn(cr, x + 22, y - 110, 0.62, 0.15)
+    if flower > 0:
+        k = back_out(clamp(flower / 0.4))
+        for i in range(5):
+            a = i / 5 * 2 * math.pi
+            _ell(cr, x - 150 + math.cos(a) * 14 * k, y - 66 + math.sin(a) * 14 * k, 11 * k, 7 * k, a)
+            _fs(cr, hexc("#ff8fab"), 3)
+        _ell(cr, x - 150, y - 66, 7 * k, 7 * k)
+        _fs(cr, hexc("#ffd166"), 3)
+
+
+def shot_skin(cr, t, T):             # i2: you keep her skin; the first thing you ever lose. Then: her star.
+    up = ease_io(clamp((T - STAR) / 1.4))
+    # the grave at dusk (the whole view slides down as the camera tilts up to the sky)
+    cr.set_source_rgb(*hexc("#3a2050")[:3])
+    cr.paint()
+    cr.save()
+    cr.translate(0, 750 * up)
+    bg(cr, "autumn", set_autumn, T)
+    cr.set_source_rgba(0.12, 0.08, 0.22, 0.5)
+    cr.paint()
+    cam(cr, 1.2 + 0.1 * ease_io(clamp(t / 3)), 960, 700)
+    _grave(cr, 820, 1010, T - FLOWER)
+    zx, zy, zs = 1180, 1010, 1.25
+    sp = Chibi(CAST["zeus_young"])
+    head = Chibi(CAST["zeus_young"]).draw(cairo.Context(cairo.ImageSurface(cairo.FORMAT_A8, 4, 4)),
+                                          Pose(x=zx, y=zy, s=zs))["head"]
+    sh_y = head[1] + CAST["zeus_young"].head_r * 0.78 * zs
+    _fleece(cr, zx, sh_y, zs)
+    reach = ease_io(clamp((T - (FLOWER - 0.5)) / 0.5)) * (1 - ease_io(clamp((T - FLOWER - 0.5) / 0.5)))
+    expr = "sad" if T < word_t("i2", 5) else "cry"
+    sp.draw(cr, Pose(x=zx, y=zy, s=zs, expr=expr, arm_l=(40 + 60 * reach, 40 - 50 * reach), arm_r=(20, 10),
+                     look=(-0.5, 0.5) if up < 0.2 else (0, -0.9), head_tilt=-8, lean=-8 * reach))
+    _fleece(cr, zx, sh_y, zs, front=True)
+    cr.restore()
+    leaves(cr, T, n=14, a=0.7 * (1 - up))
+    # the night sky she rose into: a new, bright star with a goat drawn between its neighbours
+    if up > 0:
+        cr.save()
+        cr.translate(0, -H * (1 - up))
+        cr.push_group()
+        _fs_sky = _vg(0, H, hexc("#0a0c2a"), hexc("#3a2050"))
+        cr.rectangle(0, 0, W, H)
+        cr.set_source(_fs_sky)
+        cr.fill()
+        rng = np.random.default_rng(5)
+        for k in range(160):
+            _ell(cr, rng.random() * W, rng.random() * H, 1.6, 1.6)
+            _src(cr, (1, 1, 1, 0.3 + 0.5 * rng.random()))
+            cr.fill()
+        E.twinkle(cr, T, n=26, box=(0, 0, W, H))
+        pts = [(760, 420), (880, 360), (1010, 380), (1120, 330), (1180, 420), (1080, 520), (900, 520), (1220, 280)]
+        draw = clamp((T - STAR - 0.9) / 1.0)
+        seg = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 0), (3, 7)]
+        for i, (a, b) in enumerate(seg):
+            u = clamp(draw * len(seg) - i)
+            if u <= 0:
+                continue
+            (x0, y0), (x1, y1) = pts[a], pts[b]
+            cr.move_to(x0, y0)
+            cr.line_to(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u)
+            _src(cr, (0.75, 0.85, 1, 0.55))
+            cr.set_line_width(3)
+            cr.stroke()
+        for (x, y) in pts:
+            _sparkle(cr, x, y, 9, (0.9, 0.95, 1, 0.9))
+        cap = pts[3]
+        pulse = 1 + 0.15 * math.sin(T * 4)
+        glow(cr, cap[0], cap[1], 140 * pulse, hexc("#cfe8ff"), 0.7)
+        _sparkle(cr, cap[0], cap[1], 30 * pulse, (1, 1, 0.95, 1))
+        cr.pop_group_to_source()
+        mask = cairo.LinearGradient(0, 0, 0, H)                 # the sky melts into the dusk below
+        mask.add_color_stop_rgba(0.0, 0, 0, 0, 1)
+        mask.add_color_stop_rgba(0.62, 0, 0, 0, 1)
+        mask.add_color_stop_rgba(1.0, 0, 0, 0, 0)
+        cr.mask(mask)
+        cr.restore()
+    _desaturate(cr, 0.35 * (1 - up))
+    vignette(cr, hexc("#000000"), 0.55)
 
 
 def shot_truth(cr, t, T):            # j1: your mother tells you the truth
@@ -907,7 +1241,7 @@ def shot_plan(cr, t, T):             # j2: how do you get five gods out of a Tit
 
 SHOT_FN = {"card": shot_card, "crete": shot_crete, "nursery": shot_nursery, "goat": shot_goat, "cry": shot_cry,
            "kouretes": shot_kouretes, "louder": shot_louder, "grow": shot_grow, "horn": shot_horn,
-           "life": shot_life, "father": shot_father, "autumn": shot_autumn, "skin": shot_skin,
+           "life": shot_life, "father": shot_father, "autumn": shot_autumn, "dig": shot_dig, "skin": shot_skin,
            "truth": shot_truth, "plan": shot_plan}
 
 
@@ -1043,17 +1377,25 @@ def build_audio():
         m.lib("shield_hit", T, -35 + rng.uniform(-3, 0), rate=rng.uniform(0.9, 1.12))
     for k in range(3):                       # the same power-up sound on every growth pop
         m.retro("sfx_sounds_powerup3", SHOTS[7][1] + k * GROW_D / 3, -26)
-    m.lib("rock_break_small", SNAP, -20, rate=1.2)
+    for k in range(3):                                                  # creak... creak... CRACK
+        m.lib("rock_break_small", SNAP - 0.75 + k * 0.25, -34 + 2 * k, rate=1.8)
+    m.lib("rock_break_small", SNAP, -18, rate=1.2)
+    m.lib("heavy_impact", SNAP + 0.42, -26)                             # you land on your bottom
     m.lib("goat_bleat", SNAP + 0.15, -22, rate=1.1)
     m.retro("sfx_coin_double1", word_t("h2", 10) + 0.25, -25)
     m.lib("goat_bleat", word_t("h3", 0) + 0.3, -27, rate=0.95)
     m.lib("goat_bleat", word_t("h3", 7) + 0.4, -24, rate=0.9)
     m.bed("wind_grass", V("i1") - 0.3, V("j1") - 0.2, -28, fade=1.0)
-    m.lib("heartbeat", V("i1") + 0.2, -22, DIES - V("i1") - 0.2)
+    m.lib("heartbeat", V("i1") + 0.2, -22, DIES - V("i1") + 0.4)      # ...and then it stops
+    m.lib("magic_spell", SOUL - 0.2, -30, rate=0.8)                     # her spirit rises
+    for k in range(int((V("i2") - DIG) / 0.4)):                         # the stick biting into wet earth
+        m.lib("rock_break_small", DIG + 0.15 + k * 0.4, -31 - 2 * (k % 2), rate=0.55)
+    m.lib("magic_spell", STAR + 0.8, -27, rate=1.1)                     # her star lights up
     m.retro("sfx_sounds_pause1_in", word_t("i2", 3) + 0.1, -29)
     m.lib("cinematic_boom", word_t("j1", 7) - 0.1, -22)
     m.retro("sfx_sounds_pause1_out", V("j2") + 0.8, -27)
-    return m.render(MAGIC, music_offset=12, narr=N, voice=VOICE, end=END)
+    return m.render(MAGIC, music_offset=12, narr=N, voice=VOICE, end=END,
+                    dips=[(DIES - 0.3, V("i2", 1) + 0.5, -6), (STAR, V("j1") - 0.2, 3)])
 
 
 if __name__ == "__main__":

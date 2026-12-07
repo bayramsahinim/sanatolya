@@ -520,7 +520,6 @@ def build_audio():
     m.retro("sfx_sounds_powerup3", OPEN_T + 0.8, -26)
     m.lib("wind_grass", T0["isles"], -32, 6.0)
     m._place(A.sfx_splash(1.5), T0["isles"] + 0.5, -34)
-    m.retro("sfx_movement_portal1", PANELS[0], -28)
     m.retro("sfx_menu_move1", PANELS[1], -28)
     m.retro("sfx_menu_move1", PANELS[2], -28)
     m.retro("sfx_sounds_fanfare1", PANELS[3] + 0.3, -24)

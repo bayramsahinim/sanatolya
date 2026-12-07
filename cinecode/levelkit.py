@@ -23,6 +23,7 @@ HEAD = 0.45
 TAIL = 0.8
 OVER = 2.0
 WIPE = 0.3
+MUSIC_TRIM = -1.5                       # global music level trim (dB)
 WIPE_RGB = (0.027, 0.024, 0.06)
 STING_DB = 9           # the music after a part's last line, above its level under the voice
 
@@ -200,7 +201,7 @@ class Mix:
         m = m[off:off + n]
         if len(m) < n:
             m = np.pad(m, ((0, n - len(m)), (0, 0)))
-        return m * db(base_db) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
+        return m * db(base_db + MUSIC_TRIM) / (np.sqrt((m[: int(30 * sr)] ** 2).mean()) + 1e-9)
 
     def render(self, music, music_offset, narr, voice=None, base_db=-41, lift_db=3, end=None, music2=None, dips=()):
         """music2 = (path, t_switch, offset, xfade_s, db_offset): crossfade into a second track at t_switch.

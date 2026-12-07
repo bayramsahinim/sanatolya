@@ -10,7 +10,7 @@ import numpy as np
 from cinecode import hud, env as E, audio as A, levelkit as K
 from cinecode.chibi import (Chibi, Pose, INK, glow, prop_bolt, prop_sickle, draw_typhon, _fs, _smooth, _ell,
                             _src, _poly, _sparkle)
-from cinecode.core import W, H, hexc, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
+from cinecode.core import W, H, hexc, mix, shade, clamp, ease_out, ease_io, ease_in, back_out, shake
 from cinecode.motion import act, walk, run, recoil, hop
 from episodes.zeus.cast import CAST
 from episodes.zeus.hook import cam, cached, flash, _vg, sky_face, MUSIC
@@ -19,6 +19,7 @@ from episodes.zeus.levelbase import LevelBase
 from episodes.zeus.animals import god_animal
 from episodes.zeus.level3 import sky_bolt, speed_lines, dust, wind_streaks, BATTLE
 from episodes.zeus.level4 import ZEUS
+from episodes.zeus import fx
 
 LINES = [
     ('x1', "Gaia isn't happy. You locked her children in the dark. Just like the Sky did."),
@@ -148,26 +149,94 @@ def set_egypt(cr):
 
 
 def set_cave(cr):
-    """A dark cave; storm light through the mouth on the left, a rock ledge on the right."""
-    cr.set_source(_vg(0, H, hexc("#120c14"), hexc("#241820")))
+    """Typhon's cave: a deep hollow; the storm through the mouth on the left, crystals, a black pool, a ledge."""
+    cr.set_source(_vg(0, H, hexc("#1a1424"), hexc("#2a1e2c")))
     cr.paint()
-    _smooth(cr, [(-20, 260), (160, 200), (360, 320), (400, 620), (300, 880), (-20, 900)], k=0.4)
-    cr.set_source(_vg(200, 900, hexc("#5a4a7a"), hexc("#2a2040")))
+    # far wall: layered rock strata
+    for k in range(6):
+        y = 160 + k * 120
+        _smooth(cr, [(380, y + 40), (700, y - 10), (1100, y + 30), (1500, y - 20), (1940, y + 20), (1940, y + 140),
+                     (380, y + 140)], close=True, k=0.4)
+        cr.set_source(_vg(y - 20, y + 140, mix(hexc("#4a3a56"), hexc("#2a1e30"), k / 6), hexc("#1a1220")))
+        cr.fill_preserve()
+        _src(cr, (0, 0, 0, 0.35))
+        cr.set_line_width(3)
+        cr.stroke()
+    # the mouth: stormy night outside
+    _smooth(cr, [(-20, 230), (150, 170), (340, 280), (410, 600), (320, 880), (-20, 910)], k=0.4)
+    cr.set_source(_vg(170, 900, hexc("#3a3466"), hexc("#14122a")))
     cr.fill()
-    g = cairo.LinearGradient(0, 0, 900, 0)
-    g.add_color_stop_rgba(0, 0.55, 0.5, 0.8, 0.35)
-    g.add_color_stop_rgba(1, 0.55, 0.5, 0.8, 0)
-    cr.set_source(g)
-    cr.paint()
-    for k in range(12):                        # stalactites
-        x = 420 + k * 130
-        h = 80 + (k * 37) % 120
-        _poly(cr, [(x - 30, 0), (x + 30, 0), (x + 4, h)])
-        _fs(cr, _vg(0, h, hexc("#3a2e3a"), hexc("#241a24")), 3)
+    rng = np.random.default_rng(5)
+    for _ in range(30):
+        cr.arc(rng.uniform(0, 330), rng.uniform(200, 600), 1.2, 0, 2 * math.pi)
+        _src(cr, (1, 1, 1, 0.5))
+        cr.fill()
+    _smooth(cr, [(-20, 900), (100, 760), (220, 800), (330, 700), (400, 910)], close=True, k=0.3)   # far hills
+    _src(cr, hexc("#0e0c1a"))
+    cr.fill()
+    # rock frame around the mouth
+    _smooth(cr, [(330, -20), (300, 260), (440, 620), (360, 930), (520, 930), (560, 500), (470, 180), (520, -20)],
+            close=True, k=0.4)
+    _fs(cr, _vg(0, 930, hexc("#463648"), hexc("#1e141e")), 5)
+    # stalactites, two depths
+    for depth, (n, y0, col) in enumerate(((14, 0, "#3a2c40"), (9, -10, "#55425a"))):
+        r2 = np.random.default_rng(30 + depth)
+        for k in range(n):
+            x = 480 + k * (1480 / n) + r2.uniform(-30, 30)
+            h = r2.uniform(70, 190) * (1.3 if depth else 1)
+            w = r2.uniform(22, 40)
+            _smooth(cr, [(x - w, y0), (x + w, y0), (x + w * 0.3, y0 + h * 0.7), (x, y0 + h), (x - w * 0.3, y0 + h * 0.7)],
+                    close=True, k=0.3)
+            _fs(cr, _vg(0, h, hexc(col), shade(hexc(col), -0.3)), 3)
+    # floor, with a black pool in the middle and stalagmites
     _smooth(cr, [(-20, H), (-20, 900), (700, 880), (1940, 900), (1940, H)], close=True, k=0.4)
-    _fs(cr, _vg(880, H, hexc("#2e222a"), hexc("#120c10")), 0)
-    _smooth(cr, [(1000, 900), (1040, 790), (1400, 770), (1700, 790), (1760, 900)], close=True, k=0.3)   # ledge
+    _fs(cr, _vg(880, H, hexc("#44333e"), hexc("#140c12")), 0)
+    _ell(cr, 760, 960, 260, 40)
+    cr.set_source(_vg(920, 1000, hexc("#1a2440"), hexc("#06080e")))
+    cr.fill()
+    for (x, h) in ((560, 120), (610, 70), (1820, 160), (1870, 90), (980, 60)):
+        _smooth(cr, [(x - 26, 905), (x - 8, 905 - h), (x + 8, 905 - h), (x + 26, 905)], close=True, k=0.3)
+        _fs(cr, _vg(905 - h, 905, hexc("#4a3a46"), hexc("#1e141c")), 3)
+    # the ledge
+    _smooth(cr, [(1000, 900), (1040, 790), (1400, 770), (1700, 790), (1760, 900)], close=True, k=0.3)
     _fs(cr, _vg(770, 900, hexc("#4a3a44"), hexc("#241a20")), 4)
+    # crystal clusters in the walls
+    for (cx_, cy_, sc) in ((1780, 640, 2.0), (640, 860, 1.4), (1240, 300, 1.2), (1900, 860, 1.6)):
+        for j, (dx, hh, ang) in enumerate(((0, 90, 0), (-24, 60, -0.4), (22, 66, 0.35), (-8, 44, -0.15))):
+            cr.save()
+            cr.translate(cx_ + dx * sc, cy_)
+            cr.rotate(ang)
+            _poly(cr, [(-11 * sc, 0), (-11 * sc, -hh * sc * 0.8), (0, -hh * sc), (11 * sc, -hh * sc * 0.8), (11 * sc, 0)])
+            _fs(cr, _vg(-hh * sc, 0, hexc("#c8b8ff"), hexc("#5a3aaa")), 3)
+            cr.restore()
+
+
+CRYSTALS = ((1780, 590, 2.0), (640, 820, 1.4), (1240, 260, 1.2), (1900, 820, 1.6))
+
+
+def cave_life(cr, T):
+    """Storm light pouring in through the mouth, glowing crystals, dust in the light, fog over the floor."""
+    fl = fx.lightning_flicker(T, seed=3, rate=0.7)
+    fx.shafts(cr, 120, 300, 0.25, 0.5, 1600, T, col="#c8c0ff", a=0.22 + 0.4 * fl, n=5, seed=3)
+    if fl > 0:
+        cr.save()
+        _smooth(cr, [(-20, 230), (150, 170), (340, 280), (410, 600), (320, 880), (-20, 910)], k=0.4)
+        cr.clip()
+        cr.set_source_rgba(0.85, 0.85, 1, 0.6 * fl)
+        cr.paint()
+        cr.restore()
+        glow(cr, 700, 600, 900, hexc("#a8a0ff"), 0.25 * fl)
+    for k, (cx_, cy_, sc) in enumerate(CRYSTALS):
+        pulse = 0.55 + 0.25 * math.sin(T * 1.7 + k * 2)
+        glow(cr, cx_, cy_, 190 * sc, hexc("#9a7aff"), 0.55 * pulse)
+        for j in range(3):                      # glints climbing the facets
+            q = (T * 0.6 + j / 3 + k * 0.2) % 1
+            _sparkle(cr, cx_ + (j - 1) * 20 * sc, cy_ - 60 * sc * q, 8 * sc * math.sin(math.pi * q), (1, 1, 1, 0.9))
+    # the pool mirrors the crystals' light
+    glow(cr, 760, 960, 240, hexc("#7a6aff"), 0.25 + 0.1 * math.sin(T * 1.3))
+    E.drips(cr, T, [620, 780, 1170, 1430, 1690], 160, 900)
+    fx.fog(cr, T, 860, 140, col="#5a4a7a", a=0.32, seed=6, speed=18, n=7)
+    E.motes(cr, T, n=34, box=(150, 200, 1200, 700), col="#d8d0ff", a=0.35 + 0.3 * fl, size=2, rise=3)
 
 
 def set_sicily(cr):
@@ -215,7 +284,7 @@ def ambience_back(cr, kind, T):
     elif kind == "egypt":
         E.birds(cr, T, n=4, y=300, seed=7, scale=0.6)
     elif kind == "cave":
-        E.drips(cr, T, [520, 780, 1170, 1430, 1690], 160, 880)
+        cave_life(cr, T)
 
 
 def ambience_front(cr, kind, T):
@@ -240,8 +309,8 @@ def ambience_front(cr, kind, T):
         E.grade(cr, "#ffa050", 0.14)
         E.vignette(cr, 0.4)
     elif kind == "cave":
-        E.motes(cr, T, n=20, box=(300, 200, 1500, 700), col="#c0b0ff", a=0.3, size=2, rise=3)
-        E.vignette(cr, 0.75)
+        E.grade(cr, "#6a4aff", 0.12)
+        E.vignette(cr, 0.55)
     elif kind == "night":
         E.vignette(cr, 0.5)
 
@@ -870,35 +939,112 @@ def shot_etna(cr, t, T):             # z7: a whole mountain on him. Mount Etna.
     cr.restore()
 
 
+LAVA_PATHS = [((960 + k * 30, 372), (960 + k * 30 + 120 * (-1) ** k, 520), (960 + k * 150 - 100 * (-1) ** k, 700),
+               (960 + k * 210, 905)) for k in (-3, -2, -1, 1, 2, 3)]
+
+
+def _bez(p, u):
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = p
+    v = 1 - u
+    return (v ** 3 * x0 + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u ** 3 * x3,
+            v ** 3 * y0 + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u ** 3 * y3)
+
+
 def shot_erupt(cr, t, T):            # z8: every time it erupts, that's Typhon
     bg(cr, "sicily", set_sicily, T, kind="night")
-    cr.save()
-    cam(cr, 1.0 + 0.15 * ease_io(t / 5), 960, 460)
     e = clamp((T - ERUPT + 0.3) / 0.6)
-    glow(cr, 960, 360, 260 + 160 * e, hexc("#ff5a1f"), 0.5 + 0.4 * e)
-    for k in range(14):                         # smoke column
-        q = (T * 0.12 + k / 14) % 1
-        _ell(cr, 960 + 80 * math.sin(T * 0.4 + k) * q, 340 - 420 * q, 60 + 200 * q, 40 + 120 * q)
-        _src(cr, (0.18, 0.12, 0.16, 0.6 * (1 - q)))
+    fl = fx.lightning_flicker(T, seed=12, rate=1.3) * e
+    cr.save()
+    cam(cr, 1.0 + 0.15 * ease_io(t / 5), 960, 460, *shake(T, 8 * recoil(T, ERUPT, d=1.0), 17))
+    # the sky over the mountain glows; the ash column towers up and spreads under the stars
+    glow(cr, 960, 300, 520 + 260 * e, hexc("#ff4a1a"), 0.35 + 0.35 * e)
+    fx.smoke(cr, 960, 360, T, seed=1, h=760, w=1.8 + 0.9 * e, a=0.95, lit="#ff7a3a", dark="#4a363c", n=14,
+             speed=0.12, drift=30)
+    fx.smoke(cr, 900, 330, T, seed=2, h=560, w=1.4 + 0.7 * e, a=0.85, lit="#ffa04a", dark="#5a4246", n=10,
+             speed=0.16, drift=-50)
+    glow(cr, 960, 330, 260, hexc("#ff7a2a"), 0.45 + 0.3 * e)        # the underside of the column, lit by the vent
+    # lightning inside the ash cloud (volcanic lightning)
+    if fl > 0:
+        rng = np.random.default_rng(int(T * 3))
+        x0 = 960 + rng.uniform(-200, 200)
+        sky_bolt(cr, x0, 40 + rng.uniform(0, 60), 220, int(T * 3) % 50, fl)
+        glow(cr, x0, 120, 300, hexc("#c8b8ff"), 0.4 * fl)
+    # rivers of lava crawling down the flanks (bright pulses flowing along each channel)
+    for k, path in enumerate(LAVA_PATHS):
+        reach = clamp((T - ERUPT + 0.2 - k * 0.12) / 2.2) * 0.9 + 0.1
+        n = 40
+        cr.move_to(*_bez(path, 0))
+        for i in range(1, n + 1):
+            cr.line_to(*_bez(path, reach * i / n))
+        path_ = cr.copy_path()
+        _src(cr, hexc("#5a1208"), 0.9)
+        cr.set_line_width(26)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.stroke()
+        cr.append_path(path_)
+        _src(cr, hexc("#ff4a1a"), 0.7 + 0.3 * e)
+        cr.set_line_width(13)
+        cr.stroke()
+        cr.append_path(path_)
+        _src(cr, hexc("#ffd36b"), 0.5 * e)
+        cr.set_line_width(4)
+        cr.stroke()
+        for j in range(5):
+            u = ((T * 0.25 + j / 5 + k * 0.13) % 1) * reach
+            px, py = _bez(path, u)
+            glow(cr, px, py, 40, hexc("#ffd36b"), 0.6)
+    # the lava fountain in the crater: a spray of molten rock, white-hot at its root
+    glow(cr, 960, 370, 200 + 120 * e, hexc("#ffd36b"), 0.8)
+    rngf = np.random.default_rng(11)
+    for k in range(int(90 * (0.3 + 0.7 * e))):
+        per = rngf.uniform(0.7, 1.2)
+        u = ((T + rngf.random() * per) % per) / per
+        vx, vy = rngf.uniform(-90, 90), rngf.uniform(320, 520) * (0.4 + 0.6 * e)
+        x = 960 + vx * u
+        y = 372 - vy * u + vy * u * u * 1.1
+        r = rngf.uniform(4, 9) * (1 - 0.5 * u)
+        cr.arc(x, y, r, 0, 2 * math.pi)
+        _src(cr, mix(hexc("#fff6c0"), hexc("#ff3a1a"), u))
         cr.fill()
     rng = np.random.default_rng(3)
-    for k in range(40):                         # lava bombs
-        st = ERUPT + rng.uniform(-0.2, 3)
-        u = (T - st) / 1.2
+    for k in range(60):                         # lava bombs with glowing trails
+        st = ERUPT + rng.uniform(-0.2, 3.2)
+        u = (T - st) / 1.3
         if 0 <= u < 1:
-            vx = rng.uniform(-260, 260)
-            x, y = 960 + vx * u, 360 - 420 * u + 520 * u * u
-            cr.arc(x, y, rng.uniform(5, 10), 0, 2 * math.pi)
-            _src(cr, mix(hexc("#ffe08a"), hexc("#ff3a1a"), u))
+            vx = rng.uniform(-340, 340)
+            hgt = rng.uniform(380, 620)
+            pts = [(960 + vx * v, 360 - hgt * v * 1.6 + hgt * 1.6 * v * v) for v in (max(0, u - 0.08), u)]
+            cr.move_to(*pts[0])
+            cr.line_to(*pts[1])
+            _src(cr, (1, 0.5, 0.15, 0.6 * (1 - u)))
+            cr.set_line_width(6)
+            cr.stroke()
+            cr.arc(*pts[1], rng.uniform(5, 11), 0, 2 * math.pi)
+            _src(cr, mix(hexc("#fff0a0"), hexc("#ff3a1a"), u))
             cr.fill()
     eyes = clamp((T - w("z8", 7)) / 0.5)        # "...that's Typhon": two eyes open in the smoke
     if eyes > 0:
         for sx in (-1, 1):
-            glow(cr, 960 + sx * 70, 140, 60, hexc("#ff5a1f"), eyes)
+            glow(cr, 960 + sx * 70, 140, 70, hexc("#ff5a1f"), eyes)
             _poly(cr, [(960 + sx * 40, 140), (960 + sx * 100, 128), (960 + sx * 96, 150), (960 + sx * 44, 152)])
             _src(cr, hexc("#ffe08a"), eyes)
             cr.fill()
+    # the sea mirrors the fire; the town lights tremble
+    for k in range(10):
+        y = 950 + k * 12
+        wob = 20 * math.sin(T * 2 + k)
+        cr.move_to(880 + wob - k * 6, y)
+        cr.line_to(1040 + wob + k * 6, y)
+        _src(cr, (1, 0.45, 0.15, (0.5 - k * 0.045) * (0.5 + 0.5 * e)))
+        cr.set_line_width(5)
+        cr.stroke()
     cr.restore()
+    fx.sparks_up(cr, T, (600, 100, 700, 500), n=int(40 * e) + 6, seed=4, col="#ffb347", speed=160, swirl=50)
+    fx.heat_tint(cr, 0.12 + 0.12 * e, y0=H * 0.2)
+    if fl > 0:
+        cr.set_source_rgba(0.7, 0.65, 1, 0.12 * fl)
+        cr.paint()
     fade = clamp((T - (END - 0.8)) / 0.7)
     if fade > 0:
         cr.set_source_rgba(0, 0, 0, fade)
@@ -997,7 +1143,6 @@ def build_audio():
     m._place(A.lp(A.noise(2.5, 6), 90) * np.linspace(0.2, 1, int(2.5 * A.SR)), w("x2", 2), -18)
     m.lib("monster_roar_low", V("x3") + 0.1, -18, 2.5)
     m.lib("whoosh_cinematic", w("x3", 4), -26)
-    m.retro("sfx_movement_portal1", w("x3", 5) + 0.1, -30)
     for k in range(5):
         m._place(A.bp(A.noise(0.5, 30 + k), 2500, 7000) * np.hanning(int(0.5 * A.SR)), HEADS + k * 0.15, -32)
     m.lib("fire_crackle", EYES, -22, 1.6)

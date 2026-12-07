@@ -1327,7 +1327,7 @@ def build_audio():
     m = m[off:off + n]
     if len(m) < n:
         m = np.pad(m, ((0, n - len(m)), (0, 0)))
-    m *= _db(-41) / (np.sqrt((m[: int(30 * SR)] ** 2).mean()) + 1e-9)
+    m *= _db(-41 + K.MUSIC_TRIM) / (np.sqrt((m[: int(30 * SR)] ** 2).mean()) + 1e-9)
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
     tt = np.arange(n) / SR

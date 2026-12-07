@@ -965,7 +965,7 @@ def build_audio():
     if len(m) < n:
         m = np.pad(m, ((0, n - len(m)), (0, 0)))
     mrms = np.sqrt((m[: int(30 * SR)] ** 2).mean())
-    m *= _db(-40) / (mrms + 1e-9)             # under speech (as in the LEVELs)
+    m *= _db(-40 + K.MUSIC_TRIM) / (mrms + 1e-9)             # under speech (as in the LEVELs)
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
     tt0 = np.arange(n) / SR

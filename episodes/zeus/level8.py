@@ -17,6 +17,10 @@ from episodes.zeus.levelbase import LevelBase
 from episodes.zeus.level3 import speed_lines
 from episodes.zeus.level4 import ZEUS, chain, arrow
 from episodes.zeus.level5 import throne, set_hall
+from episodes.zeus import fx
+from episodes.zeus.level3 import sky_bolt
+from cinecode.chibi import Spec
+import cairo
 
 LINES = [
     ('e1', 'Your cousin Prometheus loves humans. He made them out of clay.'),
@@ -142,43 +146,62 @@ SHOT_KIND = {"card": "day", "clay": "day", "feast": "feast", "fire": "night", "c
 
 
 def ambience_back(cr, kind, T):
-    if kind in ("day", "sea"):
+    if kind == "day":
+        fx.shafts(cr, 400, 500, 0.25, 1.6, 1500, T, col="#fff0c0", a=0.18, n=8, seed=1)
         E.drifting_clouds(cr, T, [(300, 160, 200, 40, 10), (1200, 120, 240, 46, 7)])
         E.birds(cr, T, n=4, y=240, seed=5, scale=0.6)
+        E.sea_glitter(cr, T, 745, 855, 0, W, n=40)
+        fx.fog(cr, T, 730, 110, col="#fff4e0", a=0.35, seed=1, speed=12, n=7)
+    elif kind == "sea":
+        fx.shafts(cr, 1500, 440, math.pi * 0.62, 1.6, 1400, T, col="#fff6d0", a=0.16, n=8, seed=4)
+        E.drifting_clouds(cr, T, [(300, 160, 200, 40, 10), (1200, 120, 240, 46, 7)])
+        E.birds(cr, T, n=6, y=240, seed=5, scale=0.7)
+        for k in range(4):                      # waves running up the sand and sliding back
+            q = (T * 0.35 + k / 4) % 1
+            y = 850 + 40 * math.sin(math.pi * q)
+            cr.move_to(-20, y)
+            for j in range(12):
+                cr.line_to(j * 180, y + 8 * math.sin(T * 2 + j + k))
+            _src(cr, (1, 1, 1, 0.55 * math.sin(math.pi * q)))
+            cr.set_line_width(6)
+            cr.stroke()
     elif kind == "peak":
-        E.drifting_clouds(cr, T, [(200, 200, 360, 60, 22), (1500, 260, 380, 64, 16), (900, 120, 420, 50, 12)],
-                          lit="#5a6480", shade_col="#262c40", a=0.9)
-        fl = max(0.0, math.sin(T * 0.9) ** 40)                  # far lightning, now and then
-        if fl > 0.05:
-            cr.set_source_rgba(0.85, 0.9, 1, 0.18 * fl)
+        fl = fx.lightning_flicker(T, seed=21, rate=0.6)
+        fx.clouds_band(cr, T, 40, 260, col="#1e2438", lit="#5a6480" if fl < 0.3 else "#c8d0ff", a=0.95, seed=8,
+                       speed=30, n=12)
+        if fl > 0.3:                            # a bolt behind the crag
+            sky_bolt(cr, 300 + (int(T * 2) * 397) % 1300, 60, 560, int(T * 2) % 40, fl)
+        if fl > 0:
+            cr.set_source_rgba(0.85, 0.9, 1, 0.22 * fl)
             cr.paint()
     elif kind == "feast":
         E.birds(cr, T, n=3, y=260, seed=9, scale=0.6)
+        glow(cr, 960, 700, 700, hexc("#ffb070"), 0.25)
+    elif kind == "olympus":
+        fx.shafts(cr, 1500, 200, math.pi * 0.7, 1.4, 1500, T, col="#fff3c4", a=0.2, n=8, seed=2)
 
 
 def ambience_front(cr, kind, T):
     if kind == "day":
-        E.butterflies(cr, T, n=3, box=(0, 600, W, 300))
-        E.grade(cr, "#ffd38a", 0.1)
-        E.vignette(cr, 0.3)
+        E.butterflies(cr, T, n=4, box=(0, 600, W, 300))
+        E.motes(cr, T, n=40, box=(0, 200, W, 800), col="#ffe8a0", a=0.45, size=2.4, rise=6)
+        E.grade(cr, "#ffc070", 0.14)
+        E.vignette(cr, 0.4)
     elif kind == "sea":
         E.sea_glitter(cr, T, 610, 840, 0, W)
-        E.grade(cr, "#8ae0ff", 0.08)
-        E.vignette(cr, 0.3)
+        E.motes(cr, T, n=24, box=(0, 300, W, 600), col="#ffffff", a=0.35, size=2.4, rise=5)     # sea spray
+        E.grade(cr, "#8ae0ff", 0.1)
+        E.vignette(cr, 0.4)
     elif kind == "feast":
         E.motes(cr, T, n=24, box=(0, 400, W, 500), col="#ffe0a0", a=0.4, size=2, rise=4)
         E.grade(cr, "#ff9a4a", 0.12)
         E.vignette(cr, 0.4)
     elif kind == "night":
-        E.embers(cr, T, n=30, box=(400, 300, 1100, 700), col="#ffb347")
-        E.vignette(cr, 0.65)
+        E.grade(cr, "#ff8a3a", 0.1)
+        E.vignette(cr, 0.6)
     elif kind == "peak":
-        for j in range(4):                      # cloud banks racing past below the summit
-            q = (T * 0.06 + j / 4) % 1
-            for b in range(4):
-                _ell(cr, -500 + q * (W + 1000) + b * 160 - 240, 900 + 40 * (j % 2) - 30 * (b % 2), 200, 70)
-            _src(cr, (0.75, 0.78, 0.88, 0.2))
-            cr.fill()
+        fx.clouds_band(cr, T, 860, 200, col="#8a90a8", lit="#c8ccdc", a=0.55, seed=5, speed=90, n=9, scale=1.2)
+        fx.fog(cr, T, 700, 300, col="#a8b0c8", a=0.22, seed=3, speed=70, n=6)
         for k in range(50):                     # wind-driven snow
             q = (T * 0.9 + k * 0.137) % 1
             x = (k * 397 + q * 1400) % (W + 200) - 100
@@ -191,8 +214,10 @@ def ambience_front(cr, kind, T):
         E.grade(cr, "#8aa8ff", 0.1)
         E.vignette(cr, 0.5)
     elif kind == "olympus":
-        E.motes(cr, T, n=30, box=(300, 100, 1300, 900), col="#fff3c4", a=0.4, size=2.2, rise=5)
-        E.vignette(cr, 0.45)
+        fx.clouds_band(cr, T, 880, 200, col="#ffffff", lit="#ffe8c8", a=0.6, seed=7, speed=25, n=8, scale=1.1)
+        E.motes(cr, T, n=44, box=(0, 100, W, 900), col="#fff3c4", a=0.5, size=2.4, rise=6)
+        E.grade(cr, "#ffd38a", 0.14)
+        E.vignette(cr, 0.5)
 
 
 def bg(cr, name, fn, T, kind=None):
@@ -202,44 +227,66 @@ def bg(cr, name, fn, T, kind=None):
 
 
 # ====================================================================== drawings
-def clay_person(cr, x, y, s, alive, T, seed=0):
-    """A little clay human: lumpy and still, then it blinks, waves and hops."""
-    cr.save()
-    cr.translate(x, y - abs(14 * math.sin(T * 4 + seed)) * alive)
-    cr.scale(s, s)
-    col = mix(hexc("#a86a3a"), hexc("#f0b88a"), alive)
-    for sx in (-1, 1):                         # legs
-        _limb(cr, [(sx * 12, -50), (sx * 14, 0)], 16, col, 4)
-    wave = alive * (0.6 + 0.6 * math.sin(T * 6 + seed))
-    _limb(cr, [(-26, -100), (-46, -70)], 14, col, 4)
-    _limb(cr, [(26, -100), (46 + 10 * wave, -110 - 40 * wave)], 14, col, 4)
-    _ell(cr, 0, -84, 30, 40)
-    _fs(cr, col, 4)
-    _ell(cr, 0, -150, 34, 34)
-    _fs(cr, col, 4)
-    if alive > 0.3:
-        blink = (T * 0.7 + seed * 0.3) % 3 < 0.12
-        for sx in (-1, 1):
-            if blink:
-                cr.move_to(sx * 12 - 5, -152)
-                cr.line_to(sx * 12 + 5, -152)
-                _src(cr, INK)
-                cr.set_line_width(3)
-                cr.stroke()
-            else:
-                cr.arc(sx * 12, -152, 4.5, 0, 2 * math.pi)
-                _src(cr, INK)
-                cr.fill()
-        cr.arc(0, -138, 8, 0.2, math.pi - 0.2)
-        _src(cr, INK)
-        cr.set_line_width(3)
-        cr.stroke()
-    else:                                      # finger-poked holes
-        for sx in (-1, 1):
-            cr.arc(sx * 12, -152, 4, 0, 2 * math.pi)
-            _src(cr, INK, 0.5)
-            cr.fill()
-    cr.restore()
+CLAY = hexc("#a8693a")
+HUMANS = [   # the first people: a mix of men, women and children, in plain homespun
+    Spec(name="h0", head_r=60, hair=hexc("#3a2414"), hair_style="short", beard="short", skin=hexc("#d9a27a"),
+         cloth=hexc("#c8b48a"), cloth2=hexc("#8a5a3a"), outfit="exomis", extras=("bare_arms",), torso_h=110, leg_l=80),
+    Spec(name="h1", head_r=60, hair=hexc("#5a3018"), hair_style="long_straight", skin=hexc("#f0c09a"),
+         cloth=hexc("#e8d8b8"), cloth2=hexc("#b8603a"), outfit="robe", extras=("lips",), torso_h=106, leg_l=80),
+    Spec(name="h2", head_r=56, hair=hexc("#1e1410"), hair_style="curly_short", skin=hexc("#a8724a"),
+         cloth=hexc("#d8c8a0"), cloth2=hexc("#5a7a3a"), outfit="chiton", eyes="big", torso_h=80, leg_l=60),
+    Spec(name="h3", head_r=60, hair=hexc("#2a1a10"), hair_style="bun", skin=hexc("#c88a5a"),
+         cloth=hexc("#b8a8d8"), cloth2=hexc("#6a4a8a"), outfit="robe", extras=("lips",), torso_h=106, leg_l=80),
+    Spec(name="h4", head_r=60, hair=hexc("#7a4a20"), hair_style="wild", beard="short", skin=hexc("#e0a880"),
+         cloth=hexc("#a8c0d8"), cloth2=hexc("#3a5a7a"), outfit="exomis", extras=("bare_arms",), torso_h=110, leg_l=80),
+    Spec(name="h5", head_r=56, hair=hexc("#c88a3a"), hair_style="short", skin=hexc("#f4caa4"), eyes="big",
+         cloth=hexc("#e8c8a0"), cloth2=hexc("#c05a3a"), outfit="chiton", torso_h=80, leg_l=60),
+]
+
+
+def _clay_spec(sp):
+    return sp.but(skin=CLAY, hair=shade_(CLAY, -0.08), cloth=shade_(CLAY, 0.05), cloth2=shade_(CLAY, -0.12),
+                  brow=shade_(CLAY, -0.2), iris=CLAY, sandal=shade_(CLAY, -0.15), extras=tuple(
+                      e for e in sp.extras if e != "lips"))
+
+
+def shade_(c, k):
+    from cinecode.core import shade
+    return shade(c, k)
+
+
+def clay_person(cr, x, y, s, alive, T, seed=0, expr=None, look=(0, 0), flip=False, arms=None):
+    """One of the first humans: a still clay figure (eyes shut, all one earthy colour) that warms into a
+    living person -- skin, hair, clothes -- and starts to move."""
+    sp = HUMANS[seed % len(HUMANS)]
+    life = clamp(alive)
+    bob = abs(10 * math.sin(T * 3 + seed)) * life * (expr in (None, "happy", "grin"))
+    wave = life * (0.5 + 0.5 * math.sin(T * 5 + seed))
+    arm_l, arm_r = arms or ((20, 15), (20 + 120 * wave * (seed % 2), -30 * wave))
+    pose = Pose(x=x, y=y - bob, s=0.62 * s, flip=flip, look=look, arm_l=arm_l, arm_r=arm_r,
+                expr=expr or ("awe" if life < 0.8 else ("happy" if seed % 3 else "grin")))
+    if life < 1:
+        Chibi(_clay_spec(sp)).draw(cr, pose.but(expr="sleep", arm_l=(14, 8), arm_r=(14, 8)))
+        if life > 0:
+            cr.push_group()
+            Chibi(sp).draw(cr, pose)
+            cr.pop_group_to_source()
+            cr.paint_with_alpha(life)
+    else:
+        Chibi(sp).draw(cr, pose)
+
+
+def breath_of_life(cr, x, y, u):
+    """A golden swirl of sparks spiralling into a clay figure as it wakes (u: 0..1)."""
+    if not 0 < u < 1:
+        return
+    for k in range(10):
+        q = clamp(u * 1.4 - k * 0.04)
+        a = q * 6 + k * 0.63
+        r = 140 * (1 - q)
+        px, py = x + math.cos(a) * r, y - 120 + math.sin(a) * r * 0.6
+        _sparkle(cr, px, py, 10 * (1 - q) + 3, (1, 0.95, 0.6, 0.9 * (1 - q)))
+    glow(cr, x, y - 100, 160 * math.sin(math.pi * u), hexc("#ffd36b"), 0.6 * math.sin(math.pi * u))
 
 
 def dish(cr, x, y, s, kind, lid=0.0, T=0.0):
@@ -383,19 +430,32 @@ def shot_clay(cr, t, T):             # e1: Prometheus loves humans; he made them
         pp = pp.but(arm_l=(pp.arm_l[0] + 8 * math.sin(T * 7), pp.arm_l[1]), arm_r=(pp.arm_r[0] - 8 * math.sin(T * 7),
                                                                                  pp.arm_r[1]))
     Chibi(PRO).draw(cr, pp)
+    # a wet clay pit at his knees, and the figures he has shaped, standing in a row
+    _ell(cr, 760, 1040, 170, 30)
+    _fs(cr, _vg(1010, 1070, hexc("#8a5030"), hexc("#5a3018")), 4)
     for k in range(5):
-        x = 900 + k * 140
-        alive = clamp((T - ALIVE - k * 0.15) / 0.3)
-        clay_person(cr, x, 1030 - 10 * (k % 2), 0.9 + 0.1 * (k % 2), alive, T, seed=k)
-        if 0 < T - ALIVE - k * 0.15 < 0.4:
-            _sparkle(cr, x, 860, 30 * (1 - (T - ALIVE - k * 0.15) / 0.4))
+        x = 900 + k * 150
+        u = (T - ALIVE - k * 0.22) / 0.7
+        clay_person(cr, x, 1030 - 8 * (k % 2), 1.0 + 0.1 * (k % 2), clamp(u), T, seed=k,
+                    look=(-0.5, -0.2) if u < 1.5 else (0, 0))
+        breath_of_life(cr, x, 1030, u)
     cr.restore()
 
 
 def shot_feast(cr, t, T):            # e2a: the feast trick: you get the bones, they get the meat
     bg(cr, "feast", set_feast, T)
+    fx.shafts(cr, 960, 560, -math.pi / 2, 3.0, 1200, T, col="#ffd8a0", a=0.16, n=10, seed=8)
+    # the altar fire behind the table: the sacrifice smoke rises to the gods
+    fx.smoke(cr, 1180, 760, T, seed=4, h=700, w=0.8, a=0.45, lit="#ffb070", dark="#8a7a7a", n=9, drift=40)
     cr.save()
     cam(cr, 1.15, 960, 640)
+    cr.rectangle(1110, 700, 140, 120)
+    _fs(cr, _vg(700, 820, hexc("#e8dcc8"), hexc("#a89a88")), 5)
+    fx.flame(cr, 1180, 704, 90, T, seed=2)
+    for tx in (240, 1700):                      # torches on poles
+        cr.rectangle(tx - 7, 700, 14, 360)
+        _fs(cr, hexc("#5a3a20"), 4)
+        fx.flame(cr, tx, 700, 70, T, seed=tx)
     cr.rectangle(300, 860, 1320, 40)            # the table
     _fs(cr, _vg(860, 900, hexc("#a8784a"), hexc("#6a4628")), 5)
     for x in (360, 1560):
@@ -411,7 +471,8 @@ def shot_feast(cr, t, T):            # e2a: the feast trick: you get the bones, 
               (PICK + 0.4, dict(expr="shocked", arm_r=(150, -150), arm_l=(150, -150), head_tilt=8), 0.25)])
     Chibi(ZEUS).draw(cr, zp)
     for k in range(3):                         # the humans get the meat
-        clay_person(cr, 1560 + k * 110, 1040, 0.85, 1.0, T + k, seed=k + 3)
+        clay_person(cr, 1540 + k * 120, 1040, 1.0, 1.0, T + k, seed=k + 3, flip=True, look=(-0.6, -0.1),
+                    expr="grin" if T > MEAT else "worried")
     cr.restore()
 
 
@@ -437,21 +498,42 @@ def shot_fire(cr, t, T):             # e2b: then he steals your fire and gives i
         Chibi(PRO).draw(cr, pp)
         cr.restore()
         return
-    # night on earth: the first campfire, humans dancing around it
-    cr.set_source(_vg(0, H, hexc("#0a0e24"), hexc("#241a2a")))
+    # night on earth: the first fire. Faces lit for the first time, and the light spreading through the dark
+    cr.set_source(_vg(0, H, hexc("#060a1e"), hexc("#20162a")))
     cr.paint()
-    E.twinkle(cr, T, n=60, box=(0, 0, W, 600))
+    fx.starfield(cr, T, seed=4, n=260, box=(0, 0, W, 700))
+    fx.nebula(cr, 1300, 260, 520, "#3a2a6a", a=0.18, seed=6, T=T)
+    lit = clamp((T - GIVE + 0.2) / 0.4)
+    _smooth(cr, [(-20, 860), (300, 760), (620, 820), (980, 740), (1400, 800), (1700, 730), (1940, 780), (1940, 900),
+                 (-20, 900)], close=True, k=0.4)                    # dark hills
+    _src(cr, hexc("#0c0a14"))
+    cr.fill()
+    for k, (x, y) in enumerate(((300, 790), (1460, 780), (1760, 760), (640, 812))):   # other fires catch, far away
+        f = clamp((T - GIVE - 0.8 - k * 0.35) / 0.4)
+        if f > 0:
+            glow(cr, x, y, 50, hexc("#ffb347"), 0.7 * f)
+            _ell(cr, x, y, 5 * f, 7 * f)
+            _src(cr, hexc("#ffe08a"))
+            cr.fill()
     _smooth(cr, [(-20, H), (-20, 880), (960, 860), (1940, 880), (1940, H)], close=True, k=0.4)
     _fs(cr, _vg(860, H, hexc("#2a2018"), hexc("#0e0a08")), 0)
-    lit = clamp((T - GIVE + 0.2) / 0.4)
     cr.save()
-    cam(cr, 1.15, 960, 640)
-    campfire(cr, 960, 1000, 1.0, T, lit)
+    cam(cr, 1.15, 960, 660)
+    glow(cr, 960, 1010, 700 * lit, hexc("#ff8a2a"), 0.35 * lit)       # the warm pool of light on the ground
+    for k in range(4):
+        _limb(cr, [(910 + k * 30, 1010), (930 + k * 10, 990)], 12, hexc("#6a4628"), 3)
+    fx.flame(cr, 960, 1005, 150 * lit, T, seed=9, a=lit)
     for k in range(6):
-        x = 520 + k * 180 + (60 if k >= 3 else -60)
-        clay_person(cr, x, 1030, 0.95, 1.0, T + k * 0.3, seed=k)
-    Chibi(PRO).draw(cr, Pose(x=1560, y=1040, s=1.3, expr="happy", arm_l=(20, 15), arm_r=(60, -40), look=(-0.6, 0)))
+        x = 500 + k * 185 + (70 if k >= 3 else -70)
+        side = -1 if x < 960 else 1
+        clay_person(cr, x, 1040, 1.05, 1.0, T + k * 0.3, seed=k, flip=side > 0,
+                    look=(-0.6 * side, 0.1), expr="awe" if T < GIVE + 1.2 else ("grin" if k % 2 else "happy"),
+                    arms=((20, 15), (100, -30)) if k % 3 == 0 else None)
+    Chibi(PRO).draw(cr, Pose(x=1640, y=1040, s=1.3, expr="proud", arm_l=(20, 15), arm_r=(60, -40), look=(-0.6, 0)))
+    # firelight on everyone (warm wash from the fire's side)
     cr.restore()
+    fx.sparks_up(cr, T, (760, 300, 400, 700), n=int(40 * lit), seed=3, speed=150, swirl=50)
+    fx.heat_tint(cr, 0.12 * lit, y0=H * 0.5)
     cr.set_source_rgba(0.05, 0.03, 0.12, 0.5 * (1 - lit))
     cr.paint()
 
@@ -724,7 +806,6 @@ def build_audio():
     m.lib("cinematic_boom", GREATER, -22)
     m.retro("sfx_damage_hit2", FALL_T, -22)
     m._place(A.sfx_bonk(), FALL_T + 0.5, -28)
-    m.retro("sfx_movement_portal1", V("h1"), -28)
     m._place(A.sfx_whoosh(0.35, 1400, 3200), ARROW_T - 0.1, -24)
     m.lib("eagle_screech", ARROW_T + 0.25, -24, 1.0, rate=1.2)
     m.lib("metal_door_chains", ARROW_T + 0.9, -22, 1.2, rate=1.1)
