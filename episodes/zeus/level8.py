@@ -87,13 +87,40 @@ def set_feast(cr):
 
 
 def set_caucasus(cr):
-    """A bare peak in the Caucasus: the rock where he is chained."""
-    E.sky(cr, [(0, "#4a6aa8"), (0.6, "#a8c0e0"), (1, "#e0e8f0")], H)
-    E.range_(cr, 780, 300, 7, "#5a6a8a", top_col="#8a9ab8", peaks=5, snow="#f4f8ff")
-    E.range_(cr, 920, 180, 8, "#3a4a6a", top_col="#5a6a8a", peaks=7, snow="#e8eef8")
-    _smooth(cr, [(600, H + 20), (680, 700), (820, 560), (1000, 520), (1180, 580), (1300, 760), (1400, H + 20)],
-            close=True, k=0.3)
-    _fs(cr, _vg(520, H, hexc("#7a6a6a"), hexc("#3a2e2e")), 6)
+    """The edge of the world: a storm-lit crag in the Caucasus. He hangs in the notch between two rock horns."""
+    E.sky(cr, [(0, "#1a2034"), (0.45, "#3a4460"), (0.7, "#8a8070"), (0.85, "#c8b48a")], H)
+    glow(cr, 1450, 520, 420, hexc("#ffe0a0"), 0.25)                # a break in the storm
+    E.range_(cr, 820, 260, 7, "#3a4258", top_col="#5a6480", peaks=6, snow="#c8d2e8")
+    E.range_(cr, 940, 160, 8, "#262c40", top_col="#3a4258", peaks=8, snow="#a8b4d0")
+    # the crag: two horns of rock with a notch between them, cliffs falling away below
+    crag = [(380, H + 20), (470, 820), (560, 600), (640, 420), (700, 300), (760, 280), (810, 380), (850, 560),
+            (900, 640), (1000, 662), (1100, 640), (1150, 560), (1190, 380), (1240, 270), (1300, 290),
+            (1360, 430), (1440, 620), (1530, 820), (1620, H + 20)]
+    _smooth(cr, crag, close=True, k=0.25)
+    path = cr.copy_path()
+    _fs(cr, _vg(270, H, hexc("#6a5a5a"), hexc("#241a1e")), 7)
+    cr.save()
+    cr.append_path(path)
+    cr.clip()
+    rng = np.random.default_rng(14)
+    for k in range(26):                         # cliff faces: light planes and deep cracks
+        x = rng.uniform(420, 1580)
+        y = rng.uniform(300, H)
+        _poly(cr, [(x, y), (x + rng.uniform(30, 90), y + rng.uniform(40, 120)), (x + rng.uniform(-20, 20),
+                                                                                y + rng.uniform(120, 220))])
+        _src(cr, (0.9, 0.85, 0.8, 0.08))
+        cr.fill()
+        cr.move_to(x, y)
+        cr.line_to(x + rng.uniform(-30, 30), y + rng.uniform(60, 160))
+        cr.line_to(x + rng.uniform(-40, 40), y + rng.uniform(160, 260))
+        _src(cr, INK, 0.45)
+        cr.set_line_width(3)
+        cr.stroke()
+    for (x, y) in ((730, 290), (1270, 280)):                      # snow caught on the tops
+        _ell(cr, x, y + 10, 70, 16)
+        _src(cr, hexc("#eef2fa"), 0.9)
+        cr.fill()
+    cr.restore()
 
 
 def set_beach(cr):
@@ -118,7 +145,12 @@ def ambience_back(cr, kind, T):
         E.drifting_clouds(cr, T, [(300, 160, 200, 40, 10), (1200, 120, 240, 46, 7)])
         E.birds(cr, T, n=4, y=240, seed=5, scale=0.6)
     elif kind == "peak":
-        E.drifting_clouds(cr, T, [(200, 300, 300, 50, 16), (1500, 380, 300, 50, 12)], a=0.8)
+        E.drifting_clouds(cr, T, [(200, 200, 360, 60, 22), (1500, 260, 380, 64, 16), (900, 120, 420, 50, 12)],
+                          lit="#5a6480", shade_col="#262c40", a=0.9)
+        fl = max(0.0, math.sin(T * 0.9) ** 40)                  # far lightning, now and then
+        if fl > 0.05:
+            cr.set_source_rgba(0.85, 0.9, 1, 0.18 * fl)
+            cr.paint()
     elif kind == "feast":
         E.birds(cr, T, n=3, y=260, seed=9, scale=0.6)
 
@@ -140,7 +172,21 @@ def ambience_front(cr, kind, T):
         E.embers(cr, T, n=30, box=(400, 300, 1100, 700), col="#ffb347")
         E.vignette(cr, 0.65)
     elif kind == "peak":
-        E.motes(cr, T, n=40, box=(0, 0, W, H), col="#ffffff", a=0.6, size=2.5, rise=-30)   # snow
+        for j in range(4):                      # cloud banks racing past below the summit
+            q = (T * 0.06 + j / 4) % 1
+            for b in range(4):
+                _ell(cr, -500 + q * (W + 1000) + b * 160 - 240, 900 + 40 * (j % 2) - 30 * (b % 2), 200, 70)
+            _src(cr, (0.75, 0.78, 0.88, 0.2))
+            cr.fill()
+        for k in range(50):                     # wind-driven snow
+            q = (T * 0.9 + k * 0.137) % 1
+            x = (k * 397 + q * 1400) % (W + 200) - 100
+            y = (k * 173) % H + 80 * q
+            cr.move_to(x, y)
+            cr.line_to(x + 18, y + 5)
+            _src(cr, (1, 1, 1, 0.55))
+            cr.set_line_width(3)
+            cr.stroke()
         E.grade(cr, "#8aa8ff", 0.1)
         E.vignette(cr, 0.5)
     elif kind == "olympus":
@@ -289,11 +335,34 @@ def campfire(cr, x, y, s, T, a=1.0):
     glow(cr, x, y - 60 * s, 260 * s, hexc("#ffb347"), 0.6 * a)
 
 
+ANCHORS = {-1: (760, 430), 1: (1250, 420)}          # iron spikes hammered into the two rock horns
+
+
+def spike(cr, x, y, side):
+    """A great iron spike driven into the rock, with a ring for the chain."""
+    _poly(cr, [(x - side * 10, y - 16), (x + side * 70, y - 6), (x + side * 70, y + 6), (x - side * 10, y + 16)])
+    _fs(cr, _vg(y - 16, y + 16, hexc("#6a6a76"), hexc("#2a2a32")), 5)
+    _ell(cr, x - side * 12, y, 14, 22)
+    _fs(cr, hexc("#4a4a56"), 5)
+    cr.arc(x - side * 30, y + 6, 18, 0, 2 * math.pi)
+    _src(cr, INK)
+    cr.set_line_width(12)
+    cr.stroke()
+    cr.arc(x - side * 30, y + 6, 18, 0, 2 * math.pi)
+    _src(cr, hexc("#7a7a86"))
+    cr.set_line_width(6)
+    cr.stroke()
+
+
 def chained_pro(cr, T, pose, broken=0.0):
     J = Chibi(PRO).draw(cr, pose)
     for side, hand in ((-1, "hand_l"), (1, "hand_r")):
         hx, hy = pose.x + J[hand][0] * pose.s, pose.y + J[hand][1] * pose.s
-        chain(cr, hx, hy, pose.x + side * 260, hy - 60, sag=30, t=T, broken=broken)
+        ax, ay = ANCHORS[side]
+        spike(cr, ax, ay, side)
+        chain(cr, hx, hy, ax - side * 30, ay + 6, sag=24, t=T, broken=broken)
+        _ell(cr, hx, hy, 16, 12)                # the shackle on the wrist
+        _fs(cr, hexc("#5a5a66"), 4)
     return J
 
 

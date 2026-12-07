@@ -10,7 +10,7 @@ import numpy as np
 from cinecode import hud, env as E, audio as A, levelkit as K
 from cinecode.chibi import (Chibi, Pose, INK, glow, prop_bolt, prop_trident, _fs, _smooth, _ell, _limb, _src,
                             _sparkle, _poly)
-from cinecode.core import W, H, hexc, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
+from cinecode.core import shade, W, H, hexc, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from cinecode.motion import act, walk, recoil, hop, nod
 from episodes.zeus.cast import CAST
 from episodes.zeus.hook import cam, cached, flash, vignette, _vg, crown, MUSIC
@@ -115,17 +115,60 @@ def set_hall(cr):
 
 
 def throne(cr, x, y, s, lit, col="#ffc93a"):
+    """A god's throne: tall marble back with a gold frame and pediment, armrests with scrolls, a cushion
+    in the god's colour, a stepped base. Feet at (x, y), about 280 units tall."""
+    gold, gold_d = hexc("#ffc93a"), hexc("#b8862a")
+    marble = _vg(-280, 0, hexc("#fffaf0"), hexc("#c9bfae"))
+    c = hexc(col)
     cr.save()
     cr.translate(x, y)
     cr.scale(s, s)
     if lit > 0:
-        glow(cr, 0, -120, 160, hexc(col), 0.6 * lit)
-    _smooth(cr, [(-70, 0), (-70, -150), (-50, -230), (0, -260), (50, -230), (70, -150), (70, 0)], k=0.2)
-    _fs(cr, _vg(-260, 0, hexc("#fffaf0"), hexc("#c9bfae")), 5)
-    cr.rectangle(-60, -90, 120, 30)
-    _fs(cr, mix(hexc("#c9bfae"), hexc(col), lit), 4)
-    cr.arc(0, -200, 18, 0, 2 * math.pi)
-    _fs(cr, mix(hexc("#a8987a"), hexc(col), lit), 3)
+        glow(cr, 0, -140, 190, c, 0.6 * lit)
+    cr.rectangle(-104, -16, 208, 16)                          # stepped base
+    _fs(cr, _vg(-16, 0, hexc("#e8e0d0"), hexc("#a8a090")), 4)
+    cr.rectangle(-90, -28, 180, 14)
+    _fs(cr, _vg(-28, -14, hexc("#f4ece0"), hexc("#b8b0a0")), 4)
+    # tall back with pediment
+    _poly(cr, [(-66, -96), (-66, -236), (0, -282), (66, -236), (66, -96)])
+    cr.set_source(marble)
+    cr.fill_preserve()
+    _src(cr, INK)
+    cr.set_line_width(5)
+    cr.stroke()
+    _poly(cr, [(-52, -110), (-52, -228), (0, -262), (52, -228), (52, -110)])
+    _src(cr, mix(gold_d, c, 0.35 * lit), 0.9)
+    cr.set_line_width(6)
+    cr.stroke()
+    _poly(cr, [(-40, -120), (-40, -220), (40, -220), (40, -120)])  # the panel in the god's colour
+    _fs(cr, mix(hexc("#d8cfbf"), c, 0.35 + 0.5 * lit), 3)
+    cr.arc(0, -246, 12, 0, 2 * math.pi)                       # medallion in the pediment
+    _fs(cr, mix(gold_d, c, lit), 3)
+    for sx in (-1, 1):                                        # finials
+        _ell(cr, sx * 66, -240, 10, 10)
+        _fs(cr, gold, 3)
+    # armrests with scrolled fronts
+    for sx in (-1, 1):
+        cr.rectangle(sx * 66 - (24 if sx > 0 else 0), -150, 24, 112)
+        _fs(cr, _vg(-150, -38, hexc("#f4ece0"), hexc("#b8b0a0")), 4)
+        cr.rectangle(sx * 66 - (30 if sx > 0 else -6) - 3, -160, 30, 14)
+        _fs(cr, gold, 3)
+        cr.arc(sx * 80, -128, 13, 0, 2 * math.pi)
+        _fs(cr, gold, 3)
+        cr.arc(sx * 80, -128, 6, 0, 2 * math.pi)
+        _src(cr, gold_d)
+        cr.fill()
+    # seat: cushion and front apron
+    cr.rectangle(-64, -104, 128, 28)
+    _fs(cr, _vg(-104, -76, shade(c, 0.25), shade(c, -0.25)), 4)
+    cr.rectangle(-66, -76, 132, 48)
+    cr.set_source(marble)
+    cr.fill_preserve()
+    _src(cr, INK)
+    cr.set_line_width(4)
+    cr.stroke()
+    cr.rectangle(-66, -62, 132, 8)
+    _fs(cr, mix(gold_d, gold, lit), 2)
     cr.restore()
 
 

@@ -16,6 +16,7 @@ from episodes.zeus.cast import CAST
 from episodes.zeus.hook import cam, cached, flash, _vg, sky_face, MUSIC
 from episodes.zeus.hud_preview import chibi_portrait
 from episodes.zeus.levelbase import LevelBase
+from episodes.zeus.animals import god_animal
 from episodes.zeus.level3 import sky_bolt, speed_lines, dust, wind_streaks, BATTLE
 from episodes.zeus.level4 import ZEUS
 
@@ -523,8 +524,8 @@ def shot_typhon(cr, t, T):           # x3: so tall his head scrapes the stars; a
     bg(cr, "stars", set_starfield, T)
     u = ease_io(clamp((T - V("x3")) / (HEADS - V("x3") - 0.2)))
     back = ease_io(clamp((T - HEADS + 0.2) / 0.7))
-    z = 2.2 - 0.4 * u - 0.8 * back
-    fy = 1000 - 760 * u + (540 - 240) * back
+    z = 1.8 - 0.1 * u - 0.7 * back
+    fy = 780 - 640 * u + (540 - 140) * back
     cr.save()
     cam(cr, z, 960, fy, *shake(T, 6 * recoil(T, EYES, d=0.8), 9))
     # the head brushes the stars: they scatter
@@ -535,8 +536,11 @@ def shot_typhon(cr, t, T):           # x3: so tall his head scrapes the stars; a
         _src(cr, (1, 1, 0.85, 0.9 * clamp((T - w("x3", 5)) / 0.3) * (1 - clamp((T - w("x3", 5) - 0.8) / 0.6))))
         cr.fill()
     n = 7 if T < HEADS else 7 + int(10 * clamp((T - HEADS) / 0.8))
-    draw_typhon(cr, 960, 1240, 2.05, n_heads=n, t=T, rage=clamp((T - HEADS) / 0.5), wing=clamp((T - EYES) / 0.5))
-    typhon_eyes(cr, 960, 1240, 2.05, clamp((T - EYES) / 0.3))
+    draw_typhon(cr, 960, 1090, 2.05, n_heads=n, t=T, rage=clamp((T - HEADS) / 0.5), wing=clamp((T - EYES) / 0.5))
+    typhon_eyes(cr, 960, 1090, 2.05, clamp((T - EYES) / 0.3))
+    # you, at his feet, for scale: the camera climbs from you to the stars
+    Chibi(ZEUS).draw(cr, Pose(x=520, y=1060, s=0.42, expr="shocked", arm_l=(20, 15), arm_r=(30, 20),
+                              look=(0.5, -1.0), lean=-6))
     cr.restore()
     if 0 <= T - EYES < 0.15:
         flash(cr, 0.4 * (1 - (T - EYES) / 0.15), (1, 0.4, 0.1))
@@ -545,6 +549,9 @@ def shot_typhon(cr, t, T):           # x3: so tall his head scrapes the stars; a
 ANIMALS = [("bird", "#3a3a3a", 0.0), ("cat", "#e0a040", 0.15), ("ram", "#c9b48a", 0.3), ("cow", "#f4ead2", 0.45),
            ("bird", "#c0392b", 0.6), ("cat", "#2a2a3a", 0.75)]
 GODS_FLEE = ["poseidon", "hera", "hades", "demeter", "hestia", "hermes"]
+# the parade in Egypt: (animal, start x, row 0 back / 1 front); each wears a sign of its god
+PARADE = [("cow", 480, 1), ("ibis", 120, 0), ("horse", -300, 1), ("cat", -660, 0), ("ram", -1040, 1),
+          ("goat", -1400, 0)]
 
 
 def shot_flee(cr, t, T):             # y1: the gods take one look and run; animals; all the way to Egypt
@@ -567,22 +574,28 @@ def shot_flee(cr, t, T):             # y1: the gods take one look and run; anima
     bg(cr, "egypt", set_egypt, T)
     cr.save()
     cam(cr, 1.0, 960, 560)
-    for i, (kind, col, lag) in enumerate(ANIMALS):
-        u = (T - POOF - lag) / 3.2
-        x = -150 + 2000 * u
-        y = 960 + 30 * (i % 3)
-        if T - POOF - lag < 0.3:             # the poof
-            p = clamp((T - POOF - lag) / 0.3)
-            for k in range(7):
-                a = k / 7 * 2 * math.pi
-                _ell(cr, 120 + i * 150 + math.cos(a) * 50 * p, 900 + math.sin(a) * 30 * p, 40 * (1 - p) + 10,
-                     30 * (1 - p) + 8)
-                _src(cr, (1, 1, 1, 0.9 * (1 - p)))
-                cr.fill()
+    v = T - POOF
+    order = sorted(range(len(PARADE)), key=lambda i: PARADE[i][2])          # back row first
+    for i in order:
+        kind, x0, row = PARADE[i]
+        y, sc = (930, 0.8) if row == 0 else (1050, 1.05)
+        x = x0 + 330 * v
+        if not -400 < x < W + 400:
             continue
-        dust(cr, x - 80, y, (T * 2 + i * 0.3) % 0.9, a=0.6, n=5)
-        animal(cr, kind, x, y - (80 if kind == "bird" else 0) + hop(T, POOF + lag + 0.6 + (i % 2) * 0.2, 12, 0.3),
-               1.35, T + i, col)
+        if v < 0.35:                          # the poof: a god vanishes in a cloud, an animal comes out
+            p = clamp(v / 0.35)
+            for k in range(8):
+                a_ = k / 8 * 2 * math.pi
+                _ell(cr, x + math.cos(a_) * 90 * p, y - 120 + math.sin(a_) * 60 * p, 60 * (1 - p) + 14,
+                     44 * (1 - p) + 10)
+                _src(cr, (1, 1, 1, 0.95 * (1 - p)))
+                cr.fill()
+            if p < 0.5:
+                continue
+        dust(cr, x - 90 * sc, y, (T * 2 + i * 0.3) % 0.9, a=0.5, n=5)
+        god, col = god_animal(cr, kind, x, y, sc, T + i * 0.37)
+        top = {"ibis": 330, "cat": 250}.get(kind, 300) * sc
+        hud.chip(cr, god, x + 40 * sc, y - top - 60, px=4, bg=hexc(col), fg=hud.INK)
     cr.restore()
 
 
@@ -933,7 +946,6 @@ def hud_layer(cr, T):
     if T0["flee"] <= T < T0["bolts"]:
         n = 6 if T < RUN_T else (1 if T > RUN_T + 0.6 else 6 - int(5 * (T - RUN_T) / 0.6))
         hud.chip(cr, f"PARTY {n}/6", 70, 160, px=5, bg=hud.CYAN if n > 1 else hud.RED)
-    hud.callout(cr, T - (POOF + 0.9), "THE GODS", 760, 420, 600, 840, col=hud.GOLD, dur=2.0)
     hud.stage_tag(cr, T - (POOF + 0.2), "EGYPT", dur=2.4, accent=hud.GOLD)
     if T0["low"] <= T < T0["hermes"]:
         hud.chip(cr, "HP 1", 70, 70, px=6, bg=hud.RED)
