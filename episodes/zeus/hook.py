@@ -850,6 +850,7 @@ def hud_layer(cr, T):
     hud.counter(cr, T - c0, keys, 6, label="SWALLOWED", dur=R(10.65) - c0)
     hud.stage_tag(cr, T - 2.7, "TITAN PALACE", dur=5.3)
     hud.stage_tag(cr, T - 16.7, "OLYMPUS", dur=3.0, tag="FUTURE", accent=hud.GOLD)
+    hud.score_pop(cr, T - (V("l1") + 0.15), "LVL 1", 960, 390, col=hud.GOLD, px=10)   # the cold open's rewind lands here
     hud.score_pop(cr, T - (V("l8b") - 0.1), "LVL 99", 760, 300, col=hud.GOLD, px=10)
     # CHOOSE: cursor follows the narration, then the box shrinks into a '?' kept in the corner
     t0 = 23.45

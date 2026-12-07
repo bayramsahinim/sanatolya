@@ -29,7 +29,8 @@ def space_take(spans, order, pause_after=None, skip=(), cap=0.6):
         if k in skip:
             t = round(cuts[i] + shift, 3)
             new[k] = (t, t)
-            shift -= cuts[i + 1] - cuts[i]
+            if cuts[i + 1] is not None:                     # (a skipped last line just ends the take)
+                shift -= cuts[i + 1] - cuts[i]
             continue
         new[k] = (round(spans[k][0] + shift, 3), round(spans[k][1] + shift, 3))
         pieces.append((cuts[i], cuts[i + 1], cuts[i] + shift))

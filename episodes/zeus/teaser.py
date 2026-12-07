@@ -1,4 +1,4 @@
-"""Cold open (about 28 s): "If you were born as Zeus..." -- the whole life in quick cuts, before the hook.
+"""Cold open (about 23 s): "If you were born as Zeus..." -- the whole life in quick cuts, rewound into the hook.
 
     python -m episodes.zeus.teaser [out.mp4]
 
@@ -50,17 +50,16 @@ CUTS = [("born", 0, "hook", "E", 0.0, 1.0),           # the king with his thunde
         ("wife", 5, "level7", "axe", 1.9, 1.0),       # the axe
         ("wife", 9, "level7", "athena", 0.6, 1.0),    # Athena climbs out
         ("tied", 0, "level9", "unrest", 1.0, 1.0),    # the family glares
-        ("tied", 7, "level9", "wake", 0.5, 1.0),      # tied to the bed
-        ("now", 0, "level1", "run", 0.0, 0.75),       # LVL 1: the baby in the crib
-        ("now", 6, "level2", "T", 13.6, 1.0),         # a crying newborn
-        ("hungry", 0, "hook", "C", 0.0, 1.0)]         # the hand reaches for you
-LVL1 = 11                                             # the cut that gets the LVL 1 stamp
+        ("tied", 7, "level9", "wake", 0.5, 1.0)]      # tied to the bed
+# "But right now? You're a newborn..." is in the take but cut: the hook says it, and gets the LVL 1 stamp
+SKIP = {"now", "hungry"}
 LEAD = 0.3
 TAIL = 0.5
 # after "...tie you to your own bed." the tape rewinds through what we just saw, then "BEFORE ALL THAT..."
 REW_LINE = "tied"
 REW_SPIN = 1.0                                        # seconds of rewinding
-REW_CARD = 1.0                                        # seconds of the title card
+REW_CARD = 1.1                                        # seconds of the title card (the teaser ends on it)
+REW_BEAT = 0.45                                       # a beat after "...your own bed." before the tape spins
 REW_TEXT = "BEFORE ALL THAT..."
 
 
@@ -75,11 +74,11 @@ VOICE = TTS / "teaser_Charon.wav"
 def narration():
     import json
     return K.Narration(LINES, lead=LEAD, measured=json.loads(VOICE.with_suffix(".json").read_text()),
-                       pause_after={REW_LINE: REW_SPIN + REW_CARD + 0.15}, cap=3.0)
+                       pause_after={REW_LINE: REW_BEAT + REW_SPIN + REW_CARD}, cap=3.0, skip=SKIP)
 
 
 def rewind_window(N):
-    t0 = round((N.V(REW_LINE, 1) + 0.2) * FPS) / FPS
+    t0 = round((N.V(REW_LINE, 1) + REW_BEAT) * FPS) / FPS
     return t0, t0 + REW_SPIN, t0 + REW_SPIN + REW_CARD
 
 
@@ -99,22 +98,15 @@ def clip_frames(part, t, dur, rate=1.0):
 
 
 def build():
-    """[(part, source time, duration, rate, video start)], total length."""
+    """[(part, source time, duration, rate, video start)], total length; the last clip stops at the rewind."""
     N = narration()
-    starts = [0.0 if i == 0 else N.word_t(k, w) - 0.04 for i, (k, w, *_rest) in enumerate(CUTS)]
-    total = N.end() + TAIL
     rw0, _, rw2 = rewind_window(N)
+    starts = [0.0 if i == 0 else N.word_t(k, w) - 0.04 for i, (k, w, *_rest) in enumerate(CUTS)] + [rw0]
     plan = []
     for i, (k, w, part, shot, dt, rate) in enumerate(CUTS):
-        t1 = starts[i + 1] if i + 1 < len(CUTS) else total
-        if i + 1 < len(CUTS) and CUTS[i + 1][0] != k and t1 > rw0 and starts[i] < rw0:
-            t1 = rw0                                     # this clip stops where the tape starts rewinding
-        if starts[i] >= rw0 and i > 0 and plan[-1][4] + plan[-1][2] <= rw0 + 1e-6:
-            starts[i] = rw2
-        t0 = round(starts[i] * FPS) / FPS
-        t1 = round(t1 * FPS) / FPS
+        t0, t1 = round(starts[i] * FPS) / FPS, round(starts[i + 1] * FPS) / FPS
         plan.append((part, T0(part, shot) + dt, t1 - t0, rate, t0))
-    return plan, total, N
+    return plan, rw2, N
 
 
 def one_frame(part, t):
@@ -198,24 +190,10 @@ def render(out):
                           f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                           "-pix_fmt", "yuv420p", str(silent)], stdin=subprocess.PIPE)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
-    nfade = 8
     rw0, rw1, rw2 = rewind_window(N)
     rng = np.random.default_rng(7)
     for ci, (part, t_src, dur, rate, t0) in enumerate(plan):
-        if abs(t0 - rw2) < 1e-6:                                    # the tape rewinds, then the title card
-            spin = rewind_frames(plan[:ci], rw0, int(round((rw1 - rw0) * FPS)))
-            for j, fr in enumerate(spin):
-                src = cairo.ImageSurface.create_for_data(bytearray(fr.tobytes()), cairo.FORMAT_ARGB32, W, H)
-                vhs(cairo.Context(surf), src, rw0 + j / FPS, j, len(spin), rng)
-                surf.flush()
-                p.stdin.write(bytes(surf.get_data()))
-            nc = int(round((rw2 - rw1) * FPS))
-            for i in range(nc):
-                title_card(cairo.Context(surf), i, nc, rng)
-                surf.flush()
-                p.stdin.write(bytes(surf.get_data()))
         frames = clip_frames(part, t_src, dur, rate)
-        last = ci == len(plan) - 1
         for i, fr in enumerate(frames):
             T = t0 + i / FPS
             u = i / max(1, len(frames) - 1)
@@ -231,14 +209,20 @@ def render(out):
             if i < 3 and ci > 0:                                    # flash on the cut
                 cr.set_source_rgba(1, 1, 1, 0.35 * (1 - i / 3))
                 cr.paint()
-            if ci == LVL1:
-                k = back_out(clamp(i / 6))
-                hud.pixel_text(cr, "LVL 1", 120, 120, int(12 * k) or 1, hud.GOLD)
-            if last and i >= len(frames) - nfade:                   # dip to black into the hook
-                cr.set_source_rgba(0, 0, 0, (i - (len(frames) - nfade) + 1) / nfade)
-                cr.paint()
             surf.flush()
             p.stdin.write(bytes(surf.get_data()))
+    # the tape rewinds through all of it, then the title card, then the hook
+    spin = rewind_frames(plan, rw0, int(round((rw1 - rw0) * FPS)))
+    for j, fr in enumerate(spin):
+        src = cairo.ImageSurface.create_for_data(bytearray(fr.tobytes()), cairo.FORMAT_ARGB32, W, H)
+        vhs(cairo.Context(surf), src, rw0 + j / FPS, j, len(spin), rng)
+        surf.flush()
+        p.stdin.write(bytes(surf.get_data()))
+    nc = int(round((rw2 - rw1) * FPS))
+    for i in range(nc):
+        title_card(cairo.Context(surf), i, nc, rng)
+        surf.flush()
+        p.stdin.write(bytes(surf.get_data()))
     p.stdin.close()
     p.wait()
     wav = out.with_suffix(".wav")
@@ -263,11 +247,8 @@ def audio(plan, end, N):
     m.lib("heavy_impact", rw1, -20, rate=1.4)                     # clunk: stop
     for i in range(len(REW_TEXT.replace(" ", ""))):              # typing the title
         m.retro("sfx_menu_move1", rw1 + 0.1 + i * (REW_CARD * 0.45) / len(REW_TEXT), -30)
-    m.retro("sfx_sounds_powerup3", w("now", 2), -28)          # LVL 1
-    m.lib("heartbeat", w("hungry", 0), -26, 2.4)
-    m.lib("monster_roar_low", w("hungry", 4), -26)
     out = m.render("assets/audio/music/battle_dark_wizards.ogg", 100.0, N, voice=str(VOICE), base_db=-36,
-                   end=end, dips=[(rw0 - 0.3, rw2, -14)])
+                   end=end, dips=[(rw0 - 0.3, rw2 + 1, -14)])
     # the tape spins back: added after the mix, so the voice ducking does not swallow it
     tape = tape_rewind(rw1 - rw0)
     k = int(rw0 * A.SR)
