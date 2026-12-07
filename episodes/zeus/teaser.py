@@ -29,7 +29,7 @@ def T0(part, shot):
 
 
 # (part, shot, seconds into the shot, clip length)
-CLIPS = [("level1", "run", -1.0, 0.75),          # baby Zeus in the crib, moonlight
+CLIPS = [("level1", "run", 0.3, 0.75),          # baby Zeus in the crib, moonlight
          ("level1", "gulp", 0.6, 0.45),          # Kronos swallows the stone
          ("level2", "goat", 0.8, 0.45),          # raised by a goat
          ("level3", "choke", 1.2, 0.45),         # father throws up
