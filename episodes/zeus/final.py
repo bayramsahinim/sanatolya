@@ -530,7 +530,7 @@ def build_audio():
     m._place(A.sfx_sparkle(), CAPELLA + 0.4, -28)
     m.lib("goat_bleat", w("o1", 12), -32, 1.0)
     m.retro("sfx_sounds_pause1_in", V("o3"), -26)
-    return m.render(MUSIC, music_offset=230, narr=B.N, voice=B.voice, end=END,
+    return m.render(MUSIC, music_offset=200, narr=B.N, voice=B.voice, end=END,
                     dips=[(T0["legend"], T0["door"] + 1.0, -8), (T0["capella"], T0["decide"], -3)])
 
 

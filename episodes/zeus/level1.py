@@ -1259,8 +1259,12 @@ def build_audio():
     m *= _db(-41) / (np.sqrt((m[: int(30 * SR)] ** 2).mean()) + 1e-9)
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
-    m *= (_db(3) * (1 - speaking) + speaking)[:, None]
-    fi = int(1.0 * SR)
+    tt = np.arange(n) / SR
+    t_last = V("cl", 1) + 0.15
+    speaking = speaking * np.clip(1 - (tt - V("cl", 1) - 0.05) / 0.3, 0, 1)   # let go after the last word
+    gap_db = np.where(tt < t_last, 3, 3 + (K.STING_DB - 3) * np.clip((tt - t_last) / 0.4, 0, 1))
+    m *= (10 ** (gap_db / 20) * (1 - speaking) + speaking)[:, None]
+    fi = int(0.4 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
     e = int(END * SR)                        # the bed rings on past the end: the assembler crossfades it
     k = min(n - e, int(K.OVER * SR))

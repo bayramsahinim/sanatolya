@@ -24,6 +24,7 @@ TAIL = 0.8
 OVER = 2.0
 WIPE = 0.3
 WIPE_RGB = (0.027, 0.024, 0.06)
+STING_DB = 9           # the music after a part's last line, above its level under the voice
 
 
 def space_take(spans, order, pause_after=None, skip=(), cap=0.6):
@@ -227,11 +228,13 @@ class Mix:
             m *= (1 + (db(d) - 1) * ramp)[:, None]
         env = A.envelope_follow(activity, att=0.05, rel=0.6)
         speaking = np.clip(env / (db(-18) * 0.6), 0, 1)
-        # a gentle lift in the gaps between lines, but none once the narration is over: the part ends quietly
-        t_last = narr.end() + 0.2
-        lift = np.where(tt < t_last, 1.0, np.clip(1 - (tt - t_last) / 0.6, 0, 1))
-        m *= (1 + (db(lift_db) - 1) * (1 - speaking) * lift)[:, None]
-        fi = int(1.0 * sr)
+        # a gentle lift in the gaps between lines; after the last line (the cliffhanger) the bed swells a little
+        # more, like a TV stinger, and carries that into the join, where the next part's voice ducks it again
+        t_last = narr.end() + 0.15
+        speaking = speaking * np.clip(1 - (tt - narr.end() - 0.05) / 0.3, 0, 1)   # let go after the last word
+        gap_db = np.where(tt < t_last, lift_db, lift_db + (STING_DB - lift_db) * np.clip((tt - t_last) / 0.4, 0, 1))
+        m *= (1 + (db(gap_db) - 1) * (1 - speaking))[:, None]
+        fi = int(0.4 * sr)
         m[:fi] *= np.linspace(0, 1, fi)[:, None]
         e = min(n, int((end or n / sr) * sr))
         # the bed carries on past the end of the part and fades there: the assembler crossfades it into the

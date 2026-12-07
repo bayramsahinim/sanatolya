@@ -967,7 +967,10 @@ def build_audio():
     m *= _db(-35) / (mrms + 1e-9)             # under speech
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
-    gain = _db(4) * (1 - speaking) + 1.0 * speaking      # +4 dB lift in the gaps
+    tt0 = np.arange(n) / SR
+    gap_db = np.where(tt0 < V("l16", 1) + 0.15, 4, 4 + (K.STING_DB - 4) * np.clip((tt0 - V("l16", 1) - 0.15) / 0.4, 0, 1))
+    speaking = speaking * np.clip(1 - (tt0 - V("l16", 1) - 0.05) / 0.3, 0, 1)
+    gain = 10 ** (gap_db / 20) * (1 - speaking) + 1.0 * speaking      # lift in the gaps, a swell at the end
     m *= gain[:, None]
     # atmosphere: the bed swells as the camera rises into the starry sky
     tt = np.arange(n) / SR

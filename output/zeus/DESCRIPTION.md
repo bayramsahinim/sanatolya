@@ -14,16 +14,16 @@ You're born a god, and your father wants to eat you. Trust them, or swallow them
 Play through Zeus' life, level by level, from a stone in a blanket to the door of Tartarus.
 
 0:00 Intro
-1:04 LEVEL 1 - The Stone in the Blanket
-2:21 LEVEL 2 - The Cave That Couldn't Cry
-3:23 LEVEL 3 - Bring Them Back Up
+1:03 LEVEL 1 - The Stone in the Blanket
+2:24 LEVEL 2 - The Cave That Couldn't Cry
+3:24 LEVEL 3 - Bring Them Back Up
 4:21 LEVEL 4 - Ten Years of Thunder
-5:43 LEVEL 5 - Three Brothers, Three Lots
-6:17 LEVEL 6 - The Storm Beneath
-7:28 LEVEL 7 - The Wife Who Was Too Wise
-8:29 LEVEL 8 - The Thief of Fire
-9:26 LEVEL 9 - Chains on Olympus
-10:08 FINAL - The Door to Tartarus
+5:40 LEVEL 5 - Three Brothers, Three Lots
+6:13 LEVEL 6 - The Storm Beneath
+7:27 LEVEL 7 - The Wife Who Was Too Wise
+8:31 LEVEL 8 - The Thief of Fire
+9:30 LEVEL 9 - Chains on Olympus
+10:17 FINAL - The Door to Tartarus
 
 So... did Zeus become his father? Tell us in the comments.
 
