@@ -940,9 +940,10 @@ def build_audio():
     SR = A.SR
     n = int((END + K.OVER) * SR)
     # --- voice
-    v = _load(VOICE, SR)
-    vox = np.zeros(n)
-    A.add(vox, v, LEAD)
+    vox = K.dub_voice("hook", n, SR)
+    if vox is None:
+        vox = np.zeros(n)
+        A.add(vox, _load(VOICE, SR), LEAD)
     act = np.abs(vox) > 0.01
     rms = np.sqrt((vox[act] ** 2).mean())
     vox *= _db(-18) / rms

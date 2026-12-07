@@ -72,7 +72,7 @@ def chapters(offs):
     return lines
 
 
-def soundtrack(paths, out):
+def soundtrack(paths, out, wavs=None):
     """Every part's own mix laid on one timeline. A part's .wav runs past its picture (its music fading out
     over K.OVER s), so at each join the outgoing music crossfades into the incoming one instead of stopping;
     a soft warp blip marks each chapter join."""
@@ -83,8 +83,9 @@ def soundtrack(paths, out):
     total = sum(durs)
     mix = np.zeros((int((total + K.OVER + 1) * A.SR), 2))
     t = 0.0
-    for p, path, d in zip(PARTS, paths, durs):
-        x, sr = sf.read(str(path.with_suffix(".wav")), always_2d=True)
+    wavs = wavs or [path.with_suffix(".wav") for path in paths]
+    for p, wav, d in zip(PARTS, wavs, durs):
+        x, sr = sf.read(str(wav), always_2d=True)
         if sr != A.SR:
             x = np.stack([A.resample(x[:, c], sr, A.SR) for c in range(x.shape[1])], axis=1)
         if x.shape[1] == 1:
@@ -95,6 +96,16 @@ def soundtrack(paths, out):
         mix[k:k + len(x)] += x
         t += d
     sf.write(str(out), mix[:int(total * A.SR)].astype(np.float32), A.SR)
+
+
+def loudnorm_filter(wav):
+    """One loudness normalisation for the whole episode (two-pass, linear), so parts keep their relative levels."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af",
+                        "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    js = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    return ("loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
+            "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**js)
 
 
 def main():
@@ -111,13 +122,7 @@ def main():
     lst.unlink()
     wav = OUT / "zeus_full_raw.wav"
     soundtrack(paths, wav)
-    # one loudness normalisation for the whole episode (two-pass, linear), so parts keep their relative levels
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af",
-                        "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
-                       capture_output=True, text=True)
-    js = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
-    af = ("loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
-          "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**js)
+    af = loudnorm_filter(wav)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(vid), "-i", str(wav), "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
                     "-movflags", "+faststart", str(full)], check=True)

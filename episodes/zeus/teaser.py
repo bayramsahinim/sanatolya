@@ -228,6 +228,11 @@ def render(out):
     return out
 
 
+def build_audio():
+    plan, total, N = build()
+    return audio(plan, total, N)
+
+
 def audio(plan, end, N):
     m = K.Mix(end)
     w = N.word_t

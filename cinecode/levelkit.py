@@ -48,8 +48,26 @@ def space_take(spans, order, pause_after=None, skip=(), cap=0.6):
     return new, pieces
 
 
+def dub_voice(part, n, sr):
+    """With ZEUS_DUB=<lang> set: that language's narration for this part, already in video time, at -18 dBFS
+    speech RMS (assets/audio/dub/<lang>/<part>.wav, made by episodes.zeus.dub.fit). Otherwise None."""
+    import os
+    lang = os.environ.get("ZEUS_DUB")
+    if not lang:
+        return None
+    x = load_any(f"assets/audio/dub/{lang}/{part}.wav", sr)
+    vox = np.zeros(n)
+    vox[:min(n, len(x))] = x[:n]
+    act = np.abs(vox) > 0.01
+    return vox * db(-18) / np.sqrt((vox[act] ** 2).mean())
+
+
 def voice_track(path, pieces, lead, n, sr):
     """The take, cut into lines and pasted with the added silences, at -18 dBFS speech RMS."""
+    import pathlib
+    d = dub_voice(pathlib.Path(path).stem.split("_Charon")[0], n, sr)
+    if d is not None:
+        return d
     x = load_any(path, sr)
     vox = np.zeros(n)
     f = int(0.01 * sr)

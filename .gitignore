@@ -8,3 +8,7 @@ output/zeus/level3/*.wav
 output/zeus/*/l*_*.png
 output/zeus/zeus_full.mp4
 output/**/*_v.mp4
+output/zeus/dub/*/
+output/zeus/dub/sample_*.mp4
+assets/audio/dub/*/take/*.group.wav
+assets/audio/dub/*/take/*.full.wav
