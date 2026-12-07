@@ -18,11 +18,11 @@ from cinecode.core import W, H, clamp
 FPS = 30
 
 
-def space_take(spans, order, pause_after=None, skip=()):
+def space_take(spans, order, pause_after=None, skip=(), cap=0.6):
     """Add dramatic silences after some lines of a recorded take, and cut the lines in `skip` out of it.
     spans: line -> (start, end) in the take.
     Returns (spans on the new timeline, [(take_from, take_to, new_start), ...] pieces to paste)."""
-    pause_after = {k: min(v, 0.6) for k, v in (pause_after or {}).items()}   # keep the story moving
+    pause_after = {k: min(v, cap) for k, v in (pause_after or {}).items()}   # keep the story moving
     cuts = [0.0] + [(spans[a][1] + spans[b][0]) / 2 for a, b in zip(order, order[1:])] + [None]
     new, pieces, shift = {}, [], 0.0
     for i, k in enumerate(order):
@@ -52,7 +52,7 @@ def voice_track(path, pieces, lead, n, sr):
 
 
 class Narration:
-    def __init__(self, lines, lead=0.6, pause_after=None, fixed=None, measured=None, wps=2.7, gap=0.45, skip=()):
+    def __init__(self, lines, lead=0.6, pause_after=None, fixed=None, measured=None, wps=2.7, gap=0.45, skip=(), cap=0.6):
         self.lines = lines
         self.text = dict(lines)
         self.lead = lead
@@ -60,7 +60,7 @@ class Narration:
         if measured:
             self.take = dict(measured)
             self.vt, self.pieces = space_take({k: v for k, v in measured.items() if not k.startswith("_")},
-                                              [k for k, _ in lines], pause_after, skip)
+                                              [k for k, _ in lines], pause_after, skip, cap)
         else:
             self.vt, t = {}, 0.0
             for k, txt in lines:

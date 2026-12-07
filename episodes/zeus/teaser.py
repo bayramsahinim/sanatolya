@@ -57,6 +57,11 @@ CUTS = [("born", 0, "hook", "E", 0.0, 1.0),           # the king with his thunde
 LVL1 = 11                                             # the cut that gets the LVL 1 stamp
 LEAD = 0.3
 TAIL = 0.5
+# after "...tie you to your own bed." the tape rewinds through what we just saw, then "BEFORE ALL THAT..."
+REW_LINE = "tied"
+REW_SPIN = 1.0                                        # seconds of rewinding
+REW_CARD = 1.0                                        # seconds of the title card
+REW_TEXT = "BEFORE ALL THAT..."
 
 
 def part_file(part):
@@ -69,7 +74,13 @@ VOICE = TTS / "teaser_Charon.wav"
 
 def narration():
     import json
-    return K.Narration(LINES, lead=LEAD, measured=json.loads(VOICE.with_suffix(".json").read_text()))
+    return K.Narration(LINES, lead=LEAD, measured=json.loads(VOICE.with_suffix(".json").read_text()),
+                       pause_after={REW_LINE: REW_SPIN + REW_CARD + 0.15}, cap=3.0)
+
+
+def rewind_window(N):
+    t0 = round((N.V(REW_LINE, 1) + 0.2) * FPS) / FPS
+    return t0, t0 + REW_SPIN, t0 + REW_SPIN + REW_CARD
 
 
 def V(k, i=0):
@@ -92,13 +103,90 @@ def build():
     N = narration()
     starts = [0.0 if i == 0 else N.word_t(k, w) - 0.04 for i, (k, w, *_rest) in enumerate(CUTS)]
     total = N.end() + TAIL
+    rw0, _, rw2 = rewind_window(N)
     plan = []
     for i, (k, w, part, shot, dt, rate) in enumerate(CUTS):
         t1 = starts[i + 1] if i + 1 < len(CUTS) else total
+        if i + 1 < len(CUTS) and CUTS[i + 1][0] != k and t1 > rw0 and starts[i] < rw0:
+            t1 = rw0                                     # this clip stops where the tape starts rewinding
+        if starts[i] >= rw0 and i > 0 and plan[-1][4] + plan[-1][2] <= rw0 + 1e-6:
+            starts[i] = rw2
         t0 = round(starts[i] * FPS) / FPS
         t1 = round(t1 * FPS) / FPS
         plan.append((part, T0(part, shot) + dt, t1 - t0, rate, t0))
     return plan, total, N
+
+
+def one_frame(part, t):
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{max(0.0, t):.3f}", "-i", str(part_file(part)),
+                        "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgra", "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.uint8).reshape(H, W, 4)
+
+
+def rewind_frames(plan, t_from, n):
+    """The teaser so far, played backwards and speeding up, as n frames."""
+    out = []
+    for j in range(n):
+        q = (j / max(1, n - 1)) ** 1.5
+        tv = t_from - 0.05 - q * (t_from - 0.5)
+        for part, t_src, dur, rate, t0 in plan:
+            if t0 <= tv < t0 + dur:
+                out.append(one_frame(part, t_src + (tv - t0) * rate))
+                break
+    return out
+
+
+def vhs(cr, surf_src, T, j, n, rng):
+    """A rewinding VHS picture: jitter, a torn tracking band, noise lines, scanlines, a cold cast, the ◀◀ sign."""
+    dx = rng.uniform(-6, 6)
+    cr.set_source_surface(surf_src, dx, 0)
+    cr.paint()
+    # a horizontal tracking band that slides up the picture, pulled sideways
+    by = (H + 200) * (1 - (j * 0.13) % 1) - 100
+    cr.save()
+    cr.rectangle(0, by, W, 70)
+    cr.clip()
+    cr.set_source_surface(surf_src, dx + rng.uniform(40, 120), -rng.uniform(4, 20))
+    cr.paint()
+    cr.set_source_rgba(1, 1, 1, 0.18)
+    cr.paint()
+    cr.restore()
+    cr.set_source_rgba(0.35, 0.45, 0.75, 0.22)          # cold tape colour
+    cr.paint()
+    for _ in range(14):                                   # white noise streaks
+        y = rng.uniform(0, H)
+        x = rng.uniform(-200, W)
+        cr.rectangle(x, y, rng.uniform(80, 600), rng.uniform(1, 4))
+        cr.set_source_rgba(1, 1, 1, rng.uniform(0.25, 0.7))
+        cr.fill()
+    for y in range(0, H, 4):                              # scanlines
+        cr.rectangle(0, y, W, 1.5)
+    cr.set_source_rgba(0, 0, 0, 0.22)
+    cr.fill()
+    # ◀◀ REWIND, blinking
+    if (j // 6) % 2 == 0:
+        for k in range(2):
+            x = 120 + k * 56
+            cr.move_to(x, 150)
+            cr.line_to(x + 52, 120)
+            cr.line_to(x + 52, 180)
+            cr.close_path()
+        cr.set_source_rgba(1, 1, 1, 0.95)
+        cr.fill()
+        hud.pixel_text(cr, "REWIND", 250, 126, 8, hud.WHITE)
+
+
+def title_card(cr, i, n, rng):
+    """Black, a little tape snow, and BEFORE ALL THAT... typed out."""
+    cr.set_source_rgb(0.02, 0.02, 0.03)
+    cr.paint()
+    for _ in range(40):
+        cr.rectangle(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(2, 30), 2)
+        cr.set_source_rgba(1, 1, 1, rng.uniform(0.03, 0.12))
+        cr.fill()
+    rv = clamp(i / (n * 0.45))
+    fade = clamp((n - 1 - i) / 4)
+    hud.pixel_text(cr, REW_TEXT, W / 2, H / 2 - 40, 12, hud.WHITE, align="center", reveal=rv, alpha=fade)
 
 
 def render(out):
@@ -111,7 +199,21 @@ def render(out):
                           "-pix_fmt", "yuv420p", str(silent)], stdin=subprocess.PIPE)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     nfade = 8
+    rw0, rw1, rw2 = rewind_window(N)
+    rng = np.random.default_rng(7)
     for ci, (part, t_src, dur, rate, t0) in enumerate(plan):
+        if abs(t0 - rw2) < 1e-6:                                    # the tape rewinds, then the title card
+            spin = rewind_frames(plan[:ci], rw0, int(round((rw1 - rw0) * FPS)))
+            for j, fr in enumerate(spin):
+                src = cairo.ImageSurface.create_for_data(bytearray(fr.tobytes()), cairo.FORMAT_ARGB32, W, H)
+                vhs(cairo.Context(surf), src, rw0 + j / FPS, j, len(spin), rng)
+                surf.flush()
+                p.stdin.write(bytes(surf.get_data()))
+            nc = int(round((rw2 - rw1) * FPS))
+            for i in range(nc):
+                title_card(cairo.Context(surf), i, nc, rng)
+                surf.flush()
+                p.stdin.write(bytes(surf.get_data()))
         frames = clip_frames(part, t_src, dur, rate)
         last = ci == len(plan) - 1
         for i, fr in enumerate(frames):
@@ -157,11 +259,29 @@ def audio(plan, end, N):
     m.lib("heavy_impact", w("born", 0), -22)                  # cold open hit
     m.lib("heavy_impact", w("throw", 11) + 0.9, -22)          # Tartarus doors
     m.lib("cinematic_boom", w("throw", 11) + 0.95, -24)
+    rw0, rw1, rw2 = rewind_window(N)
+    m._place(tape_rewind(rw1 - rw0), rw0, -24)                  # the tape spins back
+    m.lib("heavy_impact", rw1, -30, rate=1.4)                     # clunk: stop
+    for i in range(len(REW_TEXT.replace(" ", ""))):              # typing the title
+        m.retro("sfx_menu_move1", rw1 + 0.1 + i * (REW_CARD * 0.45) / len(REW_TEXT), -36)
     m.retro("sfx_sounds_powerup3", w("now", 2), -28)          # LVL 1
     m.lib("heartbeat", w("hungry", 0), -26, 2.4)
     m.lib("monster_roar_low", w("hungry", 4), -26)
     return m.render("assets/audio/music/battle_dark_wizards.ogg", 100.0, N, voice=str(VOICE), base_db=-36,
-                    end=end)
+                    end=end, dips=[(rw0 - 0.3, rw2, -14)])
+
+
+def tape_rewind(dur, sr=A.SR):
+    """A tape whirring backwards: band-limited hiss with a rising whine and a fast flutter."""
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    rng = np.random.default_rng(3)
+    hiss = np.convolve(rng.normal(0, 1, n), np.ones(6) / 6, mode="same")
+    f = 500 + 1500 * (t / dur) ** 1.3
+    whine = np.sin(2 * np.pi * np.cumsum(f) / sr) * 0.5
+    flutter = 0.6 + 0.4 * np.sin(2 * np.pi * (8 + 30 * t / dur) * t)
+    env = np.clip(t / 0.05, 0, 1) * np.clip((dur - t) / 0.04, 0, 1)
+    return (hiss * 0.5 + whine) * flutter * env
 
 
 if __name__ == "__main__":
