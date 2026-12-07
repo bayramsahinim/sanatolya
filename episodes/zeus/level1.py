@@ -16,7 +16,7 @@ import numpy as np
 
 from cinecode import hud, audio as A, env as E, levelkit as K
 from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, glow, prop_sickle, _fs, _smooth, _ell, _limb, _cloud, _src,
-                            _sparkle)
+                            _sparkle, _poly)
 from cinecode.core import W, H, hexc, shade, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from episodes.zeus.cast import CAST, SHEET_POSES
 from episodes.zeus.hook import (cam, cached, paint_set, ambience_front, AMB_BACK, AMB_FRONT, LAST_SET, set_palace, set_sky_tall, giant_hand, whisper, crown, silhouette,
@@ -343,6 +343,70 @@ def sickle_shape(cr, x, y, s, heat):
     if heat > 0:
         glow(cr, 0, -40, 200, hexc("#ff7a1f"), 0.5 * heat)
     cr.restore()
+
+
+def stone_to_sickle(cr, x, y, s, k, heat, flash=0.0):
+    """A raw grey boulder on the anvil, knocked into a sickle: k = 0 rough stone .. 1 finished blade (with handle)."""
+    rng = np.random.default_rng(5)
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(s, s)
+    # the blade emerging (stone grey, glowing with heat at each blow)
+    a_bl = clamp((k - 0.1) / 0.7)
+    if a_bl > 0:
+        cr.push_group()
+        cr.arc_negative(0, 0, 120, 0, math.pi * 1.05)
+        cr.arc(0, 18, 92, math.pi * 1.05, 0)
+        cr.close_path()
+        col = mix(hexc("#9aa3ad"), hexc("#ff9a3a"), heat)
+        _fs(cr, _vg(-120, 20, shade(col, 0.3), col), 6)
+        if k > 0.85:
+            _limb(cr, [(-120, 10), (-210, 30)], 22, hexc("#6b4628"), 6)
+        cr.pop_group_to_source()
+        cr.paint_with_alpha(a_bl)
+    # the boulder around it: big and rough at first, chipped smaller with every blow, then gone
+    a_rock = 1 - clamp((k - 0.45) / 0.5)
+    if a_rock > 0:
+        rr = 1 - 0.45 * k
+        pts = []
+        for j in range(11):
+            ang = 2 * math.pi * j / 11
+            r = (135 + rng.uniform(-26, 26)) * rr
+            pts.append((-10 + math.cos(ang) * r * 1.25, -55 + math.sin(ang) * r * 0.8))
+        cr.push_group()
+        _poly(cr, pts)
+        _fs(cr, _vg(-130, 40, hexc("#5f6670"), hexc("#a3abb5")), 6)
+        for j in range(5):                                   # cracks
+            cx0, cy0 = pts[j * 2]
+            cr.move_to(cx0 * 0.7 - 10 * 0.3, cy0 * 0.7 - 55 * 0.3)
+            cr.line_to(-10 + (cx0 + 10) * 0.25, -55 + (cy0 + 55) * 0.25)
+        _src(cr, INK, 0.5)
+        cr.set_line_width(3)
+        cr.stroke()
+        if heat > 0:
+            glow(cr, -10, -60, 160 * rr, hexc("#ff7a1f"), 0.35 * heat)
+        cr.pop_group_to_source()
+        cr.paint_with_alpha(a_rock)
+    if heat > 0 and a_bl > 0:
+        glow(cr, 0, -40, 200, hexc("#ff7a1f"), 0.5 * heat * a_bl)
+    if flash > 0:                                            # the last blow: it's done
+        glow(cr, -40, -40, 320, hexc("#fff3b0"), 0.8 * flash)
+    cr.restore()
+
+
+def stone_chips(cr, x, y, u, seed, a=1.0):
+    """Grey chips knocked off by one blow, u = 0..1 seconds-ish after it."""
+    if a <= 0 or u < 0 or u > 1:
+        return
+    rng = np.random.default_rng(seed)
+    for j in range(7):
+        ang = -math.pi * rng.uniform(0.05, 0.95)
+        sp = rng.uniform(260, 520)
+        px = x + math.cos(ang) * sp * u
+        py = y + math.sin(ang) * sp * u + 900 * u * u
+        r = rng.uniform(6, 13)
+        _poly(cr, [(px - r, py), (px, py - r * 0.8), (px + r * 0.9, py + r * 0.3), (px - r * 0.2, py + r)])
+        _fs(cr, hexc("#8a929c"), 3)
 
 
 def little_titan(cr, x, y, s, t, i):
@@ -680,14 +744,21 @@ def shot_forge(cr, t, T):            # b1: a sickle of grey stone; "who will sto
     if T < ask:
         paint_set(cr, "forge", set_forge)
         cr.save()
-        cam(cr, 1.08, 1000, 620)
+        cam(cr, 1.08 + 0.3 * ease_io(clamp(t / 1.2)), 1020, 640)     # close in on the anvil
         period = 0.55
         ph = (t % period) / period
         hit = ph < 0.18
         a1 = 150 - 95 * ease_in(clamp(ph / 0.18)) if hit else 55 + 95 * ease_out(clamp((ph - 0.18) / 0.82))
         anvil(cr, 1160, 900, 1.1)
-        heat = 0.6 + 0.4 * math.sin(t * 3)
-        sickle_shape(cr, 1180, 690, 0.75, heat * (1 - clamp(t / 4)))
+        # each blow (at ph = 0.18 of a period) knocks the boulder closer to a sickle
+        n_hits = max(1, int((ask - SHOTS[4][1] - 0.1) / period))
+        blows = clamp((t - 0.18 * period) / period + 1, 0, n_hits)
+        k = clamp(math.floor(blows) / n_hits + 0.25 * ease_out(clamp((blows % 1) * 4)) / n_hits)
+        heat = (1 - ph) ** 2 if ph >= 0.18 else 0.0
+        done = clamp((t - (n_hits - 1 + 0.18) * period) / 0.4)
+        stone_to_sickle(cr, 1180, 690, 0.75, k, 0.8 * heat, flash=(1 - done) * (done > 0))
+        if ph >= 0.18:
+            stone_chips(cr, 1160, 660, (ph - 0.18) * period * 1.6, int(t / period), a=1 - k * 0.5)
         Chibi(CAST["gaia"]).draw(cr, Pose(x=820, y=930, s=1.5, expr="determined", arm_r=(a1, -20), arm_l=(30, 40),
                                           hold_r=prop_hammer(100), lean=4))
         sparks(cr, 1150, 690, ph, 1 - ph if ph < 0.6 else 0)

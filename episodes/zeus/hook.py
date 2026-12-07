@@ -965,18 +965,19 @@ def build_audio():
     if len(m) < n:
         m = np.pad(m, ((0, n - len(m)), (0, 0)))
     mrms = np.sqrt((m[: int(30 * SR)] ** 2).mean())
-    m *= _db(-35) / (mrms + 1e-9)             # under speech
+    m *= _db(-40) / (mrms + 1e-9)             # under speech (as in the LEVELs)
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
     tt0 = np.arange(n) / SR
-    gap_db = np.where(tt0 < V("l16", 1) + 0.15, 4, 4 + (K.STING_DB - 4) * np.clip((tt0 - V("l16", 1) - 0.15) / 0.4, 0, 1))
+    # lift in the gaps; as the camera rises into the starry sky the gaps swell further (only the gaps: under the
+    # voice the bed stays ducked), and after the last line the bed carries the swell into LEVEL 1
+    rise = np.clip((tt0 - R(34.85)) / 1.6, 0, 1)
+    gap_db = 4 + (K.STING_DB - 4) * np.maximum(rise * rise * (3 - 2 * rise),
+                                               np.clip((tt0 - V("l16", 1) - 0.15) / 0.4, 0, 1))
     speaking = speaking * np.clip(1 - (tt0 - V("l16", 1) - 0.05) / 0.3, 0, 1)
     gain = 10 ** (gap_db / 20) * (1 - speaking) + 1.0 * speaking      # lift in the gaps, a swell at the end
     m *= gain[:, None]
-    # atmosphere: the bed swells as the camera rises into the starry sky
-    tt = np.arange(n) / SR
-    swell = np.clip((tt - R(34.85)) / 1.6, 0, 1)
-    m *= (_db(6) ** (swell * swell * (3 - 2 * swell)))[:, None]
+    tt = tt0
     fi, fo = int(1.5 * SR), int(1.2 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
     e = int(END * SR)                        # the bed rings on past the end: the assembler crossfades it

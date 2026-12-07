@@ -40,17 +40,14 @@ LINES = [("born", "If you were born as Zeus... your own father would try to eat 
          ("hungry", "And your father... is hungry.")]
 
 # (line, word index the cut lands on, part, shot, seconds into the shot, playback rate)
-CUTS = [("born", 0, "hook", "E", 0.0, 1.0),           # the king with his thunderbolt
-        ("born", 6, "hook", "B", 1.7, 1.0),           # ...your own father swallows his babies
-        ("goat", 0, "level2", "T", 10.4, 1.0),        # Amalthea in the cave
-        ("throw", 0, "level3", "choke", 1.2, 1.0),    # Kronos poisoned
-        ("throw", 7, "level3", "family", 0.3, 1.0),   # brothers and sisters
-        ("throw", 11, "level4", "fall", 1.0, 1.0),    # the doors of Tartarus slam
-        ("wife", 0, "level7", "swallow", 0.0, 1.0),   # Metis, a drop of water
-        ("wife", 5, "level7", "axe", 1.9, 1.0),       # the axe
-        ("wife", 9, "level7", "athena", 0.6, 1.0),    # Athena climbs out
-        ("tied", 0, "level9", "unrest", 1.0, 1.0),    # the family glares
-        ("tied", 7, "level9", "wake", 0.5, 1.0)]      # tied to the bed
+CUTS = [("born", 0, "hook", "E", 0.0, 1.0),           # "If you were born as Zeus..." the king with his thunderbolt
+        ("born", 6, "hook", "B", 1.7, 1.0),           # "...your own father would try to eat you." he swallows them
+        ("goat", 0, "level2", "goat", 0.0, 1.0),      # "A goat would raise you in a cave."
+        ("throw", 0, "level3", "five", 0.0, 1.0),     # "...throw up your brothers and sisters" they pop out, 1 by 1
+        ("throw", 11, "level4", "fall", 1.0, 1.0),    # "...then lock him in a pit" the doors of Tartarus slam
+        ("wife", 0, "level7", "swallow", 0.0, 1.0),   # "You'd swallow your own wife." Metis, a drop of water
+        ("wife", 5, "level7", "axe", 2.0, 1.0),       # "And your daughter would climb out of your head." axe, Athena
+        ("tied", 0, "level9", "knots", 1.0, 1.0)]     # "...they'd tie you to your own bed." the ropes go round
 # "But right now? You're a newborn..." is in the take but cut: the hook says it, and gets the LVL 1 stamp
 SKIP = {"now", "hungry"}
 LEAD = 0.3
@@ -58,7 +55,7 @@ TAIL = 0.5
 # after "...tie you to your own bed." the tape rewinds through what we just saw, then "BEFORE ALL THAT..."
 REW_LINE = "tied"
 REW_SPIN = 1.0                                        # seconds of rewinding
-REW_CARD = 1.1                                        # seconds of the title card (the teaser ends on it)
+REW_CARD = 2.6                                        # the black title card holds, then the hook
 REW_BEAT = 0.45                                       # a beat after "...your own bed." before the tape spins
 REW_TEXT = "BEFORE ALL THAT..."
 
@@ -74,7 +71,7 @@ VOICE = TTS / "teaser_Charon.wav"
 def narration():
     import json
     return K.Narration(LINES, lead=LEAD, measured=json.loads(VOICE.with_suffix(".json").read_text()),
-                       pause_after={REW_LINE: REW_BEAT + REW_SPIN + REW_CARD}, cap=3.0, skip=SKIP)
+                       pause_after={REW_LINE: REW_BEAT + REW_SPIN + REW_CARD}, cap=6.0, skip=SKIP)
 
 
 def rewind_window(N):
@@ -169,14 +166,10 @@ def vhs(cr, surf_src, T, j, n, rng):
 
 
 def title_card(cr, i, n, rng):
-    """Black, a little tape snow, and BEFORE ALL THAT... typed out."""
-    cr.set_source_rgb(0.02, 0.02, 0.03)
+    """Black, and BEFORE ALL THAT... typed out; it holds, then fades just before the hook."""
+    cr.set_source_rgb(*K.WIPE_RGB)
     cr.paint()
-    for _ in range(40):
-        cr.rectangle(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(2, 30), 2)
-        cr.set_source_rgba(1, 1, 1, rng.uniform(0.03, 0.12))
-        cr.fill()
-    rv = clamp(i / (n * 0.45))
+    rv = clamp(i / (0.7 * FPS))
     fade = clamp((n - 1 - i) / 4)
     hud.pixel_text(cr, REW_TEXT, W / 2, H / 2 - 40, 12, hud.WHITE, align="center", reveal=rv, alpha=fade)
 
@@ -199,15 +192,15 @@ def render(out):
             u = i / max(1, len(frames) - 1)
             src = cairo.ImageSurface.create_for_data(bytearray(fr.tobytes()), cairo.FORMAT_ARGB32, W, H)
             cr = cairo.Context(surf)
-            z = 1.06 - 0.06 * ease_out(clamp(u * 1.6)) + 0.04 * u      # punch in, then a slow push
+            z = 1.0 + 0.035 * u                                       # a slow push in
             cr.translate(W / 2, H / 2)
             cr.scale(z, z)
             cr.translate(-W / 2, -H / 2)
             cr.set_source_surface(src, 0, 0)
             cr.paint()
             cr.identity_matrix()
-            if i < 3 and ci > 0:                                    # flash on the cut
-                cr.set_source_rgba(1, 1, 1, 0.35 * (1 - i / 3))
+            if i < 2 and ci > 0:                                    # a faint flash on the cut
+                cr.set_source_rgba(1, 1, 1, 0.12 * (1 - i / 2))
                 cr.paint()
             surf.flush()
             p.stdin.write(bytes(surf.get_data()))
@@ -246,7 +239,7 @@ def audio(plan, end, N):
     rw0, rw1, rw2 = rewind_window(N)
     m.lib("heavy_impact", rw1, -20, rate=1.4)                     # clunk: stop
     for i in range(len(REW_TEXT.replace(" ", ""))):              # typing the title
-        m.retro("sfx_menu_move1", rw1 + 0.1 + i * (REW_CARD * 0.45) / len(REW_TEXT), -30)
+        m.retro("sfx_menu_move1", rw1 + 0.1 + i * 0.7 / len(REW_TEXT), -30)
     out = m.render("assets/audio/music/battle_dark_wizards.ogg", 100.0, N, voice=str(VOICE), base_db=-36,
                    end=end, dips=[(rw0 - 0.3, rw2 + 1, -14)])
     # the tape spins back: added after the mix, so the voice ducking does not swallow it
