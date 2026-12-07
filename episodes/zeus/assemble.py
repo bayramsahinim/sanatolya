@@ -97,7 +97,7 @@ def main():
     offs, t, srt = [], 0.0, []
     for p, path in zip(PARTS, paths):
         offs.append((p, t))
-        if p not in ("endscreen", "teaser"):
+        if p != "endscreen":
             srt += cues(importlib.import_module(f"episodes.zeus.{p}"), t)
         t += duration(path)
     (OUT / "zeus_full.srt").write_text(
