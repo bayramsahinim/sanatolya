@@ -260,15 +260,20 @@ def audio(plan, end, N):
     m.lib("heavy_impact", w("throw", 11) + 0.9, -22)          # Tartarus doors
     m.lib("cinematic_boom", w("throw", 11) + 0.95, -24)
     rw0, rw1, rw2 = rewind_window(N)
-    m._place(tape_rewind(rw1 - rw0), rw0, -24)                  # the tape spins back
-    m.lib("heavy_impact", rw1, -30, rate=1.4)                     # clunk: stop
+    m.lib("heavy_impact", rw1, -20, rate=1.4)                     # clunk: stop
     for i in range(len(REW_TEXT.replace(" ", ""))):              # typing the title
-        m.retro("sfx_menu_move1", rw1 + 0.1 + i * (REW_CARD * 0.45) / len(REW_TEXT), -36)
+        m.retro("sfx_menu_move1", rw1 + 0.1 + i * (REW_CARD * 0.45) / len(REW_TEXT), -30)
     m.retro("sfx_sounds_powerup3", w("now", 2), -28)          # LVL 1
     m.lib("heartbeat", w("hungry", 0), -26, 2.4)
     m.lib("monster_roar_low", w("hungry", 4), -26)
-    return m.render("assets/audio/music/battle_dark_wizards.ogg", 100.0, N, voice=str(VOICE), base_db=-36,
-                    end=end, dips=[(rw0 - 0.3, rw2, -14)])
+    out = m.render("assets/audio/music/battle_dark_wizards.ogg", 100.0, N, voice=str(VOICE), base_db=-36,
+                   end=end, dips=[(rw0 - 0.3, rw2, -14)])
+    # the tape spins back: added after the mix, so the voice ducking does not swallow it
+    tape = tape_rewind(rw1 - rw0)
+    k = int(rw0 * A.SR)
+    seg = tape / np.abs(tape).max() * 10 ** (-14 / 20)
+    out[k:k + len(seg)] += seg[:len(out) - k, None]
+    return out / max(1.0, np.abs(out).max() / 0.89)
 
 
 def tape_rewind(dur, sr=A.SR):
