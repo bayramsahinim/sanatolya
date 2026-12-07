@@ -34,6 +34,7 @@ LINES = [
     ('d2', 'Someone splits your head open with an axe... and out steps a woman in full armor.'),
     ('d3', "Athena. Metis' daughter. Goddess of wisdom."),
     ('d4', "The son is never born. You're safe. So why does it feel like you lost?"),
+    ("cl", "And down on Earth, someone in your own family is about to steal from you."),
 ]
 B = LevelBase("level7", LINES, pause_after={"a1": 0.3, "a3": 0.3, "a4": 0.6, "b1": 0.3, "b2": 0.5, "b4": 0.3,
                                             "b5": 0.6, "c1": 0.8, "d2": 0.3, "d3": 0.3})
@@ -549,7 +550,6 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m._place(A.sfx_crickets(T0["vision"] - T0["metis"]), T0["metis"], -34, fade=0.5, mx=T0["vision"] - T0["metis"])
     m.retro("sfx_sounds_pause1_in", DRINK, -28)
     m.lib("magic_spell", V("a2") - 0.1, -24)

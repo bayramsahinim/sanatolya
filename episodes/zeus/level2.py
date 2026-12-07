@@ -37,16 +37,16 @@ LINES = [
     ("j1", "Then your mother tells you the truth. Five brothers and sisters. Still alive. Still inside him."),
     ("j2", "How do you get five gods out of a Titan's stomach?"),
 ]
-CARD = 2.0                                   # LEVEL 2 card at the start
+CARD = K.HEAD + 0.3                                   # LEVEL 2 card at the start
 N = K.Narration(LINES, lead=CARD - 0.3, measured=MEASURED,
                 pause_after={"f3": 0.5, "g1": 0.4, "h1": 0.9, "h4": 0.8, "i1": 1.2, "i2": 0.9})
 V, word_t = N.V, N.word_t
-END = N.end() + 1.4
+END = N.end() + K.TAIL
 
 SHOT_LINES = [("crete", "f1"), ("nursery", "f2"), ("goat", "f3"), ("cry", "g1"), ("kouretes", "g2"),
               ("louder", "g3"), ("grow", "h1"), ("horn", "h2"), ("life", "h3"), ("father", "h4"),
               ("autumn", "i1"), ("skin", "i2"), ("truth", "j1"), ("plan", "j2")]
-SHOTS = [("card", 0.0)] + [(nm, V(k) - 0.3) for nm, k in SHOT_LINES]
+SHOTS = [("card", 0.0)] + [(nm, 0.0 if i == 0 else V(k) - 0.3) for i, (nm, k) in enumerate(SHOT_LINES)]
 
 BLEAT = word_t("f2", 13) + 0.1               # "...a goat named Amalthea"
 GOAT_IN = BLEAT - 0.8                        # she starts walking in from the right
@@ -1027,7 +1027,6 @@ def frame(cr, T):
 
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.lib("whoosh_cinematic", V("f1") - 0.3, -26)
     m.bed("cave_drips", SHOTS[2][1], SHOTS[4][1] + 1.0, -30)
     m.bed("bees_buzzing", word_t("f2", 3) - 0.2, word_t("f2", 3) + 4.0, -7, fade=0.6)   # quiet file: peak -7 ~ -35 dB RMS

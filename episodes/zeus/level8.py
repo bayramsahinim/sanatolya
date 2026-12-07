@@ -30,6 +30,7 @@ LINES = [
     ('h2', 'And this time, you choose differently.'),
     ('h3', "You don't swallow anyone. You let Thetis marry a mortal man."),
     ('h4', 'Their son will be greater than his father. His name is Achilles.'),
+    ("cl", "But while you're watching the future... your own family is watching you."),
 ]
 B = LevelBase("level8", LINES, pause_after={"e1": 0.2, "e2": 0.3, "f1": 0.3, "f2": 0.6, "g1": 0.3, "g3": 0.6,
                                             "h1": 0.3, "h2": 0.4, "h3": 0.3})
@@ -695,7 +696,6 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.bed("wind_grass", T0["clay"], T0["feast"], -34, fade=0.6)
     for k in range(5):
         m._place(A.sfx_pop(), ALIVE + k * 0.15, -28)

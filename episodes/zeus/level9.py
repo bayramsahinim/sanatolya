@@ -30,6 +30,7 @@ LINES = [
     ('j3', 'He sits down beside your throne. Nobody dares move.'),
     ('j4', 'The rebellion ends without a single blow.'),
     ('j5', 'You freed them once. They never forgot.'),
+    ("cl", "But one prisoner never got a second chance. Your father. And he's still down there... waiting."),
 ]
 B = LevelBase("level9", LINES, pause_after={"i1": 0.3, "i3": 0.4, "i4": 0.6, "j2": 0.3, "j3": 0.5, "j4": 0.4})
 V, w, END = B.V, B.w, B.END
@@ -415,7 +416,6 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m._place(A.sfx_crowd_murmur(2.5), V("i1"), -30)
     m.retro("sfx_damage_hit2", V("i1") + 1.2, -30)
     m._place(A.sfx_crickets(T0["flash"] - T0["knots"]), T0["knots"], -34, fade=0.5, mx=T0["flash"] - T0["knots"])

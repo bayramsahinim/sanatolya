@@ -25,7 +25,7 @@ from episodes.zeus.hook import (cam, cached, paint_set, ambience_front, AMB_BACK
 from episodes.zeus.hud_preview import chibi_portrait, stone_icon
 
 FPS = 30
-LEAD = 0.6
+LEAD = K.HEAD
 VOICE = "assets/audio/tts_zeus/level1_Charon.wav"   # None -> draft with estimated timing + subtitles
 _TAKE = __import__("json").loads(__import__("pathlib").Path(VOICE).with_suffix(".json").read_text()) if VOICE else {}
 VT_MEASURED = {k: tuple(v) for k, v in _TAKE.items() if not k.startswith("_")}   # line -> (start, end) in the take
@@ -47,6 +47,7 @@ LINES = [
     ("e2", "And when Kronos holds out his hand, she gives him a stone, wrapped in a blanket."),
     ("e3", "He swallows it without even looking."),
     ("e4", "Was it really that easy? For now, yes."),
+         ("cl", "But a baby can't stay quiet forever. And your father is listening."),
 ]
 TEXT = dict(LINES)
 # extra breathing room after a line (dramatic beats)
@@ -82,7 +83,7 @@ def frac(T, k):
     return clamp((T - a) / max(0.01, b - a))
 
 
-END = V("e4", 1) + 1.4
+END = V("cl", 1) + K.TAIL
 # shot -> line it starts on (cut lands a hair before the line)
 SHOT_LINES = [("cosmos", "a1"), ("lovers", "a2"), ("buried", "a3"), ("gaia", "a4"), ("forge", "b1"),
               ("brothers", "b2"), ("ambush", "c1"), ("fled", "c2"), ("curse", "c3"), ("throne", "d1"),
@@ -1072,6 +1073,7 @@ def _belly_icon(i):
 
 
 def hud_layer(cr, T):
+    hud.level_card(cr, T, 1, "THE STONE IN THE BLANKET", total=9)
     hud.stage_tag(cr, T - (V("a1") + 0.3), "THE BEGINNING OF TIME", dur=4.0, tag="STAGE")
     hud.player_card(cr, T - (_word_t("a1", 7) - 0.1), "OURANOS", "THE SKY • GRANDFATHER", lvl=None,
                     portrait=_sky_icon,
@@ -1186,7 +1188,7 @@ def build_audio():
     import soundfile as sf
     from cinecode import sfxlib
     SR = A.SR
-    n = int((END + 0.5) * SR)
+    n = int((END + K.OVER) * SR)
     vox = np.zeros(n)
     if VOICE:
         vox = K.voice_track(VOICE, PIECES, LEAD, n, SR)
@@ -1246,7 +1248,7 @@ def build_audio():
     lib("whoosh_cinematic", SHOTS[12][1] + 1.3, -24)
     retro("sfx_menu_move1", _word_t("e2", 12), -26)
     retro("sfx_sounds_pause1_out", V("e4") + 0.3, -27)
-    retro("sfx_sounds_fanfare1", _word_t("e4", 6) + 0.9, -19)
+    retro("sfx_sounds_fanfare1", _word_t("e4", 6) + 0.9, -24)
     # music
     m, msr = sf.read(MUSIC, always_2d=True)
     m = np.stack([A.resample(m[:, c], msr, SR) for c in range(2)], axis=1)
@@ -1258,9 +1260,12 @@ def build_audio():
     env = A.envelope_follow(vox, att=0.05, rel=0.6)
     speaking = np.clip(env / (_db(-18) * 0.6), 0, 1)
     m *= (_db(3) * (1 - speaking) + speaking)[:, None]
-    fi, fo = int(1.0 * SR), int(1.5 * SR)
+    fi = int(1.0 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
-    m[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    e = int(END * SR)                        # the bed rings on past the end: the assembler crossfades it
+    k = min(n - e, int(K.OVER * SR))
+    m[e:e + k] *= (np.linspace(1, 0, k) ** 1.5)[:, None]
+    m[e + k:] = 0
     sfx = sfx * (1 - 0.75 * speaking)                  # effects step back under the voice (-12 dB)
     mono = (vox if VOICE else 0) + sfx
     out = m + np.asarray(mono)[:, None] if VOICE else m + sfx[:, None]
@@ -1298,6 +1303,7 @@ def render(out, frames=None):
         frame(cr, T)
         hud.crt(surf, T, grain=0.006)
         surf.flush()
+        K.pixel_wipe(surf, K.wipe_amount(T, END))
         p.stdin.write(bytes(surf.get_data()))
     p.stdin.close()
     p.wait()

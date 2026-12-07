@@ -39,12 +39,12 @@ LINES = [
     ("n2", "You can still see it there today."),
     ("n3", "And Kronos? He wipes his mouth, and calls every Titan to war."),
 ]
-CARD = 2.0
+CARD = K.HEAD + 0.3
 N = K.Narration(LINES, lead=CARD - 0.3, measured=TAKE,
                 pause_after={"k1": 0.3, "k3": 0.5, "l2": 0.3, "l3": 0.7, "m1": 0.6, "m2": 0.6, "m3": 0.9,
                              "n1": 0.3, "n2": 0.5})
 V, word_t = N.V, N.word_t
-END = N.end() + 1.4
+END = N.end() + K.TAIL
 
 
 def _tk(key, fallback):
@@ -57,7 +57,7 @@ def _tk(key, fallback):
 
 SHOT_LINES = [("plan", "k1"), ("metis", "k2"), ("brew", "k3"), ("sneak", "l1"), ("pour", "l2"), ("choke", "l3"),
               ("stone", "m1"), ("five", "m2"), ("family", "m3"), ("delphi", "n1"), ("today", "n2"), ("war", "n3")]
-SHOTS = [("card", 0.0)] + [(nm, V(k) - 0.3) for nm, k in SHOT_LINES]
+SHOTS = [("card", 0.0)] + [(nm, 0.0 if i == 0 else V(k) - 0.3) for i, (nm, k) in enumerate(SHOT_LINES)]
 T0 = dict(SHOTS)
 
 ITEMS = _tk("_k3_items", [word_t("k3", 4), word_t("k3", 5), word_t("k3", 7)])   # honey, wine, the bitter thing
@@ -1167,7 +1167,6 @@ def pouring(d, seed=2):
 
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.lib("whoosh_cinematic", V("k1") - 0.3, -26)
     m.lib("cinematic_boom", word_t("k1", 7) - 0.1, -24)
     m.retro("sfx_menu_select1", word_t("k1", 9) + 0.1, -26)

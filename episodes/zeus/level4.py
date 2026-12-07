@@ -896,7 +896,6 @@ def _aegis_icon(cr, x, y, size):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.lib("war_drum_loop", 0, -32)
     m.bed("war_drum_loop", V("p1") - 0.2, T0["gaia"] + 0.2, -28, fade=0.6)
     m.lib("crowd_shouting", V("p1") + 0.2, -30, T0["gaia"] - V("p1"))

@@ -41,7 +41,7 @@ LINES = [
     ('o3', "So... did you become your father? The myths don't agree. So you decide."),
 ]
 B = LevelBase("final", LINES, pause_after={"k2": 0.5, "k3": 0.3, "k5": 0.6, "l2": 0.3, "l3": 0.4, "l4": 0.5,
-                                           "l5": 0.6, "m1": 0.6, "n2": 0.4, "n3": 0.8, "o2": 0.8}, tail=4.0,
+                                           "l5": 0.6, "m1": 0.6, "n2": 0.4, "n3": 0.8, "o2": 0.8}, tail=2.5,
                skip={"k4", "k5"})             # the itemised recap is cut: the four panels say it in a beat
 V, w, END = B.V, B.w, B.END
 SHOTS = B.shots([("court", "k1"), ("beside", "k2"), ("both", "k3"), ("legend", "l1"), ("descend", "l2"),
@@ -500,7 +500,6 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     for key, at in KIDS:
         m.retro("sfx_coin_double1", at, -26)
     m._place(A.sfx_bonk(), INSIDE + 0.3, -30)

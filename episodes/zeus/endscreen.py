@@ -89,4 +89,4 @@ if __name__ == "__main__":
         fr = [float(x) for x in args[i + 1].split(",")]
         args = args[:i] + args[i + 2:]
     print(K.render(args[0] if args else "output/zeus/endscreen/endscreen.mp4", frame, END, build_audio, fr,
-                   prefix="end", voiced=False))
+                   prefix="end", voiced=False, wipe_out=False))

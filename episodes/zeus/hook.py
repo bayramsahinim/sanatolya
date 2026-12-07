@@ -15,7 +15,7 @@ import sys
 import cairo
 import numpy as np
 
-from cinecode import hud, audio as A, env as E
+from cinecode import hud, audio as A, env as E, levelkit as K
 from cinecode.chibi import (set_clock, Chibi, Pose, INK, draw_baby, bolt, glow, meander, prop_bolt, prop_sickle,
                             _fs, _smooth, _ell, _limb, _limb2, _cloud, _src)
 from cinecode.core import W, H, hexc, shade, mix, clamp, prog, smooth, ease_out, ease_io, back_out, shake
@@ -64,10 +64,12 @@ def V(k, i=0):
     return VT[k][i] + LEAD
 
 
+END = V("l16", 1) + K.TAIL           # no level card any more: the hook runs straight into LEVEL 1
+
+
 SHOTS = [("A", 0.0), ("B", 2.3), ("C", 8.35), ("D", 10.65), ("E", 16.5), ("F", 19.95), ("G", 23.4),
          ("H", 30.05), ("I", 34.85), ("J", 38.4)]
 SHOTS = [(n, R(t)) for n, t in SHOTS]
-END = R(38.4) + 2.0
 GULPS = [R(g) for g in (3.1, 3.7, 5.0, 5.85, 6.9)]
 CARD_T = R(38.4)
 BABY_HAIR = ["#6b3e1f", "#1b1b2a", "#c98a1f", "#1f5f7a", "#18121f"]   # Hestia, Demeter, Hera, Poseidon, Hades
@@ -881,7 +883,6 @@ def hud_layer(cr, T):
             hud.pixel_text(cr, "?", 0, -28, 8, hud.GOLD, align="center", alpha=a)
             cr.restore()
     hud.item_get(cr, T - (V("l15") - 0.1), "STONE", icon=_stone_icon, x=1450, y=420, dur=1.9)
-    hud.level_card(cr, T - CARD_T, 1, "THE STONE IN THE BLANKET", total=9, dur=END - CARD_T + 0.1)
 
 
 def _stone_icon(cr, x, y, size):
@@ -936,7 +937,7 @@ def build_audio():
     softened and mostly placed in the gaps between sentences. Returns stereo (n, 2)."""
     import soundfile as sf
     SR = A.SR
-    n = int((END + 0.5) * SR)
+    n = int((END + K.OVER) * SR)
     # --- voice
     v = _load(VOICE, SR)
     vox = np.zeros(n)
@@ -950,8 +951,7 @@ def build_audio():
     cues += [("sfx_sounds_impact3", V("l7") + 0.5, -26), ("sfx_sounds_powerup3", V("l8b") - 0.15, -27),
              ("sfx_sounds_pause1_in", R(23.45), -26),
              ("sfx_menu_move1", V("trust"), -26), ("sfx_menu_move1", V("swallow"), -26),
-             ("sfx_sounds_pause1_out", V("l13") + 0.25, -27), ("sfx_coin_double1", V("l15") - 0.1, -25),
-             ("sfx_sounds_fanfare1", R(38.55), -27)]
+             ("sfx_sounds_pause1_out", V("l13") + 0.25, -27), ("sfx_coin_double1", V("l15") - 0.1, -25)]
     sfx = np.zeros(n)
     for name, t, pk in cues:
         x = _load(f"{SFX_DIR}/{name}.wav", SR)
@@ -975,9 +975,10 @@ def build_audio():
     m *= (_db(6) ** (swell * swell * (3 - 2 * swell)))[:, None]
     fi, fo = int(1.5 * SR), int(1.2 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]
-    end_i = int((END - 0.1) * SR)
-    m[end_i - fo:end_i] *= np.linspace(1, 0, fo)[:, None]
-    m[end_i:] = 0
+    e = int(END * SR)                        # the bed rings on past the end: the assembler crossfades it
+    k = min(n - e, int(K.OVER * SR))
+    m[e:e + k] *= (np.linspace(1, 0, k) ** 1.5)[:, None]
+    m[e + k:] = 0
     # cinematic layer from the sound library (owner-supplied, Pixabay licence): (name, time, peak dB, max s)
     from cinecode import sfxlib
     lib = [("baby_cry", R(8.6), -26, 1.6), ("magic_spell", V("l6") - 0.1, -24, None),
@@ -1035,6 +1036,7 @@ def render(out, frames=None):
         frame(cr, T)
         hud.crt(surf, T, grain=0.006)
         surf.flush()
+        K.pixel_wipe(surf, K.wipe_amount(T, END))
         p.stdin.write(bytes(surf.get_data()))
     p.stdin.close()
     p.wait()

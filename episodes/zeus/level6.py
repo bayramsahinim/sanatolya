@@ -37,6 +37,7 @@ LINES = [
     ('z6', "You rise. And this time, you don't miss."),
     ('z7', 'You throw a whole mountain on him. Mount Etna.'),
     ('z8', "They say every time it erupts, that's Typhon, still trying to get out."),
+    ("cl", "The biggest monster in the world couldn't beat you. Your next enemy isn't even born yet."),
 ]
 B = LevelBase("level6", LINES, pause_after={"x1": 0.3, "x3": 0.5, "y1": 0.3, "y2": 0.5, "y5": 0.4, "z1": 0.5,
                                             "z3": 0.4, "z4": 0.5, "z6": 0.2, "z7": 0.4})
@@ -988,7 +989,6 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
-    m.retro("sfx_sounds_pause1_in", 0.1, -30)
     m.bed("cave_drips", T0["gaia"], T0["typhon"], -32, fade=0.6)
     m.lib("heartbeat", V("x1") + 0.3, -32, 2.0)
     m.lib("magic_spell", SKYLIKE - 0.1, -28)

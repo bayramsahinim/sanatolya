@@ -14,11 +14,11 @@ from cinecode.chibi import set_clock
 from episodes.zeus.hook import flash, LAST_SET, ambience_front as palace_front
 
 TTS = pathlib.Path("assets/audio/tts_zeus")
-CARD = 2.0
+CARD = K.HEAD + 0.3          # no level card any more: the voice comes in K.HEAD s after the join
 
 
 class LevelBase:
-    def __init__(self, name, lines, pause_after=None, card=CARD, tail=1.4, skip=()):
+    def __init__(self, name, lines, pause_after=None, card=CARD, tail=K.TAIL, skip=()):
         self.name = name
         self.lines = lines
         wav = TTS / f"{name}_Charon.wav"
@@ -44,7 +44,8 @@ class LevelBase:
         return fallback
 
     def shots(self, pairs, early=0.3):
-        self.shot_list = [("card", 0.0)] + [(nm, self.V(k) - early) for nm, k in pairs]
+        self.shot_list = [("card", 0.0)] + [(nm, 0.0 if i == 0 else self.V(k) - early)
+                                            for i, (nm, k) in enumerate(pairs)]     # the first scene from frame 0
         self.T0 = dict(self.shot_list)
         return self.shot_list
 

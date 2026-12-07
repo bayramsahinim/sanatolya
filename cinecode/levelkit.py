@@ -16,6 +16,14 @@ from cinecode import hud, audio as A
 from cinecode.core import W, H, clamp
 
 FPS = 30
+# chapter joins: every part starts and ends on a pixel dissolve through one dark colour, the voice comes in
+# HEAD s after the start and the picture holds TAIL s after the last word; the music keeps playing OVER s
+# past the end of the part (in its .wav only), so the episode assembler can crossfade it into the next part
+HEAD = 0.45
+TAIL = 0.8
+OVER = 2.0
+WIPE = 0.3
+WIPE_RGB = (0.027, 0.024, 0.06)
 
 
 def space_take(spans, order, pause_after=None, skip=(), cap=0.6):
@@ -140,7 +148,7 @@ class Mix:
 
     def __init__(self, end, sr=None):
         self.sr = sr or A.SR
-        self.n = int((end + 0.5) * self.sr)
+        self.n = int((end + OVER) * self.sr)
         self.sfx = np.zeros(self.n)
 
     def _place(self, x, t, pk, mx=None, rate=1.0, fade=0.3):
@@ -225,10 +233,13 @@ class Mix:
         m *= (1 + (db(lift_db) - 1) * (1 - speaking) * lift)[:, None]
         fi = int(1.0 * sr)
         m[:fi] *= np.linspace(0, 1, fi)[:, None]
-        e = int((end or n / sr) * sr)
-        k0 = min(int(t_last * sr), e - int(0.6 * sr))          # the bed slides out under the last line's tail
-        m[k0:e] *= np.linspace(1, 0, e - k0)[:, None] ** 1.5
-        m[e:] = 0
+        e = min(n, int((end or n / sr) * sr))
+        # the bed carries on past the end of the part and fades there: the assembler crossfades it into the
+        # next part's music, so a chapter join never stops the music dead
+        tail = np.zeros(n - e)
+        k = min(len(tail), int(OVER * sr))
+        tail[:k] = np.linspace(1, 0, k) ** 1.5
+        m[e:] *= tail[:, None]
         # effects step back under the narration (-12 dB while speaking), so the voice always leads
         sfx = self.sfx * (1 - 0.75 * speaking)
         out = m + (vox + sfx)[:, None]
@@ -238,7 +249,31 @@ class Mix:
         return out.astype(np.float32)
 
 
-def render(out, frame_fn, end, audio_fn, frames=None, prefix="f", voiced=False, grain=0.006):
+def pixel_wipe(surf, p, seed=11, block=48):
+    """Cover a share p (0..1) of the picture with blocks of the join colour, in a fixed random order that runs
+    roughly left to right."""
+    if p <= 0:
+        return
+    cr = cairo.Context(surf)
+    nx, ny = W // block + 1, H // block + 1
+    rng = np.random.default_rng(seed)
+    order = rng.random((ny, nx)) * 0.6 + np.linspace(0, 0.4, nx)[None, :]
+    ys, xs = np.nonzero(order < p)
+    for y, x in zip(ys, xs):
+        cr.rectangle(x * block, y * block, block, block)
+    cr.set_source_rgb(*WIPE_RGB)
+    cr.fill()
+    surf.flush()
+
+
+def wipe_amount(T, end, wipe_in=True, wipe_out=True):
+    a = 1 - T / WIPE if wipe_in and T < WIPE else 0.0
+    b = (T - (end - WIPE)) / WIPE if wipe_out and T > end - WIPE else 0.0
+    return clamp(max(a, b))
+
+
+def render(out, frame_fn, end, audio_fn, frames=None, prefix="f", voiced=False, grain=0.006, wipe_in=True,
+           wipe_out=True):
     """frames=[t,...] -> PNG stills only; otherwise the full mp4 (with loudnorm only once the voice exists)."""
     out = pathlib.Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -267,6 +302,7 @@ def render(out, frame_fn, end, audio_fn, frames=None, prefix="f", voiced=False, 
         frame_fn(cr, T)
         hud.crt(surf, T, grain=grain)
         surf.flush()
+        pixel_wipe(surf, wipe_amount(T, end, wipe_in, wipe_out))
         p.stdin.write(bytes(surf.get_data()))
     p.stdin.close()
     p.wait()

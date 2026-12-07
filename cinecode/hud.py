@@ -295,8 +295,54 @@ def player_card(cx, t, name, sub="", lvl=None, portrait=None, x=70, y=70, dur=No
 
 
 # ------------------------------------------------------------------ LEVEL transition (full screen)
-def level_card(cx, t, n, title="", total=9, dur=3.0, final_label="FINAL", accent=CYAN):
-    """Full-screen level card. n = 1..total, or n = total+1 for the final."""
+BANNER = (0.35, 3.6)          # the level banner: shown from/to (seconds into the part)
+
+
+def level_card(cx, t, n, title="", total=9, dur=None, final_label="FINAL", accent=CYAN):
+    """Level banner over the live picture (the story never stops for it): it drops in at the top centre,
+    LEVEL n / title / progress pips, and slides away. n = 1..total, or total+1 for the final. `dur` is ignored."""
+    t0, t1 = BANNER
+    if t < t0 or t > t1:
+        return
+    u = t - t0
+    a_in = ease_out(clamp(u / 0.35))
+    a_out = ease_out(clamp((t1 - t) / 0.35))
+    k = min(a_in, a_out)
+    is_final = n > total
+    label = f"LEVEL {n}" if not is_final else final_label
+    col = accent if not is_final else GOLD
+    px = 5
+    nodes = total + 1
+    gap = 26
+    lw_, tw_ = pixel_width(label, px), pixel_width(title, px)
+    pips_w = gap * (nodes - 1)
+    pw = lw_ + 40 + tw_ + 50 + pips_w + 70
+    ph = 64
+    x = W / 2 - pw / 2
+    y = H - ph - 14 + (1 - k) * (ph + 40)                 # rises out of the bottom edge
+    cx.save()
+    panel(cx, x, y, pw, ph, border=col, step=5, lw=4, glow_a=0.25)
+    ty = y + ph / 2 - 3.5 * px
+    pixel_text(cx, label, x + 35, ty, px, col, reveal=prog(u, 0.1, 0.3))
+    if title:
+        pixel_text(cx, title, x + 35 + lw_ + 40, ty, px, WHITE, reveal=prog(u, 0.25, 0.25 + 0.022 * len(title)))
+    # progress pips: done gold, current pulsing, rest dim; the last one is the final
+    xs = x + pw - 35 - pips_w
+    for i in range(nodes):
+        idx = i + 1
+        xx, yy = xs + i * gap, y + ph / 2
+        r = 7 if idx != n else 7 + 2 * (1 + math.sin(u * 9))
+        _stepped(cx, xx - r - 3, yy - r - 3, 2 * r + 6, 2 * r + 6, 3)
+        _src(cx, INK)
+        cx.fill()
+        _stepped(cx, xx - r, yy - r, 2 * r, 2 * r, 3)
+        _src(cx, GOLD if idx < n else col if idx == n else PANEL2)
+        cx.fill()
+    cx.restore()
+
+
+def level_card_full(cx, t, n, title="", total=9, dur=3.0, final_label="FINAL", accent=CYAN):
+    """The old full-screen level card (unused: it stopped the story at every chapter)."""
     bars = 9
     bh = H / bars
     if t < 0 or t > dur:
