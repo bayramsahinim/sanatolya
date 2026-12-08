@@ -109,3 +109,31 @@ python -m episodes.jeans_pocket.render video      # also writes the SFX cue list
 python -m episodes.jeans_pocket.mix audio
 python -m episodes.jeans_pocket.mix final
 ```
+
+## Short: "The First Emoji Is Older Than Sliced Bread" (Just Needy, ~47 s)
+
+A sticker-cartoon Short that fixes the gaps found in the second batch of reference videos:
+- first-person, opinionated narration that ends on "now you know why I say..." and loops back into the hook;
+- a full-bleed colour opening that rips away to the grid paper, plus a mid-video colour beat;
+- a real public-domain scan cut out as photo stickers, with a blurred "mystery" version before the reveal;
+- Just Needy in costumes (Victorian top hat, monocle and mustache for 1881; nerd glasses for 1982) and as four clones acting out the four faces;
+- red serif quote titles, big year stickers, and topic SFX (type clacks, phone beep, crickets, gasp).
+
+| | |
+|---|---|
+| Final video (1080×1920, 30 fps, H.264/AAC, ~47 s, −14.5 LUFS) | `output/Just_Needy_First_Emoji_1881_Short.mp4` |
+| English subtitles | `output/Just_Needy_First_Emoji_1881_Short.en.srt` |
+| Cover frame | `output/Just_Needy_First_Emoji_1881_Short_cover.jpg` |
+
+Image credit: `assets/img/puck_1881_typographical_art.png` is "Typographical Art", *Puck* no. 212,
+30 March 1881, p. 65. It is in the public domain (Wikimedia Commons, `File:Emoticons_Puck_1881_with_Text.png`),
+and the original page itself says "No copyright."
+
+Voice: Kokoro am_fenrir pitched up 3 semitones with formants preserved (ffmpeg rubberband), about 152 Hz.
+
+```bash
+python -m episodes.first_emoji.voice
+python -m episodes.first_emoji.render video
+python -m episodes.first_emoji.mix audio
+python -m episodes.first_emoji.mix final
+```
