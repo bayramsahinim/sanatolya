@@ -172,7 +172,7 @@ def draw_jn_costume(c, pose, look, costume):
 
 
 def jn_sticker(pose, look, costume="none"):
-    h = 560 if costume == "victorian" else 500
+    h = 560 if costume == "victorian" else 600 if costume == "beard" else 500
     return sticker(("jnc", pose, look.key(), costume), 470, h,
                    lambda c: (c.translate(0, (h - 500) / 2), draw_jn_costume(c, pose, look, costume)), border=12)
 

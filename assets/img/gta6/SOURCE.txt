@@ -1,0 +1,7 @@
+Official Grand Theft Auto VI screenshots (c) Rockstar Games / Take-Two Interactive,
+from https://www.rockstargames.com/VI/downloads/screenshots . Used briefly, silent, as commentary stickers.
+
+Logos / key art (c) Rockstar Games / Take-Two Interactive, used as commentary identifiers:
+- logo_gta6.png: rockstargames.com/VI (_next/static/media/poster_logo.0c1t44bwef8fc.png)
+- logo_gta5.png, esrb_m.png: rockstargames.com/gta-v page SVGs (ESRB rating mark (c) ESA)
+- gta5_crew.png: rockstargames.com/gta-v key art (tina-modules/gta-v/9ca23774...png)
