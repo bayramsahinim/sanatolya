@@ -416,6 +416,16 @@ def king_zeus(cr, cx, cy, s):
     cr.restore()
 
 
+def fit_size(cr, lines, size, max_w):
+    """The largest size (<= size) at which every line is at most max_w wide (one size for all lines)."""
+    cr.save()
+    cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    cr.set_font_size(size)
+    w = max(cr.text_extents(t).x_advance for t in lines)
+    cr.restore()
+    return size if w <= max_w else size * max_w / w
+
+
 # ---------------------------------------------------------------- scene
 
 def draw(cr, title_right="LIKE", title_right2="FATHER?", left_tag="LVL 1", right_tag="LVL 99"):
@@ -489,8 +499,9 @@ def draw(cr, title_right="LIKE", title_right2="FATHER?", left_tag="LVL 1", right
     gold = cairo.LinearGradient(0, 40, 0, 260)
     gold.add_color_stop_rgb(0, *rgb('#fff27a')[:3])
     gold.add_color_stop_rgb(1, *rgb('#ffb21e')[:3])
-    text(cr, title_right, 1255, 118, 112, gold, lw=18, anchor='r', tilt=-0.03)
-    text(cr, title_right2, 1262, 236, 112, gold, lw=18, anchor='r', tilt=-0.03)
+    sz = fit_size(cr, [title_right, title_right2], 112, 540)
+    text(cr, title_right, 1255, 118 - (112 - sz) * 0.45, sz, gold, lw=18 * sz / 112, anchor='r', tilt=-0.03)
+    text(cr, title_right2, 1262, 236 - (112 - sz) * 1.3, sz, gold, lw=18 * sz / 112, anchor='r', tilt=-0.03)
     if right_tag:
         text(cr, right_tag, 1252, 700, 46, rgb('#ffffff'), lw=10, anchor='r')
 
@@ -506,6 +517,33 @@ VARIANTS = {
     'zeus_2_thunder_god': dict(title_right="THUNDER", title_right2="GOD"),
     'zeus_3_the_storm': dict(title_right="THE", title_right2="STORM"),
 }
+
+
+# the payoff label in each dubbed language (YouTube Studio: one thumbnail per language)
+LOCALE = {
+    "en": ("KING OF", "GODS"),
+    "es": ("REY DE LOS", "DIOSES"),
+    "pt": ("REI DOS", "DEUSES"),
+    "de": ("KÖNIG DER", "GÖTTER"),
+    "fr": ("ROI DES", "DIEUX"),
+    "tr": ("TANRILARIN", "KRALI"),
+}
+
+
+def render_lang(lang, out_dir="output/zeus/thumbnails"):
+    from PIL import Image
+    out = pathlib.Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, int(W * SCALE), int(H * SCALE))
+    cr = cairo.Context(surf)
+    cr.scale(SCALE, SCALE)
+    a, b = LOCALE[lang]
+    draw(cr, title_right=a, title_right2=b)
+    p = out / f"thumb_{lang}_1920x1080.png"
+    surf.write_to_png(str(p))
+    jpg = out / f"thumb_{lang}.jpg"
+    Image.open(p).convert("RGB").resize((1280, 720), Image.LANCZOS).save(jpg, quality=92)
+    return jpg
 
 
 def render(out_dir):
@@ -527,4 +565,9 @@ def render(out_dir):
 
 
 if __name__ == '__main__':
-    print(render(sys.argv[1] if len(sys.argv) > 1 else 'output/zeus'))
+    # python -m episodes.zeus.thumbnail --lang en es ...   -> output/zeus/thumbnails/thumb_<lang>.jpg
+    if len(sys.argv) > 1 and sys.argv[1] == '--lang':
+        for lang in sys.argv[2:] or list(LOCALE):
+            print(render_lang(lang))
+    else:
+        print(render(sys.argv[1] if len(sys.argv) > 1 else 'output/zeus'))
