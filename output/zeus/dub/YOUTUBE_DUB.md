@@ -26,7 +26,7 @@ Kaynak ve müzik künyesi İngilizce açıklamadaki gibi kalabilir (aşağıda h
 ---
 
 ## es — Español
-**Título:** Tu vida como Zeus: ¿Te convertirás en tu padre?
+**Título:** Tu vida como Zeus: Tu padre quiere comerte
 
 Naces dios, y tu padre quiere comerte. ¿Confiar en ellos, o tragártelos?
 Vive la vida de Zeus, nivel a nivel, desde una piedra en una manta hasta la puerta del Tártaro.
@@ -48,7 +48,7 @@ Entonces... ¿Zeus se convirtió en su padre? Dínoslo en los comentarios.
 #Zeus #MitologíaGriega #Mitología
 
 ## pt — Português (Brasil)
-**Título:** Sua vida como Zeus: você vai virar o seu pai?
+**Título:** Sua vida como Zeus: seu pai quer te comer
 
 Você nasce deus, e seu pai quer te comer. Confiar neles, ou engolir?
 Jogue a vida de Zeus, fase por fase, de uma pedra num cobertor até a porta do Tártaro.
@@ -70,7 +70,7 @@ E aí... Zeus virou o pai dele? Conta pra gente nos comentários.
 #Zeus #MitologiaGrega #Mitologia
 
 ## de — Deutsch
-**Titel:** Dein Leben als Zeus: Wirst du wie dein Vater?
+**Titel:** Dein Leben als Zeus: Dein Vater will dich fressen
 
 Du wirst als Gott geboren, und dein Vater will dich fressen. Vertrauen oder schlucken?
 Spiel dich durch Zeus' Leben, Level für Level, vom Stein in der Decke bis zur Tür des Tartaros.
@@ -92,7 +92,7 @@ Also... ist Zeus wie sein Vater geworden? Schreib es in die Kommentare.
 #Zeus #GriechischeMythologie #Mythologie
 
 ## fr — Français
-**Titre :** Ta vie de Zeus : deviendras-tu ton père ?
+**Titre :** Ta vie de Zeus : ton père veut te manger
 
 Tu nais dieu, et ton père veut te manger. Leur faire confiance, ou les avaler ?
 Joue la vie de Zeus, niveau par niveau, d'une pierre dans une couverture jusqu'à la porte du Tartare.
@@ -114,7 +114,7 @@ Alors... Zeus est-il devenu son père ? Dis-le-nous en commentaire.
 #Zeus #MythologieGrecque #Mythologie
 
 ## tr — Türkçe
-**Başlık:** Zeus Olarak Hayatın: Babana mı Dönüşeceksin?
+**Başlık:** Zeus Olarak Hayatın: Baban Seni Yemek İstiyor
 
 Tanrı olarak doğuyorsun ve baban seni yemek istiyor. Güvenecek misin, yutacak mısın?
 Zeus'un hayatını bölüm bölüm oyna: battaniyeye sarılı bir taştan Tartaros'un kapısına kadar.

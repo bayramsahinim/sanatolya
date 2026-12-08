@@ -5,8 +5,9 @@
 - **End screen:** the last 20 s. Put a video element in each frame (left "NEXT LIFE", right
   "BONUS LEVEL") and the subscribe element in the red circle.
 
-## Title (suggestion)
-Your Life as Zeus: Will You Become Your Father?
+## Title
+Your Life as Zeus: Your Father Wants to Eat You
+(A/B alternative: Your Life as Zeus: Will You Become Your Father?)
 
 ## Description
 
