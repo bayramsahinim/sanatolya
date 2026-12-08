@@ -1,4 +1,7 @@
-"""Soundtrack for the first-emoji short: voice + bright chiptune bed (lightly ducked) + punchy SFX.
+"""Soundtrack for the first-emoji short: voice + soft playful pluck bed (low, ducked) + SFX.
+
+Levels follow the reference Shorts: the music/SFX floor sits ~16 dB under the speech peaks
+(measured: refs 13-17 dB, our earlier chiptune mix 12 dB).
 
 usage: python -m episodes.first_emoji.mix audio    # build/jeans_pocket/mix.wav + SRT
        python -m episodes.first_emoji.mix final    # mux -> output/
@@ -15,12 +18,15 @@ from scipy import signal
 from cinecode import audio as au
 from cinecode import tts
 from episodes.first_emoji.script import LINES
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, "build", "first_emoji")
 OUT_DIR = os.path.join(ROOT, "output")
 NAME = "Just_Needy_First_Emoji_1881_Short"
 SR = au.SR
+MUSIC_DB = 19.0   # music RMS below active speech RMS (before ducking)
+FX_BUS = 0.45
 RNG = np.random.default_rng(7)
 
 # per-effect level (peak, before the bus gain); effects sit clearly but under the voice
@@ -142,30 +148,33 @@ def build_audio():
     n = int(timing["duration"] * SR)
     v = signal.resample_poly(tts.read_wav(os.path.join(BUILD, "voice.wav")), 2, 1)
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
-    music = chiptune(timing["duration"])[:n]
+    rng = np.random.default_rng(zlib.crc32(b"emoji"))
+    loop = au._quirky(rng, root=55, bpm=116, scale="major", bars=8, soft=True, bright=0.55)
+    music = np.tile(loop, n // len(loop) + 1)[:n]
+    music = au.lp(music, 6000)
     music = np.pad(music, (0, n - len(music)))
     act = np.abs(v) > 0.03
     # music bed ~11 dB under active speech before ducking
-    music *= 10 ** ((rms_db(v[act]) - 11 - rms_db(music)) / 20)
+    music *= 10 ** ((rms_db(v[act]) - MUSIC_DB - rms_db(music)) / 20)
     fo = int(0.25 * SR)
     music[-fo:] *= np.linspace(1, 0, fo)
     env = au.envelope_follow(v, 0.02, 0.3)
-    duck = 1 - 0.35 * np.clip(env / 0.2, 0, 1)
+    duck = 1 - 0.3 * np.clip(env / 0.2, 0, 1)
     fx = np.zeros(n)
     for name, t in json.load(open(os.path.join(BUILD, "sfx.json"))):
         x = get(name)
         x = x / (np.abs(x).max() + 1e-9) * SFX_GAIN.get(name, 0.5)
         au.add(fx, x, max(0.0, t - 0.02))
-    mixd = v + music * duck + fx * 0.6
+    mixd = v + music * duck + fx * FX_BUS
     raw = os.path.join(BUILD, "mix_raw.wav")
     sf.write(raw, mixd.astype(np.float32), SR)
     out = os.path.join(BUILD, "mix.wav")
     # two-pass loudness normalisation to exactly -14 LUFS / -1.5 dBTP (YouTube never turns quiet uploads up)
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", "loudnorm=I=-14:TP=-2.5:LRA=11:print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True).stderr
     m = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
-    af = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
-          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.83:level=disabled")
+    af = (f"loudnorm=I=-14:TP=-2.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.7:level=disabled")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
     print(out)
 
@@ -182,7 +191,7 @@ def srt():
     os.makedirs(OUT_DIR, exist_ok=True)
     p = os.path.join(OUT_DIR, NAME + ".en.srt")
     with open(p, "w") as f:
-        for i, (l, text, _) in enumerate(LINES, 1):
+        for i, (l, text) in enumerate(LINES, 1):
             f.write(f"{i}\n{ts(timing[l]['start'])} --> {ts(timing[l]['end'] + 0.1)}\n{text}\n\n")
     print(p)
 

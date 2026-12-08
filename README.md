@@ -110,29 +110,41 @@ python -m episodes.jeans_pocket.mix audio
 python -m episodes.jeans_pocket.mix final
 ```
 
-## Short: "The First Emoji Is Older Than Sliced Bread" (Just Needy, ~47 s)
+## Short: "The First Emoji Is Older Than Sliced Bread" (Just Needy, ~49 s), v2
 
-A sticker-cartoon Short that fixes the gaps found in the second batch of reference videos:
-- first-person, opinionated narration that ends on "now you know why I say..." and loops back into the hook;
-- a full-bleed colour opening that rips away to the grid paper, plus a mid-video colour beat;
-- a real public-domain scan cut out as photo stickers, with a blurred "mystery" version before the reveal;
-- Just Needy in costumes (Victorian top hat, monocle and mustache for 1881; nerd glasses for 1982) and as four clones acting out the four faces;
-- red serif quote titles, big year stickers, and topic SFX (type clacks, phone beep, crickets, gasp).
+v2 was rebuilt after measuring 10 reference Shorts at 1 frame/s and comparing levels:
+
+| | references | v1 | v2 |
+|---|---|---|---|
+| host on screen | ~30% of frames | 89% | ~40% |
+| titles on screen | ~40% | 94% | ~45% |
+| elements per frame | ~1.8 | 3.3 | ~1.5 |
+| real photos | ~30% | ~0% | ~35% |
+| speech peaks vs music floor | 13-17 dB | 12 dB | 17 dB |
+
+- **Voice:** one Gemini TTS take of the whole script (gemini-3.8-flash-tts, voice Puck), with pauses shortened to 0.26 s and the take sped up 1.07x with pitch kept. Word timing comes from faster-whisper (`small.en`) aligned to the script.
+- **Music:** soft major-key pluck, bass and shaker bed, 19 dB under the speech, ducked under the voice. It replaces the square-wave chiptune.
+- **Picture:** one big element per beat (about 70% of the frame width). Intro title words appear one at a time, in red. The host appears only in acting beats: thinking, four clones, Monday, flexing in a Victorian costume, cheering, nerd costume, shrug and cool.
 
 | | |
 |---|---|
-| Final video (1080×1920, 30 fps, H.264/AAC, ~47 s, −14.5 LUFS) | `output/Just_Needy_First_Emoji_1881_Short.mp4` |
+| Final video (1080×1920, 30 fps, H.264/AAC, ~49 s, −15.6 LUFS) | `output/Just_Needy_First_Emoji_1881_Short.mp4` |
 | English subtitles | `output/Just_Needy_First_Emoji_1881_Short.en.srt` |
 | Cover frame | `output/Just_Needy_First_Emoji_1881_Short_cover.jpg` |
 
-Image credit: `assets/img/puck_1881_typographical_art.png` is "Typographical Art", *Puck* no. 212,
-30 March 1881, p. 65. It is in the public domain (Wikimedia Commons, `File:Emoticons_Puck_1881_with_Text.png`),
-and the original page itself says "No copyright."
-
-Voice: Kokoro am_fenrir pitched up 3 semitones with formants preserved (ffmpeg rubberband), about 152 Hz.
+Image credits:
+- `assets/img/puck_1881_typographical_art.png`: "Typographical Art", *Puck* no. 212, 30 March 1881, p. 65. Public domain (Wikimedia Commons, `File:Emoticons_Puck_1881_with_Text.png`). The page itself says "No copyright."
+- `assets/img/bread.jpg`: "Free close slice bread image" by unknown (CC0, via rawpixel): https://www.rawpixel.com/image/5921611/photo-image-public-domain-food-free
+- `assets/img/tired.jpg`: "Business Man" by Direct Media (CC0, via stocksnap): https://stocksnap.io/photo/business-man-TNKLX6MUWC
+- `assets/img/letterpress.jpg`: "Rows rusty steel typographic letters" by Markus Spiske (CC0, via rawpixel): https://www.rawpixel.com/image/432960/free-photo-image-type-letterpress-symbol
+- `assets/img/press.jpg`: "Screw Printing Press in a British Library Hallway (London, England)" by takomabibelot (CC0, via flickr): https://www.flickr.com/photos/38782010@N00/3050589967
+- `assets/img/japan.jpg`: "Sensō-ji. Asakusa Tokyo." by Bernard Spragg (PDM, via flickr): https://www.flickr.com/photos/88123769@N02/41781495365
+- `assets/img/typewriter.jpg`: "Vintage Typewriter on White Background" by Image Catalog (CC0, via flickr): https://www.flickr.com/photos/132795455@N08/18802224921
+- `assets/img/smartphone.jpg`: "Messaging on smartphone" by StockyPics (CC0, via flickr): https://www.flickr.com/photos/135371437@N04/22389367255
 
 ```bash
-python -m episodes.first_emoji.voice
+pip install faster-whisper
+python -m episodes.first_emoji.voice     # uses the cached Gemini take in assets/audio/tts_emoji_gemini
 python -m episodes.first_emoji.render video
 python -m episodes.first_emoji.mix audio
 python -m episodes.first_emoji.mix final

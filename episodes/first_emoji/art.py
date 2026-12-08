@@ -455,3 +455,57 @@ def draw_neq(c):
 __all__ += ["photo_sticker", "quote_sticker", "jn_sticker", "draw_smiley", "draw_bread", "draw_magazine",
             "draw_computer", "draw_flip_phone", "draw_pencil", "draw_type_block", "draw_thumbs_up", "draw_flag_jp",
             "draw_calendar", "draw_question", "draw_neq", "draw_phone"]
+
+
+def photo_color(key, path, width=760, box=None, border=16):
+    """Colour photo as a die-cut sticker (thick white border), like the reference channel's photo cards."""
+    k = ("photoc", key, width)
+    if k in _CACHE:
+        return _CACHE[k]
+    im = Image.open(path).convert("RGB")
+    if box:
+        im = im.crop(box)
+    h = int(im.height * width / im.width)
+    im = im.resize((width, h), Image.LANCZOS)
+    rgb = np.asarray(im, np.uint8)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, h)
+    arr = np.ndarray((h, surf.get_stride() // 4, 4), np.uint8, surf.get_data())[:, :width]
+    arr[..., 0], arr[..., 1], arr[..., 2], arr[..., 3] = rgb[..., 2], rgb[..., 1], rgb[..., 0], 255
+    surf.mark_dirty()
+
+    def draw(c):
+        c.set_source_surface(surf, -width / 2, -h / 2)
+        c.paint()
+    out = sticker(k, width, h, draw, border=border)
+    _CACHE[k] = out
+    return out
+
+
+def draw_old_smiley(c, r=150):
+    """The emoji, but ancient: bushy white brows and a long beard (the 'older than' gag)."""
+    draw_smiley(c, r, mood="flat")
+    c.new_path()
+    c.arc(0, r * 0.5, r * 0.18, math.pi * 1.15, math.pi * 1.85)   # little 'o' mouth under the beard
+    for s in (-1, 1):  # brows
+        c.move_to(s * r * 0.12, -r * 0.42)
+        c.curve_to(s * r * 0.3, -r * 0.62, s * r * 0.55, -r * 0.55, s * r * 0.62, -r * 0.36)
+        c.curve_to(s * r * 0.45, -r * 0.45, s * r * 0.3, -r * 0.4, s * r * 0.12, -r * 0.42)
+        c.close_path()
+        fs(c, hexc("#F4F4F4"), INK, 4)
+    c.move_to(-r * 0.62, r * 0.05)  # beard
+    c.curve_to(-r * 0.7, r * 0.7, -r * 0.35, r * 1.35, 0, r * 1.55)
+    c.curve_to(r * 0.35, r * 1.35, r * 0.7, r * 0.7, r * 0.62, r * 0.05)
+    c.curve_to(r * 0.3, r * 0.35, -r * 0.3, r * 0.35, -r * 0.62, r * 0.05)
+    c.close_path()
+    fs(c, hexc("#F4F4F4"), INK, 5)
+    for k in range(-2, 3):
+        line(c, [(k * r * 0.15, r * 0.45), (k * r * 0.12, r * 1.1)], (0.75, 0.78, 0.82, 1), 4)
+    for s in (-1, 1):  # mustache
+        c.move_to(0, r * 0.18)
+        c.curve_to(s * r * 0.2, r * 0.05, s * r * 0.45, r * 0.15, s * r * 0.5, r * 0.32)
+        c.curve_to(s * r * 0.3, r * 0.26, s * r * 0.15, r * 0.3, 0, r * 0.28)
+        c.close_path()
+        fs(c, hexc("#FFFFFF"), INK, 4)
+
+
+__all__ += ["photo_color", "draw_old_smiley"]

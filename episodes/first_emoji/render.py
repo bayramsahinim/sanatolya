@@ -172,82 +172,68 @@ class It:
 
 
 # ------------------------------------------------------------------ stickers
-def T(txt, size=150, color="#FFD23F", ink="#3A1408", tilt=0.0):
+# Reference grammar (measured on 10 reference Shorts, 1 frame/s): ~1.8 elements per frame, the biggest
+# ~70% of the frame width; host on screen in ~30-40% of frames; titles in ~40%; real photos in ~30%.
+# Titles are red with a dark rim; intro words appear one at a time; the rest is mostly pictures.
+def T(txt, size=150, color="#FF3B2F", ink="#4A0404", tilt=0.0):
     return A.text_sticker(txt, size, color, ink, tilt)
 
 
-SCAN = os.path.join(ROOT, "assets", "img", "puck_1881_typographical_art.png")
+IMG = os.path.join(ROOT, "assets", "img")
+SCAN = os.path.join(IMG, "puck_1881_typographical_art.png")
 FACE_BOX = {"joy": (22, 226, 98, 290), "mel": (130, 226, 206, 290), "ind": (232, 226, 324, 290),
             "ast": (352, 226, 436, 290)}
-P_FULL = F.photo_sticker("full", SCAN, None, 760)
-P_BLUR = F.photo_sticker("full", SCAN, None, 760, blur=10)
-P_FACES = F.photo_sticker("faces", SCAN, (0, 222, 452, 318), 980)
-P_HEAD = F.photo_sticker("head", SCAN, (88, 0, 372, 30), 700)
-P_NOCOPY = F.photo_sticker("nocopy", SCAN, (268, 202, 400, 224), 640)
-P_FACE = {k: F.photo_sticker("f_" + k, SCAN, b, 250, border=10, pad=14) for k, b in FACE_BOX.items()}
+P_FULL = F.photo_sticker("full", SCAN, None, 980)
+P_BLUR = F.photo_sticker("full", SCAN, None, 980, blur=11)
+P_FACES = F.photo_sticker("faces", SCAN, (0, 222, 452, 318), 1000)
+P_NOCOPY = F.photo_sticker("nocopy", SCAN, (268, 202, 400, 224), 900)
+P_FACE = {k: F.photo_sticker("f_" + k, SCAN, b, 230, border=10, pad=12) for k, b in FACE_BOX.items()}
+PH_BREAD = F.photo_color("bread", os.path.join(IMG, "bread.jpg"), 760)
+PH_PHONE = F.photo_color("smartphone", os.path.join(IMG, "smartphone.jpg"), 820)
+PH_TYPE = F.photo_color("letterpress", os.path.join(IMG, "letterpress.jpg"), 640, box=(0, 120, 683, 900))
+PH_PRESS = F.photo_color("press", os.path.join(IMG, "press.jpg"), 620)
+PH_JAPAN = F.photo_color("japan", os.path.join(IMG, "japan.jpg"), 880)
 
 SMILEY = A.sticker("smiley", 320, 320, F.draw_smiley)
-BREAD = A.sticker("bread", 480, 300, F.draw_bread)
-MAG = A.sticker("mag", 360, 480, F.draw_magazine)
+OLD_SMILEY = A.sticker("old_smiley", 360, 420, lambda c: (c.translate(0, -50), F.draw_old_smiley(c)))
 PC = A.sticker("pc", 480, 420, F.draw_computer)
+PC_BLANK = A.sticker("pc_blank", 480, 420, lambda c: F.draw_computer(c, ""))
 FLIP = A.sticker("flip", 220, 620, F.draw_flip_phone)
 PENCIL = A.sticker("pencil", 420, 320, F.draw_pencil)
-TYPE = A.sticker("type", 200, 270, F.draw_type_block)
 THUMB = A.sticker("thumb", 320, 320, F.draw_thumbs_up)
-FLAG = A.sticker("flag", 320, 220, F.draw_flag_jp)
 CAL = A.sticker("cal", 320, 360, F.draw_calendar)
 NEQ = A.sticker("neq", 260, 280, F.draw_neq)
 QMARK = A.sticker("qmark", 220, 320, F.draw_question)
-PHONE = A.sticker("phone", 200, 380, A.draw_phone)
 XMARK = A.sticker("x", 260, 260, A.draw_x)
-CHECK = A.sticker("check", 300, 240, A.draw_check)
-RING = A.sticker("ring", 240, 240, A.draw_ring, border=10)
-ARROW = A.sticker("arrow", 280, 180, A.draw_arrow)
-BURST = A.sticker("burst", 360, 360, A.draw_burst)
 BURST_X = A.sticker("burst_x", 360, 360, lambda c: A.draw_burst(c, mark="!"))
 
 L = A.Look
-JB = 1.5
-JY = 1640
-JN_SHOCK = JN("shrug", L(Expr(look=(0.3, -0.5), mouth="o"), eyes="shock", tilt=-0.08, sweat=True))
-JN_THINK = JN("think", L(Expr(look=(-0.4, -0.3), brows=0.4, mouth="flat")))
-JN_NOPE = JN("shrug", L(Expr(look=(0, 0.2), mouth="flat"), eyes="squint", tilt=0.1))
-JN_VIC_POINT = JN("point", L(Expr(look=(0.5, -0.5), brows=0.3, mouth="smile")), "victorian")
-JN_VIC_HOLD = JN("hold", L(Expr(look=(0.6, -0.3), mouth="smile")), "victorian")
+JB = 1.9           # host scale when he has the frame to himself (~55% of the width, like the reference)
+JY = 1560
+JN_THINK = JN("think", L(Expr(look=(-0.4, -0.5), brows=0.4, mouth="flat")))
 JN_VIC_FLEX = JN("angry", L(Expr(look=(0, -0.2), mouth="grin")), "victorian")
-JN_VIC_SHOCK = JN("shrug", L(Expr(look=(-0.5, -0.4), mouth="o"), eyes="shock"), "victorian")
 JN_VIC_CHEER = JN("angry", L(Expr(look=(0.2, -0.4), mouth="grin")), "victorian")
+JN_VIC_WAVE = JN("wave", L(Expr(look=(-0.3, -0.3), mouth="smile")), "victorian")
 CLONE = {"joy": JN("wave", L(Expr(look=(0, -0.2), mouth="grin")), talk=False),
          "mel": JN("slump", L(Expr(look=(0, 0.3), mouth="frown"), eyes="tears", tilt=0.12), talk=False),
          "ind": JN("cross", L(Expr(look=(0, 0), mouth="flat"), eyes="squint"), talk=False),
          "ast": JN("shrug", L(Expr(look=(0, -0.4), mouth="o"), eyes="shock", tilt=-0.06), talk=False)}
 JN_MONDAY = JN("cross", L(Expr(look=(0, 0), mouth="flat"), eyes="squint"))
-JN_NERD = JN("think", L(Expr(look=(-0.5, -0.4), brows=0.3, mouth="flat")), "nerd")
+JN_NERD = JN("point", L(Expr(look=(0.5, -0.5), brows=0.3, mouth="smile")), "nerd")
 JN_NERD_TILT = JN("shrug", L(Expr(look=(0, 0), mouth="smile"), tilt=1.25), "nerd")
-JN_HOLD = JN("hold", L(Expr(look=(0.6, -0.3), mouth="smile")))
 JN_SHRUG = JN("shrug", L(Expr(brows=0.5, mouth="smile"), tilt=0.12))
 JN_COOL = JN("cross", L(Expr(mouth="grin"), sunglasses=True))
-JN_WAVE = JN("wave", L(Expr(look=(-0.3, -0.3), mouth="smile")))
 
-RED = dict(color="#FF4B3E", ink="#3A0505")
-WHITE_T = dict(color="#FFFFFF", ink="#1E2630")
-
-
-def words(it, line, specs, t_end, exit="pop"):
-    """One title word (or short phrase) per spoken word, popping exactly on it."""
-    for idx, txt, x, y, kw in specs:
-        it.append(It(T(txt, kw.get("size", 150), kw.get("color", "#FFD23F"), kw.get("ink", "#3A1408"),
-                       kw.get("tilt", 0.0)), w(line, idx) - 0.03, kw.get("t1", t_end), x, y, 1.0,
-                     exit=kw.get("exit", exit), z=6, sfx=kw.get("sfx", "pop"), path=kw.get("path")))
+RED = dict(color="#FF3B2F", ink="#4A0404")
+QUOTE = "#E2231A"
 
 
-def shake(x0, y0, amp=12, f=30, seed=3):
-    return lambda t: {"x": x0 + amp * noise1(t * f, seed), "y": y0 + amp * 0.6 * noise1(t * f, seed + 1)}
+def title(it, t0, t1, txt, y=250, size=190, tilt=0.0, sfx="pop", **kw):
+    st = T(txt, size, kw.get("color", "#FF3B2F"), kw.get("ink", "#4A0404"), tilt)
+    it.append(It(st, t0 - 0.03, t1, 540, y, min(1.0, 520 / st[1]), enter=kw.get("enter", "pop"), exit=kw.get("exit", "pop"), z=6, sfx=sfx, path=kw.get("path")))
 
 
 # ------------------------------------------------------------------ background segments
-# full-bleed colour beats (the reference opens on colour, rips to the grid paper, and uses a colour
-# beat mid-video); each entry: (start, end, top colour, bottom colour). Rips take TEAR seconds.
 TEAR = 0.38
 T_OPEN = S("thought") - 0.12
 T_YEL0, T_YEL1 = S("ahead") - 0.1, S("smiley") - 0.12
@@ -259,162 +245,145 @@ COLOR_SEGS = [(-1.0, T_OPEN, (0.16, 0.45, 0.95), (0.2, 0.86, 0.62)),
 
 def build_items():
     it = []
-    END = DUR + 1
-    # S1 hook (blue) ---------------------------------------------------------
+    # 1 hook (colour): one title word at a time; emoji grows a beard on "older"; bread drops ----------
     t_end = T_OPEN + 0.05
-    it.append(It(SMILEY, 0.0, t_end, 330, 760, 1.25, -0.08, z=3, sfx="pop",
-                 path=lambda t: {"rot": -0.08 + 0.1 * math.sin(t * 5)}))
-    words(it, "hook", [(1, "FIRST", 540, 210, dict(size=190, tilt=-0.04)),
-                       (2, "EMOJI", 560, 390, dict(size=190, color="#FFE24A", tilt=0.03, sfx="boing")),
-                       (4, "OLDER THAN...", 700, 1150, dict(size=100, **WHITE_T, tilt=0.05))], t_end)
-    it.append(It(BREAD, w("hook", 6), t_end, 740, 1000, 1.05, 0.06, enter="drop", z=4, sfx="thud"))
-    it.append(It(BURST_X, w("hook", 7) + 0.05, t_end, 900, 760, 0.55, z=5, sfx="boing"))
-    it.append(It(JN_SHOCK, 0.05, t_end, 280, JY + 60, JB, enter="slide_l", z=4, bob=0.5))
-    # S2 I thought... --------------------------------------------------------
+    title(it, w("hook", 1), w("hook", 4), "FIRST EMOJI", y=270, size=260)
+    title(it, w("hook", 4), w("hook", 6), "OLDER", y=270, size=300, sfx="boing")
+    title(it, w("hook", 6), t_end, "THAN BREAD?!", y=270, size=260)
+    t_old = w("hook", 4)
+    it.append(It(SMILEY, -0.05, t_old, 540, 900, 2.3, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(OLD_SMILEY, t_old, t_end, 540, 900, 2.0, enter="none", z=3, sfx="poof",
+                 path=lambda t: {"x": lerp(540, 300, ease_io(prog(t, w("hook", 6) - 0.1, w("hook", 6) + 0.25))),
+                                 "s": lerp(2.0, 1.35, ease_io(prog(t, w("hook", 6) - 0.1, w("hook", 6) + 0.25)))}))
+    it.append(It(PH_BREAD, w("hook", 6), t_end, 700, 1330, 0.9, 0.06, enter="drop", z=4, sfx="thud"))
+    # 2 "I always assumed... some phone company in the nineties" -------------------------------------
     t_end = S("puck")
-    it.append(It(JN_THINK, S("thought"), S("nope"), 800, JY, JB, enter="slide_r", exit="none", z=4))
-    words(it, "thought", [(3, "I THOUGHT...", 540, 220, dict(size=130, **WHITE_T, t1=S("nope")))], S("nope"))
-    it.append(It(PHONE, w("thought", 9) - 0.05, t_end, 330, 780, 1.1, -0.08, z=2, sfx="pop", exit="slide_l"))
-    it.append(It(SMILEY, w("thought", 10), S("nope"), 330, 760, 0.42, z=3, sfx="ding",
-                 path=lambda t: {"y": 760 - 8 * math.sin(t * 9)}))
-    words(it, "thought", [(13, "90s?", 360, 1200, dict(size=210, color="#FF8FD8", ink="#3A0530", tilt=-0.06,
-                                                         t1=t_end, exit="slide_l"))], t_end)
-    # S3 but nope ------------------------------------------------------------
-    t_n = w("nope", 1)
-    it.append(It(XMARK, t_n - 0.03, t_end, 330, 780, 1.45, z=5, sfx="bonk"))
-    it.append(It(T("NOPE!", 230, **RED, tilt=0.05), t_n, t_end, 560, 300, 1.0, z=6, sfx="boom"))
-    it.append(It(JN_NOPE, S("nope"), t_end, 800, JY, JB, enter="none", exit="slide_r", z=4, bob=0,
-                 path=lambda t: {"x": 800 + 26 * math.sin((t - t_n) * 30) * math.exp(-max(0, t - t_n) * 4)}))
-    # S4 1881, Puck printed THIS --------------------------------------------
-    t_end = S("faces")
+    t_ph = w("thought", 9)
+    it.append(It(JN_THINK, S("thought"), t_ph, 540, JY, JB, enter="slide_d", exit="slide_d", z=4))
+    it.append(It(PH_PHONE, t_ph - 0.05, t_end, 540, 860, 1.0, -0.05, enter="slide_r", exit="slide_l", z=2))
+    title(it, w("thought", 13), w("nope", 1), "90s", size=260, tilt=-0.05)
+    # 3 but nope
+    it.append(It(XMARK, w("nope", 1) - 0.03, t_end, 540, 860, 2.4, z=5, sfx="bonk"))
+    # 4 1881 / a humor magazine / printed THIS (blurred, then revealed) ------------------------------
     t_this = w("puck", 9)
-    it.append(It(JN_VIC_POINT, S("puck"), S("names"), 240, JY + 50, JB, enter="tumble", exit="slide_l", z=4,
-                 side=-1, sfx="whoosh"))
-    it.append(It(T("1881", 290, "#F2C14E", "#4A2A05", -0.05), w("puck", 2), t_end, 640, 300, 1.0, enter="drop",
+    it.append(It(T("1881", 330, **RED, tilt=-0.04), w("puck", 2), w("puck", 5), 540, 900, 1.0, enter="drop",
                  z=6, sfx="boom"))
-    it.append(It(MAG, w("puck", 4), w("puck", 8), 690, 830, 1.15, 0.05, enter="slide_r", exit="pop", z=2,
-                 sfx="whoosh"))
-    it.append(It(T("PUCK", 120, **WHITE_T, tilt=0.05), w("puck", 7), w("puck", 8), 820, 520, 1.0, z=6, sfx="pop"))
-    it.append(It(P_BLUR, w("puck", 8) - 0.02, t_this + 0.06, 560, 820, 1.25, z=2, exit="none", sfx="whoosh"))
-    it.append(It(QMARK, w("puck", 8) + 0.05, t_this + 0.06, 560, 820, 1.1, z=3, sfx="boing"))
-    it.append(It(P_FULL, t_this, t_end, 560, 820, 1.25, enter="none", exit="pop", z=2, sfx="sparkle"))
-    it.append(It(BURST_X, t_this + 0.05, t_end, 980, 480, 0.5, z=5, sfx=""))
-    # S5 four faces, nothing but punctuation --------------------------------
+    it.append(It(P_BLUR, w("puck", 5), t_this + 0.05, 540, 900, 1.0, enter="slide_u", exit="none", z=2))
+    it.append(It(QMARK, w("puck", 7), t_this + 0.05, 540, 900, 1.3, z=3, sfx="boing"))
+    it.append(It(T("PUCK", 150, tilt=0.04), w("puck", 7), t_this, 540, 300, 1.0, z=6, sfx="pop"))
+    it.append(It(P_FULL, t_this, S("faces") + 0.25, 540, 900, 1.0, enter="none", exit="none", z=2, sfx="sparkle",
+                 path=lambda t: {"s": lerp(1.0, 1.06, prog(t, t_this, S("faces")))}))
+    # 5 four little faces ... nothing but punctuation -------------------------------------------------
     t_end = S("names")
-    it.append(It(P_FACES, S("faces"), t_end, 540, 760, 1.0, enter="slide_u", z=2))
-    words(it, "faces", [(0, "4 FACES", 540, 330, dict(size=190, tilt=-0.04))], t_end)
-    words(it, "faces", [(8, "PUNCTUATION!", 560, 1060, dict(size=120, **RED, tilt=0.04, sfx="boom"))], t_end)
-    for k, (ch, x, y) in enumerate(((":", 150, 545), ("(", 390, 545), ("-", 680, 545), (".", 920, 545))):
-        it.append(It(T(ch, 170, "#FFFFFF", "#1E2630", 0.2 * (k - 1.5)), w("faces", 6) + 0.12 * k, t_end, x, y,
-                     1.0, enter="tumble", z=5, side=1 if x > 540 else -1, sfx="pop"))
-    it.append(It(TYPE, w("faces", 8), t_end, 860, 1380, 0.9, 0.15, enter="drop", z=3, sfx="clank"))
-    # S6 joy, melancholy, indifference, astonishment (four Just Needy clones) --
+    t_p = w("faces", 6)
+    it.append(It(P_FACES, S("faces"), t_p, 540, 900, 1.02, enter="pop", z=3, sfx="pop"))
+    title(it, w("faces", 0), t_p, "4 FACES", size=210)
+    it.append(It(PH_TYPE, t_p, t_end, 540, 940, 1.0, 0.04, enter="slide_r", z=2, sfx="whoosh"))
+    for k, (ch, x, y, r) in enumerate(((":", 250, 420, -0.2), ("(", 540, 380, 0.1), ("-", 830, 420, 0.25))):
+        it.append(It(T(ch, 230, tilt=r), w("faces", 8) + 0.1 * k, t_end, x, y, 1.0, enter="tumble", z=5,
+                     side=1 if x > 540 else -1, sfx="pop"))
+    # 6 joy, melancholy, indifference, astonishment: four Just Needy clones --------------------------
     t_end = S("monday")
-    cell = {"joy": (250, 0), "mel": (750, 0), "ind": (250, 1), "ast": (750, 1)}
+    cell = {"joy": (290, 660), "mel": (810, 660), "ind": (290, 1380), "ast": (810, 1380)}
     labels = {"joy": "Joy", "mel": "Melancholy", "ind": "Indifference", "ast": "Astonishment"}
+    t_m = S("monday")
     for i, k in enumerate(("joy", "mel", "ind", "ast")):
         t0 = w("names", [0, 1, 2, 4][i]) - 0.04
-        cx_, row = cell[k]
-        fy, cy = 430 + row * 640, 800 + row * 640
-        it.append(It(P_FACE[k], t0, t_end, cx_ - 70, fy, 1.05, (i - 1.5) * 0.06, z=3, sfx="pop"))
-        it.append(It(F.quote_sticker(labels[k], 64, tilt=-0.05), t0 + 0.05, t_end, cx_ + 20, fy - 165, 1.0, z=5, sfx=""))
-        if k == "ind":
-            continue
-        it.append(It(CLONE[k], t0, t_end, cx_ + 150, cy, 0.85, enter="drop", z=4, sfx="thud", ein=0.28))
-    # indifference clone carries on into the Monday joke
-    t_m = S("monday")
-    x0, y0 = cell["ind"][0] + 150, 800 + 640
-    it.append(It(CLONE["ind"], w("names", 2) - 0.04, S("flex"), x0, y0, 0.85, enter="drop", exit="slide_d",
-                 z=4, ein=0.28, sfx="thud",
-                 path=lambda t: {"x": lerp(x0, 540, ease_io(prog(t, t_m, t_m + 0.4))),
-                                 "y": lerp(y0, JY - 40, ease_io(prog(t, t_m, t_m + 0.4))),
-                                 "s": lerp(0.85, 1.7, ease_io(prog(t, t_m, t_m + 0.4)))}))
-    words(it, "names", [(0, "STUDIES IN EMOTIONS", 540, 150, dict(size=90, **WHITE_T, t1=t_end))], t_end)
-    # S7 just me on a Monday --------------------------------------------------
+        x, y = cell[k]
+        it.append(It(P_FACE[k], t0, t_end, x - 140, y - 230, 0.85, (i - 1.5) * 0.08, z=5, sfx=""))
+        it.append(It(F.quote_sticker(labels[k], 66, QUOTE, tilt=-0.04), t0 + 0.05, t_end, x, y + 270, 1.0, z=6,
+                     sfx=""))
+        if k == "ind":   # this one walks on into the Monday joke
+            it.append(It(CLONE[k], t0, t_m + 0.4, x, y, 0.95, enter="drop", exit="none", z=4, ein=0.28, sfx="thud",
+                         path=lambda t, x=x, y=y: {"x": lerp(x, 540, ease_io(prog(t, t_m, t_m + 0.4))),
+                                                   "y": lerp(y, JY, ease_io(prog(t, t_m, t_m + 0.4))),
+                                                   "s": lerp(0.95, JB, ease_io(prog(t, t_m, t_m + 0.4)))}))
+        else:
+            it.append(It(CLONE[k], t0, t_end, x, y, 0.95, enter="drop", z=4, ein=0.28, sfx="thud"))
+    # 7 just me on a Monday --------------------------------------------------------------------------
     t_end = S("flex")
-    words(it, "monday", [(4, "JUST ME", 540, 240, dict(size=170, color="#B9C3CF", ink="#1E2630", tilt=-0.03))], t_end)
-    it.append(It(CAL, w("monday", 7) - 0.05, t_end, 540, 720, 1.25, -0.06, enter="drop", z=3, sfx="thud"))
-    # S8 printers out-drawing the cartoonists -------------------------------
+    it.append(It(JN_MONDAY, t_m + 0.4, t_end + 0.3, 540, JY, JB, enter="none", exit="slide_d", z=4))
+    it.append(It(CAL, w("monday", 7) - 0.05, t_end + 0.45, 540, 560, 1.6, -0.06, enter="drop", z=3, sfx="thud"))
+    # 8 flexing: printers vs cartoonists ---------------------------------------------------------------
     t_end = S("nocopy")
-    it.append(It(P_HEAD, S("flex"), t_end, 540, 470, 1.0, -0.02, enter="slide_u", z=3))
-    words(it, "flex", [(3, "FLEXING", 540, 240, dict(size=180, tilt=-0.04, sfx="boing"))], t_end)
-    it.append(It(TYPE, w("flex", 6), t_end, 260, 830, 1.15, -0.08, enter="slide_l", z=3, sfx="clank"))
-    words(it, "flex", [(6, "PRINTERS", 270, 1070, dict(size=95, color="#B8C2CC", ink="#1E2630")),
-                       (8, "VS", 540, 820, dict(size=170, **RED, sfx="boom")),
-                       (10, "ARTISTS", 820, 1070, dict(size=95, color="#FFC93C", ink="#3A2A05"))], t_end)
-    it.append(It(PENCIL, w("flex", 10) - 0.05, t_end, 820, 830, 0.95, enter="slide_r", z=3, sfx="whoosh"))
-    it.append(It(XMARK, E("flex") - 0.1, t_end, 820, 830, 0.95, z=5, sfx="bonk"))
-    it.append(It(JN_VIC_FLEX, S("flex"), t_end, 540, JY + 40, JB, enter="slide_d", exit="slide_d", z=4, bob=0.2,
-                 path=lambda t: {"y": JY + 40 - 30 * abs(math.sin(t * 6))}))
-    # S9 'No copyright.' -----------------------------------------------------
-    t_end = S("ahead")
-    t_q = w("nocopy", 7)
-    it.append(It(P_FULL, S("nocopy"), t_end, 540, 760, 1.15, enter="slide_u", z=2,
-                 path=lambda t: {"y": lerp(760, 640, ease_io(prog(t, w("nocopy", 1), w("nocopy", 3))))}))
-    it.append(It(ARROW, w("nocopy", 2), t_q, 900, 860, 0.8, math.pi / 2 + 0.3, enter="slide_r", z=4))
-    it.append(It(P_NOCOPY, t_q - 0.04, t_end, 540, 1080, 1.25, -0.04, z=4, sfx="pop"))
-    it.append(It(F.quote_sticker('"No copyright."', 130, tilt=-0.04), w("nocopy", 6), t_end, 540, 240, 1.0, z=6,
-                 sfx="boom"))
-    it.append(It(JN_VIC_SHOCK, w("nocopy", 7), t_end, 800, JY + 60, JB, enter="slide_r", exit="none", z=4))
-    # S10 1881! way ahead of us (yellow) ------------------------------------
+    t_pr, t_ca = w("flex", 6), w("flex", 9)
+    it.append(It(JN_VIC_FLEX, S("flex") + 0.3, t_pr, 540, JY, JB, enter="slide_d", exit="slide_d", z=4, bob=0,
+                 path=lambda t: {"y": JY - 40 * abs(math.sin(t * 7))}))
+    title(it, w("flex", 3), t_pr, "FLEXING", size=200, sfx="boing")
+    it.append(It(PH_PRESS, t_pr - 0.05, t_end, 540, 900, 1.15, -0.04, enter="slide_l", exit="slide_l", z=2,
+                 sfx="clank"))
+    it.append(It(PENCIL, t_ca, t_end, 800, 1420, 0.95, enter="slide_r", z=4, sfx="whoosh"))
+    it.append(It(XMARK, w("flex", 11) - 0.05, t_end, 800, 1420, 1.0, z=5, sfx="bonk"))
+    # 9 'No copyright.' ------------------------------------------------------------------------------
+    t_end = S("ahead") - 0.05
+    t_q = w("nocopy", 6)
+    it.append(It(P_FULL, S("nocopy"), t_q, 540, 900, 1.0, enter="slide_u", exit="none", z=2,
+                 path=lambda t: {"y": lerp(900, 760, ease_io(prog(t, w("nocopy", 1), w("nocopy", 3)))),
+                                 "s": lerp(1.0, 1.08, ease_io(prog(t, w("nocopy", 1), w("nocopy", 3))))}))
+    it.append(It(P_NOCOPY, t_q - 0.04, t_end, 540, 980, 1.0, -0.03, z=4, sfx="pop"))
+    it.append(It(F.quote_sticker('"No copyright."', 140, QUOTE, tilt=-0.04), w("nocopy", 7), t_end, 540, 560, 1.0,
+                 z=6, sfx="boom"))
+    # 10 IN 1881! way ahead of us (yellow) -----------------------------------------------------------
     t_end = T_YEL1 + 0.05
-    words(it, "ahead", [(1, "1881!", 540, 300, dict(size=290, **RED, tilt=-0.05, sfx="boom")),
-                        (6, "WAY AHEAD", 540, 520, dict(size=150, **WHITE_T, tilt=0.03))], t_end)
-    it.append(It(JN_VIC_CHEER, S("ahead"), t_end, 380, 1520, 1.8, enter="none", exit="pop", z=4, bob=0,
-                 path=lambda t: {"y": 1520 - 70 * abs(math.sin((t - S("ahead")) * 7))}))
-    it.append(It(THUMB, w("ahead", 6), t_end, 830, 900, 1.05, 0.1, z=5, sfx="pop"))
-    # S11 1982 :-) -------------------------------------------------------------
+    title(it, w("ahead", 1), t_end, "1881!", size=300, tilt=-0.05, sfx="boom")
+    it.append(It(JN_VIC_CHEER, S("ahead"), t_end, 540, JY + 40, 2.05, enter="slide_d", exit="pop", z=4, bob=0,
+                 path=lambda t: {"y": JY + 40 - 80 * abs(math.sin((t - S("ahead")) * 7))}))
+    it.append(It(THUMB, w("ahead", 6), t_end, 840, 760, 1.15, 0.12, z=5, sfx="pop"))
+    # 11 100 years later, 1982, a professor typed the first sideways smiley -------------------------
     t_end = S("japan")
-    words(it, "smiley", [(1, "100 YEARS LATER", 540, 220, dict(size=105, **WHITE_T, t1=w("smiley", 5) - 0.05)),
-                         (5, "1982", 540, 260, dict(size=250, color="#8FD0FF", ink="#082A4A", sfx="boom"))], t_end)
-    it.append(It(PC, w("smiley", 7), t_end, 470, 860, 1.25, -0.03, enter="slide_u", z=2))
-    t_side = w("smiley", 11)
-    it.append(It(JN_NERD, S("smiley"), t_side, 800, JY, JB, enter="slide_r", exit="none", z=4))
-    it.append(It(JN_NERD_TILT, t_side, t_end, 780, JY, JB, enter="none", exit="slide_r", z=4))
-    it.append(It(T(":-)", 230, "#5CFF7A", "#0E1A12"), t_side - 0.05, t_end, 300, 1440, 1.0, z=5, sfx="pop",
-                 path=lambda t: {"rot": (math.pi / 2) * ease_io(prog(t, t_side + 0.1, w("smiley", 12) + 0.2))}))
-    it.append(It(T("SIDEWAYS?!", 120, "#FFFFFF", "#1E2630", -0.05), w("smiley", 12), t_end, 560, 470, 1.0, z=6))
-    # S12 late 90s, Japanese phones -------------------------------------------
+    t_pf, t_sm = w("smiley", 7), w("smiley", 10)
+    title(it, w("smiley", 1), w("smiley", 5), "100 YEARS LATER", size=120)
+    it.append(It(T("1982", 330, **RED, tilt=-0.04), w("smiley", 5), t_pf, 540, 900, 1.0, enter="drop", z=6,
+                 sfx="boom"))
+    it.append(It(JN_NERD, t_pf, t_sm, 540, JY, JB, enter="slide_d", exit="slide_d", z=4))
+    it.append(It(PC_BLANK, t_pf + 0.15, w("smiley", 8) + 0.2, 540, 700, 1.25, -0.03, enter="slide_u", exit="none",
+                 z=2, sfx="whoosh"))
+    it.append(It(PC, w("smiley", 8) + 0.2, t_sm, 540, 700, 1.25, -0.03, enter="none", exit="pop", z=2))
+    t_rot = w("smiley", 11)
+    it.append(It(T(":-)", 330, "#5CFF7A", "#0E1A12"), t_sm, t_end, 540, 820, 1.0, z=5, sfx="pop",
+                 path=lambda t: {"rot": (math.pi / 2) * ease_io(prog(t, t_rot, t_rot + 0.5))}))
+    it.append(It(JN_NERD_TILT, t_rot + 0.15, t_end, 760, JY + 60, 1.6, enter="slide_r", exit="slide_r", z=4))
+    # 12 late nineties, Japanese phone companies, the first real emoji -------------------------------
     t_end = S("name")
-    words(it, "japan", [(3, "LATE 90s", 540, 220, dict(size=170, color="#FF8FD8", ink="#3A0530", tilt=-0.03))], t_end)
-    it.append(It(FLAG, w("japan", 5), t_end, 300, 560, 0.95, -0.06, z=3, sfx="pop"))
-    it.append(It(FLIP, w("japan", 6), t_end, 740, 950, 1.15, 0.08, enter="slide_u", z=2, sfx="beep2"))
-    words(it, "japan", [(12, "EMOJI!", 320, 1180, dict(size=170, tilt=0.05, sfx="sparkle"))], t_end)
-    it.append(It(JN_HOLD, S("japan"), t_end, 240, JY + 60, JB, enter="slide_l", exit="slide_d", z=4))
-    # S13 emoji != emotion ------------------------------------------------------
+    t_jp, t_em = w("japan", 5), w("japan", 9)
+    title(it, w("japan", 3), t_jp, "LATE 90s", size=220)
+    it.append(It(PH_JAPAN, t_jp, t_em, 540, 900, 1.0, 0.04, enter="slide_r", exit="slide_l", z=2, sfx="whoosh"))
+    it.append(It(FLIP, t_em, t_end, 540, 980, 1.55, 0.06, enter="slide_u", z=2, sfx="beep2"))
+    it.append(It(BURST_X, w("japan", 12), t_end, 830, 520, 0.6, z=5, sfx="sparkle"))
+    # 13 emoji != emotion; e = picture, moji = character ---------------------------------------------
     t_end = S("end")
-    t_9 = w("name", 9)
-    words(it, "name", [(2, "EMOJI", 540, 230, dict(size=180, color="#FFE24A"))], t_end)
-    it.append(It(NEQ, w("name", 4), t_9, 540, 440, 0.75, z=5, sfx="bonk"))
-    words(it, "name", [(8, "EMOTION", 540, 640, dict(size=160, **RED, t1=t_9))], t_9)
-    it.append(It(F.quote_sticker("e = picture", 118), w("name", 12) - 0.05, t_end, 540, 520, 1.0, z=6, sfx="pop"))
-    it.append(It(F.quote_sticker("moji = character", 118), w("name", 13), t_end, 540, 690, 1.0, z=6, sfx="pop"))
-    it.append(It(SMILEY, w("name", 12), t_end, 220, 950, 0.6, z=3, sfx="ding"))
-    it.append(It(T("A", 170, "#FFFFFF", "#1E2630", 0.1), w("name", 13), t_end, 860, 950, 1.0, z=3, sfx="pop"))
-    it.append(It(JN_SHRUG, S("name"), t_end, 540, JY + 40, JB, enter="tumble", exit="slide_d", z=4, side=1))
-    # S14 almost 150 years old -> now you know why I say... (loops to the hook)
+    t_e, t_j = w("name", 4), w("name", 9)
+    it.append(It(JN_SHRUG, S("name"), t_e, 540, JY, JB, enter="slide_d", exit="slide_d", z=4))
+    it.append(It(T("EMOJI", 200, "#FFD23F", "#3A1408"), t_e, t_end, 540, 420, 1.0, z=6, sfx="pop"))
+    it.append(It(NEQ, w("name", 7), t_j, 540, 700, 1.1, z=5, sfx="bonk"))
+    it.append(It(T("EMOTION", 190, tilt=0.03), w("name", 8), t_j, 540, 980, 1.0, z=6, sfx="pop"))
+    it.append(It(SMILEY, w("name", 12), t_end, 300, 820, 0.9, z=3, sfx="ding"))
+    it.append(It(F.quote_sticker("e = picture", 120, QUOTE), w("name", 12), t_end, 600, 1060, 1.0, z=6, sfx="pop"))
+    it.append(It(T("A", 230, "#FFFFFF", "#1E2630", 0.1), w("name", 13), t_end, 800, 820, 1.0, z=3, sfx="pop"))
+    it.append(It(F.quote_sticker("moji = character", 120, QUOTE), w("name", 13), t_end, 540, 1260, 1.0, z=6,
+                 sfx="pop"))
+    # 14 almost 150 years old -> and now you know why I say... (rips back to the hook's colour) -------
     t_end = T_LOOP + 0.05
-    it.append(It(P_FACES, S("end"), t_end, 540, 800, 0.95, enter="slide_u", z=2))
-    words(it, "end", [(10, "~150", 540, 290, dict(size=280, color="#F2C14E", ink="#4A2A05", tilt=-0.04, sfx="boom")),
-                      (11, "YEARS OLD", 540, 500, dict(size=150, **WHITE_T, tilt=0.03)),
-                      (14, "NOW YOU KNOW", 540, 1110, dict(size=120, color="#7CE07C", ink="#0B3A12", sfx="tada"))],
-          t_end)
-    it.append(It(JN_COOL, S("end"), t_end, 540, JY + 60, JB, enter="slide_d", exit="pop", z=4))
+    t_k = w("end", 13)
+    it.append(It(P_FACES, S("end"), t_k, 540, 900, 1.0, enter="slide_u", z=2))
+    title(it, w("end", 10), t_k, "~150 YEARS", size=170, tilt=-0.03, sfx="boom")
+    it.append(It(JN_VIC_WAVE, S("end"), t_k, 540, JY + 80, 1.5, enter="slide_d", exit="slide_d", z=4))
+    it.append(It(JN_COOL, t_k, t_end, 540, JY, JB, enter="pop", exit="pop", z=4))
+    title(it, t_k + 0.1, t_end, "NOW YOU KNOW", size=150, color="#7CE07C", ink="#0B3A12", sfx="tada")
     it.sort(key=lambda i: i.z)
     return it
 
 
 ITEMS = build_items()
-CUTS = sorted({S(l) for l in LN} | {w("puck", 9), w("monday", 0)})
+CUTS = sorted({S(l) for l in LN} | {w("puck", 9), w("faces", 6), w("flex", 6), w("smiley", 7), w("japan", 5),
+                                    w("japan", 9), w("end", 13)})
 EXTRA_SFX = [("rip", T_OPEN), ("rip", T_YEL0), ("rip", T_YEL1), ("rip", T_LOOP), ("scratch", S("nope") - 0.05),
              ("gasp", w("puck", 9) + 0.05), ("crickets", w("monday", 7) + 0.25), ("click", w("smiley", 8)),
              ("click", w("smiley", 8) + 0.09), ("click", w("smiley", 8) + 0.17), ("click", w("smiley", 8) + 0.3),
-             ("beep2", w("japan", 7)), ("cheer", w("ahead", 1) + 0.15), ("wah", E("monday") - 0.25),
-             ("whoosh", S("names")), ("thud", S("flex") + 0.3)]
-SHAKES = [(w("puck", 2) + 0.18, 0.3, 14), (w("nope", 1), 0.3, 18), (w("nocopy", 6), 0.35, 16),
-          (w("ahead", 1), 0.4, 20), (w("smiley", 5) + 0.15, 0.2, 10), (w("end", 10), 0.3, 14),
+             ("cheer", w("ahead", 1) + 0.15)]
+SHAKES = [(w("puck", 2) + 0.18, 0.3, 14), (w("nope", 1), 0.3, 18), (w("nocopy", 7), 0.35, 16),
+          (w("ahead", 1), 0.4, 20), (w("smiley", 5) + 0.18, 0.25, 12), (w("end", 10), 0.3, 14),
           (w("hook", 6) + 0.18, 0.25, 12)]
-
 
 # ------------------------------------------------------------------ background
 _GRID = None

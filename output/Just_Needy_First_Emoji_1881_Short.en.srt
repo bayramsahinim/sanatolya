@@ -1,56 +1,56 @@
 1
-00:00:00,120 --> 00:00:02,370
+00:00:00,000 --> 00:00:02,820
 The first emoji is older than sliced bread.
 
 2
-00:00:02,620 --> 00:00:06,726
-Okay, I always thought emojis came from, like, a phone company in the nineties.
+00:00:03,060 --> 00:00:06,720
+Okay, I always assumed emojis were invented by some phone company in the nineties.
 
 3
-00:00:06,726 --> 00:00:07,444
+00:00:06,680 --> 00:00:07,460
 But nope!
 
 4
-00:00:07,494 --> 00:00:11,178
-Back in 1881, a funny magazine called Puck printed this.
+00:00:07,720 --> 00:00:11,580
+Back in 1881, a humor magazine called Puck printed this:
 
 5
-00:00:11,178 --> 00:00:13,978
-Four little faces, made out of nothing but punctuation.
+00:00:12,060 --> 00:00:14,300
+four little faces, made out of nothing but punctuation.
 
 6
-00:00:13,978 --> 00:00:16,448
+00:00:14,800 --> 00:00:17,580
 Joy, melancholy, indifference, and astonishment.
 
 7
-00:00:16,598 --> 00:00:18,688
+00:00:17,780 --> 00:00:19,720
 Which, honestly, is just me on a Monday.
 
 8
-00:00:18,938 --> 00:00:22,425
-They were basically flexing that their printers could out-draw their cartoonists.
+00:00:20,000 --> 00:00:23,380
+They were basically flexing that their printers could out-draw any cartoonist alive.
 
 9
-00:00:22,425 --> 00:00:24,865
-And right under it, they wrote, quote, No copyright.
+00:00:23,560 --> 00:00:25,940
+And right underneath, they wrote, quote: No copyright.
 
 10
-00:00:25,165 --> 00:00:27,889
+00:00:26,220 --> 00:00:29,260
 In 1881! These guys were way ahead of us.
 
 11
-00:00:28,039 --> 00:00:32,939
+00:00:29,680 --> 00:00:34,080
 A hundred years later, in 1982, a professor typed the first sideways smiley online.
 
 12
-00:00:32,939 --> 00:00:36,934
-And in the late nineties, Japanese phone companies made the first real emoji.
+00:00:34,260 --> 00:00:38,200
+And in the late nineties, Japanese phone companies finally made the first real emoji.
 
 13
-00:00:36,934 --> 00:00:41,319
-Oh, and emoji has nothing to do with emotion. It's Japanese for picture character.
+00:00:38,540 --> 00:00:43,320
+Oh, and fun fact: emoji has nothing to do with emotion. It's Japanese for picture character.
 
 14
-00:00:41,419 --> 00:00:46,674
+00:00:43,720 --> 00:00:48,620
 So yeah, the first emoji is almost a hundred and fifty years old. And now you know why I say...
 
