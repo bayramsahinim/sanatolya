@@ -37,7 +37,7 @@ def main():
     c.set_line_width(3)
     c.stroke()
     c.restore()
-    word = A.text_sticker("OLDER?!", 300, "#FF3B2F", "#4A0404", -0.03)
+    word = A.text_sticker("OLDER?!", 300, "#FF0000", "#111111", -0.03)
     A.place(c, word, W / 2, 230, min(1.0, 520 / word[1]))
     old = A.sticker("old_smiley", 360, 420, lambda cc: (cc.translate(0, -50), F.draw_old_smiley(cc)))
     A.place(c, old, 560, 840, 1.95, -0.08)

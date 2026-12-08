@@ -81,3 +81,19 @@
 
   Big numbers get a heavy slam ("34 LETTERS").
 - Music is a bouncy chiptune or synth bed that plays continuously and low under the voice, with no stops.
+
+## Graphics detail (pixel-measured) and what the pipeline now does
+| | References | Before | Now (`STYLE = "paper"`) |
+|---|---|---|---|
+| Sticker cut | scissor polygon: straight edges, uneven margin, gaps between limbs filled | smooth rounded offset | `cv2.approxPolyDP` polygon around the art |
+| Cut paper | graph paper (grid lines on the white border) | plain white + grey ring | rotated 24 px graph texture |
+| Shadow | wide and soft (about 5% of frame width), slightly below | tight, offset | blur 11 px, offset (3, 7), opacity 0.42 |
+| Title text | flat #FF0000, thin near-black outline | glossy gradient, dark-red rim | flat red, #111 outline 7.5% |
+| Background grid | big cells (about 1/8 width), lines about 25 grey levels darker, diagonal | 44 px cells, about 14 levels darker | 128 px cells with a faint 1/4 subgrid, rotation ±0.3–0.7 rad |
+| Grid on colour sheets | dark lines | faint white lines | dark navy lines, drifting |
+| Camera | never still: frame difference p10 ≈ 3.4–4.8 | p10 0.6 (frozen 56% of the time) | per-shot push 1.0→1.09, turn ±0.02 rad, pan; grid drift (110, 160) px/s; moving 88% |
+| Real photos | **cut out along the object** (PC, cat, webcam, cookie); screenshots and scenes as rectangles | rectangles | still rectangles; needs a background remover (rembg) |
+| Line art | black outline about 6 px, flat fill, soft airbrush shade on one side | thick dark outline, blush, gloss | unchanged |
+| Composition | 1–2 big elements, often cropped by the frame edge | many small elements (2x2 clones) | unchanged: write future shot lists with fewer, bigger items |
+
+Requires `opencv-python-headless`.

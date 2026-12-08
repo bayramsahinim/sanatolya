@@ -26,12 +26,48 @@ def _arr(surf):
     return np.ndarray((h, st // 4, 4), np.uint8, surf.get_data())[:, :w]
 
 
+STYLE = "paper"  # "paper": scissor-cut graph-paper stickers (reference look); "smooth": old rounded offset
+
+
+def _paper_layers(a, b, res, key):
+    """Reference-style die cut: a polygon cut 'by scissors' around the art (straight edges, uneven
+    margin, gaps bridged), filled with graph paper, with a wide soft shadow under it."""
+    import cv2
+    import zlib
+    tol = b * 1.5
+    dist = distance_transform_edt(a < 0.5)
+    m = (dist <= b + tol).astype(np.uint8)
+    cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    paper = np.zeros(a.shape, np.uint8)
+    polys = [cv2.approxPolyDP(c, tol, True) for c in cnts if cv2.contourArea(c) > 4]
+    cv2.fillPoly(paper, polys, 255, lineType=cv2.LINE_AA)
+    paper = np.maximum(paper.astype(np.float32) / 255.0, np.clip(b * 0.6 + 0.5 - dist, 0, 1))
+    # graph-paper texture, rotated per sticker
+    rng = np.random.default_rng(zlib.crc32(repr(key).encode()))
+    ang = rng.uniform(-0.5, 0.5)
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+    u = (xx * math.cos(ang) + yy * math.sin(ang)) / res
+    v = (-xx * math.sin(ang) + yy * math.cos(ang)) / res
+    cell = 24.0
+    du = np.abs(((u + rng.uniform(0, cell)) % cell) - cell / 2)
+    dv = np.abs(((v + rng.uniform(0, cell)) % cell) - cell / 2)
+    line = np.clip(1.0 - (np.minimum(cell / 2 - du, cell / 2 - dv) - 0.4) / 1.0, 0, 1)
+    shadow = gaussian_filter(paper, 11 * res)
+    sy, sx = int(7 * res), int(3 * res)
+    sh_a = np.zeros_like(shadow)
+    sh_a[sy:, sx:] = shadow[:-sy or None, :-sx or None]
+    # faint grey rim so the cut reads on white backgrounds too
+    rim = np.clip(paper - np.clip(distance_transform_edt(paper > 0.5) - 1.2 * res, 0, 1), 0, 1) * 0.55
+    return [(sh_a * 0.42, (0.16, 0.19, 0.27)), (paper, (0.975, 0.98, 0.985)),
+            (paper * line * 0.55, (0.74, 0.81, 0.89)), (rim, (0.80, 0.83, 0.87))]
+
+
 def sticker(key, w, h, draw, border=13, res=1.0):
     """Rasterise `draw(cx)` (centred, design size w x h) with die-cut border + shadow.
     Returns (surface, half_w, half_h, res)."""
     if key in _CACHE:
         return _CACHE[key]
-    pad = int(border * 2.6 + 18)
+    pad = int(border * 4.2 + 44) if STYLE == "paper" else int(border * 2.6 + 18)
     sw, sh = int((w + 2 * pad) * res), int((h + 2 * pad) * res)
     art = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
     c = cairo.Context(art)
@@ -40,18 +76,21 @@ def sticker(key, w, h, draw, border=13, res=1.0):
     draw(c)
     art.flush()
     a = _arr(art)[..., 3].astype(np.float32) / 255.0
-    dist = distance_transform_edt(a < 0.5)
     b = border * res
-    outline = np.clip(b + 0.5 - dist, 0, 1)
-    inner = np.clip(b - 2.0 * res + 0.5 - dist, 0, 1)
-    shadow = gaussian_filter(outline, 7 * res)
+    if STYLE == "paper":
+        layers = _paper_layers(a, b, res, key)
+    else:
+        dist = distance_transform_edt(a < 0.5)
+        outline = np.clip(b + 0.5 - dist, 0, 1)
+        inner = np.clip(b - 2.0 * res + 0.5 - dist, 0, 1)
+        shadow = gaussian_filter(outline, 7 * res)
+        # shadow (offset down-right), then edge ring, then white, then the art
+        sy, sx = int(9 * res), int(4 * res)
+        sh_a = np.zeros_like(shadow)
+        sh_a[sy:, sx:] = shadow[:-sy or None, :-sx or None]
+        layers = [(sh_a * 0.30, (0.20, 0.25, 0.33)), (outline, EDGE[:3]), (inner, (1, 1, 1))]
     out = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
     o = _arr(out)
-    # shadow (offset down-right), then edge ring, then white, then the art
-    sy, sx = int(9 * res), int(4 * res)
-    sh_a = np.zeros_like(shadow)
-    sh_a[sy:, sx:] = shadow[:-sy or None, :-sx or None]
-    layers = [(sh_a * 0.30, (0.20, 0.25, 0.33)), (outline, EDGE[:3]), (inner, (1, 1, 1))]
     acc = np.zeros((sh, sw, 4), np.float32)  # premultiplied BGRA
     for al, col in layers:
         al = al[..., None]
@@ -113,6 +152,20 @@ def text_sticker(txt, size=150, color="#FFD23F", ink="#3A1408", tilt=0.0, border
                 c.move_to(-tw / 2, base)
                 c.text_path(l)
             c.set_line_join(cairo.LINE_JOIN_ROUND)
+            if STYLE == "paper":
+                # reference title look: flat pure colour, thin near-black outline, no gloss
+                path()
+                src(c, inkc)
+                c.set_line_width(size * 0.075)
+                c.stroke()
+                path()
+                g = cairo.LinearGradient(0, base - size * 0.8, 0, base)
+                g.add_color_stop_rgba(0, *col[:3], 1)
+                g.add_color_stop_rgba(0.7, *col[:3], 1)
+                g.add_color_stop_rgba(1, *shade(col, -0.12)[:3], 1)
+                c.set_source(g)
+                c.fill()
+                continue
             path()  # drop shadow rim
             c.save()
             c.translate(size * 0.02, size * 0.06)

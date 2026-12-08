@@ -108,6 +108,8 @@ class It:
             x, y, s, rot = d.get("x", x), d.get("y", y), d.get("s", s), d.get("rot", rot)
             a = d.get("a", a)
         ph = self.seed * 0.37
+        s *= 1.0 + 0.05 * self.bob * min(1.0, (t - self.t0) / 3.0)  # slow 'camera push' while on screen
+        x += (t - self.t0) * 6 * self.bob * (1 if self.seed % 2 else -1)
         y += math.sin(t * 2.6 + ph) * 5 * self.bob
         rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
         u = prog(t, self.t0, self.t0 + self.ein)
@@ -175,7 +177,7 @@ class It:
 # Reference grammar (measured on 10 reference Shorts, 1 frame/s): ~1.8 elements per frame, the biggest
 # ~70% of the frame width; host on screen in ~30-40% of frames; titles in ~40%; real photos in ~30%.
 # Titles are red with a dark rim; intro words appear one at a time; the rest is mostly pictures.
-def T(txt, size=150, color="#FF3B2F", ink="#4A0404", tilt=0.0):
+def T(txt, size=150, color="#FF0000", ink="#111111", tilt=0.0):
     return A.text_sticker(txt, size, color, ink, tilt)
 
 
@@ -224,12 +226,12 @@ JN_NERD_TILT = JN("shrug", L(Expr(look=(0, 0), mouth="smile"), tilt=1.25), "nerd
 JN_SHRUG = JN("shrug", L(Expr(brows=0.5, mouth="smile"), tilt=0.12))
 JN_COOL = JN("cross", L(Expr(mouth="grin"), sunglasses=True))
 
-RED = dict(color="#FF3B2F", ink="#4A0404")
+RED = dict(color="#FF0000", ink="#111111")
 QUOTE = "#E2231A"
 
 
 def title(it, t0, t1, txt, y=250, size=190, tilt=0.0, sfx="pop", **kw):
-    st = T(txt, size, kw.get("color", "#FF3B2F"), kw.get("ink", "#4A0404"), tilt)
+    st = T(txt, size, kw.get("color", "#FF0000"), kw.get("ink", "#111111"), tilt)
     it.append(It(st, t0 - 0.03, t1, 540, y, min(1.0, 520 / st[1]), enter=kw.get("enter", "pop"), exit=kw.get("exit", "pop"), z=6, sfx=sfx, path=kw.get("path")))
 
 
@@ -389,18 +391,22 @@ SHAKES = [(w("puck", 2) + 0.18, 0.3, 14), (w("nope", 1), 0.3, 18), (w("nocopy", 
 _GRID = None
 
 
+CELL = 128  # reference grid: ~1/8 of the frame width, lines ~25 grey levels below the paper
+DRIFT = (110, 160)  # px/s
+
+
 def grid():
     global _GRID
     if _GRID is None:
-        n = 3400
+        n = 3600
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, n, n)
         c = cairo.Context(s)
-        c.set_source_rgb(0.885, 0.905, 0.94)
+        c.set_source_rgb(0.905, 0.925, 0.945)
         c.paint()
-        for k in range(0, n, 44):
-            major = (k // 44) % 5 == 0
-            c.set_source_rgba(0.62, 0.71, 0.82, 0.75 if major else 0.42)
-            c.set_line_width(3.2 if major else 1.6)
+        for k in range(0, n, CELL // 4):
+            major = k % CELL == 0
+            c.set_source_rgba(0.70, 0.76, 0.84, 0.95 if major else 0.28)
+            c.set_line_width(3.4 if major else 1.4)
             c.move_to(k, 0)
             c.line_to(k, n)
             c.move_to(0, k)
@@ -413,7 +419,7 @@ def grid():
 def bg_angle(t):
     """The paper turns a little at every cut (Riggy-style 'camera' bumps)."""
     idx = sum(1 for c in CUTS if c <= t)
-    base = [-0.16, 0.12, -0.06, 0.18, -0.2, 0.08, -0.12, 0.15, -0.04, 0.2, -0.14, 0.06, -0.18, 0.1, -0.08]
+    base = [-0.62, 0.48, -0.3, 0.7, -0.5, 0.36, -0.72, 0.55, -0.4, 0.66, -0.58, 0.3, -0.68, 0.45, -0.35]
     a_now = base[idx % len(base)]
     a_prev = base[(idx - 1) % len(base)]
     tc = CUTS[idx - 1] if idx else 0
@@ -428,7 +434,8 @@ def draw_bg(cx, t):
     m = cairo.Matrix(1.0, 0.0, -0.18 * math.sin(a * 3), 0.82, 0, 0)  # mild skew = perspective feel
     cx.transform(m)
     cx.rotate(a)
-    cx.translate(-1700 + (t * 14) % 44, -1700 + (t * 22) % 44)
+    cx.scale(1.0 + 0.03 * math.sin(t * 0.35), 1.0 + 0.03 * math.sin(t * 0.35))  # slow camera breathing
+    cx.translate(-1800 + (t * DRIFT[0]) % CELL, -1800 + (t * DRIFT[1]) % CELL)  # constant drift, like the refs
     cx.set_source_surface(grid(), 0, 0)
     cx.paint()
     cx.restore()
@@ -477,14 +484,15 @@ def draw_color(cx, t, seg):
     cx.save()  # faint grid on the coloured sheet
     a, _ = bg_angle(t)
     cx.translate(W / 2, H / 2)
-    cx.rotate(a * 0.5)
-    for k in range(-1400, 1400, 66):
-        cx.move_to(k, -1400)
-        cx.line_to(k, 1400)
-        cx.move_to(-1400, k)
-        cx.line_to(1400, k)
-    cx.set_source_rgba(1, 1, 1, 0.14)
-    cx.set_line_width(2.5)
+    cx.rotate(a)
+    cx.translate((t * DRIFT[0]) % CELL, (t * DRIFT[1]) % CELL)
+    for k in range(-1800, 1800, CELL):  # darker grid lines on the colour, as on the reference covers
+        cx.move_to(k, -1800)
+        cx.line_to(k, 1800)
+        cx.move_to(-1800, k)
+        cx.line_to(1800, k)
+    cx.set_source_rgba(0.02, 0.05, 0.2, 0.2)
+    cx.set_line_width(4)
     cx.stroke()
     cx.restore()
     cx.restore()
@@ -500,6 +508,19 @@ def draw_color(cx, t, seg):
             cx.stroke()
 
 
+def camera(t):
+    """Reference-style restless camera: every shot slowly pushes in, drifts and turns a little, so the
+    picture never freezes (refs: frame-to-frame change never drops near zero)."""
+    idx = sum(1 for c in CUTS if c <= t)
+    t0 = CUTS[idx - 1] if idx else 0.0
+    t1 = CUTS[idx] if idx < len(CUTS) else DUR
+    u = (t - t0) / max(0.5, t1 - t0)
+    sg = 1 if idx % 2 else -1
+    z = 1.0 + 0.09 * u
+    rot = sg * (0.035 * u - 0.012)
+    return z, rot, sg * 60 * (u - 0.5), -40 * (u - 0.5)
+
+
 def frame(t):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     cx = cairo.Context(s)
@@ -507,6 +528,11 @@ def frame(t):
     for seg in COLOR_SEGS:
         draw_color(cx, t, seg)
     cx.save()
+    z, rot, px, py = camera(t)
+    cx.translate(W / 2 + px, H / 2 + py)
+    cx.rotate(rot)
+    cx.scale(z, z)
+    cx.translate(-W / 2, -H / 2)
     for t0, d, amp in SHAKES:
         if t0 <= t < t0 + d:
             k = (1 - (t - t0) / d) * amp
