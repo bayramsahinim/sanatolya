@@ -10,8 +10,10 @@ Your Life as Zeus: Will You Become Your Father?
 
 ## Description
 
-You're born a god, and your father wants to eat you. Trust them, or swallow them?
-Play through Zeus' life, level by level, from a stone in a blanket to the door of Tartarus.
+You're born a god, and your own father wants to eat you. Trust them, or swallow them?
+Play through Zeus' whole life, level by level: from a stone in a blanket to the throne of Olympus, and down to the door of Tartarus.
+
+🎧 Also dubbed in Spanish, Portuguese, German, French and Turkish: tap ⚙ → Audio track.
 
 0:00 Intro
 1:04 LEVEL 1 - The Stone in the Blanket
@@ -26,6 +28,8 @@ Play through Zeus' life, level by level, from a stone in a blanket to the door o
 10:25 FINAL - The Door to Tartarus
 
 So... did Zeus become his father? Tell us in the comments.
+
+New lives every week on 8-Bit Storyteller. Subscribe and pick who you'll be next.
 
 Sources: Hesiod, Theogony and Works and Days; Apollodorus, Library 1.1-1.6; Homer, Iliad 1.396-406;
 Pindar, Olympian 2; Eratosthenes, Catasterismi; Hyginus, De Astronomica. Where the myths disagree,
