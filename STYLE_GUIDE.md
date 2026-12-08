@@ -32,3 +32,52 @@
   - An anticlimax plus a faint ("I can die happy now")
   - A loop back to line 1 ("…because now you know why I think…")
 - Voice: young male, high energy, American, fast, with big pitch swings on the reveal word, and sarcastic rather than cheerful.
+
+## Graphics and motion (measured: 10 refs vs our emoji Short)
+
+| | References | Our emoji Short |
+|---|---|---|
+| Frames with motion | **96–99%** | 40% |
+| Shots per video / median shot | 7–18 / 2.6 s | — |
+| Hard cuts per video | 0–4 (almost none) | 0 |
+| Sound effects per second | **0.27** (one about every 3.7 s) | 1.48 (5x too many) |
+
+- **Nothing is ever still.**
+  - The graph-paper background (diagonal grid) drifts slowly the whole time.
+  - On-screen stickers keep a slow drift or scale (camera push).
+  - When nobody is talking, the picture is still moving.
+- Backgrounds:
+  - Light grey-blue diagonal graph paper.
+  - Section changes switch to a full colour gradient (blue, yellow-green, brown), and the same grid shows through faintly.
+- Sticker look:
+  - White die-cut border with the graph-paper texture on it.
+  - Soft grey drop shadow.
+  - Shapes carry a darker shade on one side and a highlight (the red X is not flat).
+- Transitions, by count across 115 shots:
+
+  | Move | Count |
+  |---|---|
+  | pop-in with elastic overshoot | 32 |
+  | slide | 18 |
+  | drop from top | 16 |
+  | paper tear | 7 |
+  | zoom | 5 |
+  | shake | 4 |
+  | spin / flip | a few |
+
+  The old element shrinks and rotates out while the new one rises from the bottom. The two moves overlap by about 0.5 s; there is no hard cut.
+- Sound effects are used only on beats that matter. By type:
+
+  | Type | Share |
+  |---|---|
+  | pop | 31% |
+  | thud / slam | 24% |
+  | whoosh / slide | 15% |
+  | paper rip | 9% |
+  | tick / click | 8% |
+  | ding / chime | 7% |
+  | cartoon explosion | 6% |
+  | meme sound clip | 6% |
+
+  Big numbers get a heavy slam ("34 LETTERS").
+- Music is a bouncy chiptune or synth bed that plays continuously and low under the voice, with no stops.
