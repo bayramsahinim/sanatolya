@@ -78,3 +78,34 @@ python -m episodes.ancestry_en.mix audio        # score + mix + SRT
 python -m episodes.ancestry_en.mix final        # mux -> output/
 python -m episodes.ancestry_en.qa output/Just_Needy_What_If_Every_Human_Is_Related_EN.mp4
 ```
+
+## Episode: "What Is the Tiny Pocket on Your Jeans For?" (vertical short, sticker style)
+
+Fast sticker-cartoon explainer (~29 s): hook question -> wrong guesses -> rant -> history -> answer ->
+punchline. Die-cut stickers (white border + drop shadow) on tilted graph paper, Just Needy in posable
+full-body poses, chunky pop-in titles (Luckiest Guy, Apache 2.0), one sound effect per visual beat.
+Every beat is keyed to a narration word, so re-recording the voice re-times the picture.
+
+| Deliverable | Path |
+|---|---|
+| Final video (1080×1920, 30 fps, H.264/AAC, ~29 s, −15 LUFS) | `output/Just_Needy_Tiny_Jeans_Pocket_Short.mp4` |
+| English subtitles | `output/Just_Needy_Tiny_Jeans_Pocket_Short.en.srt` |
+| Cover frame | `output/Just_Needy_Tiny_Jeans_Pocket_Short_cover.jpg` |
+
+```
+episodes/jeans_pocket/
+  script.py   narration lines + per-line delivery notes, gaps
+  voice.py    Kokoro am_fenrir per line (cached in assets/audio/tts_jeans) -> voice.wav + word timing
+  art.py      sticker rasteriser, title text, props (jeans, pocket watch, hat...), posable Just Needy
+  render.py   shot list keyed to words, graph-paper background, shakes, SFX cue list
+  mix.py      music bed (ducked), SFX, loudness, SRT, final mux
+```
+
+```bash
+pip install pycairo numpy scipy soundfile pillow kokoro-onnx
+cp assets/fonts/LuckiestGuy-Regular.ttf ~/.fonts && fc-cache -f
+python -m episodes.jeans_pocket.voice
+python -m episodes.jeans_pocket.render video      # also writes the SFX cue list
+python -m episodes.jeans_pocket.mix audio
+python -m episodes.jeans_pocket.mix final
+```
