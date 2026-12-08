@@ -54,3 +54,7 @@ Mystery solved.
 00:00:26,259 --> 00:00:27,689
 I still can't fit my phone in it.
 
+15
+00:00:27,809 --> 00:00:29,302
+At least the subscribe button fits.
+

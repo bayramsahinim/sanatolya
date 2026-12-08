@@ -22,7 +22,7 @@ VOICE = "am_fenrir"
 BASE_SPEED = 1.18
 LINE_SPEED = {"hook": 1.0, "coins": 1.08, "picks": 1.08, "annoy": 1.0, "nothing": 1.08, "1800s": 0.98,
               "cowboys": 1.05, "watches": 1.0, "smash": 1.03, "tiny": 0.97, "nobody": 0.93, "never": 0.95,
-              "solved": 0.9, "phone": 1.12}
+              "solved": 0.9, "phone": 1.12, "cta": 1.08}
 SAY = {"1800s": "eighteen hundreds", "NOTHING": "nothing"}
 
 

@@ -81,14 +81,14 @@ python -m episodes.ancestry_en.qa output/Just_Needy_What_If_Every_Human_Is_Relat
 
 ## Episode: "What Is the Tiny Pocket on Your Jeans For?" (vertical short, sticker style)
 
-Fast sticker-cartoon explainer (~29 s): hook question -> wrong guesses -> rant -> history -> answer ->
-punchline. Die-cut stickers (white border + drop shadow) on tilted graph paper, Just Needy in posable
-full-body poses, chunky pop-in titles (Luckiest Guy, Apache 2.0), one sound effect per visual beat.
+Fast sticker-cartoon explainer (~31 s): hook question -> wrong guesses -> rant -> history -> answer ->
+punchline -> subscribe gag. Die-cut stickers (white border + drop shadow) on tilted graph paper, Just Needy in posable
+chibi poses (lip-flap from the voice envelope; shock / squint / tears / angry faces), chunky pop-in titles (Luckiest Guy, Apache 2.0), one sound effect per visual beat, chiptune bed ~11 dB under the voice, two-pass loudnorm to -14 LUFS.
 Every beat is keyed to a narration word, so re-recording the voice re-times the picture.
 
 | Deliverable | Path |
 |---|---|
-| Final video (1080×1920, 30 fps, H.264/AAC, ~29 s, −15 LUFS) | `output/Just_Needy_Tiny_Jeans_Pocket_Short.mp4` |
+| Final video (1080×1920, 30 fps, H.264/AAC, ~31 s, −14 LUFS) | `output/Just_Needy_Tiny_Jeans_Pocket_Short.mp4` |
 | English subtitles | `output/Just_Needy_Tiny_Jeans_Pocket_Short.en.srt` |
 | Cover frame | `output/Just_Needy_Tiny_Jeans_Pocket_Short_cover.jpg` |
 
@@ -96,9 +96,9 @@ Every beat is keyed to a narration word, so re-recording the voice re-times the 
 episodes/jeans_pocket/
   script.py   narration lines + per-line delivery notes, gaps
   voice.py    Kokoro am_fenrir per line (cached in assets/audio/tts_jeans) -> voice.wav + word timing
-  art.py      sticker rasteriser, title text, props (jeans, pocket watch, hat...), posable Just Needy
+  art.py      sticker rasteriser, title text, props (jeans, pocket watch, hat...), posable chibi Just Needy
   render.py   shot list keyed to words, graph-paper background, shakes, SFX cue list
-  mix.py      music bed (ducked), SFX, loudness, SRT, final mux
+  mix.py      chiptune bed (ducked), SFX incl. boom/paper rip, loudness, SRT, final mux
 ```
 
 ```bash

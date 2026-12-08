@@ -24,10 +24,11 @@ LINES = [
     ("never",  "but the pocket never left.", "Amused, warm."),
     ("solved", "Mystery solved.", "Proud, cool, confident."),
     ("phone",  "I still can't fit my phone in it.", "Deflated mumble, comedic afterthought, quick."),
+    ("cta",    "At least the subscribe button fits.", "Perking up, cheeky, quick."),
 ]
 TEXT = {l: t for l, t, _ in LINES}
 
 LEAD_IN = 0.15
 DEFAULT_GAP = 0.12
-GAP_AFTER = {"nothing": 0.25, "watches": 0.05, "tiny": 0.30, "never": 0.25, "solved": 0.35}
-TAIL = 1.0
+GAP_AFTER = {"nothing": 0.25, "watches": 0.05, "tiny": 0.30, "never": 0.25, "solved": 0.35, "phone": 0.1}
+TAIL = 1.2  # hold the payoff, then cut so the Short loops

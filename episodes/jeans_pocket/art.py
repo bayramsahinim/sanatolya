@@ -524,171 +524,350 @@ def draw_sunglasses(c):
 
 
 # ------------------------------------------------------------------ Just Needy, posable
-# Body units follow people.draw_jn_full: feet at y=0, head centre (0, -530), head radius 72.
-HEAD_Y, HEAD_R = -530, 72
-SHOULDER = (82, -420)
+# Chibi proportions: feet at y=0, big head (radius 110, centre y=-330), short hoodie body, short legs.
+HEAD_Y, HEAD_R = -330, 110
+FIG_MID = 215            # the figure spans y = -440..0; the sticker is centred on y = -FIG_MID
+SHOULDER = (66, -196)
+INK2 = hexc("#1B1E2B")
+HOOD_SHADE = hexc("#2448B8")
 
 POSES = {
     # (elbow, hand) for viewer-left arm (s=-1) and viewer-right arm (s=+1)
-    "think": (((-130, -330), (-40, -452)), ((128, -350), (72, -282))),
-    "shrug": (((-150, -360), (-200, -455)), ((150, -360), (200, -455))),
-    "angry": (((-160, -470), (-140, -600)), ((160, -470), (140, -600))),
-    "point": (((-128, -350), (-72, -282)), ((150, -470), (215, -575))),
-    "hold":  (((-128, -350), (-72, -282)), ((150, -330), (205, -400))),
-    "slump": (((-108, -330), (-112, -240)), ((108, -330), (112, -240))),
-    "wave":  (((-128, -350), (-72, -282)), ((165, -430), (190, -560))),
+    "think": (((-118, -128), (-62, -206)), ((112, -140), (78, -104))),
+    "shrug": (((-122, -150), (-160, -214)), ((122, -150), (160, -214))),
+    "angry": (((-150, -230), (-168, -318)), ((150, -230), (168, -318))),
+    "point": (((-112, -140), (-78, -104)), ((124, -236), (178, -300))),
+    "hold":  (((-112, -140), (-78, -104)), ((126, -150), (176, -196))),
+    "slump": (((-92, -132), (-98, -78)), ((92, -132), (98, -78))),
+    "wave":  (((-112, -140), (-78, -104)), ((134, -210), (150, -300))),
 }
 
 
 class Look:
-    def __init__(self, expr=None, head="#FFFFFF", angry=False, sunglasses=False, sweat=False, tilt=0.0):
+    def __init__(self, expr=None, head="#FFFFFF", angry=False, sunglasses=False, sweat=False, tilt=0.0,
+                 eyes="normal", mouth_open=0):
         self.expr = expr or Expr()
         self.head = head
         self.angry = angry
         self.sunglasses = sunglasses
         self.sweat = sweat
         self.tilt = tilt
+        self.eyes = eyes              # normal | shock | squint | tears
+        self.mouth_open = mouth_open  # 0 closed (expr mouth), 1 small, 2 wide (talking / shouting)
 
     def key(self):
-        return (self.expr.key(), self.head, self.angry, self.sunglasses, self.sweat, round(self.tilt, 2))
+        return (self.expr.key(), self.head, self.angry, self.sunglasses, self.sweat, round(self.tilt, 2),
+                self.eyes, self.mouth_open)
+
+    def talking(self, level):
+        import copy
+        o = copy.copy(self)
+        o.mouth_open = level
+        return o
 
 
 def _arm(c, sh, el, hd, fist=False, point=False):
-    pts = [sh, el, hd]
     c.new_path()
     c.set_line_join(cairo.LINE_JOIN_ROUND)
     c.set_line_cap(cairo.LINE_CAP_ROUND)
-    c.move_to(*pts[0])
-    for p in pts[1:]:
-        c.line_to(*p)
-    src(c, INK)
-    c.set_line_width(40)
+    c.move_to(*sh)
+    c.curve_to(*el, *el, *hd)  # soft, bendy cartoon arm
+    src(c, INK2)
+    c.set_line_width(38)
     c.stroke_preserve()
     src(c, JN_BLUE)
-    c.set_line_width(29)
+    c.set_line_width(27)
     c.stroke()
-    # cuff
     dx, dy = hd[0] - el[0], hd[1] - el[1]
     L = math.hypot(dx, dy) or 1
     ux, uy = dx / L, dy / L
-    cxp, cyp = hd[0] - ux * 16, hd[1] - uy * 16
-    line(c, [(cxp - uy * 15, cyp + ux * 15), (cxp + uy * 15, cyp - ux * 15)], JN_BLUE_DK, 9)
-    circle(c, hd[0] + ux * 6, hd[1] + uy * 6, 21 if fist else 19)
-    fs(c, WHITE, INK, 5)
+    # cuff band
+    cxp, cyp = hd[0] - ux * 13, hd[1] - uy * 13
+    c.new_path()
+    c.move_to(cxp - uy * 15, cyp + ux * 15)
+    c.line_to(cxp + uy * 15, cyp - ux * 15)
+    src(c, INK2)
+    c.set_line_width(13)
+    c.stroke()
+    c.move_to(cxp - uy * 13, cyp + ux * 13)
+    c.line_to(cxp + uy * 13, cyp - ux * 13)
+    src(c, JN_BLUE_DK)
+    c.set_line_width(8)
+    c.stroke()
+    # round mitten hand with a tiny thumb
+    hx, hy = hd[0] + ux * 8, hd[1] + uy * 8
+    r = 21 if fist else 19
+    circle(c, hx - uy * 13, hy + ux * 13, r * 0.45)
+    fs(c, WHITE, INK2, 4.5)
+    circle(c, hx, hy, r)
+    fs(c, WHITE, INK2, 5)
     if point:
-        line(c, [(hd[0] + ux * 14, hd[1] + uy * 14), (hd[0] + ux * 44, hd[1] + uy * 44)], INK, 17)
-        line(c, [(hd[0] + ux * 14, hd[1] + uy * 14), (hd[0] + ux * 44, hd[1] + uy * 44)], WHITE, 9)
+        line(c, [(hx + ux * 10, hy + uy * 10), (hx + ux * 36, hy + uy * 36)], INK2, 16)
+        line(c, [(hx + ux * 10, hy + uy * 10), (hx + ux * 36, hy + uy * 36)], WHITE, 8)
 
 
-def _torso(c):
-    c.move_to(-70, -246)
-    c.curve_to(-74, -320, -86, -390, -84, -418)
-    c.curve_to(-82, -444, -60, -452, -36, -452)
-    c.line_to(36, -452)
-    c.curve_to(60, -452, 82, -444, 84, -418)
-    c.curve_to(86, -390, 74, -320, 70, -246)
-    c.curve_to(70, -236, 64, -232, 54, -232)
-    c.line_to(-54, -232)
-    c.curve_to(-64, -232, -70, -236, -70, -246)
+def _body(c):
+    """Rounded pear-shaped hoodie."""
+    c.move_to(-50, -214)
+    c.curve_to(-78, -210, -92, -180, -94, -150)
+    c.curve_to(-98, -120, -100, -100, -92, -84)
+    c.curve_to(-86, -74, -70, -70, -52, -70)
+    c.line_to(52, -70)
+    c.curve_to(70, -70, 86, -74, 92, -84)
+    c.curve_to(100, -100, 98, -120, 94, -150)
+    c.curve_to(92, -180, 78, -210, 50, -214)
     c.close_path()
 
 
 def draw_jn(c, pose="think", look=None):
-    """Full-body Just Needy (character sheet: white round head, blue hoodie, black stick legs)."""
+    """Just Needy, chibi: white round head, black oval eyes, blue hoodie (hood down), white strings,
+    black stick legs."""
     look = look or Look()
     c.save()
-    c.translate(0, 300)  # centre the 600-unit figure on the sticker origin
-    lw = 5.0
+    c.translate(0, FIG_MID)
     spread = 8 if pose in ("angry", "shrug") else 0
+    # legs + shoes
     for s in (-1, 1):
-        line(c, [(s * 22, -250), (s * (24 + spread), -18)], INK, 13)
-        ellipse(c, s * (30 + spread), -10, 22, 10)
-        fs(c, INK, None, 0)
-    ellipse(c, 0, -432, 62, 26)
-    fs(c, JN_BLUE_DK, INK, lw)
-    _torso(c)
-    fs(c, JN_BLUE, INK, lw)
+        line(c, [(s * 26, -80), (s * (28 + spread), -16)], INK2, 15)
+        c.save()
+        c.translate(s * (36 + spread), -12)
+        ellipse(c, 0, 0, 27, 15)
+        fs(c, hexc("#2A2D3A"), INK2, 4)
+        ellipse(c, -s * 6, -5, 10, 4)
+        src(c, (1, 1, 1, 0.35))
+        c.fill()
+        c.restore()
+    # hoodie body with soft shading
+    _body(c)
+    g = cairo.LinearGradient(-95, 0, 95, 0)
+    g.add_color_stop_rgba(0, *shade(JN_BLUE, 0.12)[:3], 1)
+    g.add_color_stop_rgba(0.6, *JN_BLUE[:3], 1)
+    g.add_color_stop_rgba(1, *HOOD_SHADE[:3], 1)
+    c.set_source(g)
+    c.fill_preserve()
+    src(c, INK2)
+    c.set_line_width(6)
+    c.stroke()
     c.save()
-    _torso(c)
+    _body(c)
     c.clip()
-    c.rectangle(-90, -258, 180, 30)
+    c.rectangle(-110, -94, 220, 30)          # ribbed hem
     src(c, JN_BLUE_DK)
     c.fill()
-    c.rectangle(16, -450, 70, 192)
-    src(c, JN_BLUE_LT, 0.35)
+    for k in range(-90, 100, 14):
+        line(c, [(k, -92), (k, -72)], shade(JN_BLUE_DK, -0.15), 2)
+    ellipse(c, -48, -170, 22, 40, 0.3)       # sheen
+    src(c, (1, 1, 1, 0.13))
     c.fill()
     c.restore()
-    line(c, [(-71, -258), (71, -258)], INK, 3)
-    c.move_to(-56, -272)
-    c.line_to(-44, -326)
-    c.line_to(44, -326)
-    c.line_to(56, -272)
-    fs(c, None, shade(JN_BLUE_DK, -0.2), 4)
-    c.move_to(-40, -452)
-    c.curve_to(-30, -430, 30, -430, 40, -452)
-    fs(c, None, INK, 3.5)
+    line(c, [(-96, -94), (96, -94)], INK2, 3.5)
+    # kangaroo pocket
+    c.move_to(-58, -100)
+    c.curve_to(-56, -118, -46, -146, -36, -150)
+    c.line_to(36, -150)
+    c.curve_to(46, -146, 56, -118, 58, -100)
+    c.close_path()
+    fs(c, shade(JN_BLUE, -0.06), INK2, 4)
+    line(c, [(-36, -150), (-50, -104)], shade(JN_BLUE_DK, -0.2), 3)
+    line(c, [(36, -150), (50, -104)], shade(JN_BLUE_DK, -0.2), 3)
+    def arms():
+        _arms(c, pose)
+    if pose != "think":
+        arms()
+    # hood bunched around the neck (hood down) + drawstrings
+    c.move_to(-70, -206)
+    c.curve_to(-68, -238, 68, -238, 70, -206)
+    c.curve_to(48, -188, -48, -188, -70, -206)
+    c.close_path()
+    fs(c, HOOD_SHADE, INK2, 5)
+    c.move_to(-46, -210)
+    c.curve_to(-30, -196, 30, -196, 46, -210)
+    fs(c, None, shade(HOOD_SHADE, -0.3), 3)
     for s in (-1, 1):
-        line(c, [(s * 12, -444), (s * 14, -386)], hexc("#F4F4F4"), 5)
-    c.rectangle(-8, -470, 16, 26)
-    fs(c, WHITE, INK, 4)
-    # arms (after torso so gestures read in front)
-    if pose == "cross":
-        for s in (1, -1):
-            _arm(c, (s * 80, -420), (s * 70, -350), (-s * 45, -360))
-    else:
-        arms = POSES[pose]
-        for s, (el, hd) in zip((-1, 1), arms):
-            _arm(c, (s * SHOULDER[0], SHOULDER[1]), el, hd, fist=(pose == "angry"),
-                 point=(pose == "point" and s == 1))
+        c.move_to(s * 16, -200)
+        c.curve_to(s * 20, -180, s * 14, -168, s * 20, -150)
+        src(c, INK2)
+        c.set_line_width(8)
+        c.stroke_preserve()
+        src(c, hexc("#FFFFFF"))
+        c.set_line_width(4.5)
+        c.stroke()
+        rrect(c, s * 20 - 5, -154, 10, 14, 4)
+        fs(c, hexc("#DDE3EC"), INK2, 2.5)
     # head
     c.save()
-    c.translate(0, -466)
+    c.translate(0, -215)
     c.rotate(look.tilt)
-    c.translate(0, 466)
-    hc = hexc(look.head)
+    c.translate(0, 215)
     if look.angry:
-        circle(c, 0, HEAD_Y, HEAD_R * 1.5)
-        g = cairo.RadialGradient(0, HEAD_Y, HEAD_R * 0.8, 0, HEAD_Y, HEAD_R * 1.5)
+        circle(c, 0, HEAD_Y, HEAD_R * 1.45)
+        g = cairo.RadialGradient(0, HEAD_Y, HEAD_R * 0.8, 0, HEAD_Y, HEAD_R * 1.45)
         g.add_color_stop_rgba(0, 1, 0.15, 0.1, 0.55)
         g.add_color_stop_rgba(1, 1, 0.15, 0.1, 0)
         c.set_source(g)
         c.fill()
     circle(c, 0, HEAD_Y, HEAD_R)
     if look.angry:
-        g = cairo.RadialGradient(0, HEAD_Y + 20, 10, 0, HEAD_Y, HEAD_R)
-        g.add_color_stop_rgba(0, 1.0, 0.45, 0.4, 1)
+        g = cairo.RadialGradient(-30, HEAD_Y - 30, 10, 0, HEAD_Y, HEAD_R)
+        g.add_color_stop_rgba(0, 1.0, 0.5, 0.45, 1)
         g.add_color_stop_rgba(1, 0.86, 0.1, 0.1, 1)
-        c.set_source(g)
-        c.fill_preserve()
-        src(c, INK)
-        c.set_line_width(lw + 0.5)
-        c.stroke()
     else:
-        fs(c, hc, INK, lw + 0.5)
-    jn_face(c, 0, HEAD_Y, HEAD_R, look.expr)
+        g = cairo.RadialGradient(-34, HEAD_Y - 40, 10, 0, HEAD_Y, HEAD_R)
+        g.add_color_stop_rgba(0, 1, 1, 1, 1)
+        g.add_color_stop_rgba(0.72, 0.985, 0.99, 1.0, 1)
+        g.add_color_stop_rgba(1, 0.86, 0.89, 0.95, 1)
+    c.set_source(g)
+    c.fill_preserve()
+    src(c, INK2)
+    c.set_line_width(7)
+    c.stroke()
+    # little gloss on the head
+    ellipse(c, -52, HEAD_Y - 62, 20, 10, -0.6)
+    src(c, (1, 1, 1, 0.9 if not look.angry else 0.5))
+    c.fill()
+    face(c, 0, HEAD_Y, HEAD_R, look)
     if look.angry:
         for s in (-1, 1):
-            line(c, [(s * 42, HEAD_Y - 42), (s * 10, HEAD_Y - 26)], INK, 9)
+            line(c, [(s * 58, HEAD_Y - 38), (s * 14, HEAD_Y - 18)], INK2, 11)
     if look.sweat:
-        c.move_to(60, HEAD_Y - 40)
-        c.curve_to(48, HEAD_Y - 18, 56, HEAD_Y - 6, 66, HEAD_Y - 8)
-        c.curve_to(76, HEAD_Y - 10, 76, HEAD_Y - 24, 60, HEAD_Y - 40)
-        fs(c, hexc("#7FD3FF"), INK, 3)
+        c.move_to(88, HEAD_Y - 50)
+        c.curve_to(72, HEAD_Y - 20, 82, HEAD_Y - 4, 94, HEAD_Y - 6)
+        c.curve_to(108, HEAD_Y - 8, 108, HEAD_Y - 28, 88, HEAD_Y - 50)
+        fs(c, hexc("#7FD3FF"), INK2, 3.5)
     if look.sunglasses:
         c.save()
-        c.translate(0, HEAD_Y - 10)
-        c.scale(0.62, 0.62)
+        c.translate(0, HEAD_Y - 4)
+        c.scale(0.74, 0.74)
         draw_sunglasses(c)
         c.restore()
     c.restore()
+    if pose == "think":
+        arms()
     c.restore()
+
+
+def _arms(c, pose):
+    if pose == "cross":
+        for s in (1, -1):
+            _arm(c, (s * SHOULDER[0], SHOULDER[1]), (s * 52, -140), (-s * 34, -150))
+    else:
+        for s, (el, hd) in zip((-1, 1), POSES[pose]):
+            _arm(c, (s * SHOULDER[0], SHOULDER[1]), el, hd, fist=(pose == "angry"), point=(pose == "point" and s == 1))
+
+
+def face(c, x, y, hr, look):
+    """Just Needy face with eye variants and talking mouths (geometry follows people.jn_face)."""
+    e = look.expr
+    lx, ly = e.look
+    ex0, ey0 = x + lx * hr * 0.14, y - hr * 0.02 + ly * hr * 0.1
+    for s_ in (-1, 1):
+        ex = ex0 + s_ * hr * 0.3
+        if look.eyes == "shock":
+            circle(c, ex, ey0 - hr * 0.02, hr * 0.2)
+            fs(c, WHITE, INK, hr * 0.05)
+            circle(c, ex + lx * hr * 0.06, ey0 - hr * 0.02 + ly * hr * 0.05, hr * 0.065)
+            fs(c, INK, None, 0)
+        elif look.eyes == "squint":
+            c.new_path()
+            c.arc(ex, ey0 + hr * 0.08, hr * 0.12, math.pi * 1.15, math.pi * 1.85)
+            src(c, INK)
+            c.set_line_width(hr * 0.065)
+            c.set_line_cap(cairo.LINE_CAP_ROUND)
+            c.stroke()
+        else:
+            ry = hr * (0.17 + 0.03 * e.brows)
+            ellipse(c, ex, ey0, hr * 0.1, ry)
+            fs(c, INK, None, 0)
+            circle(c, ex - hr * 0.03, ey0 - ry * 0.45, hr * 0.038)
+            fs(c, WHITE, None, 0)
+            circle(c, ex + hr * 0.035, ey0 + ry * 0.4, hr * 0.018)
+            fs(c, WHITE, None, 0)
+        if look.eyes == "tears":
+            c.move_to(ex - hr * 0.06, ey0 + hr * 0.12)
+            c.curve_to(ex - hr * 0.12, ey0 + hr * 0.5, ex + hr * 0.12, ey0 + hr * 0.55, ex + hr * 0.06, ey0 + hr * 0.12)
+            fs(c, hexc("#6CC8FF"), hexc("#2A7FC0"), hr * 0.03)
+        if e.brows > 0.02 and not look.angry:
+            by = ey0 - hr * (0.27 + 0.1 * e.brows) - (hr * 0.08 if look.eyes == "shock" else 0)
+            c.new_path()
+            c.arc(ex, by + hr * 0.12, hr * 0.13, math.pi * 1.2, math.pi * 1.8)
+            src(c, INK, min(1.0, e.brows * 1.5))
+            c.set_line_width(hr * 0.055)
+            c.set_line_cap(cairo.LINE_CAP_ROUND)
+            c.stroke()
+    if not look.angry and not look.sunglasses:  # rosy cheeks
+        for s_ in (-1, 1):
+            ellipse(c, x + s_ * hr * 0.55 + lx * hr * 0.08, y + hr * 0.25, hr * 0.14, hr * 0.08)
+            src(c, (1.0, 0.52, 0.6, 0.45))
+            c.fill()
+    mx, my = x + lx * hr * 0.1, y + hr * 0.1 + ly * hr * 0.05
+    c.new_path()
+    if look.mouth_open:
+        big = look.mouth_open == 2
+        w_, h_ = hr * (0.2 if big else 0.13), hr * (0.2 if big else 0.1)
+        cy_ = my + hr * 0.22
+        c.move_to(mx - w_, cy_ - h_ * 0.35)
+        c.curve_to(mx - w_ * 0.9, cy_ + h_ * 1.1, mx + w_ * 0.9, cy_ + h_ * 1.1, mx + w_, cy_ - h_ * 0.35)
+        c.curve_to(mx + w_ * 0.4, cy_ - h_ * 0.6, mx - w_ * 0.4, cy_ - h_ * 0.6, mx - w_, cy_ - h_ * 0.35)
+        c.close_path()
+        fs(c, hexc("#3A0E12"), INK, hr * 0.05)
+        if big:
+            ellipse(c, mx, cy_ + h_ * 0.55, w_ * 0.5, h_ * 0.32)
+            fs(c, hexc("#FF6F7D"), None, 0)
+        return
+    jn_face_mouth(c, mx, my, hr, e.mouth)
+
+
+def jn_face_mouth(c, mx, my, hr, mouth):
+    if mouth == "o":
+        ellipse(c, mx, my + hr * 0.22, hr * 0.07, hr * 0.09)
+        fs(c, INK, None, 0)
+    elif mouth == "flat":
+        line(c, [(mx - hr * 0.12, my + hr * 0.22), (mx + hr * 0.12, my + hr * 0.22)], INK, hr * 0.06)
+    elif mouth == "frown":
+        c.new_path()
+        c.arc(mx, my + hr * 0.42, hr * 0.18, math.pi * 1.2, math.pi * 1.8)
+        src(c, INK)
+        c.set_line_width(hr * 0.07)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.stroke()
+    elif mouth == "grin":
+        c.arc(mx, my, hr * 0.26, math.pi * 0.12, math.pi * 0.88)
+        c.close_path()
+        fs(c, hexc("#3A0E12"), INK, hr * 0.04)
+        ellipse(c, mx, my + hr * 0.19, hr * 0.1, hr * 0.045)
+        fs(c, hexc("#FF6F7D"), None, 0)
+    else:
+        c.arc(mx, my, hr * 0.24, math.pi * 0.25, math.pi * 0.75)
+        src(c, INK)
+        c.set_line_width(hr * 0.07)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.stroke()
+
+
+def draw_subscribe(c):
+    """Red SUBSCRIBE button, 300 x 96."""
+    rrect(c, -150, -48, 300, 96, 22)
+    g = cairo.LinearGradient(0, -48, 0, 48)
+    g.add_color_stop_rgba(0, 1.0, 0.25, 0.22, 1)
+    g.add_color_stop_rgba(1, 0.78, 0.04, 0.04, 1)
+    c.set_source(g)
+    c.fill_preserve()
+    src(c, INK)
+    c.set_line_width(6)
+    c.stroke()
+    _font(c, 50)
+    ext = c.text_extents("SUBSCRIBE")
+    c.move_to(-ext.x_advance / 2, 20)
+    c.text_path("SUBSCRIBE")
+    src(c, WHITE)
+    c.fill()
 
 
 def jn_sticker(pose, look=None):
     look = look or Look()
-    return sticker(("jn", pose, look.key()), 560, 700, lambda c: draw_jn(c, pose, look), border=12)
+    return sticker(("jn", pose, look.key()), 470, 500, lambda c: draw_jn(c, pose, look), border=12)
 
 
 def jn_head_offset(s=1.0):
     """Head centre relative to the sticker origin, for props that land on the head."""
-    return 0, (HEAD_Y + 300) * s
+    return 0, (HEAD_Y + FIG_MID) * s

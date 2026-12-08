@@ -40,17 +40,62 @@ def w(l, i):
 
 
 # ------------------------------------------------------------------ items
+# ------------------------------------------------------------------ lip flap from the voice track
+def _mouth_track():
+    import numpy as np
+    from cinecode import tts
+    v = tts.read_wav(os.path.join(BUILD, "voice.wav"))
+    hop = tts.SR // FPS
+    n = len(v) // hop + 2
+    v = np.pad(v, (0, n * hop - len(v)))
+    rms = np.sqrt((v[: n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+    ref = np.percentile(rms[rms > 1e-3], 90)
+    lv = rms / ref
+    out = np.where(lv > 0.55, 2, np.where(lv > 0.16, 1, 0))
+    # flap: never hold a wide mouth longer than 3 frames, close briefly between syllables
+    for i in range(3, n):
+        if out[i] == 2 and out[i - 1] == 2 and out[i - 2] == 2 and out[i - 3] == 2:
+            out[i] = 1
+    return out
+
+
+MOUTH = _mouth_track()
+
+
+def mouth_at(t):
+    i = int(t * FPS)
+    return int(MOUTH[i]) if 0 <= i < len(MOUTH) else 0
+
+
+def JN(pose, look, talk=True):
+    """Just Needy sticker that lip-flaps with the narration (he is the narrator)."""
+    cache = {}
+
+    def get(t):
+        m = mouth_at(t) if talk else 0
+        if m not in cache:
+            cache[m] = A.jn_sticker(pose, look.talking(m) if m else look)
+        return cache[m]
+    return get
+
+
+# ------------------------------------------------------------------ items
+SLIDES = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}
+
+
 class It:
     def __init__(self, st, t0, t1, x, y, s=1.0, rot=0.0, enter="pop", exit="pop", z=0, bob=1.0,
-                 path=None, sfx=None, sfx_out=None, clip_y=None, ein=0.24, eout=0.16):
+                 path=None, sfx=None, sfx_out=None, clip_y=None, ein=0.24, eout=0.16, side=1):
         self.st, self.t0, self.t1 = st, t0, t1
         self.x, self.y, self.s, self.rot = x, y, s, rot
         self.enter, self.exit, self.z, self.bob = enter, exit, z, bob
-        self.path, self.clip_y, self.ein, self.eout = path, clip_y, ein, eout
+        self.path, self.clip_y, self.side = path, clip_y, side
+        self.ein = 0.42 if enter == "tumble" and ein == 0.24 else ein
+        self.eout = 0.4 if exit == "fall" and eout == 0.16 else eout
         default_in = {"pop": "pop", "slide_l": "whoosh", "slide_r": "whoosh", "slide_u": "whoosh",
-                      "slide_d": "whoosh", "drop": "thud", "none": None, "fade": None}
+                      "slide_d": "whoosh", "drop": "thud", "tumble": "whoosh", "none": None, "fade": None}
         self.sfx = default_in.get(enter) if sfx is None else (sfx or None)
-        self.sfx_out = sfx_out
+        self.sfx_out = sfx_out if sfx_out is not None else ("slide_down" if exit == "fall" else None)
         self.seed = abs(hash((round(t0, 2), x, y))) % 1000
 
     def state(self, t):
@@ -61,7 +106,6 @@ class It:
             d = self.path(t)
             x, y, s, rot = d.get("x", x), d.get("y", y), d.get("s", s), d.get("rot", rot)
             a = d.get("a", a)
-        # idle float
         ph = self.seed * 0.37
         y += math.sin(t * 2.6 + ph) * 5 * self.bob
         rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
@@ -69,11 +113,22 @@ class It:
         if self.enter == "pop":
             s *= back_out(u, 2.2)
             rot += (1 - smooth(u)) * (0.3 if self.seed % 2 else -0.3)
-        elif self.enter.startswith("slide"):
+        elif self.enter in SLIDES:
             k = 1 - back_out(u, 1.2)
-            dx, dy = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}[self.enter]
+            dx, dy = SLIDES[self.enter]
             x += dx * k
             y += dy * k
+        elif self.enter == "tumble":
+            # flies in spinning on an arc, lands with a squash
+            uf = prog(t, self.t0, self.t0 + self.ein * 0.8)
+            k = 1 - ease_out(uf)
+            x += -self.side * 1100 * k
+            y += -700 * math.sin(k * math.pi) * 0.9 + 300 * k
+            rot += -self.side * 2 * math.pi * 1.25 * k
+            land = prog(t, self.t0 + self.ein * 0.8, self.t0 + self.ein * 0.8 + 0.25)
+            if 0 < land < 1:
+                q = math.sin(land * math.pi) * (1 - land)
+                sy, sx = 1 - 0.22 * q, 1 + 0.16 * q
         elif self.enter == "drop":
             ud = prog(t, self.t0, self.t0 + self.ein * 0.75)
             y -= (1 - ease_in(ud)) * 1500
@@ -87,10 +142,13 @@ class It:
             v = prog(t, self.t1 - self.eout, self.t1)
             if self.exit == "pop":
                 s *= 1 - ease_in(v)
-            elif self.exit.startswith("slide"):
-                dx, dy = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}[self.exit]
+            elif self.exit in SLIDES:
+                dx, dy = SLIDES[self.exit]
                 x += dx * ease_in(v)
                 y += dy * ease_in(v)
+            elif self.exit == "fall":  # topples over and drops off the bottom
+                rot += self.side * 1.5 * ease_in(min(1, v * 1.6))
+                y += 1600 * ease_in(v)
             elif self.exit == "fade":
                 a *= 1 - v
         return x, y, s, rot, a, sx, sy
@@ -131,6 +189,7 @@ RING = A.sticker("ring", 240, 240, A.draw_ring, border=10)
 ARROW = A.sticker("arrow", 280, 180, A.draw_arrow)
 BURST = A.sticker("burst", 360, 360, A.draw_burst)
 SHADES = A.sticker("shades", 240, 90, A.draw_sunglasses, border=9)
+SUB = A.sticker("subscribe", 300, 96, A.draw_subscribe, border=10)
 
 
 def clock_st(t):
@@ -139,21 +198,27 @@ def clock_st(t):
 
 
 L = A.Look
-JN_THINK = A.jn_sticker("think", L(Expr(look=(-0.4, -0.3), brows=0.4, mouth="flat")))
-JN_SHRUG = A.jn_sticker("shrug", L(Expr(brows=0.5, mouth="smile"), tilt=0.12))
-JN_SQUINT = A.jn_sticker("think", L(Expr(look=(0.5, 0.0), mouth="flat"), tilt=-0.1))
-JN_ANGRY = A.jn_sticker("angry", L(Expr(mouth="grin"), angry=True))
-JN_POINT = A.jn_sticker("point", L(Expr(look=(0.5, -0.5), brows=0.3, mouth="smile")))
-JN_HOLD = A.jn_sticker("hold", L(Expr(look=(0.6, -0.2), mouth="smile")))
-JN_SHRUG2 = A.jn_sticker("shrug", L(Expr(look=(0, 0.2), mouth="flat"), tilt=-0.12))
-JN_COOL0 = A.jn_sticker("cross", L(Expr(mouth="smile")))
-JN_COOL = A.jn_sticker("cross", L(Expr(mouth="grin"), sunglasses=True))
-JN_SAD = A.jn_sticker("slump", L(Expr(look=(0.3, 0.7), mouth="flat"), sweat=True, tilt=0.18))
+JB = 1.5          # Just Needy's on-screen scale: ~870 px tall, cropped by the bottom edge like a host
+JY = 1640          # sticker centre y for that scale (head around y=1300)
+JN_THINK = JN("think", L(Expr(look=(-0.4, -0.3), brows=0.4, mouth="flat")))
+JN_SHRUG = JN("shrug", L(Expr(brows=0.5, mouth="smile"), tilt=0.12))
+JN_SQUINT = JN("think", L(Expr(look=(0.5, 0.0), mouth="flat"), tilt=-0.1, eyes="squint"))
+JN_HOLD_SHOCK = JN("hold", L(Expr(look=(0.6, -0.6), mouth="o"), eyes="shock", sweat=True))
+JN_ANGRY = JN("angry", L(Expr(mouth="grin"), angry=True))
+JN_POINT = JN("point", L(Expr(look=(0.5, -0.5), brows=0.3, mouth="smile")))
+JN_HOLD = JN("hold", L(Expr(look=(0.6, -0.2), mouth="smile")))
+JN_SHOCK = JN("shrug", L(Expr(look=(0, -0.5), mouth="o"), eyes="shock", tilt=-0.08))
+JN_POINT2 = JN("point", L(Expr(look=(-0.4, -0.6), brows=0.3, mouth="grin")))
+JN_SHRUG2 = JN("shrug", L(Expr(look=(0, 0.2), mouth="flat"), tilt=-0.12, eyes="squint"))
+JN_WAVE = JN("wave", L(Expr(look=(-0.5, -0.3), mouth="smile")))
+JN_COOL0 = JN("cross", L(Expr(mouth="smile")))
+JN_COOL = JN("cross", L(Expr(mouth="grin"), sunglasses=True))
+JN_SAD = JN("slump", L(Expr(look=(0.5, 0.3), mouth="frown"), eyes="tears", tilt=0.15))
+JN_CHEER = JN("angry", L(Expr(look=(0.4, -0.3), mouth="grin"), eyes="normal"))
 
 
 # ------------------------------------------------------------------ shot list
 def jeans_zoom(t0, t1, cx_, cy_, s0, s1, pocket_at=None):
-    """Jeans path: scale s0->s1 over [t0, t1]; if pocket_at, keep the tiny pocket heading there."""
     px, py = A.JEANS_POCKET
 
     def path(t):
@@ -161,147 +226,184 @@ def jeans_zoom(t0, t1, cx_, cy_, s0, s1, pocket_at=None):
         s = lerp(s0, s1, k)
         if pocket_at:
             tx, ty = pocket_at
-            x0, y0 = cx_, cy_
             x1, y1 = tx - px * s1, ty - py * s1
-            return {"x": lerp(x0, x1, k), "y": lerp(y0, y1, k), "s": s}
+            return {"x": lerp(cx_, x1, k), "y": lerp(cy_, y1, k), "s": s}
         return {"s": s}
     return path
+
+
+def words(it, line, specs, t_end, exit="pop"):
+    """One title word (or short phrase) per spoken word, popping exactly on it."""
+    for idx, txt, x, y, kw in specs:
+        it.append(It(T(txt, kw.get("size", 150), kw.get("color", "#FFD23F"), kw.get("ink", "#3A1408"),
+                       kw.get("tilt", 0.0)), w(line, idx) - 0.03, kw.get("t1", t_end), x, y, 1.0,
+                     exit=kw.get("exit", exit), z=6, sfx=kw.get("sfx", "pop"), path=kw.get("path")))
+
+
+RED = dict(color="#FF4B3E", ink="#3A0505")
 
 
 def build_items():
     it = []
     END = DUR + 1
+    px, py = A.JEANS_POCKET
     # S1 hook --------------------------------------------------------------
     t_end = S("coins")
     zt = w("hook", 3)
-    it.append(It(T("TINY|POCKET?", 160), -0.1, t_end, 540, 330, 1.0, -0.04, z=5, sfx="pop"))
-    it.append(It(JEANS, -0.15, t_end, 540, 1050, 1.15, exit="slide_l", bob=0.4,
-                 path=jeans_zoom(zt, zt + 0.5, 540, 1050, 1.15, 2.3, pocket_at=(470, 1000)), sfx="whoosh"))
-    it.append(It(RING, w("hook", 4), t_end, 470, 1000, 1.05, z=3, sfx="pop"))
-    it.append(It(ARROW, w("hook", 5), t_end, 790, 1000, 0.9, z=3, enter="slide_r",
-                 path=lambda t: {"x": 790 + 18 * math.sin(t * 14)}))
-    it.append(It(BURST, w("hook", 9), t_end, 860, 1560, 0.55, z=4, sfx="boing"))
+    it.append(It(T("WHAT'S THIS", 110, "#FFFFFF", "#1E2630"), -0.1, w("hook", 3) - 0.05, 540, 230, 1.0, -0.04,
+                 z=6, sfx="pop"))
+    words(it, "hook", [(3, "TINY", 330, 200, dict(size=170, tilt=-0.06)),
+                       (4, "POCKET?", 650, 350, dict(size=170, tilt=0.04, sfx="boom"))], t_end)
+    it.append(It(JEANS, -0.15, t_end, 540, 860, 1.0, exit="slide_l", bob=0.4,
+                 path=jeans_zoom(zt, zt + 0.5, 540, 860, 1.0, 2.0, pocket_at=(400, 820)), sfx="whoosh"))
+    it.append(It(RING, w("hook", 4), t_end, 400, 820, 0.95, z=3, sfx="pop"))
+    it.append(It(ARROW, w("hook", 5), t_end, 690, 820, 0.85, z=3, enter="slide_r",
+                 path=lambda t: {"x": 690 + 18 * math.sin(t * 14)}))
+    it.append(It(JN_THINK, 0.0, t_end, 800, JY, JB, enter="slide_r", exit="slide_d", z=4, bob=0.5))
+    it.append(It(BURST, w("hook", 9), t_end, 620, 1180, 0.5, z=5, sfx="boing"))
     # S2/S3 guesses --------------------------------------------------------
     t_end = S("annoy")
-    it.append(It(JN_SHRUG, S("coins"), t_end, 540, 1540, 0.78, enter="slide_d", exit="slide_d", z=2))
-    it.append(It(COINS, S("coins") + 0.05, t_end, 300, 860, 1.05, exit="slide_l", sfx="pop"))
-    it.append(It(T("COINS?", 120, "#FFE066"), w("coins", 5), t_end, 300, 560, 1.0, -0.06, exit="slide_l", sfx="ding"))
-    it.append(It(PICK, w("picks", 3), t_end, 790, 880, 1.15, exit="slide_r", sfx="pop"))
-    it.append(It(T("PICKS?", 120, "#FF9A5A"), w("picks", 5), t_end, 790, 560, 1.0, 0.06, exit="slide_r", sfx="pop"))
+    it.append(It(JN_SHRUG, S("coins"), t_end, 540, JY, JB, enter="tumble", exit="slide_d", z=4, side=-1, sfx="whoosh"))
+    it.append(It(COINS, S("coins") + 0.05, t_end, 280, 780, 1.05, exit="slide_l", sfx="ding"))
+    words(it, "coins", [(5, "COINS?", 280, 500, dict(size=130, color="#FFE066", tilt=-0.06, exit="slide_l"))], t_end)
+    it.append(It(PICK, w("picks", 3), t_end, 790, 790, 1.15, exit="slide_r", sfx="pop"))
+    words(it, "picks", [(5, "PICKS?", 790, 500, dict(size=130, color="#FF9A5A", tilt=0.06, exit="slide_r"))], t_end)
     # S4 annoy -------------------------------------------------------------
     t_end = S("nothing")
-    it.append(It(JN_SQUINT, S("annoy"), t_end, 540, 1220, 1.25, z=2, sfx="pop"))
-    it.append(It(T("TO ANNOY|YOU?!", 140, "#FF6A5A", "#3A0505"), w("annoy", 7), t_end, 540, 380, 1.0, 0.04, sfx="bonk"))
+    it.append(It(JN_SQUINT, S("annoy"), t_end, 540, 1560, 1.75, z=4, sfx="pop", bob=0.3))
+    words(it, "annoy", [(6, "TO ANNOY", 540, 260, dict(size=150, **RED, tilt=-0.04)),
+                        (8, "YOU?!", 560, 430, dict(size=180, **RED, tilt=0.05, sfx="bonk"))], t_end)
     # S5 nothing fits ------------------------------------------------------
     t_rage = w("nothing", 5) - 0.05
     t_end = S("1800s")
-    px, py = A.JEANS_POCKET
-    js = 2.8
-    jx, jy = 540 - px * js - 60, 1060 - py * js
+    js = 2.5
+    jx, jy = 600 - px * js, 860 - py * js
     it.append(It(JEANS, S("nothing"), t_rage, jx, jy, js, enter="slide_u", exit="none", bob=0.2))
     hit = w("nothing", 2)
 
     def phone_path(t):
         if t < hit:
             k = ease_in(prog(t, S("nothing") + 0.1, hit))
-            return {"x": 480, "y": lerp(-300, 840, k), "rot": 0.05}
+            return {"x": 600, "y": lerp(-300, 650, k), "rot": 0.05}
         k = prog(t, hit, hit + 0.75)
-        return {"x": 480 + 700 * k, "y": 840 - 900 * k + 1500 * k * k, "rot": 0.05 + 7 * k}
-    it.append(It(PHONE, S("nothing"), t_rage, 480, 800, 1.1, enter="none", exit="none", path=phone_path, sfx="whoosh"))
-    it.append(It(T("NOTHING|FITS!", 130, "#FF4B3E", "#3A0505"), w("nothing", 1), t_rage, 540, 330, 1.0, -0.05,
-                 exit="none", sfx="pop"))
-    it.append(It(JN_ANGRY, t_rage, t_end, 540, 1220, 1.35, z=3, sfx="growl",
-                 path=lambda t: {"x": 540 + 14 * noise1(t * 30, 3), "y": 1220 + 10 * noise1(t * 30, 4)}))
-    it.append(It(T("NOTHING!", 190, "#FF4B3E", "#3A0505"), t_rage + 0.05, t_end, 540, 380, 1.0, 0.05, z=4,
-                 path=lambda t: {"x": 540 + 12 * noise1(t * 35, 7), "rot": 0.05 + 0.03 * noise1(t * 20, 9)}, sfx="bonk"))
+        return {"x": 600 + 700 * k, "y": 650 - 900 * k + 1500 * k * k, "rot": 0.05 + 7 * k}
+    it.append(It(PHONE, S("nothing"), t_rage, 600, 650, 1.0, enter="none", exit="none", path=phone_path, sfx="whoosh"))
+    it.append(It(JN_HOLD_SHOCK, S("nothing"), t_rage, 230, JY + 40, JB, enter="slide_l", exit="none", z=4))
+    words(it, "nothing", [(1, "NOTHING", 600, 180, dict(size=150, **RED, exit="none", t1=t_rage)),
+                          (2, "FITS!", 600, 330, dict(size=150, **RED, exit="none", t1=t_rage, sfx="bonk"))], t_end)
+    it.append(It(JN_ANGRY, t_rage, t_end, 540, 1500, 1.95, z=4, sfx="growl", bob=0,
+                 path=lambda t: {"x": 540 + 14 * noise1(t * 30, 3), "y": 1500 + 10 * noise1(t * 30, 4)}))
+    it.append(It(T("NOTHING!", 200, **RED), t_rage + 0.03, t_end, 540, 330, 1.0, 0.05, z=6, sfx="boom",
+                 path=lambda t: {"x": 540 + 12 * noise1(t * 35, 7), "rot": 0.05 + 0.03 * noise1(t * 20, 9)}))
     # S6 1800s -------------------------------------------------------------
     t_end = S("cowboys")
-    it.append(It(JN_POINT, S("1800s"), t_end, 330, 1450, 0.95, enter="slide_l", exit="slide_l"))
-    it.append(It(clock_st, w("1800s", 3), t_end, 720, 950, 1.0, z=2, sfx="pop"))
-    it.append(It(T("1800s", 250, "#F2C14E", "#4A2A05", -0.06), w("1800s", 10), t_end, 560, 400, 1.0, enter="drop",
-                 z=4, sfx="thud"))
-    # S7 cowboys & miners --------------------------------------------------
+    it.append(It(JN_POINT, S("1800s"), t_end, 300, JY, JB, enter="tumble", exit="none", z=4, side=-1))
+    it.append(It(clock_st, w("1800s", 3), t_end, 720, 860, 1.05, z=2, sfx="pop"))
+    words(it, "1800s", [(2, "THE ANSWER...", 560, 300, dict(size=110, color="#FFFFFF", ink="#1E2630",
+                                                            t1=w("1800s", 10) - 0.02))], t_end)
+    it.append(It(T("1800s", 260, "#F2C14E", "#4A2A05", -0.06), w("1800s", 10), t_end, 580, 340, 1.0, enter="drop",
+                 z=6, sfx="boom"))
+    # S7 cowboys & miners / S8 watches (Just Needy stays, gets a hat) -------
     t_end = S("watches")
-    it.append(It(JN_HOLD, S("cowboys"), S("smash"), 330, 1420, 0.95, enter="slide_l", exit="slide_l", z=1))
-    hx, hy = A.jn_head_offset(0.95)
-    it.append(It(HAT, w("cowboys", 2), S("smash"), 330 + hx - 4, 1420 + hy - 62, 0.62, -0.08, enter="drop",
-                 exit="slide_l", z=2, sfx="boing", ein=0.3))
-    it.append(It(AXE, w("cowboys", 4), t_end, 800, 1250, 0.95, sfx="clank"))
-    it.append(It(PHONE, w("cowboys", 7) - 0.1, t_end, 780, 640, 0.95, 0.1, sfx="pop"))
-    it.append(It(XMARK, w("cowboys", 7) + 0.25, t_end, 780, 640, 1.2, z=3, sfx="bonk"))
-    # S8 pocket watches ----------------------------------------------------
-    t_end = S("smash")
+    t_s9 = S("smash")
+    it.append(It(JN_HOLD, S("cowboys"), t_s9, 300, JY, JB, enter="none", exit="slide_l", z=4))
+    hx, hy = A.jn_head_offset(JB)
+    it.append(It(HAT, w("cowboys", 2), t_s9, 300 + hx - 6, JY + hy - A.HEAD_R * JB * 0.74, 1.12, -0.08, enter="drop",
+                 exit="slide_l", z=5, sfx="boing", ein=0.3))
+    words(it, "cowboys", [(2, "COWBOYS", 600, 220, dict(size=140, color="#E9A86A", ink="#3A1C05", tilt=-0.05)),
+                          (4, "MINERS", 640, 370, dict(size=140, color="#B8C2CC", ink="#1E2630", tilt=0.04))], t_end)
+    it.append(It(AXE, w("cowboys", 4), t_end, 830, 1080, 0.9, sfx="clank"))
+    it.append(It(PHONE, w("cowboys", 7) - 0.1, t_end, 800, 680, 0.85, 0.1, sfx="pop"))
+    it.append(It(XMARK, w("cowboys", 7) + 0.25, t_end, 800, 680, 1.1, z=3, sfx="bonk"))
     t0 = w("watches", 1)
-    it.append(It(WATCH, t0, t_end, 720, 950, 1.05, enter="slide_r", exit="slide_r", sfx="whoosh",
+    it.append(It(WATCH, t0, t_s9, 720, 900, 1.0, enter="slide_r", exit="slide_r", sfx="whoosh",
                  path=lambda t: {"rot": 0.22 * math.sin((t - t0) * 6.0) * math.exp(-(t - t0) * 1.3)}))
-    it.append(It(T("POCKET|WATCH!", 150, "#FFD23F"), w("watches", 3), t_end, 560, 400, 1.0, -0.04, sfx="ding"))
+    words(it, "watches", [(2, "POCKET", 560, 230, dict(size=150, tilt=-0.04, t1=t_s9)),
+                          (3, "WATCHES!", 580, 390, dict(size=150, tilt=0.03, t1=t_s9, sfx="ding"))], t_s9)
     # S9 smashed -----------------------------------------------------------
     t_end = S("tiny")
     t_in = w("smash", 3)
-    it.append(It(JEANS, S("smash"), t_end, 540, 1180, 1.55, enter="slide_u", exit="slide_d", bob=0.3))
-    big_pocket = (540 + 200 * 1.55, 1180 - 160 * 1.55)
+    it.append(It(JEANS, S("smash"), t_end, 540, 860, 1.35, enter="slide_u", exit="slide_d", bob=0.3))
+    big_pocket = (540 + 200 * 1.35, 860 - 160 * 1.35)
 
     def watch_in(t):
         k = ease_io(prog(t, t_in - 0.25, t_in + 0.35))
-        return {"x": lerp(300, big_pocket[0] - 30, k), "y": lerp(560, big_pocket[1] + 40, k),
+        return {"x": lerp(250, big_pocket[0] - 30, k), "y": lerp(420, big_pocket[1] + 40, k),
                 "s": lerp(0.55, 0.3, k), "a": 1 - prog(t, t_in + 0.25, t_in + 0.4)}
-    it.append(It(WATCH_SMALL, S("smash") + 0.1, t_in + 0.4, 300, 560, 0.55, exit="none", path=watch_in, z=2,
+    it.append(It(WATCH_SMALL, S("smash") + 0.1, t_in + 0.4, 250, 420, 0.55, exit="none", path=watch_in, z=2,
                  sfx="whoosh"))
+    words(it, "smash", [(4, "BIG POCKET", 540, 230, dict(size=130, color="#8FD0FF", ink="#082A4A",
+                                                          t1=w("smash", 8) - 0.05))], t_end)
     t_crash = w("smash", 8)
-    it.append(It(WATCH_CRACK, t_crash - 0.05, t_end, 540, 640, 0.95, -0.15, z=3, sfx="crash_wood",
-                 path=lambda t: {"x": 540 + 16 * noise1(t * 30, 11) * (1 - prog(t, t_crash, t_crash + 0.6))}))
-    it.append(It(T("CRUNCH!", 140, "#FF4B3E", "#3A0505", 0.08), t_crash + 0.1, t_end, 600, 300, 1.0, z=4, sfx="pop"))
+    it.append(It(WATCH_CRACK, t_crash - 0.05, t_end, 560, 620, 0.9, -0.15, z=3, sfx="crash_wood",
+                 path=lambda t: {"x": 560 + 16 * noise1(t * 30, 11) * (1 - prog(t, t_crash, t_crash + 0.6))}))
+    it.append(It(T("CRUNCH!", 170, **RED, tilt=0.08), t_crash + 0.05, t_end, 560, 250, 1.0, z=6, sfx="boom"))
+    it.append(It(JN_SHOCK, t_crash - 0.1, t_end, 820, JY + 60, JB, enter="slide_d", exit="slide_d", z=4))
     # S10 the tiny pocket --------------------------------------------------
     t_end = S("nobody")
-    js = 2.2
-    jx, jy = 540 - px * js + 70, 1150 - py * js
+    js = 2.1
+    jx, jy = 600 - px * js, 900 - py * js
     it.append(It(JEANS_GLOW, S("tiny"), t_end, jx, jy, js, enter="slide_u", exit="slide_l", bob=0.2))
     pocket_scr = (jx + px * js, jy + py * js)
-    it.append(It(RING, w("tiny", 4), w("tiny", 7), pocket_scr[0], pocket_scr[1], 1.0, z=3, sfx="pop"))
+    it.append(It(RING, w("tiny", 4), w("tiny", 7), pocket_scr[0], pocket_scr[1], 0.95, z=3, sfx="pop"))
     t_drop0, t_land = w("tiny", 6), w("tiny", 9)
     clip_top = pocket_scr[1] - 80 * js / 2 + 6
 
     def into_pocket(t):
         k = ease_in(prog(t, t_drop0, t_land))
         return {"x": pocket_scr[0], "y": lerp(-250, clip_top + 10, k), "rot": 0.0}
-    it.append(It(WATCH_SMALL, t_drop0, t_end, pocket_scr[0], 300, 0.42, enter="none", exit="slide_l",
+    it.append(It(WATCH_SMALL, t_drop0, t_end, pocket_scr[0], 300, 0.4, enter="none", exit="slide_l",
                  path=into_pocket, clip_y=clip_top, z=2, sfx="slide_down"))
-    it.append(It(CHECK, t_land, t_end, 820, 1500, 1.0, z=4, sfx="ding"))
-    it.append(It(T("WATCH|POCKET!", 150, "#7CE07C", "#0B3A12"), t_land - 0.1, t_end, 540, 360, 1.0, -0.04, z=4,
+    words(it, "tiny", [(4, "TINY", 520, 190, dict(size=140, tilt=-0.05, t1=t_land - 0.12)),
+                       (5, "POCKET", 600, 340, dict(size=140, tilt=0.04, t1=t_land - 0.12))], t_end)
+    it.append(It(CHECK, t_land, t_end, 860, 1080, 0.9, z=5, sfx="ding"))
+    it.append(It(T("WATCH|POCKET!", 160, "#7CE07C", "#0B3A12"), t_land - 0.05, t_end, 560, 320, 1.0, -0.04, z=6,
                  sfx="tada"))
+    it.append(It(JN_POINT2, S("tiny") + 0.1, t_end, 230, JY + 40, JB, enter="slide_l", exit="slide_l", z=4))
     # S11 nobody carries one -----------------------------------------------
     t_end = S("never")
-    it.append(It(JN_SHRUG2, S("nobody"), t_end, 540, 1400, 1.05, enter="slide_d", exit="slide_d", z=1))
-    it.append(It(WATCH_SMALL, w("nobody", 1), w("nobody", 5) + 0.35, 540, 700, 0.9, sfx="pop", sfx_out="poof"))
-    it.append(It(XMARK, w("nobody", 4), w("nobody", 5) + 0.35, 540, 720, 1.15, z=3, sfx="bonk"))
-    it.append(It(T("2026", 170, "#8FD0FF", "#082A4A", 0.05), w("nobody", 5), t_end, 540, 330, 1.0, sfx="pop"))
+    it.append(It(JN_SHRUG2, S("nobody"), t_end, 540, JY - 20, 1.6, enter="tumble", exit="fall", z=4, side=1))
+    it.append(It(WATCH_SMALL, w("nobody", 1), w("nobody", 5) + 0.35, 540, 680, 0.85, sfx="pop", sfx_out="poof"))
+    it.append(It(XMARK, w("nobody", 4), w("nobody", 5) + 0.35, 540, 700, 1.1, z=3, sfx="bonk"))
+    words(it, "nobody", [(0, "NOBODY", 540, 250, dict(size=170, color="#8FD0FF", ink="#082A4A",
+                                                     t1=w("nobody", 5) - 0.02))], t_end)
+    it.append(It(T("2026", 190, "#8FD0FF", "#082A4A", 0.05), w("nobody", 5), t_end, 540, 280, 1.0, z=6, sfx="pop"))
     # S12 the pocket never left --------------------------------------------
     t_end = S("solved")
-    it.append(It(JEANS_GLOW, S("never"), t_end, 540, 1150, 1.4, exit="slide_d", sfx="pop"))
-    it.append(It(T("STILL|HERE!", 160, "#FFD23F"), w("never", 3), t_end, 540, 360, 1.0, 0.05, sfx="sparkle"))
+    it.append(It(JEANS_GLOW, S("never"), t_end, 500, 850, 1.25, exit="slide_d", sfx="pop"))
+    words(it, "never", [(3, "NEVER", 480, 200, dict(size=160, tilt=-0.05)),
+                        (4, "LEFT!", 600, 370, dict(size=170, tilt=0.05, sfx="sparkle"))], t_end)
+    it.append(It(JN_WAVE, S("never") + 0.05, t_end, 850, JY + 80, JB, enter="slide_r", exit="slide_d", z=4))
     # S13 mystery solved ---------------------------------------------------
     t_glass = w("solved", 1)
     t_end = S("phone")
-    it.append(It(JN_COOL0, S("solved") - 0.05, t_glass + 0.18, 540, 1300, 1.2, exit="none", sfx="pop"))
-    it.append(It(JN_COOL, t_glass + 0.18, t_end, 540, 1300, 1.2, enter="none", exit="none"))
-    hx, hy = A.jn_head_offset(1.2)
+    it.append(It(JN_COOL0, S("solved") - 0.05, t_glass + 0.18, 540, 1560, 1.8, exit="none", sfx="pop", bob=0.3))
+    it.append(It(JN_COOL, t_glass + 0.18, t_end, 540, 1560, 1.8, enter="none", exit="fall", bob=0.3, side=-1,
+                 eout=0.25))
+    hx, hy = A.jn_head_offset(1.8)
 
     def glasses(t):
         k = ease_in(prog(t, t_glass - 0.25, t_glass + 0.18))
-        return {"y": lerp(-100, 1300 + hy - 12, k)}
-    it.append(It(SHADES, t_glass - 0.25, t_glass + 0.18, 540, 0, 0.74, enter="none", exit="none", path=glasses,
-                 z=3, sfx="whoosh"))
-    it.append(It(T("MYSTERY|SOLVED", 160, "#FFD23F"), S("solved") + 0.05, t_end, 540, 380, 1.0, -0.04, z=4,
-                 sfx="tada"))
-    # S14 ...but my phone --------------------------------------------------
-    it.append(It(JN_SAD, S("phone"), END, 250, 1430, 0.95, enter="none", exit="none", z=3))
+        return {"y": lerp(-100, 1560 + hy - 4 * 1.8, k)}
+    it.append(It(SHADES, t_glass - 0.25, t_glass + 0.18, 540, 0, 0.74 * 1.8, enter="none", exit="none", path=glasses,
+                 z=5, sfx="whoosh"))
+    words(it, "solved", [(0, "MYSTERY", 540, 230, dict(size=170, tilt=-0.04)),
+                         (1, "SOLVED!", 560, 410, dict(size=170, tilt=0.04, sfx="tada"))], t_end)
+    # S14 ...but my phone / S15 the subscribe button fits ------------------
+    t_cta = S("cta")
+    it.append(It(JN_SAD, S("phone"), t_cta, 250, JY + 30, JB, enter="slide_l", exit="none", z=4))
+    it.append(It(JN_CHEER, t_cta, END, 250, JY + 30, JB, enter="none", exit="none", z=4,
+                 path=lambda t: {"y": JY + 30 - 60 * abs(math.sin((t - t_cta) * 7)) * (t > w("cta", 5))}))
     js = 2.1
-    jx, jy = 740 - px * js, 1120 - py * js
+    jx, jy = 760 - px * js, 1000 - py * js
     it.append(It(JEANS, S("phone") - 0.02, END, jx, jy, js, enter="slide_r", exit="none", bob=0.0))
     ptop = jy + py * js - 80 * js / 2 + 6
     t_push = w("phone", 3)
 
     def squeeze_in(t):
+        if t > t_cta:  # gives up: flung away
+            k = prog(t, t_cta, t_cta + 0.6)
+            return {"x": jx + px * js + 600 * k, "y": ptop - 95 - 700 * k + 900 * k * k, "rot": 6 * k}
         k = ease_in(prog(t, S("phone") + 0.1, t_push))
         y = lerp(-300, ptop - 95, k)
         if t > t_push:  # stuck: shoves and wiggles, never goes in
@@ -309,19 +411,32 @@ def build_items():
             y += 22 * abs(math.sin(q * 11)) * math.exp(-q * 0.8)
             return {"x": jx + px * js + 6 * math.sin(q * 23), "y": y, "rot": 0.08 * math.sin(q * 17)}
         return {"x": jx + px * js, "y": y, "rot": 0.0}
-    it.append(It(PHONE, S("phone") + 0.1, END, 740, 0, 0.62, enter="none", exit="none", path=squeeze_in,
+    it.append(It(PHONE, S("phone") + 0.1, END, 760, 0, 0.62, enter="none", exit="none", path=squeeze_in,
                  clip_y=ptop + 12, z=2, sfx="whoosh"))
-    it.append(It(T("...STILL|DOESN'T FIT", 115, "#B9C3CF", "#1E2630"), w("phone", 1), END, 540, 380, 1.0, 0.03,
-                 sfx="pop"))
+    words(it, "phone", [(1, "...STILL", 520, 230, dict(size=140, color="#B9C3CF", ink="#1E2630", t1=t_cta)),
+                        (3, "DOESN'T FIT", 560, 380, dict(size=130, color="#B9C3CF", ink="#1E2630", t1=t_cta,
+                                                          sfx="bonk"))], t_cta)
+    t_fit = w("cta", 5)
+
+    def sub_in(t):
+        k = ease_in(prog(t, w("cta", 3), t_fit))
+        return {"x": jx + px * js, "y": lerp(-150, ptop + 18, k)}
+    it.append(It(SUB, w("cta", 3), END, 760, 0, 0.55, enter="none", exit="none", path=sub_in, clip_y=ptop + 28,
+                 z=2, sfx="slide_down"))
+    it.append(It(T("IT FITS!", 190, "#7CE07C", "#0B3A12", -0.05), t_fit, END, 560, 320, 1.0, z=6, sfx="tada"))
+    it.append(It(CHECK, t_fit + 0.08, END, 890, 700, 0.8, z=5, sfx="ding"))
     it.sort(key=lambda i: i.z)
     return it
 
 
 ITEMS = build_items()
 CUTS = sorted({S(l) for l in LN} | {w("nothing", 5) - 0.05})
-EXTRA_SFX = [("rewind", w("1800s", 6)), ("wah", E("phone") - 0.1), ("bonk", w("phone", 3)), ("bonk", w("phone", 5)), ("scratch", S("1800s") - 0.05),
-             ("bonk", w("nothing", 2)), ("boing", w("nothing", 2) + 0.05), ("click", w("watches", 3))]
-SHAKES = [(w("nothing", 5) - 0.05, 0.55, 22), (w("smash", 8) - 0.05, 0.45, 26), (w("1800s", 10) + 0.18, 0.25, 12)]
+EXTRA_SFX = [("rewind", w("1800s", 6)), ("scratch", S("1800s") - 0.05), ("bonk", w("nothing", 2)),
+             ("boing", w("nothing", 2) + 0.05), ("click", w("watches", 3)), ("bonk", w("phone", 3)),
+             ("bonk", w("phone", 5)), ("wah", E("phone") - 0.15), ("thud", S("coins") + 0.34),
+             ("thud", S("1800s") + 0.34), ("thud", S("nobody") + 0.34), ("rip", S("tiny")), ("rip", S("never"))]
+SHAKES = [(w("nothing", 5) - 0.05, 0.55, 22), (w("smash", 8) - 0.05, 0.45, 26), (w("1800s", 10) + 0.18, 0.25, 12),
+          (w("hook", 4), 0.2, 10), (w("solved", 1) + 0.18, 0.2, 10)]
 
 
 # ------------------------------------------------------------------ background
