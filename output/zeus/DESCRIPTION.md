@@ -29,7 +29,7 @@ Play through Zeus' whole life, level by level: from a stone in a blanket to the 
 
 So... did Zeus become his father? Tell us in the comments.
 
-New lives every week on 8-Bit Storyteller. Subscribe and pick who you'll be next.
+More lives are coming on 8-Bit Storyteller. Subscribe, and tell us who you want to be next.
 
 Sources: Hesiod, Theogony and Works and Days; Apollodorus, Library 1.1-1.6; Homer, Iliad 1.396-406;
 Pindar, Olympian 2; Eratosthenes, Catasterismi; Hyginus, De Astronomica. Where the myths disagree,
