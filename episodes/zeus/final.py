@@ -503,6 +503,9 @@ def build_audio():
     from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
     for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
         m.amb(*c)
+    from episodes.zeus import foley                        # scene-change whooshes and the extra events
+    for clip, t, pk, mx, rate in foley.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.lib(clip, t, pk, mx, rate)
     for key, at in KIDS:
         m.retro("sfx_coin_double1", at, -26)
     m._place(A.sfx_bonk(), INSIDE + 0.3, -30)

@@ -1341,7 +1341,7 @@ def build_audio():
     k = min(n - e, int(K.OVER * SR))
     m[e:e + k] *= (np.linspace(1, 0, k) ** 1.5)[:, None]
     m[e + k:] = 0
-    sfx = sfx * (1 - 0.75 * speaking)                  # effects step back under the voice (-12 dB)
+    sfx = sfx * _db(K.SFX_TRIM) * (1 - K.SFX_DUCK * speaking)   # effects step back under the voice (-6 dB)
     mono = (vox if VOICE else 0) + sfx
     out = m + np.asarray(mono)[:, None] if VOICE else m + sfx[:, None]
     from cinecode.ambience import ambience_track            # the scene's room: stereo ambience beds

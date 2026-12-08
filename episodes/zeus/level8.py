@@ -781,6 +781,9 @@ def build_audio():
     from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
     for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
         m.amb(*c)
+    from episodes.zeus import foley                        # scene-change whooshes and the extra events
+    for clip, t, pk, mx, rate in foley.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.lib(clip, t, pk, mx, rate)
     m.bed("wind_grass", T0["clay"], T0["feast"], -34, fade=0.6)
     for k in range(5):
         m._place(A.sfx_pop(), ALIVE + k * 0.15, -28)

@@ -1006,7 +1006,7 @@ def build_audio():
         x = x / (np.abs(x).max() + 1e-9) * _db(-15)
         on = np.argmax(np.abs(x) > _db(-30))             # line the gulp onset up with the swallow frame
         A.add(sfx, x[on:], g - 0.05)
-    mono = vox + sfx * (1 - 0.75 * speaking)          # effects step back under the voice (-12 dB)
+    mono = vox + sfx * _db(K.SFX_TRIM) * (1 - K.SFX_DUCK * speaking)   # effects step back under the voice (-6 dB)
     out = m + mono[:, None]
     from cinecode.ambience import ambience_track            # the scene's room: stereo ambience beds
     from episodes.zeus import amb as AMB

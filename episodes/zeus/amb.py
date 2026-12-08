@@ -1,9 +1,9 @@
 """The ambience map: which room each scene of every part happens in, as stereo beds (cinecode.ambience).
 
 Rows are (kind, from scene, to scene, level dB RMS): scenes are the part's T0 names, "END" is the part's end.
-The main bed of a scene sits around -38..-40 dB RMS (speech is -18), layers around -44..-48.
+The main bed of a scene sits around -42 dB RMS (speech is -18), layers around -48..-52.
 """
-MAIN, LAYER, FAINT = -38, -44, -48
+MAIN, LAYER, FAINT = -42, -48, -52
 XF = 1.2                     # beds overlap by this much at a scene change
 
 # shorthands for recurring places

@@ -1125,6 +1125,9 @@ def build_audio():
     from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
     for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
         m.amb(*c)
+    from episodes.zeus import foley                        # scene-change whooshes and the extra events
+    for clip, t, pk, mx, rate in foley.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.lib(clip, t, pk, mx, rate)
     m.lib("war_drum_loop", 0, -32)
     m.bed("war_drum_loop", V("p1") - 0.2, T0["gaia"] + 0.2, -28, fade=0.6)
     m.lib("crowd_shouting", V("p1") + 0.2, -30, T0["gaia"] - V("p1"))
