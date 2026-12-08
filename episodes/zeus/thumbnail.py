@@ -503,7 +503,7 @@ def draw(cr, title_right="LIKE", title_right2="FATHER?", left_tag="LVL 1", right
     text(cr, title_right, 1255, 118 - (112 - sz) * 0.45, sz, gold, lw=18 * sz / 112, anchor='r', tilt=-0.03)
     text(cr, title_right2, 1262, 236 - (112 - sz) * 1.3, sz, gold, lw=18 * sz / 112, anchor='r', tilt=-0.03)
     if right_tag:
-        text(cr, right_tag, 1252, 700, 46, rgb('#ffffff'), lw=10, anchor='r')
+        text(cr, right_tag, 1252, 698, 82, rgb('#ffffff'), lw=14, anchor='r')
 
     # ---------- outer frame
     cr.rectangle(0, 0, W, H)
