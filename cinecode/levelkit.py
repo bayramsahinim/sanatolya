@@ -24,6 +24,7 @@ TAIL = 0.8
 OVER = 2.0
 WIPE = 0.3
 MUSIC_TRIM = -1.5                       # global music level trim (dB)
+AMB_DUCK = 0.4                          # ambience beds dip by this share (~4.4 dB) while the narrator speaks
 WIPE_RGB = (0.027, 0.024, 0.06)
 STING_DB = 9           # the music after a part's last line, above its level under the voice
 
@@ -170,6 +171,11 @@ class Mix:
         self.sr = sr or A.SR
         self.n = int((end + OVER) * self.sr)
         self.sfx = np.zeros(self.n)
+        self.amb_cues = []
+
+    def amb(self, kind, t0, t1, rms_db, fade=1.2):
+        """A stereo ambience bed (cinecode.ambience) under the scene; it only steps back ~4 dB under the voice."""
+        self.amb_cues.append((kind, t0, t1, rms_db, fade))
 
     def _place(self, x, t, pk, mx=None, rate=1.0, fade=0.3):
         if rate != 1.0:
@@ -265,6 +271,9 @@ class Mix:
         # effects step back under the narration (-12 dB while speaking), so the voice always leads
         sfx = self.sfx * (1 - 0.75 * speaking)
         out = m + (vox + sfx)[:, None]
+        if self.amb_cues:
+            from cinecode.ambience import ambience_track
+            out += ambience_track(self.amb_cues, n, sr) * (1 - AMB_DUCK * speaking)[:, None]
         pk = np.abs(out).max()
         if pk > db(-1.5):
             out *= db(-1.5) / pk

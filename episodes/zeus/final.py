@@ -500,6 +500,9 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
+    from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
+    for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.amb(*c)
     for key, at in KIDS:
         m.retro("sfx_coin_double1", at, -26)
     m._place(A.sfx_bonk(), INSIDE + 0.3, -30)

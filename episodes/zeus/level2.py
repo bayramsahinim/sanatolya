@@ -1361,6 +1361,9 @@ def frame(cr, T):
 
 def build_audio():
     m = K.Mix(END)
+    from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
+    for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.amb(*c)
     m.lib("whoosh_cinematic", V("f1") - 0.3, -26)
     m.bed("cave_drips", SHOTS[2][1], SHOTS[4][1] + 1.0, -30)
     m.bed("bees_buzzing", word_t("f2", 3) - 0.2, word_t("f2", 3) + 4.0, -7, fade=0.6)   # quiet file: peak -7 ~ -35 dB RMS

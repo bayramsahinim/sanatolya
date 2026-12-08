@@ -653,6 +653,9 @@ def rattle(d):
 
 def build_audio():
     m = K.Mix(END)
+    from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
+    for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.amb(*c)
     m.bed("wind_grass", T0["rule"], T0["king"], -32, fade=0.8)
     m.lib("magic_spell", w("v1", 5) - 0.1, -28)
     m.retro("sfx_menu_select1", REFUSE + 0.1, -26)

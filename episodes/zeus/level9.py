@@ -416,6 +416,9 @@ def hud_layer(cr, T):
 # ====================================================================== audio
 def build_audio():
     m = K.Mix(END)
+    from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
+    for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.amb(*c)
     m._place(A.sfx_crowd_murmur(2.5), V("i1"), -30)
     m.retro("sfx_damage_hit2", V("i1") + 1.2, -30)
     m._place(A.sfx_crickets(T0["flash"] - T0["knots"]), T0["knots"], -34, fade=0.5, mx=T0["flash"] - T0["knots"])

@@ -1167,6 +1167,9 @@ def pouring(d, seed=2):
 
 def build_audio():
     m = K.Mix(END)
+    from episodes.zeus import amb as AMB                    # the scene's room: stereo ambience beds
+    for c in AMB.cues(__name__.rsplit(".", 1)[-1], globals().get("T0") or dict(SHOTS), END):
+        m.amb(*c)
     m.lib("whoosh_cinematic", V("k1") - 0.3, -26)
     m.lib("cinematic_boom", word_t("k1", 7) - 0.1, -24)
     m.retro("sfx_menu_select1", word_t("k1", 9) + 0.1, -26)

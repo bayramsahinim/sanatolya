@@ -1344,6 +1344,9 @@ def build_audio():
     sfx = sfx * (1 - 0.75 * speaking)                  # effects step back under the voice (-12 dB)
     mono = (vox if VOICE else 0) + sfx
     out = m + np.asarray(mono)[:, None] if VOICE else m + sfx[:, None]
+    from cinecode.ambience import ambience_track            # the scene's room: stereo ambience beds
+    from episodes.zeus import amb as AMB
+    out += ambience_track(AMB.cues("level1", dict(SHOTS), END), n, SR) * (1 - K.AMB_DUCK * speaking)[:, None]
     pk = np.abs(out).max()
     if pk > _db(-1.5):
         out *= _db(-1.5) / pk
