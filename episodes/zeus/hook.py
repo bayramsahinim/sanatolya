@@ -919,7 +919,10 @@ def frame(cr, T):
 
 SFX_DIR = "assets/audio/sfx_retro"
 MUSIC = "assets/audio/music/adventure_medieval.ogg"
-MAGIC = "assets/audio/music/magical_fantasy.ogg"      # an 80 s piece, looped: calm wonder and mystery
+# calm wonder and mystery, Kevin MacLeod (CC BY 4.0). "Magical Fantasy" was replaced: it is under Content ID.
+MAGIC = "assets/audio/music/enchanted_valley.ogg"
+TALES = "assets/audio/music/teller_of_the_tales.ogg"
+MIDNIGHT = "assets/audio/music/midnight_tale.ogg"
 
 
 def _db(x):

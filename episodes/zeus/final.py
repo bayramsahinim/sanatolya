@@ -12,7 +12,7 @@ from cinecode.chibi import Chibi, Pose, INK, glow, draw_goat, prop_bolt, _fs, _s
 from cinecode.core import W, H, hexc, mix, clamp, ease_out, ease_io, ease_in, back_out, shake
 from cinecode.motion import act, walk, recoil, hop, nod
 from episodes.zeus.cast import CAST
-from episodes.zeus.hook import cam, cached, flash, _vg, sky_face, stone_bundle, MUSIC, MAGIC
+from episodes.zeus.hook import cam, cached, flash, _vg, sky_face, stone_bundle, MUSIC, MAGIC, TALES
 from episodes.zeus.hud_preview import chibi_portrait
 from episodes.zeus.levelbase import LevelBase
 from episodes.zeus.level4 import ZEUS, set_tartarus, set_gate, chain
@@ -535,7 +535,7 @@ def build_audio():
     m._place(A.sfx_sparkle(), CAPELLA + 0.4, -28)
     m.lib("goat_bleat", w("o1", 12), -32, 1.0)
     m.retro("sfx_sounds_pause1_in", V("o3"), -26)
-    return m.render(MAGIC, music_offset=250, narr=B.N, voice=B.voice, end=END,
+    return m.render(TALES, music_offset=120, narr=B.N, voice=B.voice, end=END,
                     dips=[(T0["legend"], T0["door"] + 1.0, -8), (T0["capella"], T0["decide"], -3)])
 
 

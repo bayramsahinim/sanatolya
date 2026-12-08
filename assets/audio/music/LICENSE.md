@@ -9,6 +9,11 @@
   "Final Battle of the Dark Wizards" Kevin MacLeod (incompetech.com)
   Licensed under Creative Commons: By Attribution 4.0 License
   http://creativecommons.org/licenses/by/4.0/
-- `magical_fantasy.ogg`: "Magical Fantasy" by Dmitriy Sevostyanov (dspromusic), the 30-minute version
-  (an 80 s piece, looped), supplied by the channel owner as free to use. Credit line for the description:
-  Music: "Magical Fantasy" by Dmitriy Sevostyanov (dspromusic)
+- `enchanted_valley.ogg`, `teller_of_the_tales.ogg`, `midnight_tale.ogg`: Kevin MacLeod (incompetech.com),
+  CC BY 4.0, downloaded from incompetech.com. Credit line (with the battle track above):
+  "Enchanted Valley", "Teller of the Tales", "Midnight Tale" and "Final Battle of the Dark Wizards"
+  Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/
+- `magical_fantasy.ogg` (Dmitriy Sevostyanov): REMOVED. It is registered in Content ID (claimed through HAAWK),
+  so it cannot be used on the channel even with credit.

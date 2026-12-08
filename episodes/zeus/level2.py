@@ -1400,7 +1400,7 @@ def build_audio():
     m.retro("sfx_sounds_pause1_in", word_t("i2", 3) + 0.1, -29)
     m.lib("cinematic_boom", word_t("j1", 7) - 0.1, -22)
     m.retro("sfx_sounds_pause1_out", V("j2") + 0.8, -27)
-    return m.render(MAGIC, music_offset=12, narr=N, voice=VOICE, end=END,
+    return m.render(MAGIC, music_offset=20, narr=N, voice=VOICE, end=END,
                     dips=[(DIES - 0.3, V("i2", 1) + 0.5, -6), (STAR, V("j1") - 0.2, 3)])
 
 

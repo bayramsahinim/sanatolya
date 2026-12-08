@@ -678,7 +678,7 @@ def build_audio():
     m.lib("cinematic_boom", QUAKE - 0.05, -16)
     m.lib("rock_break_small", QUAKE + 0.2, -22)
     m._place(A.lp(A.noise(END - QUAKE, 5), 120) * np.linspace(0.3, 1, int((END - QUAKE) * A.SR)), QUAKE, -16)
-    return m.render(MAGIC, music_offset=55, narr=B.N, voice=B.voice, end=END,
+    return m.render(MAGIC, music_offset=100, narr=B.N, voice=B.voice, end=END,
                     music2=(BATTLE, QUAKE - 0.1, 60, 1.0, 0))
 
 

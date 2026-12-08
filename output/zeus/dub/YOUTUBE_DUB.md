@@ -143,8 +143,8 @@ Sources: Hesiod, Theogony and Works and Days; Apollodorus, Library 1.1-1.6; Home
 Pindar, Olympian 2; Eratosthenes, Catasterismi; Hyginus, De Astronomica.
 
 Music:
-"Magical Fantasy" by Dmitriy Sevostyanov (dspromusic)
-"Final Battle of the Dark Wizards" Kevin MacLeod (incompetech.com)
+"Enchanted Valley", "Teller of the Tales", "Midnight Tale" and "Final Battle of the Dark Wizards"
+Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 
