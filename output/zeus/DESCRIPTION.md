@@ -48,7 +48,7 @@ Sound effects: Pixabay (Pixabay Content License); retro SFX by Juhani Junkala (C
 
 ## Tags (YouTube Studio → Details → Show more → Tags)
 
-your life as zeus, zeus, zeus story, zeus life story, greek mythology, greek gods, greek myths, mythology, mythology explained, kronos, cronus, kronos eats his children, titanomachy, titans vs olympians, olympus, zeus vs kronos, zeus vs typhon, typhon, prometheus, athena birth, metis, amalthea, hades, poseidon, hera, tartarus, origin of zeus, how zeus became king, animated mythology, 8-bit storyteller, mitología griega, mitologia grega, griechische mythologie, mythologie grecque, yunan mitolojisi
+your life as zeus, zeus, zeus story, greek mythology, greek gods, mythology, kronos, cronus, kronos eats his children, titanomachy, titans vs olympians, zeus vs kronos, zeus vs typhon, typhon, prometheus, amalthea, tartarus, origin of zeus, how zeus became king, animated mythology, 8-bit storyteller, mitología griega, mitologia grega, griechische mythologie, mythologie grecque, yunan mitolojisi
 
 ## Before publishing (checklist)
 - [ ] Adventure music (`adventure_medieval.ogg`): check the source's licence and fill in the line above.
