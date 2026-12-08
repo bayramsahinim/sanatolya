@@ -188,11 +188,14 @@ LOGO5 = F.photo_color("logo_gta5", os.path.join(R6, "logo_gta5.png"), 960, borde
 LOGO6 = F.photo_color("logo_gta6", os.path.join(R6, "logo_gta6.png"), 720, border=14)
 PH_CREW = F.photo_color("gta5_crew", os.path.join(R6, "gta5_crew.png"), 900)
 ESRB_M = F.photo_color("esrb_m", os.path.join(R6, "esrb_m.png"), 420, border=14)
+PEGI18 = F.photo_color("pegi_18", os.path.join(R6, "pegi_18.png"), 420, border=14)
+PH_SKY = F.photo_color("gta_skyline", os.path.join(R6, "skyline.jpg"), 960)
+CALC = A.sticker("calc", 380, 540, G.draw_calculator)
 PH_CTRL = F.photo_color("ctrl_cut", os.path.join(CUT, "controller.png"), 820)
 PH_CASH = F.photo_color("cash_cut", os.path.join(CUT, "cash.png"), 900)
 PH_TROPHY = F.photo_color("trophy_cut", os.path.join(CUT, "trophy.png"), 520)
 PH_CAKE = F.photo_color("cake", os.path.join(IMG, "cake.jpg"), 900, box=(0, 40, 1024, 600))
-PH_OLD = F.photo_color("oldman", os.path.join(IMG, "oldman.jpg"), 520)
+PH_OLD = F.photo_color("oldman", os.path.join(IMG, "oldman.jpg"), 760)
 PH_DUO = F.photo_color("gta_duo_cut", os.path.join(CUT, "gta_duo.png"), 980)
 PH_CAR = F.photo_color("gta_car_cut", os.path.join(CUT, "gta_car.png"), 960)
 PH_DOG = F.photo_color("gta_dog_cut", os.path.join(CUT, "gta_dog.png"), 760)
@@ -249,6 +252,10 @@ def build_items():
     it.append(It(XMARK, w("hook", 12), t_end, 760, 1360, 1.5, z=5, sfx="bonk"))
     # 2 the math: GTA 5 (old controller, Sep 2013) -> GTA 6 (car, Nov 2026) --------------------------------
     it.append(It(JN_THINK, S("math"), w("math", 9), 540, JY, JB, enter="slide_d", exit="none", z=4))
+    it.append(It(CALC, S("math") + 0.05, w("math", 12), 540, 680, 1.35, -0.06, enter="drop", exit="slide_l", z=3,
+                 sfx="thud"))
+    title(it, S("math") + 0.05, w("math", 9), "THE MATH", y=230, size=260, tilt=0.03)
+    title(it, w("math", 9), w("math", 12), "OUCH", y=230, size=300, tilt=-0.04)
     it.append(It(JN_HURT, w("math", 9), w("math", 12), 540, JY, JB, enter="none", exit="slide_d", z=4))
     t_b = w("math", 19) + 0.1
     it.append(It(PH_CREW, w("math", 12) - 0.05, t_b, 540, 720, 1.0, -0.04, enter="slide_r", exit="slide_l", z=3))
@@ -266,7 +273,9 @@ def build_items():
     it.append(It(PH_CAKE, w("years", 1), t_bb, 540, 1200, 1.0, 0.04, enter="slide_u", exit="slide_d", z=3))
     t_end = S("rating") + 0.05
     it.append(It(PH_BABY, t_bb - 0.05, t_end, 540, 1150, 1.0, -0.04, enter="pop", exit="slide_l", z=3))
-    it.append(It(BACKPACK, w("years", 16) - 0.05, t_end, 820, 900, 1.0, 0.12, enter="drop", exit="slide_l", z=4))
+    it.append(It(CAP, w("years", 16) - 0.05, t_end, 540, 830, 0.85, -0.12, enter="drop", exit="slide_l", z=5,
+                 sfx="pop"))
+    it.append(It(BACKPACK, w("years", 16) + 0.1, t_end, 870, 1420, 1.25, 0.14, enter="pop", exit="slide_l", z=5))
     title(it, w("years", 16), t_end, "MIDDLE SCHOOL", y=420, size=200, tilt=0.02)
     # 4 rated M -> 17+, stores won't sell it (the dog says no) ------------------------------------------------
     t_d = w("rating", 9)
@@ -279,6 +288,8 @@ def build_items():
     # 5 four more years ... FOUR! (yellow) ----------------------------------------------------------------------
     t_f = w("wait", 10)
     it.append(It(JN_SAD, S("wait"), t_f, 540, JY, JB, enter="slide_d", exit="none", z=4))
+    it.append(It(PH_BABY, S("wait"), w("wait", 7) - 0.05, 540, 690, 0.85, 0.04, enter="slide_r", exit="slide_l", z=3))
+    title(it, S("wait"), w("wait", 7), "THAT KID", y=230, size=260, tilt=-0.03)
     it.append(It(CAL30, w("wait", 7) - 0.05, t_f, 540, 700, 1.55, -0.04, enter="drop", exit="pop", z=3,
                  sfx="thud"))
     title(it, w("wait", 7), t_f, "4 MORE YEARS", y=230, size=190)
@@ -289,14 +300,15 @@ def build_items():
     # 6 Europe: 18 -> almost five -------------------------------------------------------------------------------
     t_5 = w("europe", 9)
     title(it, w("europe", 2), t_5, "EUROPE", size=280)
-    it.append(It(AGE18, w("europe", 5) - 0.03, t_5, 540, 1050, 2.3, 0.05, enter="drop", z=4))
+    it.append(It(PEGI18, w("europe", 5) - 0.03, t_5, 540, 1050, 1.5, 0.05, enter="drop", z=4, sfx="thud"))
     t_end = T_Y1 + 0.05
     title(it, t_5, t_end, "5 YEARS", y=900, size=340, tilt=0.04, sfx="pop")
     # 7 the rest of us waited so long I grew a beard (deadpan) -------------------------------------------------
     t_end = S("money") + 0.05
     title(it, w("beard", 5), w("beard", 12), "WAITED", size=260)
     it.append(It(JN_BEARD, S("beard") - 0.05, t_end, 540, JY, JB, enter="slide_d", exit="slide_d", z=4))
-    it.append(It(PH_OLD, w("beard", 12) - 0.03, t_end, 790, 640, 1.0, 0.08, enter="pop", z=5, sfx="pop"))
+    it.append(It(PH_SKY, S("beard") - 0.05, w("beard", 12), 540, 760, 1.0, -0.04, enter="slide_r", exit="slide_l", z=3))
+    it.append(It(PH_OLD, w("beard", 12) - 0.03, t_end, 540, 720, 1.0, 0.06, enter="pop", z=5, sfx="pop"))
     # 8 Rockstar says $3.79 billion on day one, biggest launch ever (green) ------------------------------------
     t_s = w("money", 8)
     it.append(It(PH_DUO, S("money") + 0.1, t_s, 540, 1150, 1.0, enter="slide_u", exit="slide_l", z=3))
@@ -317,6 +329,7 @@ def build_items():
     it.append(It(CAP, w("end", 3) - 0.03, t_end, 540, 720, 1.4, -0.06, enter="drop", z=5))
     title(it, w("end", 3), t_end, "CLASS OF 2013", y=300, size=200)
     it.append(It(PH_BABY, T_LOOP + 0.05, DUR + 1, 540, 1080, 1.0, -0.04, enter="pop", exit="none", z=3))
+    title(it, T_LOOP + 0.1, DUR + 1, "TOO YOUNG", y=300, size=300, tilt=-0.03, sfx="boom", exit="none")
     it.sort(key=lambda i: i.z)
     return it
 

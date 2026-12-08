@@ -109,3 +109,28 @@ def _long_beard(c):
 
 
 F.COSTUMES["beard"] = (_long_beard,)
+
+
+def draw_calculator(c, shown="2026-2013"):
+    """Pocket calculator, ~360 x 520, display showing the sum."""
+    rrect(c, -180, -260, 360, 520, 40)
+    fs(c, hexc("#3A4250"), INK, 8)
+    rrect(c, -150, -225, 300, 120, 18)
+    fs(c, hexc("#B9E3A8"), INK, 6)
+    _font(c, 58 if len(shown) > 6 else 80)
+    e = c.text_extents(shown)
+    c.move_to(130 - e.x_advance, -145)
+    src(c, hexc("#1E2A1A"))
+    c.show_text(shown)
+    keys = ["7", "8", "9", "-", "4", "5", "6", "+", "1", "2", "3", "="]
+    for k, lab in enumerate(keys):
+        x = -135 + (k % 4) * 72
+        y = -75 + (k // 4) * 105
+        op = lab in "-+="
+        rrect(c, x, y, 58, 88, 14)
+        fs(c, hexc("#FF8A2A") if op else hexc("#EEF1F5"), INK, 5)
+        _font(c, 46)
+        e = c.text_extents(lab)
+        c.move_to(x + 29 - e.x_advance / 2, y + 60)
+        src(c, WHITE if op else INK)
+        c.show_text(lab)
