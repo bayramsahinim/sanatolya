@@ -54,5 +54,19 @@
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "foreign_landing_url": "https://www.flickr.com/photos/135371437@N04/22389367255",
   "source": "flickr"
+ },
+ "controllers.jpg": {
+  "file": "controllers.jpg",
+  "title": "Game Controllers",
+  "creator": "Ted Mielczarek",
+  "license": "cc0",
+  "source": "https://www.flickr.com/photos/49243838@N00/11241518385"
+ },
+ "cash.jpg": {
+  "file": "cash.jpg",
+  "title": null,
+  "creator": null,
+  "license": "cc0",
+  "source": "https://www.rawpixel.com/image/6055115/free-public-domain-cc0-photo"
  }
 }
