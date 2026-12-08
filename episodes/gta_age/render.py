@@ -195,7 +195,7 @@ PH_CTRL = F.photo_color("ctrl_cut", os.path.join(CUT, "controller.png"), 820)
 PH_CASH = F.photo_color("cash_cut", os.path.join(CUT, "cash.png"), 900)
 PH_TROPHY = F.photo_color("trophy_cut", os.path.join(CUT, "trophy.png"), 520)
 PH_CAKE = F.photo_color("cake", os.path.join(IMG, "cake.jpg"), 900, box=(0, 40, 1024, 600))
-PH_OLD = F.photo_color("oldman", os.path.join(IMG, "oldman.jpg"), 760)
+PH_OLD = F.photo_color("baby_old", os.path.join(CUT, "baby_old.png"), 560)  # the baby, aged by the wait
 PH_DUO = F.photo_color("gta_duo_cut", os.path.join(CUT, "gta_duo.png"), 980)
 PH_CAR = F.photo_color("gta_car_cut", os.path.join(CUT, "gta_car.png"), 960)
 PH_DOG = F.photo_color("gta_dog_cut", os.path.join(CUT, "gta_dog.png"), 760)
@@ -308,7 +308,7 @@ def build_items():
     title(it, w("beard", 5), w("beard", 12), "WAITED", size=260)
     it.append(It(JN_BEARD, S("beard") - 0.05, t_end, 540, JY, JB, enter="slide_d", exit="slide_d", z=4))
     it.append(It(PH_SKY, S("beard") - 0.05, w("beard", 12), 540, 760, 1.0, -0.04, enter="slide_r", exit="slide_l", z=3))
-    it.append(It(PH_OLD, w("beard", 12) - 0.03, t_end, 540, 720, 1.0, 0.06, enter="pop", z=5, sfx="pop"))
+    it.append(It(PH_OLD, w("beard", 12) - 0.03, t_end, 540, 680, 1.0, 0.05, enter="pop", z=5, sfx="pop"))
     # 8 Rockstar says $3.79 billion on day one, biggest launch ever (green) ------------------------------------
     t_s = w("money", 8)
     it.append(It(PH_DUO, S("money") + 0.1, t_s, 540, 1150, 1.0, enter="slide_u", exit="slide_l", z=3))
