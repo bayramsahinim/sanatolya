@@ -462,15 +462,18 @@ def photo_color(key, path, width=760, box=None, border=16):
     k = ("photoc", key, width)
     if k in _CACHE:
         return _CACHE[k]
-    im = Image.open(path).convert("RGB")
+    im = Image.open(path).convert("RGBA")  # a cut-out PNG (cinecode.cutout) keeps its silhouette
     if box:
         im = im.crop(box)
     h = int(im.height * width / im.width)
     im = im.resize((width, h), Image.LANCZOS)
-    rgb = np.asarray(im, np.uint8)
+    rgba = np.asarray(im, np.float32)
+    al = rgba[..., 3:4] / 255.0
+    pm = (rgba[..., :3] * al + 0.5).astype(np.uint8)  # cairo wants premultiplied BGRA
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, h)
     arr = np.ndarray((h, surf.get_stride() // 4, 4), np.uint8, surf.get_data())[:, :width]
-    arr[..., 0], arr[..., 1], arr[..., 2], arr[..., 3] = rgb[..., 2], rgb[..., 1], rgb[..., 0], 255
+    arr[..., 0], arr[..., 1], arr[..., 2] = pm[..., 2], pm[..., 1], pm[..., 0]
+    arr[..., 3] = rgba[..., 3].astype(np.uint8)
     surf.mark_dirty()
 
     def draw(c):

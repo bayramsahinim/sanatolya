@@ -41,7 +41,7 @@ def main():
     A.place(c, word, W / 2, 230, min(1.0, 520 / word[1]))
     old = A.sticker("old_smiley", 360, 420, lambda cc: (cc.translate(0, -50), F.draw_old_smiley(cc)))
     A.place(c, old, 560, 840, 1.95, -0.08)
-    bread = F.photo_color("bread", os.path.join(ROOT, "assets", "img", "bread.jpg"), 760)
+    bread = F.photo_color("bread_cut", os.path.join(ROOT, "assets", "img", "cut", "bread.png"), 860)
     A.place(c, bread, 720, 1500, 0.78, 0.1)
     jn = F.jn_sticker("shrug", A.Look(Expr(look=(0.5, -0.5), mouth="o"), eyes="shock", sweat=True, tilt=-0.08))
     A.place(c, jn, 250, 1560, 1.35)

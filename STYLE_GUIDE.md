@@ -97,3 +97,5 @@
 | Composition | 1–2 big elements, often cropped by the frame edge | many small elements (2x2 clones) | unchanged: write future shot lists with fewer, bigger items |
 
 Requires `opencv-python-headless`.
+
+Real object photos are now cut along their silhouette with `python -m cinecode.cutout in.jpg out.png [u2net|isnet-general-use]`. This needs `pip install rembg onnxruntime`; the weights download once. Keep scenes and screenshots as rectangles.

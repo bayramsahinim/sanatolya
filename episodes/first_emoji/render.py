@@ -190,10 +190,10 @@ P_BLUR = F.photo_sticker("full", SCAN, None, 980, blur=11)
 P_FACES = F.photo_sticker("faces", SCAN, (0, 222, 452, 318), 1000)
 P_NOCOPY = F.photo_sticker("nocopy", SCAN, (268, 202, 400, 224), 900)
 P_FACE = {k: F.photo_sticker("f_" + k, SCAN, b, 230, border=10, pad=12) for k, b in FACE_BOX.items()}
-PH_BREAD = F.photo_color("bread", os.path.join(IMG, "bread.jpg"), 760)
-PH_PHONE = F.photo_color("smartphone", os.path.join(IMG, "smartphone.jpg"), 820)
+PH_BREAD = F.photo_color("bread_cut", os.path.join(IMG, "cut", "bread.png"), 860)
+PH_PHONE = F.photo_color("phone_cut", os.path.join(IMG, "cut", "smartphone.png"), 760)
 PH_TYPE = F.photo_color("letterpress", os.path.join(IMG, "letterpress.jpg"), 640, box=(0, 120, 683, 900))
-PH_PRESS = F.photo_color("press", os.path.join(IMG, "press.jpg"), 620)
+PH_PRESS = F.photo_color("press_cut", os.path.join(IMG, "cut", "press.png"), 700)
 PH_JAPAN = F.photo_color("japan", os.path.join(IMG, "japan.jpg"), 880)
 
 SMILEY = A.sticker("smiley", 320, 320, F.draw_smiley)
