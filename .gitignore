@@ -14,3 +14,4 @@ assets/audio/dub/*/take/*.group.wav
 assets/audio/dub/*/take/*.full.wav
 output/zeus/zeus_multi.mp4
 output/zeus/sample_*.mp4
+output/zeus/dub/*_raw.wav
