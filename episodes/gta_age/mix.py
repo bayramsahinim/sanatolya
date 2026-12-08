@@ -143,10 +143,10 @@ def rms_db(x):
     return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
 
 
-def build_audio():
+def build_audio(voice=None, out=None):
     timing = json.load(open(os.path.join(BUILD, "timing.json")))
     n = int(timing["duration"] * SR)
-    v = signal.resample_poly(tts.read_wav(os.path.join(BUILD, "voice.wav")), 2, 1)
+    v = signal.resample_poly(tts.read_wav(voice or os.path.join(BUILD, "voice.wav")), 2, 1)
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
     rng = np.random.default_rng(zlib.crc32(b"gta6"))
     loop = au._quirky(rng, root=57, bpm=128, scale="major", bars=8, drum=True, soft=False, bright=0.8)
@@ -167,8 +167,8 @@ def build_audio():
         au.add(fx, x, max(0.0, t - 0.02))
     mixd = v + music * duck + fx * FX_BUS
     raw = os.path.join(BUILD, "mix_raw.wav")
+    out = out or os.path.join(BUILD, "mix.wav")
     sf.write(raw, mixd.astype(np.float32), SR)
-    out = os.path.join(BUILD, "mix.wav")
     # two-pass loudness normalisation to exactly -14 LUFS / -1.5 dBTP (YouTube never turns quiet uploads up)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", "loudnorm=I=-14:TP=-2.5:LRA=11:print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True).stderr
@@ -177,6 +177,7 @@ def build_audio():
           f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.7:level=disabled")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
     print(out)
+    return out
 
 
 def srt():
