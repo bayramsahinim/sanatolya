@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BUILD = os.path.join(ROOT, "build", "gta_age")
 CACHE = os.path.join(ROOT, "assets", "audio", "tts_gta")
 MODEL, VOICE = "gemini-2.5-flash-preview-tts", "Fenrir"  # one request per language (free tier ~10/day)
-BASE_TEMPO, MAX_TEMPO, HARD_TEMPO = 1.08, 1.35, 1.6
+BASE_TEMPO, MAX_TEMPO, HARD_TEMPO = 1.08, 1.45, 1.6
 GAP = 0.08
 
 # Numbers are written out so the TTS reads them the way a native speaker says them.
@@ -120,40 +120,46 @@ def _atempo(a, tempo, sr):
     return tts.read_wav(q)
 
 
-def _split(a, texts, sr):
-    """Cut one take into len(texts) pieces at its pauses: DP over pause candidates, boundaries near the
-    positions the text lengths predict, preferring long pauses (paragraph breaks)."""
-    from cinecode.align import find_pauses
-    pauses, db, thr = find_pauses(a, min_len=0.12)
+def _chars(t):
+    import unicodedata
+    return [ch for ch in unicodedata.normalize("NFKC", t.lower()) if ch.isalnum()]
+
+
+def _split(a, texts, sr, lang):
+    """Cut one take into its script lines. Whisper (multilingual) gives word times; its characters are
+    aligned to the script's characters (works for Japanese too, tolerates '13' vs 'dreizehn'), each
+    line's first spoken character gives its start, and the cut goes in the silence just before it."""
+    import difflib
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+    from cinecode.align import HOP, SR as ASR, find_pauses
+    m = WhisperModel("small", device="cpu", compute_type="int8")
+    segs, _ = m.transcribe(resample_poly(a, 2, 3).astype(np.float32), language=lang, word_timestamps=True)
+    hyp = [(ch, w.start) for sg in segs for w in sg.words for ch in _chars(w.word)]
+    ref, first = [], []
+    for t in texts:
+        first.append(len(ref))
+        ref += _chars(t)
+    sm = difflib.SequenceMatcher(a=ref, b=[h[0] for h in hyp], autojunk=False)
+    tmap = {}
+    for blk in sm.get_matching_blocks():
+        if blk.size < 4:  # tiny matches are often a common letter pair found in the wrong place
+            continue
+        for q in range(blk.size):
+            tmap[blk.a + q] = hyp[blk.b + q][1]
+    pauses, db, thr = find_pauses(a, min_len=0.06)
     voiced = np.where(db >= thr)[0]
-    from cinecode.align import HOP, SR as ASR
     t0, t1 = voiced[0] * HOP / ASR, (voiced[-1] + 1) * HOP / ASR
-    cands = [(x, y) for x, y in pauses if x > t0 + 0.3 and y < t1 - 0.3]
-    w = np.array([len(t.replace(" ", "")) for t in texts], float)
-    exp = t0 + np.cumsum(w)[:-1] / w.sum() * (t1 - t0)
-    n, m = len(texts) - 1, len(cands)
-    if m < n:
-        raise RuntimeError(f"{m} pauses for {n} boundaries")
-    mid = np.array([(x + y) / 2 for x, y in cands])
-    ln = np.array([y - x for x, y in cands])
-    INF = 1e18
-    dp = np.full((n, m), INF)
-    bk = np.zeros((n, m), int)
-    cost = lambda i, j: ((mid[j] - exp[i]) / 1.2) ** 2 - 2.0 * min(ln[j], 1.0)
-    for j in range(m):
-        dp[0][j] = cost(0, j)
-    for i in range(1, n):
-        for j in range(i, m):
-            k = int(np.argmin(dp[i - 1][:j]))
-            dp[i][j] = dp[i - 1][k] + cost(i, j)
-            bk[i][j] = k
-    j = int(np.argmin(dp[n - 1]))
-    cut = []
-    for i in range(n - 1, -1, -1):
-        cut.append(j)
-        j = bk[i][j]
-    cut = cut[::-1]
-    edges = [t0] + [mid[j] for j in cut] + [t1]
+    edges = [t0]
+    for i in range(1, len(texts)):
+        k = next((x for x in range(first[i], first[i] + 16) if x in tmap), None)
+        if k is None:
+            raise RuntimeError(f"line {i} start not found in the take")
+        ts = tmap[k]
+        near = [(y, x) for x, y in pauses if ts - 0.3 <= y <= ts + 0.2 and x > edges[-1]]
+        cut = (lambda y, x: (x + y) / 2)(*max(near)) if near else ts - 0.05
+        edges.append(cut)
+    edges.append(t1)
     return [a[int(edges[i] * sr): int(edges[i + 1] * sr)] for i in range(len(texts))]
 
 
@@ -168,7 +174,7 @@ def build_voice(lang):
     texts = [LINES[lang][l] for l in order]
     full = "\n\n".join(texts)
     take = tts.synth(full, os.path.join(CACHE, f"dub_{lang}_{tts.text_hash(full, MODEL, VOICE)}.wav"), MODEL, VOICE)
-    pieces = _split(take, texts, sr)
+    pieces = _split(take, texts, sr, lang)
     for i, l in enumerate(order):
         a = _tighten(_trim(pieces[i], sr), sr)
         start = max(lines[l]["start"], cursor + GAP if i else lines[l]["start"])
