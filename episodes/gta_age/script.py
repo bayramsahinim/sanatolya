@@ -9,7 +9,7 @@ Series). ESRB rating M (Mature 17+) -- advisory in the US, retailers enforce it,
 launch, turns 17 in Sep 2030 (almost four years) and 18 in Sep 2031 (almost five).
 Rockstar/Take-Two: $3.79B day-one retail sales, "biggest entertainment launch in history"
 (company figure, so it is attributed: "Rockstar says").
-No Rockstar art, logos, footage or music is used: every visual is drawn by us.
+Official Rockstar logos, key art and screenshots are used briefly and silently as commentary (see assets/img/gta6/SOURCE.txt); no game audio or trailer music.
 
 Each line: (id, text). The narration is one TTS take; lines only split it for timing.
 """
