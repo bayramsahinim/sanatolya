@@ -43,18 +43,15 @@ LINES = {
         "end": "Also sorry, Jahrgang zweitausenddreizehn. Aber jetzt wisst ihr wenigstens, warum...",
     },
     "es": {
-        "hook": "Los niños que nacieron el día que salió GTA cinco todavía no pueden comprar GTA seis.",
-        "math": "Hice las cuentas y de verdad dolió: GTA cinco salió en septiembre de dos mil trece, "
-                "y GTA seis por fin llegó en noviembre de dos mil veintiséis.",
+        "hook": "Los que nacieron el día que salió GTA cinco todavía no pueden comprar GTA seis.",
+        "math": "Hice las cuentas y dolió: GTA cinco salió en septiembre de dos mil trece, y GTA seis llegó en noviembre de dos mil veintiséis.",
         "years": "Son trece años, o sea que un bebé que nació ese día ya va a la secundaria,",
-        "rating": "y en Estados Unidos GTA seis es para mayores de diecisiete, así que casi ninguna tienda se lo vende.",
+        "rating": "y en Estados Unidos es para mayores de diecisiete, así que no se lo venden.",
         "wait": "Ese niño tiene que esperar casi cuatro años más. ¡Cuatro!",
-        "europe": "Y en Europa es para mayores de dieciocho, así que casi cinco.",
-        "beard": "Mientras tanto, los demás esperamos tanto que creo que me salió barba.",
-        "money": "Y está claro que nadie más pudo esperar, porque según Rockstar, GTA seis ganó "
-                 "tres coma siete nueve mil millones de dólares el primer día, el mayor lanzamiento "
-                 "de la historia del entretenimiento.",
-        "end": "Así que perdón, generación dos mil trece. Pero al menos ahora saben por qué...",
+        "europe": "Y en Europa es para mayores de dieciocho: casi cinco.",
+        "beard": "Mientras tanto, esperamos tanto que me salió barba.",
+        "money": "Y nadie más pudo esperar: según Rockstar, GTA seis ganó tres coma siete nueve mil millones de dólares el primer día, el mayor lanzamiento de la historia del entretenimiento.",
+        "end": "Así que perdón, generación dos mil trece. Pero ahora saben por qué...",
     },
     "fr": {
         "hook": "Les enfants nés le jour de la sortie de GTA cinq ne peuvent toujours pas acheter GTA six.",
@@ -72,19 +69,15 @@ LINES = {
         "end": "Alors désolé, génération deux mille treize. Mais au moins, maintenant vous savez pourquoi...",
     },
     "pt": {
-        "hook": "Quem nasceu no dia em que GTA cinco saiu ainda não pode comprar GTA seis.",
-        "math": "Eu fiz as contas e doeu de verdade: GTA cinco saiu em setembro de dois mil e treze, "
-                "e GTA seis finalmente chegou em novembro de dois mil e vinte e seis.",
+        "hook": "Quem nasceu no dia que GTA cinco saiu ainda não pode comprar GTA seis.",
+        "math": "Eu fiz as contas e doeu: GTA cinco saiu em setembro de dois mil e treze, e GTA seis chegou em novembro de dois mil e vinte e seis.",
         "years": "São treze anos, ou seja, um bebê que nasceu naquele dia já está no oitavo ano,",
-        "rating": "e nos Estados Unidos GTA seis é para maiores de dezessete, então a maioria das lojas não vende "
-                  "pra ele.",
+        "rating": "e nos Estados Unidos é para maiores de dezessete, então as lojas não vendem pra ele.",
         "wait": "Então essa criança ainda tem que esperar quase quatro anos. Quatro!",
         "europe": "E na Europa é dezoito, então quase cinco.",
-        "beard": "Enquanto isso, o resto de nós esperou tanto que acho que eu fiquei barbudo.",
-        "money": "E claramente ninguém mais conseguiu esperar, porque segundo a Rockstar, GTA seis faturou "
-                 "três vírgula setenta e nove bilhões de dólares no primeiro dia, o maior lançamento da história "
-                 "do entretenimento.",
-        "end": "Então foi mal, geração dois mil e treze. Mas pelo menos agora vocês sabem por quê...",
+        "beard": "Enquanto isso, a gente esperou tanto que eu fiquei barbudo.",
+        "money": "E ninguém mais aguentou esperar: segundo a Rockstar, GTA seis faturou três vírgula setenta e nove bilhões de dólares no primeiro dia, o maior lançamento da história do entretenimento.",
+        "end": "Então foi mal, geração dois mil e treze. Mas agora vocês sabem por quê...",
     },
     "ja": {
         "hook": "GTAファイブの発売日に生まれた子どもは、いまだにGTAシックスを買えない。",
