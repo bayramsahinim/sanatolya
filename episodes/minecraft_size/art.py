@@ -146,9 +146,10 @@ def _diamond_armor(c):
     fs(c, WHITE, INK2, 5)
 
 
-F.COSTUMES["mc"] = (_grass_helmet,)
-F.COSTUMES["mc_pick"] = (_grass_helmet, _pickaxe_hold)
-F.COSTUMES["mc_armor"] = (_diamond_armor, _grass_helmet, _pickaxe_hold)
+# no grass-block helmet (looked like a silly hat): the pickaxe and the armour carry the theme
+F.COSTUMES["mc"] = ()
+F.COSTUMES["mc_pick"] = (_pickaxe_hold,)
+F.COSTUMES["mc_armor"] = (_diamond_armor, _pickaxe_hold)
 
 
 def mc_sticker(pose, look, costume="mc"):

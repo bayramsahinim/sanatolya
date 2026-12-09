@@ -1,5 +1,5 @@
 """Shorts cover: sky-to-grass gradient + faint grid, ONE big red word ("7x BIGGER"),
-a huge grass block towering over a small Earth, and Just Needy in the Minecraft costume, shocked.
+a huge grass block towering over a small Earth, and Just Needy holding a diamond pickaxe, shocked.
 
 usage: python -m episodes.minecraft_size.cover   -> output/Just_Needy_Minecraft_7x_Earth_Short_cover.jpg
 """
@@ -48,7 +48,7 @@ def main():
     A.place(c, lbl, 880, 1010, 0.8)
     gt = A.text_sticker(">", 200, "#FFFFFF", "#111111", 0.0)
     A.place(c, gt, 680, 820, 0.9)
-    jn = M.mc_sticker("shrug", A.Look(Expr(look=(-0.4, -0.5), mouth="o"), eyes="shock", sweat=True, tilt=0.06), "mc")
+    jn = M.mc_sticker("hold", A.Look(Expr(look=(-0.4, -0.5), mouth="o"), eyes="shock", sweat=True, tilt=0.06), "mc_pick")
     A.place(c, jn, 540, 1470, 1.2)
     out = os.path.join(ROOT, "output", "Just_Needy_Minecraft_7x_Earth_Short_cover.jpg")
     Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB").save(out, quality=92)

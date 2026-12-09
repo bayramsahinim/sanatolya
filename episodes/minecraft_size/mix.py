@@ -193,11 +193,21 @@ def rms_db(x):
     return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
 
 
+HOOK_GAIN = 10 ** (3.0 / 20)
+
+
 def build_audio(voice=None, out=None):
     timing = json.load(open(os.path.join(BUILD, "timing.json")))
     n = int(timing["duration"] * SR)
     v = signal.resample_poly(tts.read_wav(voice or os.path.join(BUILD, "voice.wav")), 2, 1)
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
+    # refs: the hook is ~2-3.5 dB louder than the body -> lift the voice until the first paper tear
+    t_hook = timing["lines"]["ugly"]["start"] - 0.12
+    g = np.ones(n)
+    k0, k1 = int(t_hook * SR), int((t_hook + 0.25) * SR)
+    g[:k0] = HOOK_GAIN
+    g[k0:k1] = np.linspace(HOOK_GAIN, 1.0, k1 - k0)
+    v *= g
     music = chiptune(n / SR + 1, bpm=140, root=62)[:n]  # bouncy 8-bit bed (refs: bouncy chiptune)
     music = au.lp(music, 9000)
     music = np.pad(music, (0, n - len(music)))
@@ -217,13 +227,20 @@ def build_audio(voice=None, out=None):
     raw = os.path.join(BUILD, "mix_raw.wav")
     out = out or os.path.join(BUILD, "mix.wav")
     sf.write(raw, mixd.astype(np.float32), SR)
-    # two-pass loudness normalisation to exactly -14 LUFS / -1.5 dBTP (YouTube never turns quiet uploads up)
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", "loudnorm=I=-14:TP=-2.5:LRA=11:print_format=json",
-                        "-f", "null", "-"], capture_output=True, text=True).stderr
-    m = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
-    af = (f"loudnorm=I=-14:TP=-2.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
-          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.7:level=disabled")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
+    # loudness to -14 LUFS with a plain gain + peak limiter. (loudnorm fell back to its dynamic mode here and
+    # flattened the louder hook and the hits, so it is not used.)
+    def lufs(path):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr
+        return float(r[r.rindex("I:"):].split()[1])
+    gain = -14.0 - lufs(raw)
+    for _ in range(3):
+        af = f"volume={gain:.2f}dB,alimiter=limit=0.8:attack=2:release=60:level=disabled"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
+        err = -14.0 - lufs(out)
+        if abs(err) < 0.2:
+            break
+        gain += err
     print(out)
     return out
 
