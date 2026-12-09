@@ -222,9 +222,17 @@ JN_SHOCK = JN("shrug", L(Expr(look=(0, -0.4), mouth="o"), eyes="shock", sweat=Tr
 JN_ARMOR = JN("hold", L(Expr(look=(-0.3, -0.3), mouth="flat"), eyes="squint", tilt=-0.06), "mc_armor")
 
 
+TOP_SAFE = 200  # the camera push (x1.09), zoom punches (x1.1) and the pop overshoot must not lift a title out
+
+
+def safe_y(st, sc, y):
+    return max(y, TOP_SAFE + st[2] * sc * 1.12)
+
+
 def title(it, t0, t1, txt, y=300, size=240, tilt=0.0, sfx="", **kw):
     st = T(txt, size, kw.get("color", "#FF0000"), kw.get("ink", "#111111"), tilt)
-    it.append(It(st, t0 - 0.03, t1, 540, y, min(1.0, 980 / (2 * st[1])), enter=kw.get("enter", "pop"),
+    sc = min(1.0, 980 / (2 * st[1]))
+    it.append(It(st, t0 - 0.03, t1, 540, safe_y(st, sc, y), sc, enter=kw.get("enter", "pop"),
                  exit=kw.get("exit", "pop"), z=6, sfx=sfx, path=kw.get("path")))
 
 
@@ -259,9 +267,10 @@ def words(it, seq, t_end, y=250, size=300, enter="pop"):
 
 def counter(it, t0, t1, final, fmt, y=300, size=260, dur=0.55, color="#FF0000"):
     """Big number that rolls up from 0 to `final` (refs: numbers are the hero of the frame)."""
-    sc = min(1.0, 980 / (2 * T(fmt(final), size, color)[1]))
+    big = T(fmt(final), size, color)
+    sc = min(1.0, 980 / (2 * big[1]))
     it.append(It(lambda t: T(fmt(final * ease_out(prog(t, t0, t0 + dur))), size, color), t0 - 0.03, t1,
-                 540, y, sc, enter="pop", exit="pop", z=6))
+                 540, safe_y(big, sc, y), sc, enter="pop", exit="pop", z=6))
 
 
 def build_items():
@@ -368,9 +377,9 @@ def build_items():
     t_end = DUR + 1
     it.append(It(JN_ARMOR, S("end"), w("end", 15), 540, JY, JS, enter="slide_d", exit="slide_d", z=4))
     t_w = w("end", 15)
-    it.append(It(PH_SQUARE2, S("end"), t_w, 540, 760, 1.0, -0.03, enter="pop", exit="pop", z=3))
+    it.append(It(PH_SQUARE2, S("end"), t_w, 540, 880, 0.92, -0.03, enter="pop", exit="pop", z=3))
     words(it, [(w("end", 1), "NOPE.")], w("end", 9), y=230, size=340)
-    it.append(It(PIN, w("end", 9) - 0.03, t_w, 300, 480, 0.55, enter="drop", exit="pop", z=5, sfx="pop"))
+    it.append(It(PIN, w("end", 9) - 0.03, t_w, 330, 640, 0.55, enter="drop", exit="pop", z=5, sfx="pop"))
     words(it, [(w("end", 9), "YOU ARE|HERE")], t_w, y=260, size=260)
     it.append(It(WORLDS, t_w - 0.03, t_end, 540, 1060, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="sparkle"))
     words(it, [(t_w, "18|QUINTILLION")], t_end, y=330, size=260)
