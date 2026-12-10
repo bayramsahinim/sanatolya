@@ -84,7 +84,13 @@ def _take(path, text, direction, first2, last=None):
     end = len(a)
     if last:  # the main take's final "and" is replaced by the CTA take
         k = max(i for i, x in enumerate(words) if _norm(x[0]) == last)
-        end = int((words[k][2] + 0.06) * sr)
+        end = min(len(a), int((words[k][2] + 0.06) * sr))
+        # Gemini takes end in a full-scale noise burst that can start inside Whisper's last word: cut before it
+        w10 = int(0.01 * sr)
+        for i in range(int(words[k][1] * sr), end - w10, w10):
+            if np.abs(a[i:i + w10]).max() > 0.9:
+                end = max(int(words[k][1] * sr) + w10, i - w10)
+                break
     a = a[int(max(0, words[first][1] - 0.05) * sr):end].copy()
     fo = int(0.03 * sr)
     a[-fo:] *= np.linspace(1, 0, fo)  # no click at the cut

@@ -235,7 +235,7 @@ def build_audio(voice=None, out=None):
         return float(r[r.rindex("I:"):].split()[1])
     gain = -14.0 - lufs(raw)
     for _ in range(3):
-        af = f"volume={gain:.2f}dB,alimiter=limit=0.8:attack=2:release=60:level=disabled"
+        af = f"volume={gain:.2f}dB,alimiter=limit=0.7:attack=2:release=60:level=disabled"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
         err = -14.0 - lufs(out)
         if abs(err) < 0.2:
