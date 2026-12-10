@@ -21,7 +21,7 @@ from episodes.minecraft_size.script import CTA_DIRECTION, DIRECTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TAKE = os.path.join(ROOT, "assets", "audio", "tts_minecraft", "full_fenrir_v1.wav")  # gemini-3.8-flash-lite-tts, Fenrir
-CTA_TAKE = os.path.join(ROOT, "assets", "audio", "tts_minecraft", "cta_fenrir_v1.wav")  # same model + voice
+CTA_TAKE = os.path.join(ROOT, "assets", "audio", "tts_minecraft", "cta_fenrir_v4.wav")  # same model + voice, picked of 3 takes: closest pitch to the main take
 MODEL, VOICE = "gemini-3.8-flash-lite-tts", "Fenrir"
 BUILD = os.path.join(ROOT, "build", "minecraft_size")
 LEAD_IN = 0.08
@@ -98,13 +98,7 @@ def build():
     a = _take(TAKE, main_text, DIRECTION, ["every", "single"], last="quintillion")
     # the CTA take ends in a full-scale noise burst after its last "and" (TTS glitch): cut right after "and"
     c = _take(CTA_TAKE, cta_text, CTA_DIRECTION, ["this", "took"], last="and")
-    # the "pleading" CTA take came out ~3 semitones above the main take (238 vs 196 Hz): bring it 2 down
-    cin, cout = os.path.join(BUILD, "cta_in.wav"), os.path.join(BUILD, "cta_pitch.wav")
-    os.makedirs(BUILD, exist_ok=True)
-    tts.write_wav(cin, c.astype(np.float32))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cin, "-af", f"rubberband=pitch={2 ** (-2 / 12):.5f}:formant=preserved",
-                    "-ar", str(sr), cout], check=True)
-    c = tts.read_wav(cout)
+    # no pitch shifting: it made the voice sound robotic. The take is chosen to match instead.
     c = c * (_rms(a) / _rms(c))
     a = np.concatenate([a, np.zeros(int(0.12 * sr), np.float32), c.astype(np.float32)])
     os.makedirs(BUILD, exist_ok=True)

@@ -40,6 +40,5 @@ SCRIPT = " ".join(t for _, t in LINES)
 DIRECTION = ("Say this fast, sarcastic and high energy, like a young YouTuber ranting in a comedy Short, "
              "big pitch swings, smug on the mom joke, explode on 'Five months!', and keep going on the last 'and':")
 
-CTA_DIRECTION = ("Say this fast and sarcastic, like a tired young YouTuber in a comedy Short, a little whiny and "
-                 "pleading on 'hit like', smug and quick on 'not five months of holding W', and keep going on the "
-                 "last 'and':")
+CTA_DIRECTION = ("Say this fast, sarcastic and high energy, like a young YouTuber ranting in a comedy Short, big pitch "
+                 "swings, and keep going on the last 'and':")
