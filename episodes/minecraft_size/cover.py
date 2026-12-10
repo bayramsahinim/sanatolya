@@ -38,17 +38,19 @@ def main():
     c.set_line_width(3)
     c.stroke()
     c.restore()
-    # reference cover grammar: ONE huge word, one huge object, the host big and tilted, cut by the frame edge
+    # reference cover grammar (ONE huge word, one huge object, the host big), but everything that matters sits
+    # inside the centre square y 420-1500: YouTube crops Shorts thumbnails to 4:5 / 1:1 on some surfaces, and
+    # the shelf puts the title + views over the bottom ~22%.
     block = F.photo_color("mc_block_cover_xl", os.path.join(MC, "grass_block.png"), 900)
-    A.place(c, block, 500, 960, 1.0, -0.09)
+    A.place(c, block, 400, 1150, 0.74, -0.08)
     earth = F.photo_color("mc_earth_cover", os.path.join(MC, "earth.png"), 260, border=10)
-    A.place(c, earth, 900, 720, 0.85, 0.1)
+    A.place(c, earth, 890, 1150, 0.62, 0.1)
     lbl = A.text_sticker("EARTH", 90, "#FFFFFF", "#111111", 0.06)
-    A.place(c, lbl, 900, 890, 0.72)
-    jn = M.mc_sticker("hold", A.Look(Expr(look=(0.5, -0.7), mouth="o"), eyes="shock", sweat=True, tilt=-0.1), "mc_pick")
-    A.place(c, jn, 360, 1640, 1.75, -0.12)
-    word = A.text_sticker("7x", 560, "#FF0000", "#111111", -0.06)
-    A.place(c, word, 560, 290, 1.0)
+    A.place(c, lbl, 890, 1270, 0.6)
+    jn = M.mc_sticker("hold", A.Look(Expr(look=(-0.6, 0.6), mouth="o"), eyes="shock", sweat=True, tilt=0.12), "mc_pick")
+    A.place(c, jn, 780, 760, 0.85, 0.06)
+    word = A.text_sticker("7x", 520, "#FF0000", "#111111", -0.06)
+    A.place(c, word, 360, 640, 0.78)
     out = os.path.join(ROOT, "output", "Just_Needy_Minecraft_7x_Earth_Short_cover.jpg")
     Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB").save(out, quality=92)
     print(out)
