@@ -2,8 +2,8 @@
 
 Written to the measured reference rules (STYLE_GUIDE.md / AUDIT.md): ~4 words/s, long run-on
 sentences, an opinion/conflict beat ("kids' game with potato graphics"), one outburst
-("Five months! Of holding W!"), one aside joke (mom calling for dinner), and a loop: the last
-line ends on "and" and runs straight into the hook's first words.
+("Five months! Of holding W!"), one aside joke (mom calling for dinner), a joking like-ask that calls
+back to the W joke, and a loop: the last line ends on "and" and runs straight into the hook's first words.
 
 Facts (Java Edition):
 - World border: 29,999,984 blocks from 0,0 in each direction -> ~60,000,000 blocks across.
@@ -29,10 +29,17 @@ LINES = [
     ("rant",   "Five months! Of holding W!"),
     ("seeds",  "And that's just one world, because every seed makes a completely different one, "
                "and there are eighteen quintillion possible seeds."),
-    ("end",    "So no, you haven't seen Minecraft, you've seen one tiny corner of one out of eighteen quintillion, and"),
+    ("end",    "So no, you haven't seen Minecraft, you've seen one tiny corner of one out of eighteen quintillion."),
+    # CTA in the reference style (LONGEST WORD: "two hours of recording ... only takes a couple seconds to
+    # subscribe. Please, I suffered"), as a callback to the W joke; recorded as its own take, then the loop "and"
+    ("cta",    "This took me forever to make, so hit like, it's one click, not five months of holding W, and"),
 ]
 TEXT = {l: t for l, t in LINES}
 SCRIPT = " ".join(t for _, t in LINES)
 
 DIRECTION = ("Say this fast, sarcastic and high energy, like a young YouTuber ranting in a comedy Short, "
              "big pitch swings, smug on the mom joke, explode on 'Five months!', and keep going on the last 'and':")
+
+CTA_DIRECTION = ("Say this fast and sarcastic, like a tired young YouTuber in a comedy Short, a little whiny and "
+                 "pleading on 'hit like', smug and quick on 'not five months of holding W', and keep going on the "
+                 "last 'and':")

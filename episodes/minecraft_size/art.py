@@ -233,3 +233,35 @@ def draw_world_grid(c, n=9, cell=96):
             c.set_source_surface(sp, -sp.get_width() / 2, -sp.get_height() / 2)
             c.paint()
             c.restore()
+
+
+_CRACKS = [  # block-breaking style cracks, added stage by stage (pickaxe hits)
+    [[(-40, -10), (-70, -50), (-110, -60)], [(-40, -10), (-20, 40), (-50, 80)]],
+    [[(-40, -10), (30, -30), (80, -80), (130, -90)], [(30, -30), (60, 30), (120, 60)], [(-70, -50), (-60, -100)]],
+    [[(-110, -60), (-180, -40), (-220, 10)], [(120, 60), (190, 40), (230, 90)], [(-50, 80), (-120, 100)],
+     [(80, -80), (60, -110)], [(-20, 40), (40, 90), (30, 110)]],
+]
+
+
+def draw_like_button(c, liked=False, crack=0):
+    """Our own big LIKE pill (thumb + word). `crack` 0-3 = pickaxe hits; `liked` = blue, filled."""
+    rrect(c, -250, -110, 500, 220, 110)
+    fs(c, hexc("#2F7BEA") if liked else WHITE, INK2, 9)
+    c.save()
+    c.translate(-150, 4)
+    c.scale(0.55, 0.55)
+    F.draw_thumbs_up(c)
+    c.restore()
+    _font(c, 100)
+    txt = "LIKED" if liked else "LIKE"
+    c.move_to(-25 if liked else -5, 40)
+    c.text_path(txt)
+    src(c, WHITE if liked else INK2)
+    c.fill_preserve()
+    c.set_line_width(5)
+    src(c, INK2)
+    c.stroke()
+    for stage in _CRACKS[:crack]:
+        for pts in stage:
+            line(c, pts, INK2, 9)
+            line(c, pts, hexc("#5B5F70"), 4)

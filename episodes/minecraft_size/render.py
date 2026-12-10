@@ -242,15 +242,23 @@ HOOK_TOP, HOOK_BOT = (0.36, 0.68, 1.0), (0.42, 0.78, 0.36)   # sky -> grass
 T_OPEN = S("ugly") - 0.12
 T_R0, T_R1 = S("rant") - 0.06, S("seeds") - 0.1
 T_G0, T_G1 = S("seeds") - 0.06, S("end") - 0.1
-T_LOOP = w("end", 17) - 0.25
+T_CTA = S("cta") - 0.1
+T_LOOP = w("cta", 18) - 0.25   # last "and": tear back to the hook background (refs end on their hook look)
 COLOR_SEGS = [(-1.0, T_OPEN, HOOK_TOP, HOOK_BOT),
               (T_R0, T_R1, (1.0, 0.55, 0.2), (0.88, 0.2, 0.14)),
-              (T_G0, T_G1, (0.18, 0.78, 0.42), (0.1, 0.5, 0.36))]
+              (T_G0, T_G1, (0.18, 0.78, 0.42), (0.1, 0.5, 0.36)),
+              (T_LOOP, DUR + 5, HOOK_TOP, HOOK_BOT)]
 EARTH_XY = [(165, 1330), (385, 1330), (605, 1330), (825, 1330), (275, 1560), (495, 1560), (715, 1560)]
 T_BOOM = w("rant", 4) + 0.28   # the creeper goes off right after "W!"
 
 
 ARROW = A.sticker("arrow", 300, 200, A.draw_arrow)
+LIKE = [A.sticker(f"like{k}", 560, 280, lambda c, k=k: M.draw_like_button(c, crack=k)) for k in range(4)]
+LIKED = A.sticker("liked", 560, 280, lambda c: M.draw_like_button(c, liked=True))
+XMARK = A.sticker("xmark", 280, 280, A.draw_x)
+JN_TIRED = JN("shrug", L(Expr(look=(0, 0.3), mouth="flat"), eyes="squint", sweat=True, tilt=-0.1), "mc")
+JN_MINER = JN("hold", L(Expr(look=(0.2, -0.7), mouth="flat"), eyes="squint", tilt=0.08), "mc_pick")
+JN_PROUD = JN("hold", L(Expr(look=(0.2, -0.6), mouth="smile"), eyes="squint"), "mc_pick")
 JN_HOOK = JN("hold", L(Expr(look=(0.6, -0.6), mouth="smile")), "mc_pick")
 JN_HOOK2 = JN("hold", L(Expr(look=(0.6, -0.5), mouth="o"), eyes="shock", sweat=True), "mc_pick")
 JN_EYEROLL = JN("shrug", L(Expr(look=(0.2, -0.9), mouth="flat"), eyes="squint", tilt=0.1), "mc")
@@ -374,27 +382,61 @@ def build_items():
     words(it, [(w("seeds", 17), "18|QUINTILLION")], t_end, y=330, size=260)
     it.append(It(JN_SHOCK, t_q, t_end, 540, JY + 40, JS, enter="slide_d", exit="slide_d", z=4))
     # 7 you've seen one tiny corner of one out of 18 quintillion -> loop ---------------------------------------
-    t_end = DUR + 1
+    t_end = T_CTA
     it.append(It(JN_ARMOR, S("end"), w("end", 15), 540, JY, JS, enter="slide_d", exit="slide_d", z=4))
     t_w = w("end", 15)
     it.append(It(PH_SQUARE2, S("end"), t_w, 540, 880, 0.92, -0.03, enter="pop", exit="pop", z=3))
     words(it, [(w("end", 1), "NOPE.")], w("end", 9), y=230, size=340)
     it.append(It(PIN, w("end", 9) - 0.03, t_w, 330, 640, 0.55, enter="drop", exit="pop", z=5, sfx="pop"))
     words(it, [(w("end", 9), "YOU ARE|HERE")], t_w, y=260, size=260)
-    it.append(It(WORLDS, t_w - 0.03, t_end, 540, 1060, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="sparkle"))
+    it.append(It(WORLDS, t_w - 0.03, t_end, 540, 1060, 1.0, 0.03, enter="pop", exit="pop", z=3, sfx="sparkle"))
     words(it, [(t_w, "18|QUINTILLION")], t_end, y=330, size=260)
+    # 8 CTA (ref LONGEST WORD: joking subscribe ask about the effort): JN mines the LIKE button like a block,
+    #   it cracks in 3 hits and turns into LIKED; "not five months of holding W" -> the W key gets an X; "and" loops.
+    c_ = lambda i: w("cta", i)
+    it.append(It(JN_TIRED, S("cta") - 0.03, c_(6), 540, 1250, 1.7, enter="pop", exit="pop", z=4))
+    words(it, [(S("cta"), "THIS TOOK|FOREVER")], c_(6), y=330, size=280)
+    hits = [c_(9), c_(10) + 0.06, c_(11)]
+    t_liked = c_(11) + 0.2
+    t_end = T_LOOP + 0.05
+
+    def like_st(t):
+        if t >= t_liked:
+            return LIKED
+        return LIKE[sum(1 for h_ in hits if t >= h_)]
+    it.append(It(like_st, c_(6) - 0.03, t_end, 540, 900, 1.35, -0.03, enter="drop", exit="pop", z=5,
+                 path=lambda t: {"s": 1.35 * (1 + 0.1 * back_out(prog(t, t_liked, t_liked + 0.25), 3) *
+                                              (1 - prog(t, t_liked + 0.25, t_liked + 0.5)))}))
+    words(it, [(c_(6), "HIT LIKE"), (c_(10), "1 CLICK")], c_(12), y=330, size=320)
+
+    def swing(t):  # pickaxe swing on every hit
+        r = 0.0
+        for h_ in hits:
+            u_ = (t - h_ + 0.12) / 0.24
+            if 0 <= u_ <= 1:
+                r = 0.32 * math.sin(u_ * math.pi)
+        return {"rot": -r, "y": 1500 - 40 * (r / 0.32)}
+    it.append(It(JN_MINER, c_(6), t_liked, 540, 1500, 1.3, enter="slide_d", exit="none", z=6, bob=0, path=swing))
+    it.append(It(JN_PROUD, t_liked, t_end, 540, 1500, 1.3, enter="none", exit="slide_d", z=6, bob=0))
+    words(it, [(c_(12), "NOT|5 MONTHS")], t_end, y=330, size=280)
+    it.append(It(KEY_W, c_(13) - 0.03, t_end, 845, 1290, 0.7, 0.08, enter="pop", exit="pop", z=7))
+    it.append(It(XMARK, c_(16), t_end, 880, 1320, 0.62, 0.0, enter="pop", exit="pop", z=8))
     it.sort(key=lambda i: i.z)
     return it
 
 
 ITEMS = build_items()
 CUTS = sorted({S(l) for l in LN} | {w("hook", 5), w("ugly", 6), w("ugly", 21), w("ugly", 13), w("ugly", 19), w("math", 14), w("walk", 15), w("walk", 21),
-                                    w("seeds", 7), w("seeds", 16), w("end", 15)})
+                                    w("seeds", 7), w("seeds", 16), w("end", 15), w("cta", 6), w("cta", 12)})
 EXTRA_SFX = [("whoosh", 0.0), ("thud", 0.03), ("rip", T_OPEN), ("rip", T_R0), ("rip", T_G0), ("boom", w("hook", 7)),
              ("slide_down", w("hook", 11)), ("ding", w("ugly", 24) + 0.55), ("ding", w("math", 8) + 0.55),
              ("boom", T_BOOM), ("slide_down", w("math", 21))] + [("key", w("rant", 3) + k * 0.11) for k in range(5)]
-PUNCHES = [(0.03, 0.06), (w("hook", 5), 0.05), (w("hook", 7), 0.1), (w("ugly", 11), 0.05), (T_BOOM, 0.08)]
-SHAKES = [(0.03, 0.25, 22), (w("hook", 7), 0.35, 26), (S("rant"), 0.35, 18), (T_BOOM, 0.7, 34), (w("seeds", 16), 0.3, 14)]
+HITS = [w("cta", 9), w("cta", 10) + 0.06, w("cta", 11)]
+T_LIKED = w("cta", 11) + 0.2
+EXTRA_SFX += [("thud", w("cta", 6) + 0.15)] + [("place", h_) for h_ in HITS] + [
+    ("xp", T_LIKED), ("sparkle", T_LIKED + 0.05), ("thud", w("cta", 16) + 0.05), ("rip", T_LOOP)]
+PUNCHES = [(T_LIKED, 0.07), (0.03, 0.06), (w("hook", 5), 0.05), (w("hook", 7), 0.1), (w("ugly", 11), 0.05), (T_BOOM, 0.08)]
+SHAKES = [(0.03, 0.25, 22), (w("hook", 7), 0.35, 26), (S("rant"), 0.35, 18), (T_BOOM, 0.7, 34), (w("seeds", 16), 0.3, 14)] + [(h_, 0.18, 12) for h_ in HITS]
 
 # ------------------------------------------------------------------ background
 _GRID = None

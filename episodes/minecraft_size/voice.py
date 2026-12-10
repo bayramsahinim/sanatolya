@@ -17,10 +17,11 @@ import subprocess
 import numpy as np
 
 from cinecode import tts
-from episodes.minecraft_size.script import LINES, SCRIPT, DIRECTION
+from episodes.minecraft_size.script import CTA_DIRECTION, DIRECTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TAKE = os.path.join(ROOT, "assets", "audio", "tts_minecraft", "full_fenrir_v1.wav")  # gemini-3.8-flash-lite-tts, Fenrir
+CTA_TAKE = os.path.join(ROOT, "assets", "audio", "tts_minecraft", "cta_fenrir_v1.wav")  # same model + voice
 MODEL, VOICE = "gemini-3.8-flash-lite-tts", "Fenrir"
 BUILD = os.path.join(ROOT, "build", "minecraft_size")
 LEAD_IN = 0.08
@@ -67,15 +68,41 @@ def _tighten(a, sr):
     return np.concatenate(out)
 
 
-def build():
-    if not os.path.exists(TAKE):
-        tts.synth(DIRECTION + " " + SCRIPT, TAKE, MODEL, VOICE)
-    a = tts.read_wav(TAKE)
+def _rms(x):
+    x = x[np.abs(x) > 0.02]
+    return float(np.sqrt((x ** 2).mean())) if len(x) else 1.0
+
+
+def _take(path, text, direction, first2, last=None):
+    """Read (or synthesize) a take, cut the spoken direction before `first2`, optionally end after `last`."""
+    if not os.path.exists(path):
+        tts.synth(direction + " " + text, path, MODEL, VOICE)
+    a = tts.read_wav(path)
     sr = tts.SR
     words = _whisper(a)
-    first = next(k for k in range(len(words) - 2) if [_norm(x[0]) for x in words[k:k + 2]] == ["every", "single"])
-    a = a[int(max(0, words[first][1] - 0.05) * sr):]
-    a = _tighten(a, sr)
+    first = next(k for k in range(len(words) - 2) if [_norm(x[0]) for x in words[k:k + 2]] == first2)
+    end = len(a)
+    if last:  # the main take's final "and" is replaced by the CTA take
+        k = max(i for i, x in enumerate(words) if _norm(x[0]) == last)
+        end = int((words[k][2] + 0.06) * sr)
+    return _tighten(a[int(max(0, words[first][1] - 0.05) * sr):end], sr)
+
+
+def build():
+    sr = tts.SR
+    main_text = " ".join(t for l, t in LINES if l != "cta")
+    cta_text = dict(LINES)["cta"]
+    a = _take(TAKE, main_text, DIRECTION, ["every", "single"], last="quintillion")
+    c = _take(CTA_TAKE, cta_text, CTA_DIRECTION, ["this", "took"])
+    # the "pleading" CTA take came out ~3 semitones above the main take (238 vs 196 Hz): bring it 2 down
+    cin, cout = os.path.join(BUILD, "cta_in.wav"), os.path.join(BUILD, "cta_pitch.wav")
+    os.makedirs(BUILD, exist_ok=True)
+    tts.write_wav(cin, c.astype(np.float32))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cin, "-af", f"rubberband=pitch={2 ** (-2 / 12):.5f}:formant=preserved",
+                    "-ar", str(sr), cout], check=True)
+    c = tts.read_wav(cout)
+    c = c * (_rms(a) / _rms(c))
+    a = np.concatenate([a, np.zeros(int(0.12 * sr), np.float32), c.astype(np.float32)])
     os.makedirs(BUILD, exist_ok=True)
     raw, sped = os.path.join(BUILD, "voice_tight.wav"), os.path.join(BUILD, "voice_sped.wav")
     tts.write_wav(raw, a.astype(np.float32))
