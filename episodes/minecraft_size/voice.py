@@ -85,7 +85,10 @@ def _take(path, text, direction, first2, last=None):
     if last:  # the main take's final "and" is replaced by the CTA take
         k = max(i for i, x in enumerate(words) if _norm(x[0]) == last)
         end = int((words[k][2] + 0.06) * sr)
-    return _tighten(a[int(max(0, words[first][1] - 0.05) * sr):end], sr)
+    a = a[int(max(0, words[first][1] - 0.05) * sr):end].copy()
+    fo = int(0.03 * sr)
+    a[-fo:] *= np.linspace(1, 0, fo)  # no click at the cut
+    return _tighten(a, sr)
 
 
 def build():
@@ -93,7 +96,8 @@ def build():
     main_text = " ".join(t for l, t in LINES if l != "cta")
     cta_text = dict(LINES)["cta"]
     a = _take(TAKE, main_text, DIRECTION, ["every", "single"], last="quintillion")
-    c = _take(CTA_TAKE, cta_text, CTA_DIRECTION, ["this", "took"])
+    # the CTA take ends in a full-scale noise burst after its last "and" (TTS glitch): cut right after "and"
+    c = _take(CTA_TAKE, cta_text, CTA_DIRECTION, ["this", "took"], last="and")
     # the "pleading" CTA take came out ~3 semitones above the main take (238 vs 196 Hz): bring it 2 down
     cin, cout = os.path.join(BUILD, "cta_in.wav"), os.path.join(BUILD, "cta_pitch.wav")
     os.makedirs(BUILD, exist_ok=True)
