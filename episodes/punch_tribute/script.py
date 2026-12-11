@@ -31,6 +31,9 @@ LINES = [
 
 SCRIPT = " ".join(t for _, t in LINES)
 
-DIRECTION = ("Read this like a warm, gentle storyteller in a heartfelt YouTube Short: calm, soft and sincere, "
-             "a little smile in your voice when he hugs the toy and makes friends, then slower and quietly sad from "
-             "'But on December 11th', and very soft and tender on 'Rest easy, Punch.':")
+DIRECTION = ("Read this like a friendly YouTube storyteller telling a true story at a natural pace: warm and clear, "
+             "not sad, not dramatic and not slow. Light and happy on the toy, February and friends parts. From 'But on "
+             "December 11th' just a little calmer, simple and sincere, no crying voice:")
+DIRECTION_V1 = ("Read this like a warm, gentle storyteller in a heartfelt YouTube Short: calm, soft and sincere, "
+                "a little smile in your voice when he hugs the toy and makes friends, then slower and quietly sad from "
+                "'But on December 11th', and very soft and tender on 'Rest easy, Punch.':")  # felt too heavy

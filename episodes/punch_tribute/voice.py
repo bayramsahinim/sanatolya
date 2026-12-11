@@ -20,18 +20,18 @@ from cinecode import tts
 from episodes.punch_tribute.script import DIRECTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TAKE = os.path.join(ROOT, "assets", "audio", "tts_punch", "full_fenrir_v1.wav")  # gemini-3.8-flash-lite-tts, Fenrir
+TAKE = os.path.join(ROOT, "assets", "audio", "tts_punch", "full_fenrir_v2.wav")  # gemini-3.8-flash-lite-tts, Fenrir (v1: too sad)
 MODEL, VOICE = "gemini-3.8-flash-lite-tts", "Fenrir"
 BUILD = os.path.join(ROOT, "build", "punch_tribute")
 LEAD_IN = 0.08
-MAX_PAUSE = 0.42
-TARGET_WPS = 3.1  # slower than the comedy Shorts
-MAX_TEMPO = 1.08
+MAX_PAUSE = 0.36
+TARGET_WPS = 3.35  # a natural story pace (v1 at 3.1 felt too heavy)
+MAX_TEMPO = 1.1
 TAIL = 0.05
 OUTRO_TEXT = "Rest easy, Punch."
-OUTRO_DIRECTION = ("Say this very slowly, softly and tenderly, like a quiet goodbye to a little friend, with a short "
-                   "pause after 'Rest easy':")
-OUTRO_GAP = 0.9   # a breath of silence before the goodbye
+OUTRO_DIRECTION = ("Say this simply and warmly, like a friendly goodbye at the end of a story, calm but not sad "
+                   "and not slow, with a small natural pause after the comma:")
+OUTRO_GAP = 0.6   # a breath of silence before the goodbye
 NUM = {"2025": "2025", "11th": "11th", "eleventh": "11th"}
 
 
@@ -111,10 +111,10 @@ def _best_outro(main):
     ref = _f0(main[-int(6 * sr):])
     best = None
     for v in range(1, 4):
-        path = os.path.join(os.path.dirname(TAKE), f"outro_fenrir_v{v}.wav")
+        path = os.path.join(os.path.dirname(TAKE), f"outro_warm_v{v}.wav")
         o = _take(path, OUTRO_TEXT, OUTRO_DIRECTION, ["rest", "easy"], last="punch")
         d, f = len(o) / sr, _f0(o)
-        score = abs(f - ref) / ref + max(0.0, 1.4 - d)       # pitch match, and not rushed
+        score = abs(f - ref) / ref + max(0.0, 1.1 - d) + max(0.0, d - 2.2)  # pitch match, not rushed or dragged
         print(f"  outro v{v}: {d:.2f}s F0 {f:.0f} Hz (main end {ref:.0f}) score {score:.3f}")
         if best is None or score < best[0]:
             best = (score, o, v)

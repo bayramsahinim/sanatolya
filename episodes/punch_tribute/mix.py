@@ -1,6 +1,6 @@
 """Soundtrack for the Punch tribute: voice + a soft piano/pad bed (our own synthesis) + a few quiet SFX.
 
-No chiptune, drums, booms or joke sounds. The bed is a slow vi-IV-I-V progression: warm pad chords
+No chiptune, drums, booms or joke sounds. The bed is a warm major I-V-vi-IV progression: soft pad chords
 and a gentle music-box/piano arpeggio, ducked under the voice, fading out over the last picture.
 
 usage: python -m episodes.punch_tribute.mix audio    # build/punch_tribute/mix.wav + SRT
@@ -25,7 +25,7 @@ OUT_DIR = os.path.join(ROOT, "output")
 NAME = "Just_Needy_Punch_Tribute_Short"
 SR = au.SR
 HOLD = 1.3          # must match render.HOLD
-MUSIC_DB = 15.0     # music RMS below active speech RMS (before ducking)
+MUSIC_DB = 16.0     # music RMS below active speech RMS (before ducking)
 FX_BUS = 0.5
 SFX_GAIN = {"pop": 0.3, "whoosh": 0.25, "swish": 0.22, "sparkle": 0.35,
             **{f"pop{k}": 0.3 for k in range(1, 8)}}
@@ -70,10 +70,10 @@ def _pad(ms, d, vol):
     return x * env * vol / len(ms)
 
 
-def soft_bed(dur, bpm=70, root=57):
+def soft_bed(dur, bpm=78, root=60):
     beat = 60 / bpm
     bar = 4 * beat
-    prog = [(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)]   # vi IV I V in C (root A3): Am F C G
+    prog = [(0, 4, 7), (-5, -1, 2), (-3, 0, 4), (-7, -3, 0)]   # I V vi IV in C: warm and hopeful, not sad (v1 was minor)
     buf = np.zeros(int((dur + 4) * SR))
     nb = int(dur / bar) + 2
     for b in range(nb):
