@@ -84,6 +84,39 @@ def blue_sheet(c):
         c.stroke()
 
 
+MARGIN = 36
+
+
+def _bbox(block):
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    cx = cairo.Context(surf)
+    for st, x, y, sc, r in block:
+        A.place(cx, st, x, y, sc, r)
+    surf.flush()
+    a = Image.frombuffer("RGBA", (W, H), bytes(surf.get_data()), "raw", "BGRA", 0, 1).split()[3]
+    return a.point(lambda v: 255 if v > 40 else 0).getbbox()
+
+
+def fit_block(block):
+    """Scale/centre the text block (about the phone box centre) until its visible pixels, rims included,
+    are inside the phone box with MARGIN on every side."""
+    x0, y0, x1, y1 = SAFE
+    cxs, cys = (x0 + x1) / 2, (y0 + y1) / 2
+    k, dx, dy = 1.0, 0.0, 0.0
+    for _ in range(12):
+        cur = [(st, cxs + (x - cxs) * k + dx, cys + (y - cys) * k + dy, sc * k, r) for st, x, y, sc, r in block]
+        bx0, by0, bx1, by1 = _bbox(cur)
+        fw = (x1 - x0 - 2 * MARGIN) / (bx1 - bx0)
+        fh = (y1 - y0 - 2 * MARGIN) / (by1 - by0)
+        dx += cxs - (bx0 + bx1) / 2
+        dy += cys - (by0 + by1) / 2
+        if fw >= 1 and fh >= 1 and abs(cxs - (bx0 + bx1) / 2) < 2 and abs(cys - (by0 + by1) / 2) < 2:
+            print("text block", (bx0, by0, bx1, by1), "phone box", SAFE)
+            return cur
+        k *= min(1.0, fw, fh) * (0.995 if min(fw, fh) < 1 else 1.0)
+    raise RuntimeError("text block does not fit")
+
+
 def photo(key, path, width, border=14):
     return F.photo_color(key, path, width, border=border)
 
@@ -108,13 +141,15 @@ def main():
     P(c, A.sticker("bv_burst", 420, 420, lambda cc: A.draw_burst(cc, 190, "!")), 330, 700, 1.25, 0.1)
     P(c, photo("bv_creeper", os.path.join(MCI, "creeper.png"), 300), 330, 740, 1.05, -0.08)
     P(c, photo("bv_pig", os.path.join(CRI, "pig.png"), 620), 2240, 740, 0.62, 0.08)
-    # ---- phone band: title like the videos', slogan + SUBSCRIBE in the same sticker style
-    name = A.text_sticker("JUST NEEDY", 300, "#FF0000", "#111111", -0.03)
-    P(c, name, 1280, 612, min(1.0, 1400 / (2 * name[1])))
-    tag = A.text_sticker("WEIRD FACTS, ANIMATED", 108, "#FFD23F", "#111111", 0.02)
-    P(c, tag, 1065, 812, min(1.0, 940 / (2 * tag[1])))
+    # ---- phone band: the promise ("love animation? you're in the right place") + SUBSCRIBE, sized so the whole
+    #      block (white die-cut rims included) sits inside the phone box with a margin; YouTube prints the
+    #      channel name right under the banner, so the banner itself does not repeat it
+    q = A.text_sticker("LOVE ANIMATION?", 300, "#FF0000", "#111111", -0.03)
+    ok = A.text_sticker("YOU'RE IN THE RIGHT PLACE!", 120, "#FFD23F", "#111111", 0.02)
     sub = A.sticker("bv_sub", 300, 96, A.draw_subscribe)
-    P(c, sub, 1790, 810, 1.35, -0.05)
+    block = [(q, 1280, 560, 1.0, 0.0), (ok, 1280, 770, 1.0, 0.0), (sub, 1280, 930, 1.5, -0.03)]
+    for st, x, y, sc, r in fit_block(block):
+        P(c, st, x, y, sc, r)
     s.flush()
     im = Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB")
     out = os.path.join(OUT, "banner.jpg")
