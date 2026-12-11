@@ -24,14 +24,14 @@ TAKE = os.path.join(ROOT, "assets", "audio", "tts_punch", "full_fenrir_v2.wav") 
 MODEL, VOICE = "gemini-3.8-flash-lite-tts", "Fenrir"
 BUILD = os.path.join(ROOT, "build", "punch_tribute")
 LEAD_IN = 0.08
-MAX_PAUSE = 0.36
-TARGET_WPS = 3.35  # a natural story pace (v1 at 3.1 felt too heavy)
-MAX_TEMPO = 1.1
+MAX_PAUSE = 0.24
+TARGET_WPS = 3.8   # our Shorts pace (3.35 felt slow; creeper runs at 4.0)
+MAX_TEMPO = 1.12
 TAIL = 0.05
 OUTRO_TEXT = "Rest easy, Punch."
 OUTRO_DIRECTION = ("Say this simply and warmly, like a friendly goodbye at the end of a story, calm but not sad "
                    "and not slow, with a small natural pause after the comma:")
-OUTRO_GAP = 0.6   # a breath of silence before the goodbye
+OUTRO_GAP = 0.45   # a breath of silence before the goodbye
 NUM = {"2025": "2025", "11th": "11th", "eleventh": "11th"}
 
 

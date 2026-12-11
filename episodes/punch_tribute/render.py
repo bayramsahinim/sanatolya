@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BUILD = os.path.join(ROOT, "build", "punch_tribute")
 W, H, FPS = 1080, 1920, 30
 TM = json.load(open(os.path.join(BUILD, "timing.json")))
-HOLD = 1.3                       # quiet hold on the last picture after "Rest easy, Punch."
+HOLD = 1.0                       # quiet hold on the last picture after "Rest easy, Punch."
 DUR = TM["duration"] + HOLD
 LN = TM["lines"]
 
@@ -193,10 +193,11 @@ PH4 = PH("p4", (30, 380, 1220, 1200), 880)     # climbing on his orange mom
 PH1 = PH("p1", (80, 380, 1250, 1380), 820)     # sitting with the plush
 PH7 = PH("p7", (40, 320, 1100, 860), 920)      # asleep on the plush
 PH3 = PH("p3", (0, 380, 1100, 1380), 860)      # sitting with the plush among branches
+PH6 = PH("p6", (280, 560, 1180, 1260), 880)      # small Punch with his plush by the branches
 PH5 = PH("p5", (60, 420, 1100, 1180), 900)     # climbing back onto the plush
 CROWD = PH("crowd", (0, 0, 1280, 960), 900)    # the crowd at the zoo gate, 2026
 GATE = PH("gate", (80, 300, 1280, 960), 900)   # Ichikawa City Zoo main gate (photo: 四葉亭四迷)
-PHOTOS = {id(x) for x in (PH9, PH2, PH8, PH4, PH1, PH7, PH3, PH5, CROWD, GATE)}
+PHOTOS = {id(x) for x in (PH9, PH2, PH8, PH4, PH1, PH7, PH3, PH5, PH6, CROWD, GATE)}
 
 L = A.Look
 JN_CRY = F.jn_sticker("shrug", L(Expr(look=(0.2, 0.1), mouth="frown"), eyes="tears", tilt=-0.06))
@@ -271,7 +272,8 @@ def build_items():
     it.append(It(PUNCH_SAD, b(15), p(3), 280, MID + 120, 0.95, enter="snap", exit="none", z=4, sfx="pop"))
     # 3 PLUSH: the zookeepers give him a toy, he hugs it
     words(it, [(p(2), "ZOOKEEPERS"), (p(6), "A STUFFED|ORANGUTAN")], p(14) - 0.02, size=190)
-    it.append(It(PH3, p(3), p(14) - 0.05, 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
+    it.append(It(PH6, p(9), p(14) - 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PH3, p(3), p(9), 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
     words(it, [(p(14), "HUGGED IT"), (p(16), "LIKE HIS MOM")], T_V0 + 0.14, size=210, color="#FF8A2B")
     it.append(It(PH8, p(14), T_V0 + 0.14, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     pile(it, HEART, p(18), [(170, 700, -0.3), (910, 700, 0.25)], T_V0 + 0.14, s=0.45)
@@ -297,7 +299,7 @@ def build_items():
     words(it, [(tr(11), "HE RAN BACK"), (tr(16), "TO HIS|ORANGE MOM")], tr(19) - 0.05, size=200)
     it.append(It(PH5, tr(11), tr(16) - 0.05, 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
     it.append(It(PH4, tr(16), tr(20) + 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    words(it, [(tr(19), "SLOWLY..."), (tr(21), "REAL FRIENDS")], T_H0 + 0.14, size=220, color="#FF8A2B")
+    words(it, [(tr(19), "SLOWLY..."), (tr(21), "REAL FRIENDS")], S("help") - 0.04, size=220, color="#FF8A2B")
     it.append(It(FRIENDS, tr(20) + 0.1, T_H0 + 0.14, 540, MID, 1.15, enter="pop", exit="pop", z=3, sfx="pop"))
     # 6 HELP (warm yellow): love -> money -> bigger home
     words(it, [(hp(0), "PEOPLE SENT"), (hp(2), "SO MUCH LOVE")], hp(8) - 0.02, size=210,
