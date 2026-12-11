@@ -1,0 +1,520 @@
+"""Shot list + frame renderer for the Punch tribute short (1080x1920, 30 fps).
+
+A gentle memorial: our own cartoon drawings (no photos), things still arrive one by one on the
+narration words (build/punch_tribute/timing.json), but with soft moves, no camera shakes or zoom
+punches, and only a few quiet sound effects (mix.py reads build/punch_tribute/sfx.json).
+The last line plays on a warm sunset sheet and the picture holds for HOLD seconds after the voice.
+
+usage: python -m episodes.punch_tribute.render still 3.2 [5.0 ...]
+       python -m episodes.punch_tribute.render sheet
+       python -m episodes.punch_tribute.render video
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+
+import cairo
+
+from cinecode.core import back_out, ease_in, ease_out, lerp, noise1, prog, smooth
+from episodes.ancestry_en.people import Expr
+from episodes.first_emoji import art as F
+from episodes.gta_age import art as G
+from episodes.jeans_pocket import art as A
+from episodes.creeper_pig import art as C
+from episodes.punch_tribute import art as P
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BUILD = os.path.join(ROOT, "build", "punch_tribute")
+W, H, FPS = 1080, 1920, 30
+TM = json.load(open(os.path.join(BUILD, "timing.json")))
+HOLD = 1.3                       # quiet hold on the last picture after "Rest easy, Punch."
+DUR = TM["duration"] + HOLD
+LN = TM["lines"]
+
+
+def S(l):
+    return LN[l]["start"]
+
+
+def E(l):
+    return LN[l]["end"]
+
+
+def w(l, i):
+    return LN[l]["words"][i][1]
+
+
+SLIDES = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}
+
+
+class It:
+    def __init__(self, st, t0, t1, x, y, s=1.0, rot=0.0, enter="pop", exit="pop", z=0, bob=1.0,
+                 path=None, sfx=None, sfx_out=None, clip_y=None, ein=0.24, eout=0.16, side=1):
+        self.st, self.t0, self.t1 = st, t0, t1
+        self.x, self.y, self.s, self.rot = x, y, s, rot
+        self.enter, self.exit, self.z, self.bob = enter, exit, z, bob
+        self.path, self.clip_y, self.side = path, clip_y, side
+        self.ein = 0.42 if enter == "tumble" and ein == 0.24 else ein
+        self.eout = 0.4 if exit == "fall" and eout == 0.16 else eout
+        default_in = {"pop": "pop", "slide_l": "whoosh", "slide_r": "whoosh", "slide_u": "whoosh",
+                      "slide_d": "whoosh", "drop": "thud", "tumble": "whoosh", "none": None, "fade": None}
+        self.sfx = sfx or None  # refs: ~0.3 sfx/s, only on chosen beats, so nothing is automatic
+        self.sfx_out = sfx_out or None
+        self.seed = abs(hash((round(t0, 2), x, y))) % 1000
+
+    def state(self, t):
+        if t < self.t0 or t >= self.t1:
+            return None
+        x, y, s, rot, a, sx, sy = self.x, self.y, self.s, self.rot, 1.0, 1.0, 1.0
+        if self.path:
+            d = self.path(t)
+            x, y, s, rot = d.get("x", x), d.get("y", y), d.get("s", s), d.get("rot", rot)
+            a = d.get("a", a)
+            sx = d.get("sx", sx)
+        ph = self.seed * 0.37
+        s *= 1.0 + 0.05 * self.bob * min(1.0, (t - self.t0) / 3.0)  # slow 'camera push' while on screen
+        x += (t - self.t0) * 6 * self.bob * (1 if self.seed % 2 else -1)
+        y += math.sin(t * 2.6 + ph) * 5 * self.bob
+        rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
+        u = prog(t, self.t0, self.t0 + self.ein)
+        if self.enter == "pop":
+            s *= back_out(u, 2.2)
+            rot += (1 - smooth(u)) * (0.3 if self.seed % 2 else -0.3)
+        elif self.enter in SLIDES:
+            k = 1 - back_out(u, 1.2)
+            dx, dy = SLIDES[self.enter]
+            x += dx * k
+            y += dy * k
+        elif self.enter == "tumble":
+            # flies in spinning on an arc, lands with a squash
+            uf = prog(t, self.t0, self.t0 + self.ein * 0.8)
+            k = 1 - ease_out(uf)
+            x += -self.side * 1100 * k
+            y += -700 * math.sin(k * math.pi) * 0.9 + 300 * k
+            rot += -self.side * 2 * math.pi * 1.25 * k
+            land = prog(t, self.t0 + self.ein * 0.8, self.t0 + self.ein * 0.8 + 0.25)
+            if 0 < land < 1:
+                q = math.sin(land * math.pi) * (1 - land)
+                sy, sx = 1 - 0.22 * q, 1 + 0.16 * q
+        elif self.enter == "drop":
+            ud = prog(t, self.t0, self.t0 + self.ein * 0.75)
+            y -= (1 - ease_in(ud)) * 1500
+            land = prog(t, self.t0 + self.ein * 0.75, self.t0 + self.ein * 0.75 + 0.22)
+            if 0 < land < 1:
+                q = math.sin(land * math.pi) * (1 - land)
+                sy, sx = 1 - 0.25 * q, 1 + 0.18 * q
+        elif self.enter == "fade":
+            a *= smooth(u)
+        if self.exit != "none" and self.t1 - self.eout < t:
+            v = prog(t, self.t1 - self.eout, self.t1)
+            if self.exit == "pop":
+                s *= 1 - ease_in(v)
+            elif self.exit in SLIDES:
+                dx, dy = SLIDES[self.exit]
+                x += dx * ease_in(v)
+                y += dy * ease_in(v)
+            elif self.exit == "fall":  # topples over and drops off the bottom
+                rot += self.side * 1.5 * ease_in(min(1, v * 1.6))
+                y += 1600 * ease_in(v)
+            elif self.exit == "fade":
+                a *= 1 - v
+        return x, y, s, rot, a, sx, sy
+
+    def draw(self, cx, t):
+        stt = self.state(t)
+        if stt is None:
+            return
+        x, y, s, rot, a, sx, sy = stt
+        if abs(sx) < 0.004 or abs(sy) < 0.004:
+            return
+        st = self.st(t) if callable(self.st) else self.st
+        if self.clip_y is not None:
+            cx.save()
+            cx.rectangle(0, 0, W, self.clip_y)
+            cx.clip()
+        A.place(cx, st, x, y, s, rot, a, sx, sy)
+        if self.clip_y is not None:
+            cx.restore()
+
+
+
+
+# ------------------------------------------------------------------ stickers
+def T(txt, size=150, color="#FFD23F", ink="#3A1408", tilt=0.0):
+    return A.text_sticker(txt, size, color, ink, tilt)
+
+
+def ST(key, w_, h_, fn):
+    return A.sticker(("pt",) + (key if isinstance(key, tuple) else (key,)), w_, h_, fn)
+
+
+PUNCH = ST("punch", 760, 700, lambda c: P.draw_punch(c))
+PUNCH_SAD = ST("punch_sad", 760, 700, lambda c: P.draw_punch(c, "sad", look=(0.3, -0.2)))
+PUNCH_O = ST("punch_o", 760, 700, lambda c: P.draw_punch(c, "o", look=(0.5, -0.3)))
+HUG = ST("hug", 760, 700, P.draw_punch_hug)
+PLUSH = ST("plush", 760, 700, lambda c: P.plush(c, 0, 0))
+DRAG = ST("drag", 900, 700, P.draw_drag)
+BIG_L = ST("big_l", 760, 760, lambda c: P.draw_big_monkey(c))
+BIG_R = ST("big_r", 760, 760, lambda c: P.draw_big_monkey(c, flip=-1))
+MOM = ST("mom", 760, 700, P.draw_mom_away)
+FRIENDS = ST("friends", 900, 700, P.draw_friends)
+PHONE = ST("phone", 760, 760, P.draw_phone_post)
+HOME_S = ST("home_s", 900, 560, lambda c: P.draw_home(c, big=False))
+HOME_B = ST("home_b", 900, 560, P.draw_home)
+COINS = ST("coins", 760, 560, P.draw_coins_money)
+FLOWER = ST("flower", 300, 420, P.draw_flower)
+STAR = ST("star", 300, 300, P.draw_star)
+SLEEP = ST("sleep", 760, 700, P.draw_sleep)
+ZOO = ST("zoo", 760, 600, P.draw_zoo_sign)
+HEART = A.sticker("heart", 340, 300, C.draw_heart)
+FLAG = A.sticker("flag_jp", 420, 300, F.draw_flag_jp)
+CAL_JUL = A.sticker("cal_jul25", 340, 400, lambda c: G.draw_cal_year(c, "JUL", "2025", "#E0533D"))
+CAL_FEB = A.sticker("cal_feb26", 340, 400, lambda c: G.draw_cal_year(c, "FEB", "2026", "#E8507F"))
+CAL_DEC = A.sticker("cal_dec26", 340, 400, lambda c: G.draw_cal_year(c, "DEC", "2026", "#6A4FB0"))
+ARROW = A.sticker("arrow", 300, 200, A.draw_arrow)
+
+L = A.Look
+JN_CRY = F.jn_sticker("shrug", L(Expr(look=(0.2, 0.1), mouth="frown"), eyes="tears", tilt=-0.06))
+
+TOP_SAFE = 200
+
+
+def safe_y(st, sc, y):
+    return max(y, TOP_SAFE + st[2] * sc * 1.08)
+
+
+def title(it, t0, t1, txt, y=300, size=200, tilt=0.0, sfx="", **kw):
+    st = T(txt, size, kw.get("color", "#FFD23F"), kw.get("ink", "#3A1408"), tilt)
+    sc = min(1.0, 960 / (2 * st[1]))
+    it.append(It(st, t0 - 0.03, t1, 540, safe_y(st, sc, y), sc, enter=kw.get("enter", "pop"),
+                 exit=kw.get("exit", "pop"), z=9, sfx=sfx, bob=0.6, ein=kw.get("ein", 0.24)))
+
+
+def words(it, seq, t_end, y=280, size=230, enter="pop", **kw):
+    """Each spoken phrase lands as a big title that replaces the previous one."""
+    for k, (t0, txt) in enumerate(seq):
+        t1 = seq[k + 1][0] if k + 1 < len(seq) else t_end
+        title(it, t0, t1 + 0.03, txt, y=y, size=size, tilt=(-0.03, 0.025, -0.02, 0.03)[k % 4], enter=enter,
+              exit="none" if k + 1 < len(seq) else kw.get("exit", "pop"), **{k_: v for k_, v in kw.items() if k_ != "exit"})
+
+
+def pile(it, st, t0, spots, t1, dt=0.12, s=1.0, sfx="pop", exit="pop", z=5):
+    for k, (x, y, r) in enumerate(spots):
+        it.append(It(st, t0 + dt * k, t1, x, y, s, r, enter="pop", exit=exit, z=z,
+                     sfx=f"pop{min(7, 1 + k)}" if sfx == "pop" else None))
+
+
+# ------------------------------------------------------------------ background segments
+TEAR = 0.45
+T_OPEN = S("born") - 0.12
+T_V0, T_V1 = S("viral") - 0.1, S("troop") - 0.12
+T_H0, T_H1 = S("help") - 0.1, S("end") - 0.14
+T_END = S("end") - 0.14
+SUN_TOP, SUN_BOT = (1.0, 0.66, 0.38), (0.52, 0.26, 0.50)        # warm sunset for the goodbye
+COLOR_SEGS = [(-1.0, T_OPEN, (0.42, 0.62, 0.86), (0.16, 0.26, 0.50)),     # soft dusk blue hook
+              (T_V0, T_V1, (1.0, 0.62, 0.72), (0.86, 0.32, 0.50)),        # pink: the world fell in love
+              (T_H0, T_H1, (0.98, 0.80, 0.36), (0.92, 0.52, 0.22)),       # warm yellow: the help
+              (T_END, DUR + 5, SUN_TOP, SUN_BOT)]
+
+
+def build_items():
+    it = []
+    h, b, p, v, tr, hp, e = (lambda l: (lambda i: w(l, i)))("hook"), (lambda i: w("born", i)), \
+        (lambda i: w("plush", i)), (lambda i: w("viral", i)), (lambda i: w("troop", i)), \
+        (lambda i: w("help", i)), (lambda i: w("end", i))
+    hk_end = T_OPEN + 0.14
+    # 1 HOOK: Punch and his plush on frame 0; the internet (phone + hearts); then the host cries
+    words(it, [(-0.3, "THIS TINY"), (h(2), "MONKEY"), (h(3), "MADE THE"), (h(5), "WHOLE|INTERNET"),
+               (h(7), "CRY."), (h(8), "TWICE.")], hk_end, color="#FFFFFF", ink="#1B2348")
+    it.append(It(HUG, -0.3, h(5) - 0.05, 540, 1150, 1.45, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PHONE, h(5), hk_end, 540, 1130, 1.05, enter="slide_d", exit="pop", z=3, sfx="whoosh"))
+    pile(it, HEART, h(6), [(220, 900, -0.25), (860, 960, 0.2), (250, 1420, 0.15)], h(7) + 0.4, s=0.55)
+    it.append(It(JN_CRY, h(7), hk_end, 780, 1460, 0.95, enter="slide_r", exit="slide_r", z=6, sfx="whoosh"))
+    # 2 BORN
+    title(it, b(3), b(6) - 0.02, "PUNCH", size=260, color="#FF8A2B")
+    it.append(It(PUNCH, b(1), b(9) - 0.05, 540, 1150, 1.5, enter="pop", exit="pop", z=3, sfx="pop"))
+    words(it, [(b(9), "BORN IN A ZOO"), (b(11), "NEAR TOKYO"), (b(13), "JULY 2025")], b(15) - 0.05, size=190)
+    it.append(It(ZOO, b(9), b(13) - 0.05, 540, 1150, 1.25, enter="drop", exit="pop", z=3, sfx="pop"))
+    it.append(It(FLAG, b(11), b(13) - 0.05, 830, 820, 0.7, enter="pop", exit="pop", z=4, sfx="pop2"))
+    it.append(It(CAL_JUL, b(13), b(15) - 0.05, 540, 1100, 1.6, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PUNCH, b(13) + 0.2, b(15) - 0.05, 830, 1460, 0.75, enter="pop", exit="pop", z=4))
+    # mom walks away, Punch is left alone
+    title(it, b(16), b(22) + 0.3, "HIS MOM...", size=210, color="#FFFFFF", ink="#1B2348")
+    it.append(It(MOM, b(17), b(21), 700, 1100, 1.2, enter="pop", exit="slide_r", z=3, eout=0.6))
+    it.append(It(PUNCH_SAD, b(16), p(6) - 0.05, 330, 1300, 1.0, enter="pop", exit="pop", z=4, sfx="pop"))
+    # 3 PLUSH: the zookeepers give him a toy, he hugs it
+    words(it, [(p(2), "ZOOKEEPERS"), (p(6), "A STUFFED|ORANGUTAN")], p(13) - 0.02, size=190)
+    it.append(It(PLUSH, p(3), p(13) - 0.05, 720, 1180, 1.05, enter="drop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PUNCH_O, p(6), p(13) - 0.05, 300, 1330, 0.9, enter="pop", exit="pop", z=4))
+    it.append(It(ARROW, p(9), p(13) - 0.05, 500, 1500, 0.6, 3.1, enter="pop", exit="pop", z=5))
+    title(it, p(14), p(20) + 0.02, "HUGGED IT", size=210, exit="none")
+    title(it, p(16), T_V0 + 0.14, "LIKE HIS MOM", size=210, color="#FF8A2B")
+    it.append(It(HUG, p(14), T_V0 + 0.14, 540, 1180, 1.5, enter="pop", exit="pop", z=3, sfx="pop"))
+    pile(it, HEART, p(18), [(200, 880, -0.3), (880, 900, 0.25)], T_V0 + 0.14, s=0.5)
+    # 4 VIRAL (pink): February, the world falls in love, he drags the toy everywhere
+    title(it, v(1), v(3) - 0.02, "FEBRUARY", size=220, color="#FFFFFF", ink="#5A0F2E")
+    it.append(It(CAL_FEB, v(1), v(4) - 0.05, 540, 1100, 1.6, enter="pop", exit="pop", z=3, sfx="pop"))
+    words(it, [(v(3), "THE WHOLE|WORLD"), (v(7), "FELL IN LOVE")], v(10) - 0.02, size=200,
+          color="#FFFFFF", ink="#5A0F2E")
+    it.append(It(PHONE, v(4), v(10) - 0.05, 540, 1150, 1.15, enter="slide_d", exit="pop", z=3, sfx="whoosh"))
+    pile(it, HEART, v(7), [(200, 850, -0.3), (880, 880, 0.25), (180, 1450, 0.2), (900, 1430, -0.2),
+                           (540, 1650, 0.05)], v(10) - 0.05, s=0.5, dt=0.1)
+    words(it, [(v(10), "DRAGGING THAT|ORANGE TOY"), (v(14), "EVERYWHERE")], T_V1 + 0.14, size=190,
+          color="#FFFFFF", ink="#5A0F2E")
+    d0, d1 = v(10) - 0.1, T_V1 + 0.3
+    it.append(It(DRAG, d0, d1, 540, 1220, 1.35, enter="slide_r", exit="slide_l", z=3, sfx="whoosh", ein=0.5,
+                 eout=0.3, path=lambda t: {"x": lerp(720, 360, (t - d0) / (d1 - d0))}))
+    # 5 TROOP: bigger monkeys not always nice -> back to his orange mom -> real friends
+    title(it, tr(1), tr(5) - 0.02, "THE BIGGER|MONKEYS", size=190, exit="none")
+    title(it, tr(5), tr(11) - 0.05, "NOT ALWAYS|NICE", size=200, color="#FFFFFF", ink="#1B2348")
+    it.append(It(BIG_L, tr(1), tr(9), 270, 1080, 1.0, enter="pop", exit="slide_l", z=3, sfx="pop"))
+    it.append(It(BIG_R, tr(2), tr(9), 810, 1080, 1.0, enter="pop", exit="slide_r", z=3, sfx="pop2"))
+    it.append(It(PUNCH_SAD, tr(5), tr(11) - 0.05, 540, 1500, 0.9, enter="pop", exit="pop", z=4, sfx="pop3"))
+    words(it, [(tr(11), "HE RAN BACK"), (tr(16), "TO HIS|ORANGE MOM")], tr(18) + 0.1, size=200)
+    it.append(It(PLUSH, tr(10), tr(16) - 0.05, 330, 1180, 0.95, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PUNCH, tr(12), tr(16) - 0.05, 800, 1250, 0.95, enter="slide_r", exit="pop", z=4, sfx="whoosh"))
+    it.append(It(HUG, tr(16), tr(20) + 0.05, 540, 1180, 1.5, enter="pop", exit="pop", z=3, sfx="pop"))
+    words(it, [(tr(19), "SLOWLY..."), (tr(21), "REAL FRIENDS")], T_H0 + 0.14, size=220, color="#FF8A2B")
+    it.append(It(FRIENDS, tr(20), T_H0 + 0.14, 540, 1180, 1.2, enter="pop", exit="pop", z=3, sfx="pop"))
+    # 6 HELP (warm yellow): love -> money -> bigger home
+    words(it, [(hp(0), "PEOPLE SENT"), (hp(2), "SO MUCH LOVE")], hp(8) - 0.02, size=210,
+          color="#FFFFFF", ink="#6B2A05")
+    pile(it, HEART, hp(1), [(540, 1150, 0.0), (250, 950, -0.3), (830, 970, 0.25), (260, 1400, 0.2),
+                            (820, 1420, -0.2), (540, 1620, 0.1)], hp(8) - 0.05, s=0.7, dt=0.16)
+    words(it, [(hp(8), "THE ZOO RAISED"), (hp(10), "$500,000+")], hp(15) - 0.02, size=220,
+          color="#FFFFFF", ink="#6B2A05")
+    it.append(It(COINS, hp(8), hp(15) - 0.05, 540, 1180, 1.3, enter="drop", exit="pop", z=3, sfx="pop"))
+    pile(it, HEART, hp(10), [(220, 1500, -0.2), (860, 1480, 0.2)], hp(15) - 0.05, s=0.45)
+    words(it, [(hp(15), "AND HIS TROOP"), (hp(22), "A BIGGER HOME")], T_H1 + 0.14, size=210,
+          color="#FFFFFF", ink="#6B2A05")
+    it.append(It(HOME_S, hp(16), hp(22), 540, 1180, 1.0, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(HOME_B, hp(22), T_H1 + 0.14, 540, 1180, 1.15, enter="pop", exit="pop", z=3, sfx="pop3"))
+    # 7 END (sunset): soft fades only
+    kw = dict(color="#FFFFFF", ink="#3B1740", enter="fade", ein=0.4)
+    words(it, [(e(2), "DECEMBER 11")], e(4) - 0.05, size=220, **kw)
+    it.append(It(CAL_DEC, e(1), e(4) - 0.1, 540, 1150, 1.6, enter="fade", exit="fade", z=3, ein=0.4, eout=0.4,
+                 bob=0.4))
+    it.append(It(PUNCH, e(4), e(13) - 0.1, 540, 1200, 1.5, enter="fade", exit="fade", z=3, ein=0.5, eout=0.5,
+                 bob=0.4))
+    it.append(It(STAR, e(6), DUR + 1, 880, 880, 0.7, enter="fade", exit="none", z=4, ein=0.8, bob=0.5,
+                 sfx="sparkle"))
+    words(it, [(e(9), "JUST ONE|YEAR OLD")], e(13) - 0.1, size=210, exit="fade", **kw)
+    words(it, [(e(16), "BESIDE HIM")], S("outro") - 0.3, size=210, exit="fade", **kw)
+    it.append(It(SLEEP, e(13) - 0.35, DUR + 1, 540, 1220, 1.5, enter="fade", exit="none", z=3, ein=0.7, bob=0.3))
+    it.append(It(FLOWER, e(21), DUR + 1, 210, 1560, 0.8, -0.15, enter="fade", exit="none", z=4, ein=0.6,
+                 bob=0.3))
+    title(it, S("outro"), DUR + 1, "REST EASY,|PUNCH.", y=330, size=230, exit="none", **kw)
+    it.sort(key=lambda i: i.z)
+    return it
+
+
+ITEMS = build_items()
+CUTS = sorted({S(l) for l in LN} | {w("hook", 5), w("born", 9), w("born", 13), w("born", 16), w("plush", 6),
+                                    w("plush", 14), w("viral", 4), w("viral", 10), w("troop", 11),
+                                    w("troop", 16), w("troop", 20), w("help", 8), w("help", 15),
+                                    w("end", 4), w("end", 15)})
+EXTRA_SFX = [("swish", T_OPEN), ("swish", T_V0), ("swish", T_V1), ("swish", T_H0), ("swish", T_H1)]
+
+_GRID = None
+
+
+CELL = 128  # reference grid: ~1/8 of the frame width, lines ~25 grey levels below the paper
+DRIFT = (110, 160)  # px/s
+
+
+def grid():
+    global _GRID
+    if _GRID is None:
+        n = 3600
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, n, n)
+        c = cairo.Context(s)
+        c.set_source_rgb(0.905, 0.925, 0.945)
+        c.paint()
+        for k in range(0, n, CELL // 4):
+            major = k % CELL == 0
+            c.set_source_rgba(0.70, 0.76, 0.84, 0.95 if major else 0.28)
+            c.set_line_width(3.4 if major else 1.4)
+            c.move_to(k, 0)
+            c.line_to(k, n)
+            c.move_to(0, k)
+            c.line_to(n, k)
+            c.stroke()
+        _GRID = s
+    return _GRID
+
+
+def bg_angle(t):
+    """The paper turns a little at every cut (Riggy-style 'camera' bumps)."""
+    idx = sum(1 for c in CUTS if c <= t)
+    base = [-0.62, 0.48, -0.3, 0.7, -0.5, 0.36, -0.72, 0.55, -0.4, 0.66, -0.58, 0.3, -0.68, 0.45, -0.35]
+    a_now = base[idx % len(base)]
+    a_prev = base[(idx - 1) % len(base)]
+    tc = CUTS[idx - 1] if idx else 0
+    k = ease_out(prog(t, tc, tc + 0.35))
+    return lerp(a_prev, a_now, k) if idx else a_now, idx
+
+
+def draw_bg(cx, t):
+    a, idx = bg_angle(t)
+    cx.save()
+    cx.translate(W / 2, H / 2)
+    m = cairo.Matrix(1.0, 0.0, -0.18 * math.sin(a * 3), 0.82, 0, 0)  # mild skew = perspective feel
+    cx.transform(m)
+    cx.rotate(a)
+    cx.scale(1.0 + 0.03 * math.sin(t * 0.35), 1.0 + 0.03 * math.sin(t * 0.35))  # slow camera breathing
+    cx.translate(-1800 + (t * DRIFT[0]) % CELL, -1800 + (t * DRIFT[1]) % CELL)  # constant drift, like the refs
+    cx.set_source_surface(grid(), 0, 0)
+    cx.paint()
+    cx.restore()
+    g = cairo.RadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0)
+    g.add_color_stop_rgba(1, 0.55, 0.62, 0.72, 0.35)
+    cx.set_source(g)
+    cx.paint()
+
+
+def _torn_edge(y, seed, n=28):
+    """Jagged horizontal paper-tear line at height y."""
+    pts = []
+    for i in range(n + 1):
+        x = -40 + i * (W + 80) / n
+        pts.append((x, y + 26 * noise1(i * 0.9, seed) + 12 * noise1(i * 3.1, seed + 5)))
+    return pts
+
+
+def draw_color(cx, t, seg):
+    t0, t1, top, bot = seg
+    if not (t0 <= t < t1 + TEAR):
+        return
+    # entering: sheet slides down from the top; leaving: it is ripped away top-down
+    if t < t0 + TEAR and t0 > 0:
+        y_edge, keep_above = lerp(-60, H + 60, ease_out(prog(t, t0, t0 + TEAR))), True
+    elif t >= t1:
+        y_edge, keep_above = lerp(-60, H + 60, ease_in(prog(t, t1, t1 + TEAR))), False
+    else:
+        y_edge, keep_above = None, True
+    seed = int(t0 * 10) % 97
+    cx.save()
+    if y_edge is not None:
+        pts = _torn_edge(y_edge, seed)
+        cx.move_to(-40, -100 if keep_above else H + 100)
+        for p in pts:
+            cx.line_to(*p)
+        cx.line_to(W + 40, -100 if keep_above else H + 100)
+        cx.close_path()
+        cx.clip()
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0, *top)
+    g.add_color_stop_rgb(1, *bot)
+    cx.set_source(g)
+    cx.paint()
+    cx.save()  # faint grid on the coloured sheet
+    a, _ = bg_angle(t)
+    cx.translate(W / 2, H / 2)
+    cx.rotate(a)
+    cx.translate((t * DRIFT[0]) % CELL, (t * DRIFT[1]) % CELL)
+    for k in range(-1800, 1800, CELL):  # darker grid lines on the colour, as on the reference covers
+        cx.move_to(k, -1800)
+        cx.line_to(k, 1800)
+        cx.move_to(-1800, k)
+        cx.line_to(1800, k)
+    cx.set_source_rgba(0.02, 0.05, 0.2, 0.2)
+    cx.set_line_width(4)
+    cx.stroke()
+    cx.restore()
+    cx.restore()
+    if y_edge is not None:  # white fibrous torn edge + shadow
+        pts = _torn_edge(y_edge, seed)
+        for off, col, lw in ((10, (0.2, 0.25, 0.33, 0.25), 30), (0, (1, 1, 1, 1), 22), (0, (0.93, 0.94, 0.96, 1), 8)):
+            cx.new_path()
+            for i, (x, y) in enumerate(pts):
+                (cx.move_to if i == 0 else cx.line_to)(x, y + off + (6 if keep_above else -6))
+            cx.set_source_rgba(*col)
+            cx.set_line_width(lw)
+            cx.set_line_join(cairo.LINE_JOIN_ROUND)
+            cx.stroke()
+
+
+
+def camera(t):
+    """Calm camera: a slow push and a slight turn per shot, no punches or shakes."""
+    idx = sum(1 for c in CUTS if c <= t)
+    t0 = CUTS[idx - 1] if idx else 0.0
+    t1 = CUTS[idx] if idx < len(CUTS) else DUR
+    u = (t - t0) / max(0.5, t1 - t0)
+    sg = 1 if idx % 2 else -1
+    return 1.0 + 0.05 * u, sg * (0.018 * u - 0.006), sg * 30 * (u - 0.5), -20 * (u - 0.5)
+
+
+def frame(t):
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    cx = cairo.Context(s)
+    draw_bg(cx, t)
+    for seg in COLOR_SEGS:
+        draw_color(cx, t, seg)
+    cx.save()
+    z, rot, px, py = camera(t)
+    cx.translate(W / 2 + px, H / 2 + py)
+    cx.rotate(rot)
+    cx.scale(z, z)
+    cx.translate(-W / 2, -H / 2)
+    for i in ITEMS:
+        i.draw(cx, t)
+    cx.restore()
+    if t > DUR - 0.6:  # soft fade to black at the very end
+        cx.set_source_rgba(0, 0, 0, smooth(prog(t, DUR - 0.6, DUR)))
+        cx.paint()
+    s.flush()
+    return s
+
+
+def sfx_events():
+    ev = [(i.sfx, round(max(0.0, i.t0), 3)) for i in ITEMS if i.sfx]
+    ev += [(i.sfx_out, round(i.t1 - i.eout, 3)) for i in ITEMS if i.sfx_out]
+    ev += [(n, round(t, 3)) for n, t in EXTRA_SFX]
+    return sorted(ev, key=lambda e: e[1])
+
+
+def _render(n):
+    return bytes(frame(n / FPS).get_data())
+
+
+def video():
+    from multiprocessing import Pool
+    n = int(math.ceil(DUR * FPS))
+    out = os.path.join(BUILD, "video_silent.mp4")
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                          "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    with Pool(os.cpu_count()) as pool:
+        for k, buf in enumerate(pool.imap(_render, range(n), chunksize=4)):
+            p.stdin.write(buf)
+            if k % 150 == 0:
+                print(f"  frame {k}/{n}", flush=True)
+    p.stdin.close()
+    p.wait()
+    json.dump(sfx_events(), open(os.path.join(BUILD, "sfx.json"), "w"), indent=0)
+    print(out, n, "frames")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "still":
+        for a in sys.argv[2:]:
+            frame(float(a)).write_to_png(os.path.join(BUILD, f"still_{float(a):05.2f}.png"))
+    elif sys.argv[1] == "sheet":
+        from PIL import Image
+        ts = [x / 2 for x in range(int(DUR * 2))]
+        tiles = []
+        for t in ts:
+            im = Image.frombuffer("RGBA", (W, H), bytes(frame(t).get_data()), "raw", "BGRA", 0, 1)
+            tiles.append(im.convert("RGB").resize((216, 384)))
+        cols = 10
+        rows = (len(tiles) + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * 216, rows * 384), "black")
+        for k, im in enumerate(tiles):
+            sheet.paste(im, ((k % cols) * 216, (k // cols) * 384))
+        sheet.save(os.path.join(BUILD, "sheet.jpg"), quality=85)
+    elif sys.argv[1] == "video":
+        video()

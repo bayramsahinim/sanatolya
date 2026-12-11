@@ -1,0 +1,55 @@
+"""Shorts cover for the Punch tribute: warm sunset gradient + grid, Punch hugging his orange plush, a small
+star and "REST EASY, PUNCH". Everything that matters sits in the centre square (y 420-1500), which survives
+the 4:5 / 1:1 crops and the title overlay at the bottom.
+
+usage: python -m episodes.punch_tribute.cover   -> output/Just_Needy_Punch_Tribute_Short_cover.jpg
+"""
+import os
+
+import cairo
+from PIL import Image
+
+from episodes.creeper_pig import art as C
+from episodes.jeans_pocket import art as A
+from episodes.punch_tribute import art as P
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+W, H = 1080, 1920
+
+
+def main():
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    c = cairo.Context(s)
+    g = cairo.LinearGradient(0, 0, W * 0.2, H)
+    g.add_color_stop_rgb(0, 1.0, 0.70, 0.42)
+    g.add_color_stop_rgb(0.55, 0.93, 0.48, 0.45)
+    g.add_color_stop_rgb(1, 0.45, 0.22, 0.48)
+    c.set_source(g)
+    c.paint()
+    c.save()
+    c.translate(W / 2, H / 2)
+    c.rotate(-0.12)
+    for k in range(-1500, 1500, 66):
+        c.move_to(k, -1500)
+        c.line_to(k, 1500)
+        c.move_to(-1500, k)
+        c.line_to(1500, k)
+    c.set_source_rgba(1, 1, 1, 0.12)
+    c.set_line_width(3)
+    c.stroke()
+    c.restore()
+    hug = A.sticker(("pt", "hug"), 760, 700, P.draw_punch_hug)
+    A.place(c, hug, 540, 1120, 1.55, -0.03)
+    star = A.sticker(("pt", "star"), 300, 300, P.draw_star)
+    A.place(c, star, 905, 840, 0.75, 0.15)
+    heart = A.sticker("heart", 340, 300, C.draw_heart)
+    A.place(c, heart, 170, 880, 0.55, -0.25)
+    word = A.text_sticker("REST EASY,|PUNCH", 230, "#FFFFFF", "#3B1740", -0.04)
+    A.place(c, word, 540, 600, min(1.0, 980 / (2 * word[1])))
+    out = os.path.join(ROOT, "output", "Just_Needy_Punch_Tribute_Short_cover.jpg")
+    Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB").save(out, quality=92)
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

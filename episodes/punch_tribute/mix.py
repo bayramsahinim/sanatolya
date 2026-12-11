@@ -1,0 +1,184 @@
+"""Soundtrack for the Punch tribute: voice + a soft piano/pad bed (our own synthesis) + a few quiet SFX.
+
+No chiptune, drums, booms or joke sounds. The bed is a slow vi-IV-I-V progression: warm pad chords
+and a gentle music-box/piano arpeggio, ducked under the voice, fading out over the last picture.
+
+usage: python -m episodes.punch_tribute.mix audio    # build/punch_tribute/mix.wav + SRT
+       python -m episodes.punch_tribute.mix final    # mux -> output/
+"""
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+import soundfile as sf
+from scipy import signal
+
+from cinecode import audio as au
+from cinecode import tts
+from episodes.punch_tribute.script import LINES
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BUILD = os.path.join(ROOT, "build", "punch_tribute")
+OUT_DIR = os.path.join(ROOT, "output")
+NAME = "Just_Needy_Punch_Tribute_Short"
+SR = au.SR
+HOLD = 1.3          # must match render.HOLD
+MUSIC_DB = 15.0     # music RMS below active speech RMS (before ducking)
+FX_BUS = 0.5
+SFX_GAIN = {"pop": 0.3, "whoosh": 0.25, "swish": 0.22, "sparkle": 0.35,
+            **{f"pop{k}": 0.3 for k in range(1, 8)}}
+
+
+def _pitch(x, ratio):
+    return signal.resample(x, max(16, int(len(x) / ratio)))
+
+
+LOCAL = {}
+for _k in range(1, 8):
+    LOCAL[f"pop{_k}"] = (lambda k: (lambda: _pitch(au.get_sfx("pop"), 2 ** ([0, 2, 4, 5, 7, 9, 11][k - 1] / 12))))(_k)
+
+
+def get(name):
+    if name in LOCAL:
+        return LOCAL[name]()
+    return au.get_sfx(name)
+
+
+# ------------------------------------------------------------------ soft music bed
+def _piano(m, d, vol):
+    t = au.t_arr(d)
+    f = au.midi_f(m)
+    x = sum(a * np.sin(2 * np.pi * f * h * t) * np.exp(-t * (2.2 + 1.6 * h)) for h, a in
+            ((1, 1.0), (2, 0.35), (3, 0.12), (4, 0.05)))
+    a = int(0.006 * SR)
+    x[:a] *= np.linspace(0, 1, a)
+    r = int(0.08 * SR)
+    x[-r:] *= np.linspace(1, 0, r)
+    return x * vol
+
+
+def _pad(ms, d, vol):
+    t = au.t_arr(d)
+    x = np.zeros(len(t))
+    for m in ms:
+        f = au.midi_f(m)
+        for det in (-0.12, 0.12):  # two slightly detuned sines per note = soft chorus
+            x += np.sin(2 * np.pi * f * (1 + det / 100) * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t)
+    env = np.minimum(1, t / 0.9) * np.minimum(1, (d - t) / 0.9)
+    return x * env * vol / len(ms)
+
+
+def soft_bed(dur, bpm=70, root=57):
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)]   # vi IV I V in C (root A3): Am F C G
+    buf = np.zeros(int((dur + 4) * SR))
+    nb = int(dur / bar) + 2
+    for b in range(nb):
+        ch = prog[b % 4]
+        t0 = b * bar
+        au.add(buf, _pad([root + n for n in ch] + [root - 12 + ch[0]], bar + 0.9, 0.22), t0)
+        for k in range(8):  # gentle arpeggio in 8ths, up then down
+            idx = [0, 1, 2, 3, 2, 1, 2, 1][k]
+            m = root + 12 + (list(ch) + [ch[0] + 12])[idx]
+            au.add(buf, _piano(m, beat * 1.6, 0.16 if k % 2 == 0 else 0.11), t0 + k * beat / 2)
+        if b % 2 == 1:  # a soft high melody note every other bar
+            au.add(buf, _piano(root + 24 + ch[2], bar, 0.08), t0 + beat * 2)
+    x = au.lp(buf, 6000)
+    # small room: a few quiet echoes
+    out = x.copy()
+    for dly, g in ((0.11, 0.25), (0.23, 0.16), (0.37, 0.1)):
+        out[int(dly * SR):] += x[: len(x) - int(dly * SR)] * g
+    return out[: int(dur * SR)]
+
+
+# ------------------------------------------------------------------ mix
+def polish_voice(x):
+    a, b = os.path.join(BUILD, "voice_raw48.wav"), os.path.join(BUILD, "voice_polished.wav")
+    sf.write(a, x.astype(np.float32), SR)
+    chain = ("highpass=f=80,equalizer=f=250:t=q:w=1.0:g=-2,equalizer=f=3000:t=q:w=1.2:g=2.5,"
+             "highshelf=f=7500:g=2,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=3,"
+             "alimiter=limit=0.9:attack=3:release=60:level=disabled")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a, "-af", chain, "-ar", str(SR), b], check=True)
+    return sf.read(b)[0]
+
+
+def rms_db(x):
+    return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+
+
+def lufs(path):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    return float(r[r.rindex("I:"):].split()[1])
+
+
+def build_audio():
+    timing = json.load(open(os.path.join(BUILD, "timing.json")))
+    n = int((timing["duration"] + HOLD) * SR)
+    v = signal.resample_poly(tts.read_wav(os.path.join(BUILD, "voice.wav")), 2, 1)
+    v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
+    music = soft_bed(n / SR + 1)[:n]
+    music = np.pad(music, (0, n - len(music)))
+    act = np.abs(v) > 0.03
+    music *= 10 ** ((rms_db(v[act]) - MUSIC_DB - rms_db(music)) / 20)
+    fi = int(0.4 * SR)
+    music[:fi] *= np.linspace(0, 1, fi)
+    fo = int(2.2 * SR)  # fades out under the last picture
+    music[-fo:] *= np.linspace(1, 0, fo) ** 1.5
+    env = au.envelope_follow(v, 0.03, 0.4)
+    duck = 1 - 0.3 * np.clip(env / 0.2, 0, 1)
+    fx = np.zeros(n)
+    for name, t in json.load(open(os.path.join(BUILD, "sfx.json"))):
+        x = get(name)
+        x = x / (np.abs(x).max() + 1e-9) * SFX_GAIN.get(name, 0.3)
+        au.add(fx, x, max(0.0, t - 0.02))
+    mixd = v + music * duck + fx * FX_BUS
+    raw = os.path.join(BUILD, "mix_raw.wav")
+    out = os.path.join(BUILD, "mix.wav")
+    sf.write(raw, mixd.astype(np.float32), SR)
+    gain = -14.0 - lufs(raw)
+    for _ in range(3):
+        af = f"volume={gain:.2f}dB,alimiter=limit=0.7:attack=2:release=60:level=disabled"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
+        err = -14.0 - lufs(out)
+        if abs(err) < 0.2:
+            break
+        gain += err
+    print(out)
+    return out
+
+
+def srt():
+    timing = json.load(open(os.path.join(BUILD, "timing.json")))["lines"]
+
+    def ts(x):
+        ms = int(round(max(0, x) * 1000))
+        h, ms = divmod(ms, 3600000)
+        m, ms = divmod(ms, 60000)
+        s, ms = divmod(ms, 1000)
+        return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+    os.makedirs(OUT_DIR, exist_ok=True)
+    p = os.path.join(OUT_DIR, NAME + ".en.srt")
+    with open(p, "w") as f:
+        for i, (l, text) in enumerate(LINES, 1):
+            f.write(f"{i}\n{ts(timing[l]['start'])} --> {ts(timing[l]['end'] + 0.1)}\n{text}\n\n")
+    print(p)
+
+
+def final():
+    out = os.path.join(OUT_DIR, NAME + ".mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(BUILD, "video_silent.mp4"),
+                    "-i", os.path.join(BUILD, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], check=True)
+    print(out)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "audio":
+        build_audio()
+        srt()
+    elif sys.argv[1] == "final":
+        final()
