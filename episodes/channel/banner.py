@@ -53,7 +53,7 @@ def paper(c):
     c.paint()
 
 
-def torn_strip(c, cx, cy, w, h, rot):
+def torn_strip(c, cx, cy, w, h, rot, top_col=(0.20, 0.27, 0.62), bot_col=(0.05, 0.07, 0.22)):
     """Night-blue paper strip with ripped top/bottom edges and a white fibre rim."""
     import random
     rnd = random.Random(5)
@@ -76,8 +76,8 @@ def torn_strip(c, cx, cy, w, h, rot):
         (c.move_to if i == 0 else c.line_to)(x, y)
     c.close_path()
     g = cairo.LinearGradient(0, -h / 2, 0, h / 2)
-    g.add_color_stop_rgb(0, 0.20, 0.27, 0.62)
-    g.add_color_stop_rgb(1, 0.05, 0.07, 0.22)
+    g.add_color_stop_rgb(0, *top_col)
+    g.add_color_stop_rgb(1, *bot_col)
     c.set_source(g)
     c.fill()
     c.restore()
@@ -87,7 +87,14 @@ def photo(key, path, width, border=14):
     return F.photo_color(key, path, width, border=border)
 
 
-def main():
+PALETTES = {
+    "red": ("#FF0000", "#FFD23F", (0.20, 0.27, 0.62), (0.05, 0.07, 0.22)),
+}
+STYLE = "red"
+
+
+def main(style=None, out_name="banner.jpg", do_preview=True):
+    name_col, tag_col, s_top, s_bot = PALETTES[style or STYLE]
     os.makedirs(OUT, exist_ok=True)
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     c = cairo.Context(s)
@@ -110,16 +117,17 @@ def main():
     P(c, F.sticker("bn_q", 320, 320, F.draw_question), 160, 260, 0.6, -0.2)
     P(c, photo("bn_cat", os.path.join(CRI, "cat.png"), 360), 2380, 1330, 0.7, -0.05)
     # ---- phone box: big name + the promise on a torn night-blue paper strip (the videos' tear transition)
-    name = A.text_sticker("JUST NEEDY", 300, "#FF0000", "#111111", -0.03)
+    name = A.text_sticker("JUST NEEDY", 300, name_col, "#111111", -0.03)
     P(c, name, 1280, 625, min(1.0, 1380 / (2 * name[1])))
-    torn_strip(c, 1280, 822, 1240, 132, -0.02)
-    tag = A.text_sticker("WEIRD FACTS, ANIMATED", 110, "#FFD23F", "#111111", -0.02)
+    torn_strip(c, 1280, 822, 1240, 132, -0.02, s_top, s_bot)
+    tag = A.text_sticker("WEIRD FACTS, ANIMATED", 110, tag_col, "#111111", -0.02)
     P(c, tag, 1280, 822, min(1.0, 1100 / (2 * tag[1])))
     s.flush()
     im = Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB")
-    out = os.path.join(OUT, "banner.jpg")
+    out = os.path.join(OUT, out_name)
     im.save(out, quality=92)
-    preview(im)
+    if do_preview:
+        preview(im)
     print(out, os.path.getsize(out) // 1024, "KB")
 
 
