@@ -19,6 +19,7 @@ from episodes.first_emoji import art as F
 from episodes.gta_age import art as G
 from episodes.jeans_pocket import art as A
 from episodes.minecraft_size import art as M
+from episodes.creeper_pig import art as C
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "output", "channel")
@@ -52,6 +53,36 @@ def paper(c):
     c.paint()
 
 
+def torn_strip(c, cx, cy, w, h, rot):
+    """Night-blue paper strip with ripped top/bottom edges and a white fibre rim."""
+    import random
+    rnd = random.Random(5)
+    n = 40
+    top = [(-w / 2 + i * w / n, -h / 2 + rnd.uniform(-14, 14)) for i in range(n + 1)]
+    bot = [(w / 2 - i * w / n, h / 2 + rnd.uniform(-14, 14)) for i in range(n + 1)]
+    c.save()
+    c.translate(cx, cy)
+    c.rotate(rot)
+    for grow, col in ((22, (0.2, 0.25, 0.33, 0.25)), (14, (1, 1, 1, 1))):
+        c.new_path()
+        for i, (x, y) in enumerate(top + bot):
+            yy = y - grow if y < 0 else y + grow
+            (c.move_to if i == 0 else c.line_to)(x + (grow if x > 0 else -grow) * 0.6, yy + (8 if grow == 22 else 0))
+        c.close_path()
+        c.set_source_rgba(*col)
+        c.fill()
+    c.new_path()
+    for i, (x, y) in enumerate(top + bot):
+        (c.move_to if i == 0 else c.line_to)(x, y)
+    c.close_path()
+    g = cairo.LinearGradient(0, -h / 2, 0, h / 2)
+    g.add_color_stop_rgb(0, 0.20, 0.27, 0.62)
+    g.add_color_stop_rgb(1, 0.05, 0.07, 0.22)
+    c.set_source(g)
+    c.fill()
+    c.restore()
+
+
 def photo(key, path, width, border=14):
     return F.photo_color(key, path, width, border=border)
 
@@ -62,6 +93,9 @@ def main():
     c = cairo.Context(s)
     paper(c)
     P = A.place
+    speed = F.sticker("bn_speed", 380, 360, C.draw_speed)
+    for x, y, sc, r in ((420, 740, 0.5, 0.0), (2110, 990, 0.5, math.pi), (590, 1230, 0.5, 0.0)):
+        P(c, speed, x, y, sc, r)
     # ---- stickers from our videos, around the phone box (desktop sees y 508-931, TV sees everything)
     P(c, photo("bn_creeper", os.path.join(MCI, "creeper.png"), 260), 250, 720, 1.0, -0.12)
     P(c, photo("bn_pig", os.path.join(CRI, "pig.png"), 420), 330, 1200, 0.8, 0.1)
@@ -75,13 +109,12 @@ def main():
     P(c, photo("bn_tnt", os.path.join(CRI, "tnt.png"), 200, 10), 1640, 200, 0.85, 0.15)
     P(c, F.sticker("bn_q", 320, 320, F.draw_question), 160, 260, 0.6, -0.2)
     P(c, photo("bn_cat", os.path.join(CRI, "cat.png"), 360), 2380, 1330, 0.7, -0.05)
-    # ---- phone box: Just Needy waving + name + one-line promise
-    jn = F.jn_sticker("wave", A.Look(Expr(look=(0.4, -0.2), mouth="grin"), eyes="squint", tilt=0.08))
-    P(c, jn, 745, 712, 0.8, -0.04)
-    name = A.text_sticker("JUST NEEDY", 230, "#FF0000", "#111111", -0.03)
-    P(c, name, 1390, 660, min(1.0, 1180 / (2 * name[1])))
-    tag = A.text_sticker("THE WEIRDEST FACTS, EXPLAINED", 92, "#FFD23F", "#111111", 0.0)
-    P(c, tag, 1390, 845, min(1.0, 1180 / (2 * tag[1])))
+    # ---- phone box: big name + the promise on a torn night-blue paper strip (the videos' tear transition)
+    name = A.text_sticker("JUST NEEDY", 300, "#FF0000", "#111111", -0.03)
+    P(c, name, 1280, 625, min(1.0, 1380 / (2 * name[1])))
+    torn_strip(c, 1280, 822, 1240, 132, -0.02)
+    tag = A.text_sticker("WEIRD FACTS, ANIMATED", 110, "#FFD23F", "#111111", -0.02)
+    P(c, tag, 1280, 822, min(1.0, 1100 / (2 * tag[1])))
     s.flush()
     im = Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB")
     out = os.path.join(OUT, "banner.jpg")
