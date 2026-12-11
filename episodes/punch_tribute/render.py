@@ -259,7 +259,8 @@ def words(it, seq, t_end, y=280, size=230, enter="pop", **kw):
     """Each spoken phrase lands as a big title that replaces the previous one."""
     for k, (t0, txt) in enumerate(seq):
         t1 = seq[k + 1][0] if k + 1 < len(seq) else t_end
-        title(it, t0 + (0.03 if k else 0), t1 + (0 if k + 1 < len(seq) else 0.03), txt, y=y, size=size,
+        title(it, t0 + (0.03 if k else 0), t1 + (0 if k + 1 < len(seq) else (-0.03 if kw.get("exit", "none") == "none" else 0.03)),
+              txt, y=y, size=size,
               tilt=(-0.03, 0.025, -0.02, 0.03)[k % 4], enter=enter if k == 0 else "snap",
               exit="none" if k + 1 < len(seq) else kw.get("exit", "none"), **{k_: v for k_, v in kw.items() if k_ != "exit"})
 

@@ -29,13 +29,11 @@ TARGET_WPS = 4.0   # our Shorts pace (creeper runs at 4.0)
 MAX_TEMPO = 1.15
 TAIL = 0.05
 OUTRO_TEXT = "Rest easy, Punch."
-OUTRO_DIRECTION = ("Say this simply and warmly, like a friendly goodbye at the end of a story, calm but not sad "
-                   "and not slow, with a small natural pause after the comma:")
+OUTRO_DIRECTION = ("Say this slowly and warmly, like a gentle goodbye at the end of a story, with a short natural "
+                   "pause after 'Rest easy,':")
 OUTRO_GAP = 0.5
-END_BREATH = 0.8    # silence before "But on December 11th" (the music cuts out there)
+END_BREATH = 0.3    # a short breath before "But on December 11th" (0.8 s felt like a stall)
 END_TEMPO = 0.9     # the ending runs a little slower than the story
-OUTRO_PAUSE = 0.18  # between "Rest easy," and "Punch."
-OUTRO_TEMPO = 0.88   # a breath of silence before the goodbye
 NUM = {"2025": "2025", "11th": "11th", "eleventh": "11th"}
 
 
@@ -115,10 +113,10 @@ def _best_outro(main):
     ref = _f0(main[-int(6 * sr):])
     best = None
     for v in range(1, 4):
-        path = os.path.join(os.path.dirname(TAKE), f"outro_warm_flash_v{v}.wav")
+        path = os.path.join(os.path.dirname(TAKE), f"outro_slow_flash_v{v}.wav")
         o = _take(path, OUTRO_TEXT, OUTRO_DIRECTION, ["rest", "easy"], last="punch")
         d, f = len(o) / sr, _f0(o)
-        score = abs(f - ref) / ref + max(0.0, 1.1 - d) + max(0.0, d - 2.2)  # pitch match, not rushed or dragged
+        score = abs(f - ref) / ref + 2 * max(0.0, 1.2 - d) + max(0.0, d - 2.0)  # pitch match; 1.2-2.0 s, not rushed
         print(f"  outro v{v}: {d:.2f}s F0 {f:.0f} Hz (main end {ref:.0f}) score {score:.3f}")
         if best is None or score < best[0]:
             best = (score, o, v)
@@ -149,29 +147,30 @@ def build():
     timing = _align(a, sr)
     # our-style pace up to "bigger home", then a breath of silence (the music stops there) and a calmer,
     # slightly slower ending (atempo keeps the pitch)
-    cut = int((timing["end"]["start"] - 0.06) * sr)
+    # cut in the quietest 20 ms between "home." and "But" (Whisper put "But" late once and the cut split the word)
+    t_but = timing["end"]["start"]
+    lo, hi, win = int((t_but - 0.45) * sr), int((t_but + 0.05) * sr), int(0.02 * sr)
+    en = [np.sqrt(np.mean(a[k:k + win] ** 2)) for k in range(lo, hi - win, win // 2)]
+    cut = lo + int(np.argmin(en)) * (win // 2) + win // 2
     tail_raw, tail_slow = os.path.join(BUILD, "voice_tail.wav"), os.path.join(BUILD, "voice_tail_slow.wav")
     tts.write_wav(tail_raw, a[cut:])
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tail_raw, "-af", f"atempo={END_TEMPO}", "-ar", str(sr),
                     tail_slow], check=True)
     a = np.concatenate([a[:cut], np.zeros(int(END_BREATH * sr), np.float32), tts.read_wav(tail_slow)])
     timing = _align(a, sr)
-    # the goodbye came out rushed (<1 s): a short pause in the quietest spot between "easy," and "Punch",
-    # and that last phrase a bit slower again
-    ow = timing["outro"]["words"]
-    lo, hi = int(ow[1][1] * sr + 0.12 * sr), int(ow[2][1] * sr + 0.02 * sr)
-    win = int(0.02 * sr)
-    if hi - lo > win:
-        e = [np.abs(a[k:k + win]).mean() for k in range(lo, hi - win, win // 2)]
-        q = lo + int(np.argmin(e)) * (win // 2) + win // 2
-    else:
-        q = lo
-    o0 = int((timing["outro"]["start"] - 0.04) * sr)
-    tts.write_wav(tail_raw, np.concatenate([a[o0:q], np.zeros(int(OUTRO_PAUSE * sr), np.float32), a[q:]]))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tail_raw, "-af", f"atempo={OUTRO_TEMPO}", "-ar", str(sr),
-                    tail_slow], check=True)
-    a = np.concatenate([a[:o0], tts.read_wav(tail_slow)])
-    _align(a, sr)
+    # Whisper glues "But" to the silence before it: take its onset from the audio (first 10 ms above -40 dB)
+    k = int(cut + END_BREATH * sr)
+    hop = int(0.01 * sr)
+    while k < len(a) - hop and 20 * np.log10(np.sqrt(np.mean(a[k:k + hop] ** 2)) + 1e-9) < -40:
+        k += hop
+    t_on = round(k / sr, 3)
+    timing["end"]["start"] = t_on
+    timing["end"]["words"][0] = ["But", t_on]
+    timing["help"]["end"] = min(timing["help"]["end"], round(cut / sr, 3))
+    tm = json.load(open(os.path.join(BUILD, "timing.json")))
+    tm["lines"] = timing
+    json.dump(tm, open(os.path.join(BUILD, "timing.json"), "w"), indent=1)
+    print(f"  'But' onset {t_on:.2f}s, 'home.' ends {cut / sr:.2f}s")
 
 
 def _align(a, sr):

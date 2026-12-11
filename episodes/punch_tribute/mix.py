@@ -162,19 +162,19 @@ def build_audio():
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
     act = np.abs(v) > 0.03
     L = timing["lines"]
-    t_cut, t_soft = L["help"]["end"] + 0.15, L["end"]["start"] - 0.3
-    # story: bouncy bed, cut off right after "bigger home." (the breath before the news is silent)
+    t_cut, t_soft = L["help"]["end"], L["help"]["end"] + 0.1
+    # story: bouncy bed fades out after "bigger home." while the piano fades in (a hard cut + silence felt like a stall)
     story = playful_bed(n / SR + 1)[:n]
     story = np.pad(story, (0, n - len(story)))
     story *= 10 ** ((rms_db(v[act]) - MUSIC_DB_STORY - rms_db(story)) / 20)
-    k0, k1 = int(t_cut * SR), int((t_cut + 0.3) * SR)
+    k0, k1 = int(t_cut * SR), int((t_cut + 0.6) * SR)
     story[k0:k1] *= np.linspace(1, 0, k1 - k0)
     story[k1:] = 0
-    # ending: the soft piano bed fades in under "But on December 11th"
+    # ending: the soft piano bed comes in under the breath before "But on December 11th"
     soft = soft_bed(n / SR + 1)[:n]
     soft = np.pad(soft, (0, n - len(soft)))
     soft *= 10 ** ((rms_db(v[act]) - MUSIC_DB - rms_db(soft)) / 20)
-    s0, s1 = int(t_soft * SR), int((t_soft + 1.2) * SR)
+    s0, s1 = int(t_soft * SR), int((t_soft + 0.8) * SR)
     soft[:s0] = 0
     soft[s0:s1] *= np.linspace(0, 1, s1 - s0)
     fo = int(2.0 * SR)  # fades out under the last picture
