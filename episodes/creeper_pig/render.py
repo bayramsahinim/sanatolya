@@ -336,14 +336,13 @@ def build_items():
                  path=lambda t: {"x": 540 + glitch(t) - 120 * ease_in(prog(t, T_TIP, T_TIP + 0.22)),
                                  "y": 1060 + 260 * ease_in(prog(t, T_TIP, T_TIP + 0.22)),
                                  "rot": -0.04 - (math.pi / 2 - 0.04) * ease_in(prog(t, T_TIP, T_TIP + 0.22))}))
-    it.append(It(BURST, h(1) - 0.03, h(5), 540, 1000, 2.7, 0.0, enter="pop", exit="pop", z=2, sfx="whoosh"))
-    it.append(It(TNT, 0.42, T_TIP, 210, 1500, 1.15, -0.25, enter="pop", exit="fall", z=5, sfx="pop2", side=-1))
-    it.append(It(GUNPOWDER, h(2) - 0.03, T_TIP, 880, 1530, 1.2, 0.3, enter="pop", exit="fall", z=5, sfx="pop4"))
+    it.append(It(BURST, h(1) - 0.03, T_FRAUD + 0.2, 540, 1000, 2.7, 0.0, enter="pop", exit="pop", z=2, sfx="whoosh"))
+    it.append(It(TNT, 0.42, T_FRAUD + 0.2, 210, 1500, 1.15, -0.25, enter="pop", exit="slide_l", z=5, sfx="pop2", eout=0.22))
+    it.append(It(GUNPOWDER, h(2) - 0.03, T_FRAUD + 0.2, 880, 1530, 1.2, 0.3, enter="pop", exit="slide_r", z=5, sfx="pop4", eout=0.22))
     it.append(It(STAMP, T_FRAUD - 0.02, h(8), 560, 1060, 1.4, -0.22, enter="none", exit="slide_r", z=6,
                  path=lambda t: {"s": 1.4 + 2.2 * (1 - ease_in(prog(t, T_FRAUD - 0.02, T_FRAUD + 0.1))),
                                  "a": prog(t, T_FRAUD - 0.02, T_FRAUD + 0.04)}))
     it.append(It(JN_SMUG, h(5) - 0.03, t_end, 820, 1640, 1.2, enter="slide_d", exit="slide_d", z=7, sfx="pop"))
-    it.append(It(QMARK, h(7) - 0.03, T_TIP, 930, 1330, 0.6, 0.2, enter="pop", exit="pop", z=8, sfx="pop6"))
     it.append(It(ERROR, T_TIP + 0.05, T_PIG + 0.3, 350, 1520, 1.0, -0.12, enter="pop", exit="pop", z=8,
                  sfx="beep2"))
     it.append(It(PIG, T_PIG - 0.02, t_end, 520, 1180, 1.4, 0.04, enter="pop", exit="none", z=4, sfx="boing"))
