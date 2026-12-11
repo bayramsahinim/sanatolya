@@ -160,7 +160,8 @@ BIG_L = ST("big_l", 760, 760, lambda c: P.draw_big_monkey(c))
 BIG_R = ST("big_r", 760, 760, lambda c: P.draw_big_monkey(c, flip=-1))
 MOM = ST("mom", 760, 700, P.draw_mom_away)
 FRIENDS = ST("friends", 900, 700, P.draw_friends)
-PHONE = ST("phone", 760, 760, P.draw_phone_post)
+PHONE = ST("phone_photo", 760, 760, lambda c: P.draw_phone_post(
+    c, (os.path.join(ROOT, "assets", "img", "punch", "p2.jpg"), (230, 120, 1100, 1080))))
 HOME_S = ST("home_s", 900, 560, lambda c: P.draw_home(c, big=False))
 HOME_B = ST("home_b", 900, 560, P.draw_home)
 COINS = ST("coins", 760, 560, P.draw_coins_money)
@@ -174,6 +175,22 @@ CAL_JUL = A.sticker("cal_jul25", 340, 400, lambda c: G.draw_cal_year(c, "JUL", "
 CAL_FEB = A.sticker("cal_feb26", 340, 400, lambda c: G.draw_cal_year(c, "FEB", "2026", "#E8507F"))
 CAL_DEC = A.sticker("cal_dec26", 340, 400, lambda c: G.draw_cal_year(c, "DEC", "2026", "#6A4FB0"))
 ARROW = A.sticker("arrow", 300, 200, A.draw_arrow)
+
+# real photos of Punch: Daiei Onoguchi, CC BY-SA 4.0, Wikimedia Commons (assets/img/punch/SOURCE.txt)
+PHI = os.path.join(ROOT, "assets", "img", "punch")
+
+
+def PH(k, box, width):
+    return F.photo_color("punch_" + k, os.path.join(PHI, k + ".jpg"), width, box=box, border=18)
+
+
+PH9 = PH("p9", (250, 300, 1280, 1150), 900)    # kissing his plush
+PH2 = PH("p2", (200, 150, 1150, 1300), 760)    # looking into the camera
+PH8 = PH("p8", (100, 200, 1180, 900), 900)     # cuddling the plush
+PH4 = PH("p4", (30, 380, 1220, 1200), 880)     # climbing on his orange mom
+PH1 = PH("p1", (80, 380, 1250, 1380), 820)     # sitting with the plush
+PH7 = PH("p7", (40, 320, 1100, 860), 920)      # asleep on the plush
+PHOTOS = {id(x) for x in (PH9, PH2, PH8, PH4, PH1, PH7)}
 
 L = A.Look
 JN_CRY = F.jn_sticker("shrug", L(Expr(look=(0.2, 0.1), mouth="frown"), eyes="tears", tilt=-0.06))
@@ -228,13 +245,13 @@ def build_items():
     # 1 HOOK: Punch and his plush on frame 0; the internet (phone + hearts); then the host cries
     words(it, [(-0.3, "THIS TINY"), (h(2), "MONKEY"), (h(3), "MADE THE"), (h(5), "WHOLE|INTERNET"),
                (h(7), "CRY."), (h(8), "TWICE.")], hk_end, color="#FFFFFF", ink="#1B2348")
-    it.append(It(HUG, -0.3, h(5) - 0.05, 540, 1150, 1.45, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PH9, -0.3, h(5) - 0.05, 540, 1120, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     it.append(It(PHONE, h(5), hk_end, 540, 1130, 1.05, enter="slide_d", exit="pop", z=3, sfx="whoosh"))
     pile(it, HEART, h(6), [(220, 900, -0.25), (860, 960, 0.2), (250, 1420, 0.15)], h(7) + 0.4, s=0.55)
     it.append(It(JN_CRY, h(7), hk_end, 780, 1460, 0.95, enter="slide_r", exit="slide_r", z=6, sfx="whoosh"))
     # 2 BORN
     title(it, b(3), b(6) - 0.02, "PUNCH", size=260, color="#FF8A2B")
-    it.append(It(PUNCH, b(1), b(9) - 0.05, 540, 1150, 1.5, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PH2, b(1), b(9) - 0.05, 540, 1150, 1.08, enter="pop", exit="pop", z=3, sfx="pop"))
     words(it, [(b(9), "BORN IN A ZOO"), (b(11), "NEAR TOKYO"), (b(13), "JULY 2025")], b(15) - 0.05, size=190)
     it.append(It(ZOO, b(9), b(13) - 0.05, 540, 1150, 1.25, enter="drop", exit="pop", z=3, sfx="pop"))
     it.append(It(FLAG, b(11), b(13) - 0.05, 830, 820, 0.7, enter="pop", exit="pop", z=4, sfx="pop2"))
@@ -251,7 +268,7 @@ def build_items():
     it.append(It(ARROW, p(9), p(13) - 0.05, 500, 1500, 0.6, 3.1, enter="pop", exit="pop", z=5))
     title(it, p(14), p(20) + 0.02, "HUGGED IT", size=210, exit="none")
     title(it, p(16), T_V0 + 0.14, "LIKE HIS MOM", size=210, color="#FF8A2B")
-    it.append(It(HUG, p(14), T_V0 + 0.14, 540, 1180, 1.5, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PH8, p(14), T_V0 + 0.14, 540, 1180, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     pile(it, HEART, p(18), [(200, 880, -0.3), (880, 900, 0.25)], T_V0 + 0.14, s=0.5)
     # 4 VIRAL (pink): February, the world falls in love, he drags the toy everywhere
     title(it, v(1), v(3) - 0.02, "FEBRUARY", size=220, color="#FFFFFF", ink="#5A0F2E")
@@ -275,7 +292,7 @@ def build_items():
     words(it, [(tr(11), "HE RAN BACK"), (tr(16), "TO HIS|ORANGE MOM")], tr(18) + 0.1, size=200)
     it.append(It(PLUSH, tr(10), tr(16) - 0.05, 330, 1180, 0.95, enter="pop", exit="pop", z=3, sfx="pop"))
     it.append(It(PUNCH, tr(12), tr(16) - 0.05, 800, 1250, 0.95, enter="slide_r", exit="pop", z=4, sfx="whoosh"))
-    it.append(It(HUG, tr(16), tr(20) + 0.05, 540, 1180, 1.5, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(PH4, tr(16), tr(20) + 0.05, 540, 1180, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     words(it, [(tr(19), "SLOWLY..."), (tr(21), "REAL FRIENDS")], T_H0 + 0.14, size=220, color="#FF8A2B")
     it.append(It(FRIENDS, tr(20), T_H0 + 0.14, 540, 1180, 1.2, enter="pop", exit="pop", z=3, sfx="pop"))
     # 6 HELP (warm yellow): love -> money -> bigger home
@@ -296,14 +313,14 @@ def build_items():
     words(it, [(e(2), "DECEMBER 11")], e(4) - 0.05, size=220, **kw)
     it.append(It(CAL_DEC, e(1), e(4) - 0.1, 540, 1150, 1.6, enter="fade", exit="fade", z=3, ein=0.4, eout=0.4,
                  bob=0.4))
-    it.append(It(PUNCH, e(4), e(13) - 0.1, 540, 1200, 1.5, enter="fade", exit="fade", z=3, ein=0.5, eout=0.5,
+    it.append(It(PH1, e(4), e(13) - 0.1, 540, 1180, 1.0, enter="fade", exit="fade", z=3, ein=0.5, eout=0.5,
                  bob=0.4))
     it.append(It(STAR, e(6), DUR + 1, 880, 880, 0.7, enter="fade", exit="none", z=4, ein=0.8, bob=0.5,
                  sfx="sparkle"))
     words(it, [(e(9), "JUST ONE|YEAR OLD")], e(13) - 0.1, size=210, exit="fade", **kw)
     words(it, [(e(16), "BESIDE HIM")], S("outro") - 0.3, size=210, exit="fade", **kw)
-    it.append(It(SLEEP, e(13) - 0.35, DUR + 1, 540, 1220, 1.5, enter="fade", exit="none", z=3, ein=0.7, bob=0.3))
-    it.append(It(FLOWER, e(21), DUR + 1, 210, 1560, 0.8, -0.15, enter="fade", exit="none", z=4, ein=0.6,
+    it.append(It(PH7, e(13) - 0.35, DUR + 1, 540, 1150, 1.0, enter="fade", exit="none", z=3, ein=0.7, bob=0.3))
+    it.append(It(FLOWER, e(21), DUR + 1, 170, 1520, 0.7, -0.15, enter="fade", exit="none", z=4, ein=0.6,
                  bob=0.3))
     title(it, S("outro"), DUR + 1, "REST EASY,|PUNCH.", y=330, size=230, exit="none", **kw)
     it.sort(key=lambda i: i.z)
@@ -463,6 +480,17 @@ def frame(t):
     for i in ITEMS:
         i.draw(cx, t)
     cx.restore()
+    if any(id(i.st) in PHOTOS and i.state(t) for i in ITEMS):  # CC BY-SA credit while a photo is on screen
+        A._font(cx, 26)
+        txt = "Photos: Daiei Onoguchi / CC BY-SA 4.0"
+        e_ = cx.text_extents(txt)
+        from cinecode.core import rrect
+        rrect(cx, W / 2 - e_.x_advance / 2 - 16, 1672, e_.x_advance + 32, 40, 20)
+        cx.set_source_rgba(0, 0, 0, 0.4)
+        cx.fill()
+        cx.move_to(W / 2 - e_.x_advance / 2, 1700)
+        cx.set_source_rgba(1, 1, 1, 0.85)
+        cx.show_text(txt)
     if t > DUR - 0.6:  # soft fade to black at the very end
         cx.set_source_rgba(0, 0, 0, smooth(prog(t, DUR - 0.6, DUR)))
         cx.paint()

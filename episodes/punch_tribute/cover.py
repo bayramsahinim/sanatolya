@@ -1,4 +1,4 @@
-"""Shorts cover for the Punch tribute: warm sunset gradient + grid, Punch hugging his orange plush, a small
+"""Shorts cover for the Punch tribute: warm sunset gradient + grid, a photo of Punch with his plush, a small
 star and "REST EASY, PUNCH". Everything that matters sits in the centre square (y 420-1500), which survives
 the 4:5 / 1:1 crops and the title overlay at the bottom.
 
@@ -38,12 +38,14 @@ def main():
     c.set_line_width(3)
     c.stroke()
     c.restore()
-    hug = A.sticker(("pt", "hug"), 760, 700, P.draw_punch_hug)
-    A.place(c, hug, 540, 1120, 1.55, -0.03)
+    from episodes.first_emoji import art as F   # photo: Daiei Onoguchi, CC BY-SA 4.0 (assets/img/punch)
+    photo = F.photo_color("punch_cover_p2", os.path.join(ROOT, "assets", "img", "punch", "p2.jpg"), 820,
+                          box=(180, 120, 1160, 1260), border=20)
+    A.place(c, photo, 540, 1150, 1.0, -0.03)
     star = A.sticker(("pt", "star"), 300, 300, P.draw_star)
-    A.place(c, star, 905, 840, 0.75, 0.15)
+    A.place(c, star, 930, 760, 0.7, 0.15)
     heart = A.sticker("heart", 340, 300, C.draw_heart)
-    A.place(c, heart, 170, 880, 0.55, -0.25)
+    A.place(c, heart, 140, 870, 0.5, -0.25)
     word = A.text_sticker("REST EASY,|PUNCH", 230, "#FFFFFF", "#3B1740", -0.04)
     A.place(c, word, 540, 600, min(1.0, 980 / (2 * word[1])))
     out = os.path.join(ROOT, "output", "Just_Needy_Punch_Tribute_Short_cover.jpg")

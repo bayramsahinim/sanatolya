@@ -292,7 +292,7 @@ def draw_friends(c):
     c.restore()
 
 
-def draw_phone_post(c):
+def draw_phone_post(c, photo=None):
     """Phone with a post of Punch + plush and hearts."""
     rrect(c, -190, -340, 380, 680, 52)
     fs(c, hexc("#22262E"), INK, 8)
@@ -303,9 +303,24 @@ def draw_phone_post(c):
     c.clip()
     src(c, hexc("#BFE3F7"))
     c.paint()
-    c.translate(0, -90)
-    c.scale(0.62, 0.62)
-    draw_punch_hug(c)
+    if photo:  # a real photo on the screen (cover-fit into the 300x330 window)
+        from PIL import Image
+        import numpy as np
+        import cairo
+        im = Image.open(photo[0]).convert("RGB").crop(photo[1])
+        k = max(300 / im.width, 330 / im.height) * 2
+        im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS).convert("RGBA")
+        arr = np.asarray(im)[..., [2, 1, 0, 3]].copy()
+        surf = cairo.ImageSurface.create_for_data(memoryview(arr), cairo.FORMAT_ARGB32, im.width, im.height,
+                                                  im.width * 4)
+        c.translate(0, -95)
+        c.scale(0.5, 0.5)
+        c.set_source_surface(surf, -im.width / 2, -im.height / 2)
+        c.paint()
+    else:
+        c.translate(0, -90)
+        c.scale(0.62, 0.62)
+        draw_punch_hug(c)
     c.restore()
     rrect(c, -150, -260, 300, 330, 18)
     fs(c, None, INK, 4)
