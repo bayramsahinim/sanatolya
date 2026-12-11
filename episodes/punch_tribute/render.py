@@ -200,7 +200,45 @@ GATE = PH("gate", (80, 300, 1280, 960), 900)   # Ichikawa City Zoo main gate (ph
 PHOTOS = {id(x) for x in (PH9, PH2, PH8, PH4, PH1, PH7, PH3, PH5, PH6, CROWD, GATE)}
 
 L = A.Look
-JN_CRY = F.jn_sticker("shrug", L(Expr(look=(0.2, 0.1), mouth="frown"), eyes="tears", tilt=-0.06))
+
+
+def _mouth_track():
+    import numpy as np
+    from cinecode import tts
+    v = tts.read_wav(os.path.join(BUILD, "voice.wav"))
+    hop = tts.SR // FPS
+    n = len(v) // hop + 2
+    v = np.pad(v, (0, n * hop - len(v)))
+    rms = np.sqrt((v[: n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+    ref = np.percentile(rms[rms > 1e-3], 90)
+    lv = rms / ref
+    out = np.where(lv > 0.55, 2, np.where(lv > 0.16, 1, 0))
+    for i in range(3, n):
+        if out[i] == 2 and out[i - 1] == 2 and out[i - 2] == 2 and out[i - 3] == 2:
+            out[i] = 1
+    return out
+
+
+MOUTH = _mouth_track()
+
+
+def JN(pose, look, talk=True):
+    """Just Needy (no costume) lip-flapping with the narration."""
+    cache = {}
+
+    def get(t):
+        i = int(t * FPS)
+        m = (int(MOUTH[i]) if 0 <= i < len(MOUTH) else 0) if talk else 0
+        if m not in cache:
+            cache[m] = F.jn_sticker(pose, look.talking(m) if m else look)
+        return cache[m]
+    return get
+
+
+JN_CRY = JN("shrug", L(Expr(look=(0.2, 0.1), mouth="frown"), eyes="tears", tilt=-0.06))
+JN_SHOCK = JN("shrug", L(Expr(look=(-0.3, -0.2), mouth="o"), eyes="shock", sweat=True, tilt=0.08))
+JN_AWW = JN("shrug", L(Expr(look=(-0.5, -0.3), mouth="smile"), eyes="squint", tilt=-0.1))
+JN_MAD = JN("angry", L(Expr(look=(0.4, -0.1), mouth="o"), angry=True, eyes="shock"))
 
 TOP_SAFE = 200
 
@@ -223,7 +261,7 @@ def words(it, seq, t_end, y=280, size=230, enter="pop", **kw):
         t1 = seq[k + 1][0] if k + 1 < len(seq) else t_end
         title(it, t0 + (0.03 if k else 0), t1 + (0 if k + 1 < len(seq) else 0.03), txt, y=y, size=size,
               tilt=(-0.03, 0.025, -0.02, 0.03)[k % 4], enter=enter if k == 0 else "snap",
-              exit="none" if k + 1 < len(seq) else kw.get("exit", "pop"), **{k_: v for k_, v in kw.items() if k_ != "exit"})
+              exit="none" if k + 1 < len(seq) else kw.get("exit", "none"), **{k_: v for k_, v in kw.items() if k_ != "exit"})
 
 
 def pile(it, st, t0, spots, t1, dt=0.12, s=1.0, sfx="pop", exit="pop", z=5):
@@ -252,69 +290,76 @@ def build_items():
         (lambda i: w("help", i)), (lambda i: w("end", i))
     hk_end = T_OPEN + 0.14
     MID = 1170          # the main picture sits here; titles stay above y ~650, small props only in free space
-    # 1 HOOK: real photo on frame 0 (kissing his plush) -> the internet (phone) -> his face on "CRY"
+    # our style up to "bigger home": every phrase a big title, a new picture per phrase, things pile up one
+    # by one, Just Needy reacts. The ending (sunset) stays calm.
+    # 1 HOOK: real photo on frame 0 -> the internet (phone + hearts) -> Just Needy cries -> his face
     words(it, [(-0.3, "THIS TINY"), (h(2), "MONKEY"), (h(3), "MADE THE"), (h(5), "WHOLE|INTERNET"),
-               (h(7), "CRY."), (h(8), "TWICE.")], hk_end, color="#FFFFFF", ink="#1B2348")
-    it.append(It(PH9, -0.3, h(5) - 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(PHONE, h(5), h(7) - 0.05, 540, MID, 1.05, enter="pop", exit="pop", z=3, sfx="pop"))
-    pile(it, HEART, h(6), [(150, 980, -0.25), (930, 1040, 0.2)], h(7) - 0.05, s=0.5)
-    it.append(It(PH2, h(7), hk_end, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    # 2 BORN
-    title(it, b(3), b(9) - 0.02, "PUNCH", size=260, color="#FF8A2B")
-    it.append(It(PH1, b(1), b(9) - 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    words(it, [(b(9), "BORN IN A ZOO"), (b(11), "NEAR TOKYO"), (b(13), "JULY 2025")], b(15) - 0.05, size=190)
-    it.append(It(GATE, b(9), b(13) - 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(FLAG, b(11), b(13) - 0.05, 880, 740, 0.55, enter="pop", exit="pop", z=4, sfx="pop2"))
-    it.append(It(CAL_JUL, b(13), b(15), 540, MID, 1.6, enter="pop", exit="none", z=3, sfx="pop"))
-    # mom walks away, Punch is left alone (drawn: no photo of this, and it should stay gentle)
-    title(it, b(16), b(22) + 0.3, "HIS MOM...", size=210, color="#FFFFFF", ink="#1B2348")
-    it.append(It(MOM, b(17), b(21), 800, MID, 1.1, enter="pop", exit="slide_r", z=3, eout=0.6))
-    it.append(It(PUNCH_SAD, b(15), p(3), 280, MID + 120, 0.95, enter="snap", exit="none", z=4, sfx="pop"))
-    # 3 PLUSH: the zookeepers give him a toy, he hugs it
-    words(it, [(p(2), "ZOOKEEPERS"), (p(6), "A STUFFED|ORANGUTAN")], p(14) - 0.02, size=190)
-    it.append(It(PH6, p(9), p(14) - 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(PH3, p(3), p(9), 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
-    words(it, [(p(14), "HUGGED IT"), (p(16), "LIKE HIS MOM")], T_V0 + 0.14, size=210, color="#FF8A2B")
-    it.append(It(PH8, p(14), T_V0 + 0.14, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    pile(it, HEART, p(18), [(170, 700, -0.3), (910, 700, 0.25)], T_V0 + 0.14, s=0.45)
-    # 4 VIRAL (pink): February, the world falls in love (phone, the real crowd), he drags the toy everywhere
-    title(it, v(1), v(3) - 0.02, "FEBRUARY", size=220, color="#FFFFFF", ink="#5A0F2E")
-    it.append(It(CAL_FEB, v(0), v(4) - 0.05, 540, MID, 1.6, enter="pop", exit="pop", z=3, sfx="pop"))
-    words(it, [(v(3), "THE WHOLE|WORLD"), (v(7), "FELL IN LOVE")], v(10) - 0.02, size=200,
-          color="#FFFFFF", ink="#5A0F2E")
-    it.append(It(PHONE, v(4), v(7) - 0.05, 540, MID, 1.05, enter="pop", exit="pop", z=3, sfx="whoosh"))
-    it.append(It(CROWD, v(7), v(10) - 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    pile(it, HEART, v(8), [(170, 690, -0.3), (910, 690, 0.25), (540, 1640, 0.05)], v(10) - 0.05, s=0.45)
-    words(it, [(v(10), "DRAGGING THAT|ORANGE TOY"), (v(14), "EVERYWHERE")], T_V1 + 0.14, size=190,
-          color="#FFFFFF", ink="#5A0F2E")
-    d0, d1 = v(10) - 0.1, T_V1 + 0.3
-    it.append(It(DRAG, d0, d1, 540, MID + 40, 1.35, enter="slide_r", exit="slide_l", z=3, sfx="whoosh", ein=0.5,
-                 eout=0.3, path=lambda t: {"x": lerp(720, 360, (t - d0) / (d1 - d0))}))
-    # 5 TROOP: bigger monkeys not always nice -> back to his orange mom (photos) -> real friends
-    words(it, [(tr(1), "THE BIGGER|MONKEYS"), (tr(5), "NOT ALWAYS|NICE")], tr(11) - 0.05, size=190,
+               (h(7), "CRY."), (h(8), "TWICE.")], b(0) - 0.03, color="#FFFFFF", ink="#1B2348", size=250,
+          exit="none")
+    it.append(It(PH9, -0.3, h(5), 540, MID, 1.0, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(PHONE, h(5), h(7), 540, MID, 1.05, enter="snap", exit="none", z=3, sfx="whoosh"))
+    pile(it, HEART, h(5) + 0.1, [(150, 980, -0.25), (930, 1040, 0.2), (160, 1450, 0.15), (920, 1480, -0.2)],
+         h(7), s=0.5, dt=0.08, exit="none")
+    it.append(It(JN_CRY, h(7), h(8), 540, MID + 60, 1.3, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(PH2, h(8), hk_end, 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
+    # 2 BORN: Meet Punch -> zoo (gate photo) -> Tokyo flag -> July 2025 -> ONE PROBLEM -> mom walks away
+    words(it, [(b(0), "MEET"), (b(1), "PUNCH!")], b(4), size=260, color="#FF8A2B")
+    it.append(It(PH1, b(0), b(7), 540, MID, 1.0, enter="pop", exit="none", z=3, sfx="pop"))
+    words(it, [(b(4), "BORN"), (b(7), "IN A ZOO"), (b(9), "NEAR TOKYO"), (b(11), "JULY 2025")], b(13), size=210)
+    it.append(It(GATE, b(7), b(11), 540, MID, 1.0, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(FLAG, b(9), b(11), 880, 740, 0.55, enter="pop", exit="pop", z=4, sfx="pop2"))
+    it.append(It(CAL_JUL, b(11), b(13), 540, MID, 1.6, enter="snap", exit="none", z=3, sfx="ding"))
+    words(it, [(b(13), "BUT..."), (b(16), "ONE PROBLEM")], b(18), size=240, color="#FF3B3B", ink="#2A0A0A")
+    it.append(It(JN_SHOCK, b(13), b(18), 540, MID + 60, 1.35, enter="snap", exit="none", z=3, sfx="gasp"))
+    title(it, b(18), p(2) - 0.02, "HIS MOM...", size=220, color="#FFFFFF", ink="#1B2348")
+    it.append(It(MOM, b(19), p(1), 800, MID, 1.1, enter="pop", exit="slide_r", z=3, eout=0.35, sfx="pop"))
+    it.append(It(PUNCH_SAD, b(18), p(3), 280, MID + 120, 0.95, enter="snap", exit="none", z=4))
+    # 3 PLUSH: zookeepers -> the plush DROPS in -> "And Punch?" -> real hug photo + hearts pile
+    words(it, [(p(2), "ZOOKEEPERS"), (p(6), "A STUFFED|ORANGUTAN")], p(8), size=200)
+    it.append(It(PLUSH, p(3), p(8), 540, MID, 1.15, enter="snap", exit="none", z=3, sfx="thud"))
+    title(it, p(8), p(10), "AND PUNCH?", size=250, color="#FF8A2B")
+    it.append(It(PH6, p(8), p(11), 540, MID, 1.0, enter="snap", exit="none", z=3, sfx="pop"))
+    words(it, [(p(11), "HUGGED IT"), (p(13), "LIKE HIS MOM")], T_V0 + 0.14, size=220, color="#FF8A2B")
+    it.append(It(PH8, p(11), T_V0 + 0.14, 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
+    pile(it, HEART, p(13), [(150, 700, -0.3), (930, 700, 0.25), (150, 1650, 0.2), (930, 1650, -0.2)],
+         T_V0 + 0.14, s=0.45)
+    # 4 VIRAL (pink): February -> the internet lost it (crowd + hearts pile) -> dragging the toy everywhere
+    title(it, v(1), v(3) - 0.02, "FEBRUARY", size=240, color="#FFFFFF", ink="#5A0F2E")
+    it.append(It(CAL_FEB, v(0), v(3), 540, MID, 1.6, enter="pop", exit="none", z=3, sfx="ding"))
+    words(it, [(v(3), "THE INTERNET"), (v(4), "LOST IT!")], v(6), size=230, color="#FFFFFF", ink="#5A0F2E")
+    it.append(It(CROWD, v(3), v(6), 540, MID, 1.0, enter="snap", exit="none", z=3, sfx="cheer"))
+    pile(it, HEART, v(4), [(150, 690, -0.3), (930, 690, 0.25), (150, 1650, 0.2), (930, 1650, -0.2),
+                           (540, 1680, 0.05)], v(6), s=0.45, dt=0.08, exit="none")
+    words(it, [(v(6), "THIS LITTLE GUY"), (v(10), "DRAGGING THAT|ORANGE TOY"), (v(14), "EVERYWHERE!")],
+          T_V1 + 0.14, size=200, color="#FFFFFF", ink="#5A0F2E")
+    d0, d1 = v(6), T_V1 + 0.3
+    it.append(It(DRAG, d0, d1, 540, MID + 40, 1.35, enter="snap", exit="slide_l", z=3, sfx="whoosh",
+                 eout=0.3, path=lambda t: {"x": lerp(700, 380, (t - d0) / (d1 - d0))}))
+    # 5 TROOP: bigger monkeys pop in one by one -> not always nice -> every single time he ran back (photos)
+    words(it, [(tr(1), "THE BIGGER|MONKEYS"), (tr(5), "NOT ALWAYS|NICE")], tr(9), size=200,
           color="#FFFFFF", ink="#1B2348")
-    it.append(It(BIG_L, tr(1), tr(9), 260, 1000, 0.85, enter="pop", exit="slide_l", z=3, sfx="pop"))
-    it.append(It(BIG_R, tr(2), tr(9), 820, 1000, 0.85, enter="pop", exit="slide_r", z=3, sfx="pop2"))
-    it.append(It(PUNCH_SAD, tr(5), tr(11), 540, 1560, 0.75, enter="pop", exit="none", z=4, sfx="pop3"))
-    words(it, [(tr(11), "HE RAN BACK"), (tr(16), "TO HIS|ORANGE MOM")], tr(19) - 0.05, size=200)
-    it.append(It(PH5, tr(11), tr(16) - 0.05, 540, MID, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
-    it.append(It(PH4, tr(16), tr(20) + 0.05, 540, MID, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    words(it, [(tr(19), "SLOWLY..."), (tr(21), "REAL FRIENDS")], S("help") - 0.04, size=220, color="#FF8A2B")
-    it.append(It(FRIENDS, tr(20) + 0.1, T_H0 + 0.14, 540, MID, 1.15, enter="pop", exit="pop", z=3, sfx="pop"))
-    # 6 HELP (warm yellow): love -> money -> bigger home
-    words(it, [(hp(0), "PEOPLE SENT"), (hp(2), "SO MUCH LOVE")], hp(8) - 0.02, size=210,
-          color="#FFFFFF", ink="#6B2A05")
-    it.append(It(PH9, hp(0), hp(8) - 0.05, 540, MID, 0.9, enter="pop", exit="pop", z=3, sfx="pop"))
-    pile(it, HEART, hp(2), [(170, 690, -0.3), (910, 690, 0.25), (170, 1650, 0.2), (910, 1650, -0.2)],
-         hp(8) - 0.05, s=0.45, dt=0.14)
-    words(it, [(hp(8), "THE ZOO RAISED"), (hp(10), "$500,000+")], hp(15) - 0.02, size=220,
-          color="#FFFFFF", ink="#6B2A05")
-    it.append(It(COINS, hp(8), hp(15) - 0.05, 540, MID - 40, 1.3, enter="pop", exit="pop", z=3, sfx="pop"))
-    pile(it, HEART, hp(10), [(200, 1560, -0.2), (880, 1560, 0.2)], hp(15) - 0.05, s=0.45)
-    words(it, [(hp(15), "AND HIS TROOP"), (hp(22), "A BIGGER HOME")], T_H1 + 0.14, size=210,
-          color="#FFFFFF", ink="#6B2A05")
-    it.append(It(HOME_S, hp(16), hp(22), 540, MID, 1.0, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(HOME_B, hp(22), T_H1 + 0.14, 540, MID, 1.1, enter="pop", exit="pop", z=3, sfx="pop3"))
+    it.append(It(BIG_L, tr(1), tr(9), 260, 1000, 0.85, enter="pop", exit="none", z=3, sfx="pop1"))
+    it.append(It(BIG_R, tr(2), tr(9), 820, 1000, 0.85, enter="pop", exit="none", z=3, sfx="pop2"))
+    it.append(It(PUNCH_SAD, tr(5), tr(9), 540, 1560, 0.75, enter="pop", exit="none", z=4, sfx="pop3"))
+    words(it, [(tr(9), "EVERY SINGLE|TIME"), (tr(13), "HE RAN BACK"), (tr(17), "TO HIS|ORANGE MOM")], tr(19),
+          size=200)
+    it.append(It(PH5, tr(9), tr(17), 540, MID, 1.0, enter="snap", exit="none", z=3, sfx="whoosh"))
+    it.append(It(PH4, tr(17), tr(19), 540, MID, 1.0, enter="snap", exit="none", z=3, sfx="pop"))
+    words(it, [(tr(19), "AND SLOWLY..."), (tr(22), "REAL FRIENDS!")], S("help") - 0.04, size=220, color="#FF8A2B")
+    it.append(It(JN_AWW, tr(19), tr(22), 540, MID + 60, 1.3, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(FRIENDS, tr(22), T_H0 + 0.14, 540, MID, 1.15, enter="snap", exit="pop", z=3, sfx="pop"))
+    # 6 HELP (warm yellow): love (hearts pile around the photo) -> money -> bigger home
+    words(it, [(hp(0), "PEOPLE SENT"), (hp(2), "SO MUCH LOVE")], hp(8), size=220, color="#FFFFFF", ink="#6B2A05")
+    it.append(It(PH9, hp(0), hp(8), 540, MID, 0.9, enter="pop", exit="none", z=3, sfx="pop"))
+    pile(it, HEART, hp(3), [(150, 690, -0.3), (930, 690, 0.25), (150, 1650, 0.2), (930, 1650, -0.2),
+                            (540, 1690, 0.05)], hp(8), s=0.45, dt=0.09, exit="none")
+    words(it, [(hp(8), "THE ZOO RAISED"), (hp(10), "$500,000+!")], hp(14), size=230, color="#FFFFFF",
+          ink="#6B2A05")
+    it.append(It(COINS, hp(8), hp(14), 540, MID - 40, 1.3, enter="snap", exit="none", z=3, sfx="xp"))
+    pile(it, HEART, hp(10), [(200, 1560, -0.2), (880, 1560, 0.2)], hp(14), s=0.45, exit="none")
+    words(it, [(hp(14), "AND A"), (hp(22), "BIGGER HOME!")], T_H1 + 0.14, size=230, color="#FFFFFF", ink="#6B2A05")
+    it.append(It(HOME_S, hp(14), hp(22), 540, MID, 1.0, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(HOME_B, hp(22), T_H1 + 0.14, 540, MID, 1.1, enter="snap", exit="pop", z=3, sfx="pop5"))
     # 7 END (sunset): soft fades only
     kw = dict(color="#FFFFFF", ink="#3B1740", enter="fade", ein=0.4)
     words(it, [(e(2), "DECEMBER 11")], e(4) - 0.05, size=220, **kw)
@@ -346,12 +391,12 @@ def build_items():
 
 
 ITEMS = build_items()
-CUTS = sorted({S(l) for l in LN} | {w("hook", 5), w("hook", 7), w("born", 9), w("born", 13), w("born", 16),
-                                    w("plush", 3), w("viral", 7),
-                                    w("plush", 14), w("viral", 4), w("viral", 10), w("troop", 11),
-                                    w("troop", 16), w("troop", 20), w("help", 8), w("help", 15),
-                                    w("end", 4), w("end", 15)})
-EXTRA_SFX = [("swish", T_OPEN), ("swish", T_V0), ("swish", T_V1), ("swish", T_H0), ("swish", T_H1)]
+CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
+T_STORY_END = E("help") + 0.15     # the music stops after "bigger home."; calm from here
+PUNCHES = [(0.03, 0.06), (w("born", 1), 0.06), (w("born", 16), 0.1), (w("viral", 4), 0.08),
+           (w("troop", 1), 0.05), (w("help", 10), 0.08), (w("help", 22), 0.06)]
+SHAKES = [(w("born", 16), 0.3, 16), (w("viral", 4), 0.3, 12), (w("plush", 3) + 0.2, 0.25, 12)]
+EXTRA_SFX = [("rip", T_OPEN), ("rip", T_V0), ("rip", T_V1), ("rip", T_H0), ("swish", T_H1)]
 
 _GRID = None
 
@@ -475,13 +520,19 @@ def draw_color(cx, t, seg):
 
 
 def camera(t):
-    """Calm camera: a slow push and a slight turn per shot, no punches or shakes."""
+    """Story part: our restless camera (push, drift, turn per shot, zoom punches). Ending: calm."""
     idx = sum(1 for c in CUTS if c <= t)
     t0 = CUTS[idx - 1] if idx else 0.0
     t1 = CUTS[idx] if idx < len(CUTS) else DUR
     u = (t - t0) / max(0.5, t1 - t0)
     sg = 1 if idx % 2 else -1
-    return 1.0 + 0.05 * u, sg * (0.018 * u - 0.006), sg * 30 * (u - 0.5), -20 * (u - 0.5)
+    if t >= T_END:
+        return 1.0 + 0.04 * u, sg * (0.015 * u - 0.005), sg * 25 * (u - 0.5), -15 * (u - 0.5)
+    z = 1.0 + 0.09 * u
+    for tp, amp in PUNCHES:
+        if tp <= t < tp + 0.35:
+            z *= 1 + amp * (1 - (t - tp) / 0.35) ** 2
+    return z, sg * (0.035 * u - 0.012), sg * 60 * (u - 0.5), -40 * (u - 0.5)
 
 
 def frame(t):
@@ -496,6 +547,10 @@ def frame(t):
     cx.rotate(rot)
     cx.scale(z, z)
     cx.translate(-W / 2, -H / 2)
+    for t0, d, amp in SHAKES:
+        if t0 <= t < t0 + d:
+            k = (1 - (t - t0) / d) * amp
+            cx.translate(k * noise1(t * 40, 21), k * noise1(t * 40, 22))
     for i in ITEMS:
         i.draw(cx, t)
     cx.restore()

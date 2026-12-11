@@ -20,18 +20,22 @@ from cinecode import tts
 from episodes.punch_tribute.script import DIRECTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TAKE = os.path.join(ROOT, "assets", "audio", "tts_punch", "full_fenrir_v2.wav")  # gemini-3.8-flash-lite-tts, Fenrir (v1: too sad)
-MODEL, VOICE = "gemini-3.8-flash-lite-tts", "Fenrir"
+TAKE = os.path.join(ROOT, "assets", "audio", "tts_punch", "full_fenrir_v3.wav")  # gemini-3.8-flash-tts, Fenrir (v1 too sad, v2 too slow; v3 our style)
+MODEL, VOICE = "gemini-3.8-flash-tts", "Fenrir"   # v1/v2 takes: gemini-3.8-flash-lite-tts (daily quota ran out)
 BUILD = os.path.join(ROOT, "build", "punch_tribute")
 LEAD_IN = 0.08
-MAX_PAUSE = 0.24
-TARGET_WPS = 3.8   # our Shorts pace (3.35 felt slow; creeper runs at 4.0)
-MAX_TEMPO = 1.12
+MAX_PAUSE = 0.2
+TARGET_WPS = 4.0   # our Shorts pace (creeper runs at 4.0)
+MAX_TEMPO = 1.15
 TAIL = 0.05
 OUTRO_TEXT = "Rest easy, Punch."
 OUTRO_DIRECTION = ("Say this simply and warmly, like a friendly goodbye at the end of a story, calm but not sad "
                    "and not slow, with a small natural pause after the comma:")
-OUTRO_GAP = 0.45   # a breath of silence before the goodbye
+OUTRO_GAP = 0.5
+END_BREATH = 0.8    # silence before "But on December 11th" (the music cuts out there)
+END_TEMPO = 0.9     # the ending runs a little slower than the story
+OUTRO_PAUSE = 0.18  # between "Rest easy," and "Punch."
+OUTRO_TEMPO = 0.88   # a breath of silence before the goodbye
 NUM = {"2025": "2025", "11th": "11th", "eleventh": "11th"}
 
 
@@ -111,7 +115,7 @@ def _best_outro(main):
     ref = _f0(main[-int(6 * sr):])
     best = None
     for v in range(1, 4):
-        path = os.path.join(os.path.dirname(TAKE), f"outro_warm_v{v}.wav")
+        path = os.path.join(os.path.dirname(TAKE), f"outro_warm_flash_v{v}.wav")
         o = _take(path, OUTRO_TEXT, OUTRO_DIRECTION, ["rest", "easy"], last="punch")
         d, f = len(o) / sr, _f0(o)
         score = abs(f - ref) / ref + max(0.0, 1.1 - d) + max(0.0, d - 2.2)  # pitch match, not rushed or dragged
@@ -142,6 +146,35 @@ def build():
     a = tts.read_wav(sped)
     a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32), a, np.zeros(int(TAIL * sr), np.float32)])
     a = a / (np.abs(a).max() + 1e-9) * 0.7
+    timing = _align(a, sr)
+    # our-style pace up to "bigger home", then a breath of silence (the music stops there) and a calmer,
+    # slightly slower ending (atempo keeps the pitch)
+    cut = int((timing["end"]["start"] - 0.06) * sr)
+    tail_raw, tail_slow = os.path.join(BUILD, "voice_tail.wav"), os.path.join(BUILD, "voice_tail_slow.wav")
+    tts.write_wav(tail_raw, a[cut:])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tail_raw, "-af", f"atempo={END_TEMPO}", "-ar", str(sr),
+                    tail_slow], check=True)
+    a = np.concatenate([a[:cut], np.zeros(int(END_BREATH * sr), np.float32), tts.read_wav(tail_slow)])
+    timing = _align(a, sr)
+    # the goodbye came out rushed (<1 s): a short pause in the quietest spot between "easy," and "Punch",
+    # and that last phrase a bit slower again
+    ow = timing["outro"]["words"]
+    lo, hi = int(ow[1][1] * sr + 0.12 * sr), int(ow[2][1] * sr + 0.02 * sr)
+    win = int(0.02 * sr)
+    if hi - lo > win:
+        e = [np.abs(a[k:k + win]).mean() for k in range(lo, hi - win, win // 2)]
+        q = lo + int(np.argmin(e)) * (win // 2) + win // 2
+    else:
+        q = lo
+    o0 = int((timing["outro"]["start"] - 0.04) * sr)
+    tts.write_wav(tail_raw, np.concatenate([a[o0:q], np.zeros(int(OUTRO_PAUSE * sr), np.float32), a[q:]]))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tail_raw, "-af", f"atempo={OUTRO_TEMPO}", "-ar", str(sr),
+                    tail_slow], check=True)
+    a = np.concatenate([a[:o0], tts.read_wav(tail_slow)])
+    _align(a, sr)
+
+
+def _align(a, sr):
     tts.write_wav(os.path.join(BUILD, "voice.wav"), a)
     total = len(a) / sr
     # word timing: Whisper on the final track, aligned to the script words
@@ -184,6 +217,7 @@ def build():
     print(f"voice track {total:.2f}s, {len(known)}/{len(disp)} words matched")
     for l, v in timing.items():
         print(f"  {l:8s} {v['start']:6.2f}-{v['end']:6.2f}  " + " ".join(f"{w}@{s:.2f}" for w, s in v["words"]))
+    return timing
 
 
 if __name__ == "__main__":
