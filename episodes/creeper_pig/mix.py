@@ -30,11 +30,11 @@ FX_BUS = 0.7
 RNG = np.random.default_rng(7)
 
 # per-effect level (peak, before the bus gain); effects sit clearly but under the voice
-SFX_GAIN = {"whoosh": 0.55, "pop": 0.75, "ding": 0.4, "thud": 0.45, "boing": 0.35, "bonk": 0.75, "growl": 0.5,
+SFX_GAIN = {"whoosh": 0.55, "pop": 0.6, "ding": 0.4, "thud": 0.45, "boing": 0.35, "bonk": 0.75, "growl": 0.5,
             "crash_wood": 0.8, "tada": 0.6, "wah": 0.65, "rewind": 0.45, "scratch": 0.6, "clank": 0.6,
             "slide_down": 0.3, "sparkle": 0.5, "poof": 0.6, "click": 0.5, "boom": 0.45, "rip": 0.7, "gasp": 0.5, "crickets": 0.45, "cheer": 0.45,
             "beep2": 0.4, "place": 0.6, "xp": 0.6, "fuse": 0.6, "swish": 0.55, "key": 1.0,
-            **{f"pop{k}": 0.75 for k in range(1, 8)}}
+            **{f"pop{k}": 0.6 for k in range(1, 8)}}
 
 
 # ------------------------------------------------------------------ extra sound effects

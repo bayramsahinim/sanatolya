@@ -166,6 +166,8 @@ class It:
         if stt is None:
             return
         x, y, s, rot, a, sx, sy = stt
+        if abs(sx) < 0.004 or abs(sy) < 0.004:
+            return
         st = self.st(t) if callable(self.st) else self.st
         if self.clip_y is not None:
             cx.save()
@@ -251,15 +253,59 @@ HOOK_TOP, HOOK_BOT = (0.20, 0.27, 0.62), (0.05, 0.07, 0.22)     # Minecraft nigh
 T_OPEN = S("know") - 0.12
 T_R0, T_R1 = S("rant") - 0.08, S("cats") - 0.1
 T_LOOP = w("end", 25) - 0.25   # last "and": tear back to the hook look (refs end on their hook look)
+T_Y0, T_Y1 = w("know", 10) - 0.08, S("tall") - 0.1        # "back in 2009": retro teal sheet
+T_S0, T_S1 = w("stare", 12) - 0.08, S("boom") - 0.1      # "walked around staring at you": creepy purple sheet
 COLOR_SEGS = [(-1.0, T_OPEN, HOOK_TOP, HOOK_BOT),
+              (T_Y0, T_Y1, (0.16, 0.62, 0.66), (0.05, 0.3, 0.4)),
+              (T_S0, T_S1, (0.42, 0.22, 0.62), (0.14, 0.05, 0.26)),
               (T_R0, T_R1, (1.0, 0.55, 0.2), (0.88, 0.2, 0.14)),
               (T_LOOP, DUR + 5, HOOK_TOP, HOOK_BOT)]
 
 T_FRAUD = w("hook", 4)
-T_FLIP = w("hook", 10)                   # "broken": the creeper card flips over into a pig
+T_TIP = w("hook", 10)                    # "broken": the creeper tips over on its side...
+T_PIG = w("hook", 11)                    # "pig": ...and it IS a pig
 T_EXPL = w("boom", 10)                   # "exploded"
 T_BLOWN = w("rant", 4)                   # "Blown up"
 T_LIKED = w("end", 24)                   # "house": LIKE -> LIKED, the creeper goes poof
+
+# v2 props: one NEW picture on (almost) every phrase, and things arrive one by one (pile-ups), like the
+# rant beat (house -> diamond, diamond, diamond -> boom -> pig) that worked
+STEVE = P("cr_steve", os.path.join(CRI, "steve.png"), 280)
+TNT = P("cr_tnt", os.path.join(CRI, "tnt.png"), 240, border=12)
+GUNPOWDER = P("cr_gunpowder", os.path.join(CRI, "gunpowder.png"), 170, border=10)
+GRASS = P("cr_grass", os.path.join(CRI, "grass.png"), 260, border=12)
+CONTROLLER = P("cr_controller", os.path.join(ROOT, "assets", "img", "cut", "controller.png"), 420)
+EYES = {}
+
+
+def eyes(lx, ly):
+    k = (round(lx, 1), round(ly, 1))
+    if k not in EYES:
+        EYES[k] = A.sticker(("eyes",) + k, 740, 460, lambda c: C.draw_eyes(c, *k))
+    return EYES[k]
+
+
+CODE_OK = ["pig.height = 0.9", "pig.width = 1.6", "pig.legs = 4"]
+CODE_BAD = ["pig.height = 1.6", "pig.width = 0.9", "pig.legs = 4"]
+
+
+def code(rows, shown=3, hl=-1):
+    return A.sticker(("code", tuple(rows), shown, hl), 900, 120 + 96 * 3, lambda c: C.draw_code(c, rows, hl, shown))
+
+
+CHIP = A.sticker("chip_ai", 480, 480, C.draw_chip)
+HEART = A.sticker("heart", 340, 300, C.draw_heart)
+BUBBLE = A.sticker("bubble_expl", 700, 400, C.draw_bubble)
+FRIEND = A.sticker("friend", 320, 480, C.draw_friend)
+SPEED = A.sticker("speed", 380, 360, C.draw_speed)
+SWEAT = A.sticker("sweat", 140, 170, C.draw_sweat)
+TROPHY = A.sticker("trophy", 440, 420, C.draw_trophy)
+ARROW = A.sticker("arrow", 300, 200, A.draw_arrow)
+QMARK = A.sticker("qmark", 320, 320, F.draw_question)
+ERROR = T("ERROR!", 130, "#FFFFFF", "#E21B1B", -0.12)
+ZZZ = T("Zzz", 150, "#7FD3FF", "#111111", 0.15)
+JN_POINT_L = JN("shrug", L(Expr(look=(-0.8, -0.2), mouth="grin"), eyes="squint", tilt=-0.12), "creeper")
+JN_LAUGH = JN("shrug", L(Expr(look=(0.0, -0.2), mouth="grin"), eyes="squint", tilt=0.12), "creeper")
 
 
 def flip_out(t0, d=0.16):
@@ -270,86 +316,146 @@ def flip_in(t0, d=0.16):
     return lambda t: {"sx": prog(t, t0, t0 + d)}
 
 
+def pile(it, st, t0, spots, t1, dt=0.09, s=1.0, sfx="pop", exit="pop", z=5, step=1):
+    """Pop copies in ONE BY ONE at `spots` [(x, y, rot)], with rising pop notes."""
+    for k, (x, y, r) in enumerate(spots):
+        it.append(It(st, t0 + dt * k, t1, x, y, s, r, enter="pop", exit=exit, z=z,
+                     side=(-1, 1)[k % 2], sfx=f"pop{min(7, 1 + k * step)}" if sfx == "pop" else None))
+
+
 def build_items():
     it = []
     h = lambda i: w("hook", i)
-    # 1 HOOK: THE CREEPER / IS A / FRAUD (stamp slam) / BROKEN PIG (card flip) ------------------------------
-    t_end = T_OPEN + 0.05
-    words(it, [(-0.3, "THE CREEPER"), (h(2), "IS A"), (h(4), "FRAUD"), (h(10), "BROKEN|PIG")], t_end,
-          y=260, size=300)
-    it.append(It(CREEPER, -0.15, T_FLIP + 0.16, 540, 1040, 1.55, -0.04, enter="drop", exit="none", z=4,
-                 ein=0.22, path=flip_out(T_FLIP)))
-    it.append(It(STAMP, T_FRAUD - 0.02, T_FLIP + 0.16, 560, 1060, 1.4, -0.22, enter="none", exit="none", z=6,
+    # 1 HOOK -- every word is a big title, and the scene BUILDS: creeper drops, scary burst behind it, TNT,
+    #    gunpowder; FRAUD stamp slams; JN laughs at it; the creeper glitches, tips over and turns into a pig.
+    t_end = T_OPEN + 0.14
+    words(it, [(-0.3, "THE"), (h(1), "CREEPER"), (h(2), "IS A"), (h(4), "FRAUD"), (h(5), "BECAUSE"),
+               (h(7), "LITERALLY"), (h(8), "JUST A"), (T_TIP, "BROKEN"), (T_PIG, "PIG")], t_end, y=280, size=300)
+    glitch = lambda t: (t >= h(7)) * (14 * math.sin(t * 70) + 10 * math.sin(t * 113))
+    it.append(It(CREEPER, -0.15, T_PIG, 540, 1060, 1.6, -0.04, enter="drop", exit="none", z=4, ein=0.22,
+                 path=lambda t: {"x": 540 + glitch(t) - 120 * ease_in(prog(t, T_TIP, T_TIP + 0.22)),
+                                 "y": 1060 + 260 * ease_in(prog(t, T_TIP, T_TIP + 0.22)),
+                                 "rot": -0.04 - (math.pi / 2 - 0.04) * ease_in(prog(t, T_TIP, T_TIP + 0.22))}))
+    it.append(It(BURST, h(1) - 0.03, h(5), 540, 1000, 2.7, 0.0, enter="pop", exit="pop", z=2, sfx="whoosh"))
+    it.append(It(TNT, 0.42, T_TIP, 210, 1500, 1.15, -0.25, enter="pop", exit="fall", z=5, sfx="pop2", side=-1))
+    it.append(It(GUNPOWDER, h(2) - 0.03, T_TIP, 880, 1530, 1.2, 0.3, enter="pop", exit="fall", z=5, sfx="pop4"))
+    it.append(It(STAMP, T_FRAUD - 0.02, h(8), 560, 1060, 1.4, -0.22, enter="none", exit="slide_r", z=6,
                  path=lambda t: {"s": 1.4 + 2.2 * (1 - ease_in(prog(t, T_FRAUD - 0.02, T_FRAUD + 0.1))),
-                                 "a": prog(t, T_FRAUD - 0.02, T_FRAUD + 0.04), **flip_out(T_FLIP)(t)}))
-    it.append(It(PIG, T_FLIP + 0.16, t_end, 540, 1080, 1.35, 0.04, enter="none", exit="slide_l", z=4,
-                 path=lambda t: {**flip_in(T_FLIP + 0.16)(t)}))
-    it.append(It(JN_SMUG, h(5) - 0.03, t_end, 820, 1620, 1.15, enter="slide_d", exit="slide_d", z=7, sfx="pop"))
-    # 2 "yeah, I know, scariest thing" -> 2009, Notch coding the pig -> mixed up height and width -----------
+                                 "a": prog(t, T_FRAUD - 0.02, T_FRAUD + 0.04)}))
+    it.append(It(JN_SMUG, h(5) - 0.03, t_end, 820, 1640, 1.2, enter="slide_d", exit="slide_d", z=7, sfx="pop"))
+    it.append(It(QMARK, h(7) - 0.03, T_TIP, 930, 1330, 0.6, 0.2, enter="pop", exit="pop", z=8, sfx="pop6"))
+    it.append(It(ERROR, T_TIP + 0.05, T_PIG + 0.3, 350, 1520, 1.0, -0.12, enter="pop", exit="pop", z=8,
+                 sfx="beep2"))
+    it.append(It(PIG, T_PIG - 0.02, t_end, 520, 1180, 1.4, 0.04, enter="pop", exit="none", z=4, sfx="boing"))
+    # 2 "yeah, I know, scariest thing in Minecraft" -> 2009 -> Notch types the pig -> height/width swap -----------
     k_ = lambda i: w("know", i)
-    it.append(It(JN_EYEROLL, S("know"), k_(6), 540, 1180, 1.75, enter="pop", exit="pop", z=4))
+    it.append(It(JN_EYEROLL, T_OPEN + 0.1, k_(6), 540, 1180, 1.75, enter="pop", exit="pop", z=4))
     words(it, [(k_(1), "YEAH,|I KNOW")], k_(6), y=330, size=260)
-    it.append(It(CREEPER, k_(6) - 0.03, k_(10), 360, 1000, 1.5, 0.05, enter="slide_u", exit="pop", z=3,
-                 sfx="fuse"))
-    it.append(It(JN_SCARED, k_(6), k_(10), 790, 1400, 1.2, enter="slide_r", exit="slide_r", z=4))
-    words(it, [(k_(6), "SCARIEST")], k_(10), y=330, size=340)
-    it.append(It(CAL09, k_(11) - 0.03, k_(14), 540, 1000, 1.9, -0.05, enter="drop", exit="pop", z=3, sfx="thud"))
-    words(it, [(k_(13), "2009")], k_(14), y=330, size=380)
+    it.append(It(CREEPER, k_(6) - 0.03, k_(10), 330, 960, 1.35, 0.05, enter="slide_u", exit="pop", z=3,
+                 sfx="fuse", path=lambda t: {"s": 1.35 * (1 + 0.08 * prog(t, k_(7), k_(10)) * abs(math.sin(t * 26)))}))
+    it.append(It(JN_SCARED, k_(7) - 0.03, k_(10), 800, 1420, 1.15, enter="slide_r", exit="slide_r", z=4))
+    it.append(It(SWEAT, k_(8), k_(10), 930, 1080, 1.0, 0.2, enter="pop", exit="pop", z=6, sfx="pop5"))
+    it.append(It(GRASS, k_(9) - 0.03, k_(10), 330, 1560, 1.1, 0.0, enter="drop", exit="pop", z=2, sfx="place"))
+    words(it, [(k_(6), "SCARIEST"), (k_(9), "IN|MINECRAFT")], k_(10), y=330, size=320)
+    it.append(It(CAL09, k_(11) - 0.03, k_(14), 540, 1050, 1.9, -0.05, enter="drop", exit="pop", z=3, sfx="thud"))
+    words(it, [(k_(10), "BACK IN..."), (k_(13), "2009")], k_(14), y=330, size=360)
+    it.append(It(PC, k_(14) - 0.03, k_(16) + 0.15, 540, 1100, 1.6, 0.04, enter="slide_l", exit="pop", z=3))
+    # code window: the three lines type in one by one, then height <-> width swap
+    t_sw = k_(22)
 
-    # Notch coding the pig -> the pig moves to the centre and gets dimension labels -> HEIGHT and WIDTH swap
-    t_mv = k_(19)
-    it.append(It(PC, k_(14) - 0.03, t_mv + 0.1, 360, 1080, 1.45, 0.04, enter="slide_l", exit="slide_l", z=3))
-    words(it, [(k_(14), "NOTCH"), (k_(16), "CODING|A PIG"), (k_(21), "OOPS")], S("tall") + 0.05, y=330, size=320)
-    PX, PY, PS = 540, 1080, 1.3          # the pig's spot for the whole bug gag (shared with the next line)
-    mv = lambda t: ease_io(prog(t, t_mv, t_mv + 0.35))
-    it.append(It(PIG, k_(18) - 0.03, S("tall"), 860, 1200, 0.65, -0.06, enter="pop", exit="none", z=4, sfx="pop",
-                 path=lambda t: {"x": lerp(860, PX, mv(t)), "y": lerp(1200, PY, mv(t)), "s": lerp(0.65, PS, mv(t)),
-                                 "rot": lerp(-0.06, 0.0, mv(t))}))
-    t_sw = k_(27) + 0.3
-    t_end = w("tall", 9)
-    sw = lambda t: ease_io(prog(t, t_sw, t_sw + 0.45))
-    pos_w, pos_h = (PX, 1520, 0.0), (160, PY, -math.pi / 2)      # under the pig / standing at its side
-    def slot(a_, b_):
-        return lambda t: {"x": lerp(a_[0], b_[0], sw(t)), "y": lerp(a_[1], b_[1], sw(t)) - 140 * math.sin(math.pi * sw(t)),
-                          "rot": lerp(a_[2], b_[2], sw(t))}
-    it.append(It(T("HEIGHT", 150, "#2F7BEA"), k_(25) - 0.03, t_end, *pos_h[:2], 1.0, pos_h[2], enter="pop",
-                 exit="pop", z=6, bob=0, sfx="pop", path=slot(pos_h, pos_w)))
-    it.append(It(T("WIDTH", 150, "#2F7BEA"), k_(27) - 0.03, t_end, *pos_w[:2], 1.0, pos_w[2], enter="pop",
-                 exit="pop", z=6, bob=0, path=slot(pos_w, pos_h)))
-    it.append(It(SWAP, t_sw - 0.05, t_sw + 0.6, 330, 1330, 0.8, 0.0, enter="pop", exit="pop", z=7, sfx="whoosh",
-                 path=lambda t: {"rot": -5.0 * ease_out(prog(t, t_sw, t_sw + 0.6))}))
-    # 3 cute pig lying down -> it stands UP on its butt -> the real 2009 failed model --------------------------
+    def code_st(t):
+        n = 1 + (t >= k_(17)) + (t >= k_(18))
+        if t < t_sw:
+            return code(CODE_OK, n)
+        hl = 0 if t < k_(27) else 1
+        return code(CODE_BAD, 3, hl if int(t * 8) % 2 == 0 or t > k_(27) + 0.4 else -1)
+    it.append(It(code_st, k_(16) - 0.03, S("tall") + 0.02, 540, 960, 1.15, -0.03, enter="pop", exit="slide_l", z=4,
+                 sfx="key", path=lambda t: {"x": 540 + 10 * math.sin(t * 60) * (t_sw <= t < t_sw + 0.3)}))
+    words(it, [(k_(14), "NOTCH"), (k_(16), "CODING|A PIG"), (k_(21), "OOPS"), (k_(25), "HEIGHT"),
+               (k_(27), "WIDTH")], S("tall") + 0.05, y=330, size=320)
+    it.append(It(PIG, k_(18) - 0.03, S("tall"), 760, 1500, 0.62, -0.06, enter="pop", exit="none", z=5, sfx="pop3"))
+    it.append(It(SWAP, t_sw - 0.03, t_sw + 0.7, 260, 1480, 0.85, 0.0, enter="pop", exit="pop", z=6, sfx="whoosh",
+                 path=lambda t: {"rot": -5.0 * ease_out(prog(t, t_sw, t_sw + 0.7))}))
+    it.append(It(BURST, k_(21) - 0.03, t_sw, 260, 1480, 0.9, 0.2, enter="pop", exit="pop", z=8, sfx="beep2"))
+    # 3 cute pig lying down (hearts, Zzz) -> it stands UP -> the real 2009 failed model: tall, skinny, 4 tiny legs ---
     a_ = lambda i: w("tall", i)
     t_up = a_(9)
     t_fail = a_(12)
-    it.append(It(PIG, S("tall"), t_fail, PX, PY, PS, 0.0, enter="none", exit="none", z=4,
-                 path=lambda t: {"rot": math.pi / 2 * back_out(prog(t, t_up, t_up + 0.35), 1.6),
-                                 "y": PY - 60 * ease_out(prog(t, t_up, t_up + 0.35))}))
-    words(it, [(a_(4), "CUTE"), (a_(7), "LYING|DOWN"), (t_up, "...?")], t_fail, y=330, size=330)
-    t_end = S("stare") + 0.05
-    it.append(It(FAILED, t_fail - 0.03, w("stare", 29) + 0.32, 540, 1080, 2.0, 0.0, enter="pop", exit="none", z=4,
-                 sfx="boing"))
-    words(it, [(t_fail, "TALL"), (a_(13), "SKINNY"), (a_(18), "4 TINY|LEGS")], t_end, y=300, size=330)
-    # 4 same AI that looks at the player -> staring at you -> creepy -> kept it as a monster ------------------
+    PX, PY = 540, 1120
+    it.append(It(PIG, S("tall"), t_fail, PX, PY, 1.3, 0.0, enter="none", exit="pop", z=4,
+                 path=lambda t: {"x": lerp(760, PX, ease_io(prog(t, S("tall"), S("tall") + 0.3))),
+                                 "y": lerp(1500, PY, ease_io(prog(t, S("tall"), S("tall") + 0.3))) - 80 * ease_out(prog(t, t_up, t_up + 0.35)),
+                                 "s": lerp(0.62, 1.3, ease_io(prog(t, S("tall"), S("tall") + 0.3))),
+                                 "rot": math.pi / 2 * back_out(prog(t, t_up, t_up + 0.35), 1.6)}))
+    pile(it, HEART, a_(4) - 0.03, [(250, 760, -0.3), (830, 720, 0.25), (880, 1480, 0.15)], a_(7), dt=0.12, s=0.75)
+    it.append(It(ZZZ, a_(7) - 0.03, t_up, 800, 800, 1.0, 0.15, enter="pop", exit="pop", z=6, sfx="pop6",
+                 path=lambda t: {"y": 800 - 40 * (t - a_(7))}))
+    it.append(It(QMARK, t_up + 0.15, t_fail, 860, 760, 0.8, 0.2, enter="pop", exit="pop", z=6, sfx="pop6"))
+    words(it, [(a_(4), "CUTE"), (a_(7), "LYING|DOWN"), (a_(9), "...?")], t_fail, y=330, size=330)
+    # the 2009 failed model: TALL (arrow up), SKINNY (squeezed), then zoom onto the 4 tiny legs, counted 1-2-3-4
+    t_sk, t_legs = a_(13), a_(18)
+    fz = lambda t: ease_io(prog(t, t_legs - 0.1, t_legs + 0.25))
+    it.append(It(FAILED, t_fail - 0.03, S("stare"), 540, 1080, 2.0, 0.0, enter="pop", exit="pop", z=4, sfx="boing",
+                 path=lambda t: {"sx": 1 - 0.22 * back_out(prog(t, t_sk, t_sk + 0.25), 2) * (1 - fz(t)),
+                                 "s": lerp(2.0, 3.6, fz(t)), "y": lerp(1080, 330, fz(t))}))
+    it.append(It(ARROW, t_fail + 0.05, t_sk, 180, 1000, 1.0, math.pi / 2, enter="pop", exit="pop", z=6, sfx="pop5"))
+    it.append(It(ARROW, t_sk - 0.03, t_legs - 0.1, 170, 1080, 0.8, math.pi, enter="slide_l", exit="pop", z=6, sfx="swish"))
+    it.append(It(ARROW, t_sk - 0.03, t_legs - 0.1, 900, 1080, 0.8, 0.0, enter="slide_r", exit="pop", z=6))
+    words(it, [(t_fail, "TALL"), (t_sk, "SKINNY"), (t_legs, "4 TINY|LEGS")], S("stare") + 0.05, y=300, size=330)
+    for k, (x, y) in enumerate([(200, 1620), (410, 1700), (670, 1700), (880, 1620)]):
+        it.append(It(T(str(k + 1), 230, "#FFD23F"), a_(19) + 0.1 * k, S("stare"), x, y, 1.0, 0.0, enter="pop",
+                     exit="pop", z=8, sfx=f"pop{k + 3}"))
+    # 4 (purple sheet) same AI -> looks at the player -> walks around -> STARING AT YOU -> creepy -> kept it -----------
     s_ = lambda i: w("stare", i)
-    t_end = S("boom") + 0.05
-    words(it, [(s_(6), "SAME AI"), (s_(16), "STARING"), (s_(22), "CREEPY")], s_(25), y=300, size=330)
-    it.append(It(JN_CREEPED, s_(13), s_(25), 850, 1530, 1.25, enter="slide_r", exit="slide_r", z=6))
-    it.append(It(CREEPER09, s_(29) - 0.03, t_end, 540, 1080, 2.0, 0.0, enter="fade", exit="none", z=5, ein=0.3,
-                 sfx="sparkle"))
-    words(it, [(s_(25), "KEPT IT"), (s_(29), "MONSTER")], t_end, y=300, size=330)
-    # 5 a friend: "make it explode" -> BOOM -> the entire design meeting = one sticky note ---------------------
+    it.append(It(FAILED, S("stare"), s_(8), 250, 1350, 0.95, -0.06, enter="pop", exit="pop", z=4))
+    it.append(It(PIG, s_(1), s_(8), 830, 1450, 0.5, 0.05, enter="pop", exit="pop", z=4, sfx="pop2"))
+    it.append(It(CHIP, s_(6) - 0.03, s_(8), 540, 950, 1.1, -0.05, enter="drop", exit="pop", z=5, sfx="thud"))
+    words(it, [(s_(1), "SAME"), (s_(6), "AI")], s_(8), y=300, size=330)
+    it.append(It(FAILED, s_(8) - 0.03, s_(12), 300, 1150, 1.5, 0.0, enter="slide_l", exit="slide_l", z=4))
+    it.append(It(STEVE, s_(10) - 0.03, s_(12) + 0.1, 800, 1150, 1.15, 0.04, enter="slide_r", exit="slide_r", z=4,
+                 sfx="whoosh"))
+    it.append(It(lambda t: eyes(0.9, 0.0), s_(9), s_(12), 300, 760, 0.5, 0.0, enter="pop", exit="pop", z=6,
+                 sfx="pop5"))
+    words(it, [(s_(8), "LOOKS AT|THE PLAYER")], s_(12), y=300, size=280)
+    walk = lambda t: prog(t, s_(12), s_(16))
+    it.append(It(FAILED, s_(12), s_(16) + 0.05, 540, 1150, 1.4, 0.0, enter="none", exit="pop", z=4, bob=0,
+                 path=lambda t: {"x": lerp(-150, 1230, walk(t)), "y": 1150 - 40 * abs(math.sin(t * 11)),
+                                 "rot": 0.08 * math.sin(t * 11)}))
+    words(it, [(s_(13), "WALKING|AROUND")], s_(16), y=300, size=300)
+    look = lambda t: (math.sin(t * 7) * (t < s_(18)), 0.0)
+    it.append(It(lambda t: eyes(*look(t)), s_(16) - 0.03, s_(19), 540, 1080, 1.35, 0.0, enter="pop", exit="pop",
+                 z=5, sfx="boing"))
+    words(it, [(s_(16), "STARING"), (s_(18), "AT YOU")], s_(19), y=300, size=330)
+    it.append(It(JN_CREEPED, s_(19) - 0.03, s_(24), 540, 1300, 1.6, enter="slide_d", exit="slide_d", z=5,
+                 path=lambda t: {"x": 540 + 6 * math.sin(t * 55)}))
+    pile(it, SWEAT, s_(21), [(300, 900, -0.2), (800, 860, 0.2), (860, 1150, 0.1)], s_(24), dt=0.15, s=0.9, z=7, sfx=None)
+    words(it, [(s_(19), "SO..."), (s_(22), "CREEPY")], s_(24), y=300, size=340)
+    it.append(It(FAILED, s_(24) - 0.03, s_(29) + 0.32, 540, 1100, 1.9, 0.0, enter="pop", exit="none", z=4))
+    it.append(It(CHECK, s_(25) + 0.05, s_(29), 820, 1450, 1.2, 0.0, enter="pop", exit="pop", z=6, sfx="ding"))
+    it.append(It(CREEPER09, s_(29) - 0.03, S("boom") + 0.1, 540, 1100, 1.9, 0.0, enter="fade", exit="slide_r", z=5,
+                 ein=0.3, sfx="sparkle"))
+    words(it, [(s_(24), "KEPT IT"), (s_(29), "MONSTER")], S("boom") + 0.05, y=300, size=330)
+    # 5 a friend: "what if it exploded?" -> BOOM, gunpowder everywhere -> the entire design meeting = one sticky ----
     b_ = lambda i: w("boom", i)
-    it.append(It(CREEPER09, S("boom") - 0.05, T_EXPL + 0.35, 540, 1080, 2.0, 0.0, enter="none", exit="pop", z=5,
-                 path=lambda t: {"s": 2.0 * (1 + 0.12 * prog(t, b_(7), T_EXPL) * abs(math.sin(t * 28)))}))
-    words(it, [(b_(2), "A FRIEND:"), (b_(7), '"Make It|Explode"')], T_EXPL + 0.35, y=300, size=280)
-    it.append(It(BURST, T_EXPL + 0.2, b_(12), 540, 1080, 2.2, 0.0, enter="pop", exit="pop", z=7))
-    title(it, T_EXPL + 0.2, b_(12), "BOOM", y=1080, size=360, tilt=-0.06)
-    it.append(It(STICKY, b_(13) - 0.03, S("rant") + 0.05, 540, 1100, 1.6, 0.05, enter="drop", exit="pop", z=4,
+    it.append(It(FRIEND, b_(2) - 0.03, T_EXPL + 0.2, 250, 1450, 1.2, 0.05, enter="slide_l", exit="fall", z=5,
+                 sfx="whoosh", side=-1))
+    it.append(It(CREEPER09, b_(2) - 0.03, T_EXPL + 0.35, 790, 1250, 1.35, 0.0, enter="slide_r", exit="pop", z=4,
+                 path=lambda t: {"s": 1.35 * (1 + 0.15 * prog(t, T_EXPL - 0.2, T_EXPL + 0.2) * abs(math.sin(t * 28)))}))
+    it.append(It(BUBBLE, b_(4) - 0.03, T_EXPL + 0.2, 520, 780, 1.15, -0.04, enter="pop", exit="pop", z=7, sfx="pop3"))
+    words(it, [(b_(2), "A FRIEND:")], b_(4), y=300, size=300)
+    it.append(It(BURST, T_EXPL + 0.2, b_(13), 540, 1080, 2.4, 0.0, enter="pop", exit="pop", z=7))
+    title(it, T_EXPL + 0.2, b_(13), "BOOM", y=1080, size=360, tilt=-0.06)
+    for k in range(6):   # gunpowder blasts outward
+        ang = -math.pi / 2 + (k - 2.5) * 0.75
+        it.append(It(GUNPOWDER, T_EXPL + 0.22, b_(13), 540, 1080, 0.9, 0.0, enter="none", exit="pop", z=6,
+                     path=lambda t, a=ang: {"x": 540 + 520 * math.cos(a) * ease_out(prog(t, T_EXPL + 0.22, T_EXPL + 0.6)),
+                                            "y": 1080 + 640 * math.sin(a) * ease_out(prog(t, T_EXPL + 0.22, T_EXPL + 0.6)),
+                                            "rot": 4 * (t - T_EXPL)}))
+    it.append(It(STICKY, b_(13) - 0.03, S("rant") + 0.05, 540, 1150, 1.6, 0.05, enter="drop", exit="pop", z=4,
                  sfx="thud"))
-    it.append(It(CHECK, b_(17) - 0.03, S("rant") + 0.05, 720, 1260, 1.0, 0.0, enter="pop", exit="pop", z=5,
+    it.append(It(CHECK, b_(17) - 0.03, S("rant") + 0.05, 720, 1310, 1.0, 0.0, enter="pop", exit="pop", z=5,
                  sfx="ding"))
-    words(it, [(b_(15), "DESIGN|MEETING")], S("rant") + 0.05, y=300, size=300)
+    words(it, [(b_(13), "THE ENTIRE"), (b_(15), "DESIGN|MEETING")], S("rant") + 0.05, y=320, size=300)
     # 6 RANT (red): MY HOUSE! MY DIAMONDS! BLOWN UP BY A PIG! -------------------------------------------------
     r_ = lambda i: w("rant", i)
     t_end = T_R1 + 0.05
@@ -364,49 +470,68 @@ def build_items():
     it.append(It(PIG, r_(6) - 0.03, t_end, 540, 1020, 1.3, 0.08, enter="pop", exit="pop", z=4, sfx="boing"))
     it.append(It(JN_RAGE, r_(6), t_end, 540, 1620, 1.1, enter="slide_d", exit="slide_d", z=6, bob=0,
                  path=lambda t: {"x": 540 + 12 * math.sin(t * 60), "y": 1620 - 22 * abs(math.sin(t * 9))}))
-    # 7 the best part: this nightmare pig is terrified of cats ------------------------------------------------
+    # 7 best part (trophy) -> nightmare pig -> terrified (sweat) -> of CATS -> runs away (speed lines), JN laughs -------
     c_ = lambda i: w("cats", i)
     t_run = c_(13)
     t_end = S("end") + 0.05
-    words(it, [(c_(2), "BEST PART?"), (c_(5), "NIGHTMARE|PIG"), (c_(8), "SCARED|OF CATS"), (t_run, "RUN!")],
-          t_end, y=300, size=300)
+    it.append(It(TROPHY, c_(2) - 0.03, c_(4), 540, 1080, 1.4, -0.05, enter="drop", exit="pop", z=5, sfx="tada"))
+    words(it, [(c_(2), "BEST PART?"), (c_(5), "NIGHTMARE|PIG"), (c_(8), "SCARED"), (c_(10), "OF CATS"),
+               (t_run, "RUN!")], t_end, y=300, size=300)
+    shake = lambda t: 9 * math.sin(t * 50) * (t > c_(8))
     it.append(It(CREEPER, c_(4) - 0.03, t_end, 760, 1100, 1.45, 0.04, enter="slide_r", exit="none", z=4,
-                 path=lambda t: {"x": 760 + 9 * math.sin(t * 50) * (t > c_(10)) + 1500 * ease_in(prog(t, t_run, t_run + 0.45)),
+                 path=lambda t: {"x": 760 + shake(t) + 1500 * ease_in(prog(t, t_run, t_run + 0.45)),
                                  "rot": 0.04 + 0.25 * ease_in(prog(t, t_run, t_run + 0.45))}))
-    it.append(It(CAT, c_(10) - 0.03, t_end, 330, 1330, 1.1, -0.03, enter="slide_l", exit="slide_l", z=5,
-                 sfx="pop"))
-    # 8 now you know: scariest monster = pig with a typo; hit like before it finds your house -> loop -----------
+    it.append(It(PIG, c_(6) - 0.03, c_(8), 760, 560, 0.45, 0.1, enter="pop", exit="pop", z=5, sfx="pop4"))
+    pile(it, SWEAT, c_(8), [(560, 760, -0.2), (980, 820, 0.2)], t_run, dt=0.12, s=0.9, z=6, sfx=None)
+    it.append(It(CAT, c_(10) - 0.03, t_end, 330, 1330, 1.1, -0.03, enter="slide_l", exit="slide_l", z=5, sfx="pop"))
+    it.append(It(SPEED, t_run, t_run + 0.6, 700, 1100, 1.2, 0.0, enter="pop", exit="fade", z=3, sfx="swish",
+                 path=lambda t: {"x": 700 + 1000 * ease_in(prog(t, t_run + 0.05, t_run + 0.5))}))
+    it.append(It(JN_LAUGH, c_(15) - 0.03, t_end, 790, 1620, 1.1, enter="slide_d", exit="slide_d", z=6,
+                 path=lambda t: {"y": 1620 - 18 * abs(math.sin(t * 14))}))
+    # 8 now you know: scariest monster in GAMING = a pig with a typo (the code again); like before it finds you ---------
     e_ = lambda i: w("end", i)
-    it.append(It(CREEPER, S("end"), e_(11), 540, 1100, 1.5, -0.03, enter="pop", exit="none", z=4,
-                 path=flip_out(e_(11) - 0.16)))
-    it.append(It(PIG, e_(11), e_(17), 540, 1120, 1.1, 0.03, enter="none", exit="pop", z=4,
-                 path=flip_in(e_(11))))
-    words(it, [(e_(2), "NOW YOU|KNOW"), (e_(13), "PIG"), (e_(16), "+ TYPO")], e_(17), y=300, size=330)
+    it.append(It(JN_POINT_L, S("end"), e_(6), 540, 1250, 1.6, enter="pop", exit="pop", z=4))
+    words(it, [(e_(2), "NOW YOU|KNOW")], e_(6), y=320, size=330)
+    it.append(It(CREEPER, e_(6) - 0.03, e_(13), 540, 1050, 1.4, -0.03, enter="drop", exit="none", z=4, sfx="thud",
+                 path=flip_out(e_(13) - 0.16)))
+    it.append(It(CONTROLLER, e_(9) - 0.03, e_(13), 540, 1620, 0.85, 0.08, enter="pop", exit="pop", z=5, sfx="pop5"))
+    words(it, [(e_(6), "SCARIEST|MONSTER"), (e_(9), "IN GAMING"), (e_(13), "= PIG"), (e_(16), "+ TYPO")], e_(17),
+          y=300, size=330)
+    it.append(It(PIG, e_(13), e_(17) + 0.05, 540, 1000, 1.15, 0.03, enter="none", exit="pop", z=4,
+                 path=flip_in(e_(13))))
+    it.append(It(code(CODE_BAD, 3, 0), e_(16) - 0.03, e_(17) + 0.05, 540, 1580, 0.75, 0.04, enter="pop", exit="pop",
+                 z=6, sfx="key"))
     t_end = T_LOOP + 0.05
     it.append(It(lambda t: LIKED if t >= T_LIKED else LIKE[0], e_(18) - 0.03, t_end, 540, 950, 1.35, -0.03,
                  enter="drop", exit="pop", z=5, sfx="thud",
                  path=lambda t: {"s": 1.35 * (1 + 0.1 * back_out(prog(t, T_LIKED, T_LIKED + 0.25), 3) *
                                               (1 - prog(t, T_LIKED + 0.25, T_LIKED + 0.5)))}))
     words(it, [(e_(18), "HIT LIKE"), (e_(20), "BEFORE IT|FINDS YOU")], t_end, y=300, size=300)
-    it.append(It(CREEPER, e_(20) - 0.03, T_LIKED + 0.12, 860, 1450, 1.0, 0.0, enter="slide_r", exit="pop", z=6,
-                 sfx="fuse", path=lambda t: {"s": 1.0 + 0.1 * prog(t, e_(22), T_LIKED) * abs(math.sin(t * 30))}))
+    it.append(It(HOUSE, e_(20) - 0.03, T_LIKED + 0.12, 260, 1500, 0.6, -0.05, enter="pop", exit="pop", z=5,
+                 sfx="pop3"))
+    it.append(It(CREEPER, e_(21) - 0.03, T_LIKED + 0.12, 860, 1450, 1.0, 0.0, enter="slide_r", exit="pop", z=6,
+                 sfx="fuse", path=lambda t: {"x": 860 - 160 * prog(t, e_(21), T_LIKED),
+                                             "s": 1.0 + 0.1 * prog(t, e_(22), T_LIKED) * abs(math.sin(t * 30))}))
     it.append(It(JN_HAPPY, T_LIKED, t_end, 330, 1500, 1.15, enter="slide_l", exit="slide_d", z=6))
     it.sort(key=lambda i: i.z)
     return it
 
 
 ITEMS = build_items()
-CUTS = sorted({S(l) for l in LN} | {w("hook", 4), w("hook", 10), w("know", 6), w("know", 11), w("know", 14),
-                                    w("know", 25), w("tall", 9), w("tall", 12), w("stare", 16), w("stare", 29),
-                                    w("boom", 13), w("cats", 10), w("end", 11), w("end", 18)})
-EXTRA_SFX = [("whoosh", 0.0), ("thud", 0.03), ("thud", T_FRAUD + 0.08), ("slide_down", T_FLIP + 0.1),
-             ("rip", T_OPEN), ("boing", w("tall", 9)), ("gasp", w("stare", 22)), ("boom", T_EXPL + 0.2),
-             ("rip", T_R0), ("boom", T_BLOWN), ("whoosh", w("cats", 13)), ("xp", T_LIKED), ("poof", T_LIKED + 0.05),
+_k, _a, _s, _b, _c, _e = (lambda i: w("know", i)), (lambda i: w("tall", i)), (lambda i: w("stare", i)), \
+    (lambda i: w("boom", i)), (lambda i: w("cats", i)), (lambda i: w("end", i))
+CUTS = sorted({S(l) for l in LN} | {w("hook", 4), T_TIP, T_PIG, _k(6), _k(10), _k(14), _k(16), _k(22), _a(9), _a(12),
+                                    _a(18), _s(8), _s(12), _s(16), _s(19), _s(24), _s(29), _b(2), _b(13),
+                                    _c(2), _c(4), _c(10), _e(6), _e(13), _e(18)})
+EXTRA_SFX = [("whoosh", 0.0), ("thud", 0.03), ("thud", T_FRAUD + 0.08), ("scratch", T_TIP), ("thud", T_TIP + 0.22),
+             ("rip", T_OPEN), ("rewind", _k(10)), ("key", _k(17)), ("boing", _a(9)),
+             ("whoosh", _a(18) - 0.1), ("rip", T_S0), ("gasp", _s(22)), ("boom", T_EXPL + 0.2), ("rip", T_S1),
+             ("rip", T_R0), ("boom", T_BLOWN), ("xp", T_LIKED), ("poof", T_LIKED + 0.05),
              ("rip", T_LOOP)]
-PUNCHES = [(0.03, 0.06), (T_FRAUD + 0.08, 0.1), (w("hook", 7), 0.05), (T_EXPL + 0.2, 0.1), (T_BLOWN, 0.1), (T_LIKED, 0.07),
-           (w("stare", 16), 0.04)]
-SHAKES = [(0.03, 0.25, 22), (T_FRAUD + 0.08, 0.35, 26), (T_EXPL + 0.2, 0.6, 34), (S("rant"), 0.3, 16),
-          (T_BLOWN, 0.6, 34), (w("cats", 10), 0.25, 12)]
+PUNCHES = [(0.03, 0.06), (T_FRAUD + 0.08, 0.1), (T_TIP + 0.22, 0.06), (T_PIG, 0.08), (T_EXPL + 0.2, 0.1),
+           (T_BLOWN, 0.1), (T_LIKED, 0.07), (_s(18), 0.08), (_a(12), 0.06), (_k(22), 0.05)]
+SHAKES = [(0.03, 0.25, 22), (T_FRAUD + 0.08, 0.35, 26), (T_TIP + 0.22, 0.3, 18), (T_EXPL + 0.2, 0.6, 34),
+          (S("rant"), 0.3, 16), (T_BLOWN, 0.6, 34), (w("cats", 10), 0.25, 12), (_a(12), 0.2, 12)]
 
 # ------------------------------------------------------------------ background
 _GRID = None
