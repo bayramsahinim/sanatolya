@@ -97,24 +97,24 @@ def _bbox(block):
     return a.point(lambda v: 255 if v > 40 else 0).getbbox()
 
 
-def fit_block(block):
-    """Scale/centre the text block (about the phone box centre) until its visible pixels, rims included,
-    are inside the phone box with MARGIN on every side."""
-    x0, y0, x1, y1 = SAFE
+def fit_block(block, box=SAFE, margin=MARGIN, label="text block"):
+    """Scale/centre a group of stickers (about the box centre) until its visible pixels, rims included,
+    are inside `box` with `margin` on every side."""
+    x0, y0, x1, y1 = box
     cxs, cys = (x0 + x1) / 2, (y0 + y1) / 2
     k, dx, dy = 1.0, 0.0, 0.0
     for _ in range(12):
         cur = [(st, cxs + (x - cxs) * k + dx, cys + (y - cys) * k + dy, sc * k, r) for st, x, y, sc, r in block]
         bx0, by0, bx1, by1 = _bbox(cur)
-        fw = (x1 - x0 - 2 * MARGIN) / (bx1 - bx0)
-        fh = (y1 - y0 - 2 * MARGIN) / (by1 - by0)
+        fw = (x1 - x0 - 2 * margin) / (bx1 - bx0)
+        fh = (y1 - y0 - 2 * margin) / (by1 - by0)
         dx += cxs - (bx0 + bx1) / 2
         dy += cys - (by0 + by1) / 2
         if fw >= 1 and fh >= 1 and abs(cxs - (bx0 + bx1) / 2) < 2 and abs(cys - (by0 + by1) / 2) < 2:
-            print("text block", (bx0, by0, bx1, by1), "phone box", SAFE)
+            print(label, (bx0, by0, bx1, by1), "box", box)
             return cur
         k *= min(1.0, fw, fh) * (0.995 if min(fw, fh) < 1 else 1.0)
-    raise RuntimeError("text block does not fit")
+    raise RuntimeError(label + " does not fit")
 
 
 def photo(key, path, width, border=14):
@@ -228,9 +228,17 @@ def main():
         n += sticker_bomb(c, pool, y0, y1, (SAFE[1], SAFE[3]), seed, target=150, gap=0.66)
         n += sticker_bomb(c, pool, y0, y1, (SAFE[1], SAFE[3]), seed + 100, target=85, gap=0.5)   # fill the holes
     print("TV-only stickers:", n)
-    # ---- desktop sides: creeper (left) and pig (right), no burst behind them
-    P(c, photo("bv_creeper", os.path.join(MCI, "creeper.png"), 300), 300, 720, 0.95, -0.08)
-    P(c, photo("bv_pig", os.path.join(CRI, "pig.png"), 620), 2270, 730, 0.58, 0.08)
+    # ---- desktop sides (seen on PC, not on phones): a mix from different videos, each pair fitted fully inside
+    #      the desktop band y 508-931 next to the phone box
+    smiley = A.sticker("dk_smiley", 320, 320, lambda cc: F.draw_smiley(cc, 140, "joy"))
+    left = [(photo("bv_creeper", os.path.join(MCI, "creeper.png"), 300), 190, 720, 1.0, -0.08),
+            (smiley, 390, 800, 0.62, 0.15)]
+    right = [(photo("bv_earth", os.path.join(MCI, "earth.png"), 300), 2200, 690, 1.0, 0.0),
+             (A.sticker("dk_age", 340, 340, lambda cc: G.draw_age_sign(cc, "18+", 150)), 2420, 820, 0.75, 0.14)]
+    for grp, box, lab in ((left, (0, SAFE[1], SAFE[0], SAFE[3]), "PC left"),
+                          (right, (SAFE[2], SAFE[1], W, SAFE[3]), "PC right")):
+        for st, x, y, sc, r in fit_block(grp, box, 26, lab):
+            P(c, st, x, y, sc, r)
     # ---- phone band: the promise + SUBSCRIBE, auto-fitted inside the phone box (rims included)
     q = A.text_sticker("LOVE ANIMATION?", 300, "#FF0000", "#111111", -0.03)
     ok = A.text_sticker("YOU'RE IN THE RIGHT PLACE!", 120, "#FFD23F", "#111111", 0.02)
