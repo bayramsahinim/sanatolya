@@ -347,6 +347,10 @@ def _overlay(key, draw):
     return (sf, 540, 960, 1.0)
 
 
+BOOM = _overlay("boom", lambda c: (c.translate(540, 960), c.scale(1.6, 1.6), A.draw_burst(c, 190, "")))
+FLASH = _overlay("flash", lambda c: (c.set_source_rgba(1, 1, 1, 0.85), c.paint()))
+
+
 
 
 TOP_SAFE = 200
@@ -445,16 +449,24 @@ def build_items():
     #   8 billion people, "you got..." (Just Needy happily holds his slice) -> 2.5 MILLION ANTS swarm him.
     t_split, t_eight, t_and, t_two = h("split"), h("eight"), h("and"), h("two")
     t_ants = h("ANTS")
-    words(it, [(-0.3, "WE SPLIT|THE WHOLE EARTH"), (h("between"), "BETWEEN"), (t_eight, "8 BILLION|PEOPLE"),
+    words(it, [(-0.3, "WE SPLIT|THE WHOLE EARTH!"), (h("between"), "BETWEEN"), (t_eight, "8 BILLION|PEOPLE"),
                (t_and, "AND YOU|GOT..."), (t_two, "2.5 MILLION"), (h("MILLION") + 0.05, "2.5 MILLION|ANTS!")],
           T_LAND + 0.14, size=240, exit="pop")
-    spread = lambda t: ease_out(prog(t, t_split - 0.05, t_split + 0.5)) + 0.6 * ease_io(prog(t, t_eight, t_and))
+    # frame 0 = the explosion: the slices are blown apart (big kick that settles), then split further on "split"
+    kick = lambda t: 1.4 * math.exp(-max(0.0, t) / 0.18) * (t >= 0) if t < 0.9 else 0.0
+    # the slices only ever move outwards (fast at frame 0, then slowing), a second push on "eight billion"
+    spread = lambda t: 0.35 + 0.9 * ease_out(prog(t, -0.1, 0.6)) + 0.6 * ease_io(prog(t, t_eight, t_and))
     for q, (st, dx, dy, mid) in enumerate(WEDGES):
         def pth(t, dx=dx, dy=dy, mid=mid, q=q):
             k = spread(t)
             return {"x": 540 + dx + math.cos(mid) * 120 * k, "y": MID + dy + math.sin(mid) * 120 * k,
-                    "rot": 0.15 * k * (1 if q % 2 else -1) + 0.4 * t}
+                    "rot": 0.15 * k * (1 if q % 2 else -1) + 0.4 * t + 0.6 * kick(t) * (1 if q % 2 else -1)}
         it.append(It(st, -0.3, t_and, 540, MID, 1.0, enter="none", exit="none", z=3, bob=0, path=pth))
+    it.append(It(BOOM, -0.3, 0.45, 540, MID, 1.0, enter="none", exit="fade", z=2, bob=0,
+                 path=lambda t: {"s": 1.0 + 0.9 * ease_out(prog(t, 0, 0.4)), "rot": 0.6 * t,
+                                 "a": 1 - prog(t, 0.15, 0.45)}))
+    it.append(It(FLASH, 0.03, 0.22, 540, 960, 1.0, enter="none", exit="none", z=9, bob=0,
+                 path=lambda t: {"a": 0.7 * (1 - prog(t, 0.04, 0.22))}))
     it.append(It(JN_HOLD, t_and, t_two, 470, MID + 120, 1.15, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(WEDGE_ONE, t_and, t_two, 760, MID - 140, 0.75, enter="pop", exit="none", z=4, sfx="sparkle"))
     it.append(It(JN_SCREAM, t_two, T_LAND + 0.14, 540, MID + 150, 1.15, enter="snap", exit="pop", z=3,
@@ -593,12 +605,12 @@ def build_items():
 ITEMS = build_items()
 CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
 _W = WD
-PUNCHES = [(0.0, 0.14), (_W("hook", "split"), 0.1), (_W("hook", "ANTS"), 0.2), (_W("land", "About"), 0.08),
+PUNCHES = [(0.0, 0.1), (_W("hook", "split"), 0.1), (_W("hook", "ANTS"), 0.2), (_W("land", "About"), 0.08),
            (_W("trees", "chickens"), 0.07), (_W("gold", "Less"), 0.06), (_W("ants", "Two"), 0.1),
            (_W("stars", "twelve"), 0.08), (_W("end", "find"), 0.07)]
-SHAKES = [(0.0, 0.35, 20), (_W("hook", "split"), 0.3, 18), (_W("hook", "MILLION"), 0.9, 40),
+SHAKES = [(0.0, 0.55, 28), (_W("hook", "split"), 0.3, 18), (_W("hook", "MILLION"), 0.9, 40),
           (_W("ants", "Theyre"), 0.7, 10), (_W("end", "ants"), 0.4, 14)]
-EXTRA_SFX = [("slice", 0.0), ("slice", _W("hook", "split")), ("boom", _W("hook", "ANTS")),
+EXTRA_SFX = [("boom", 0.0), ("crack", 0.0), ("slice", 0.05), ("slice", _W("hook", "split")), ("boom", _W("hook", "ANTS")),
              ("crawl", _W("hook", "two")), ("rip", T_LAND), ("rip", T_G0), ("coins", _W("gold", "All")),
              ("sad", _W("gold", "Less")), ("rip", T_G1), ("crawl", _W("ants", "Two")), ("crawl", _W("ants", "Theyre")),
              ("rip", T_A1), ("shimmer", _W("stars", "Even")), ("rip", T_S1), ("crawl", _W("end", "before")),

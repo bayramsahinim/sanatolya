@@ -47,6 +47,9 @@
   every main-picture change; flash + big shake on the outburst.
 - Hook: a cold-open impact on frame 0 (the thing happens to Just Needy: hit, cracked screen, pain word), then the
   claim, then a curiosity tease that the video pays off later; the last frames lead back into frame 0 (loop).
+- Intro sound (user, Dec 2026): the first second must HIT - a short, hard impact (boom/crack, ~0.5 s, flash +
+  shake) on frame 0 with the voice clear by ~0.1 s; never a 3-4 s wall of noise. Second, bigger peak on the hook's
+  scream word. Peaks stay under the oversampled limiter so YouTube's loudness normalisation doesn't sink the rest.
 - Just Needy wears topic gear when it fits (Minecraft: Steve shirt / leather tunic + diamond pickaxe; no hats).
 
 ## Graphics and motion (measured: 10 refs vs our emoji Short)

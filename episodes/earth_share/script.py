@@ -14,6 +14,11 @@ Facts (checked 13 Dec 2026; people = ~8.2 billion, PRB 2026 World Population Dat
   each; the authors themselves say "about 2.5 million ants per human".
 - Stars: 100-400 billion in the Milky Way (NASA) -> at least 12 each.
 A thought experiment: nobody owns a star, and not all land is livable.
+
+Intro (user request): the first second hits HARD - frame 0 is an explosion (BOOM + crack + white flash, slices
+blown apart, screen shake), short (~0.5 s) so the voice is clear from ~0.1 s; second, bigger peak on the
+"MILLION ANTS!" scream. Peaks controlled by the oversampled limiter (YouTube normalises loudness).
+Mix needs these sfx names: boom, crack, slice, crawl, chirp, coin, coins, sad, shimmer, rip (+ the usual).
 """
 
 TITLE = "We Split the Whole Earth Between Everyone"
