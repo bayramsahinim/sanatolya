@@ -2,3 +2,5 @@ In-game renders from the Minecraft Wiki (minecraft.wiki), downloaded through its
 Minecraft content (c) Mojang / Microsoft; used under the Minecraft Usage Guidelines (game visuals in videos).
 Used: Frostbite, Zombie, Ice Ball, Brittle Ice (age 0-3), Icicle, Icicle Cluster, Powder Snow, Leather Tunic, Torch, Freezing icon.
 Rectangular screenshots were tried and dropped (scenes are built from cut-out renders instead).
+Also: Frostbite face, Slowness icon, Fire, Diamond/Iron/Golden Chestplate, Clock, Packed Ice, Ice, Snow Block, Campfire, Freezing heart.
+Sounds (assets/audio/mc_deepfreeze): Frostbite ambient/hurt/convert/death, Glass dig, Powder Snow step, Blue Ice break.

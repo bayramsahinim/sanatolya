@@ -46,6 +46,13 @@ def w(l, i):
     return LN[l]["words"][i][1]
 
 
+def WD(l, word, n=0):
+    """Start time of the n-th spoken `word` (case/punctuation-insensitive) in line `l`."""
+    key = lambda x: "".join(ch for ch in x.lower() if ch.isalnum())
+    hits = [t for x, t in LN[l]["words"] if key(x) == key(word)]
+    return hits[n]
+
+
 SLIDES = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}
 
 
@@ -208,24 +215,73 @@ def COMPO(key, w_, h_, parts):
 
 
 _BLK = "Brittle_Ice_age_0_JE1_BE1.png"
-# ice cave: icicles hanging from an ice ceiling, brittle-ice and powder-snow floor
-CAVE = COMPO("cave", 900, 820, [
-    ("Icicle_Cluster.png", 230, 250, dict(width=420, pix=False)),
-    ("Icicle_Cluster.png", 640, 230, dict(width=440, pix=False)),
-    (_BLK, 170, 650, dict(width=260)), ("Powder_Snow_JE1_BE1.png", 410, 690, dict(width=260)),
-    (_BLK, 650, 660, dict(width=260)), ("Ice_Ball_JE1_BE1.png", 780, 520, dict(width=110))])
+_PK = "Packed_Ice_JE2_BE3.png"
+# ice cave: a packed-ice ceiling with icicles hanging from it, a Frostbite on the brittle-ice / powder-snow floor
+CAVE = COMPO("cave", 940, 960, [
+    *[(_PK, 95 + 187 * k, 95, dict(width=190)) for k in range(5)],
+    ("Icicle_Cluster.png", 250, 330, dict(width=400, pix=False)),
+    ("Icicle_Cluster.png", 690, 320, dict(width=400, pix=False)),
+    ("Frostbite_JE1_BE1.png", 520, 620, dict(width=200)),
+    (_BLK, 150, 820, dict(width=250)), ("Powder_Snow_JE1_BE1.png", 380, 850, dict(width=250)),
+    (_BLK, 610, 850, dict(width=250)), (_PK, 820, 820, dict(width=230))])
 # Deep Freeze: the Frostbite standing on brittle ice next to powder snow
 KEYART = COMPO("keyart", 820, 900, [
     (_BLK, 230, 720, dict(width=300)), ("Powder_Snow_JE1_BE1.png", 590, 740, dict(width=280)),
     ("Frostbite_with_Ice_Ball.png", 300, 330, dict(width=380)),
     ("Icicle_Cluster.png", 640, 330, dict(width=300, pix=False))])
-CUBE = ST("cube", 440, 580, D.draw_ice_cube)
-RULER = ST("ruler", 860, 160, D.draw_blocks_ruler)
-TIER = ST("tier", 700, 520, D.draw_tier)
-TIMER = ST("timer", 340, 380, D.draw_timer)
-SNAIL = ST("snail", 440, 260, D.draw_snail)
-FIRE = ST("fire", 560, 300, D.draw_fire_ring)
-CAL = A.sticker("cal_dec8", 340, 400, lambda c: G.draw_cal_year(c, "DEC", "8", "#2F7BEA"))
+FACE = MC("face", "Frostbite_face.png", 520)
+SLOW = MC("slow", "Slowness_JE4.png", 250)
+CLOCK = MC("clock", "Clock_JE3_BE3.gif", 250)
+# 16 blocks: two rows of eight real snow blocks
+RULER = COMPO("ruler", 900, 250, [("Snow_Block_JE2_BE2.png", 56 + 112 * (k % 8), 62 + 124 * (k // 8), dict(width=108))
+                                  for k in range(16)])
+FIRE = COMPO("fire", 620, 300, [("Fire_JE7.png", 110 + 200 * k, 150, dict(width=210)) for k in range(3)])
+
+
+def _surf(im):
+    import numpy as np
+    im = im.convert("RGBA")
+    rgba = np.asarray(im, np.float32)
+    al = rgba[..., 3:4] / 255.0
+    pm = (rgba[..., :3] * al + 0.5).astype(np.uint8)
+    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, im.width, im.height)
+    arr = np.ndarray((im.height, sf.get_stride() // 4, 4), np.uint8, sf.get_data())[:, :im.width]
+    arr[..., 0], arr[..., 1], arr[..., 2] = pm[..., 2], pm[..., 1], pm[..., 0]
+    arr[..., 3] = rgba[..., 3].astype(np.uint8)
+    sf.mark_dirty()
+    return sf
+
+
+def _paint(c, im, x, y, alpha=1.0):
+    """Paint a PIL image centred on (x, y)."""
+    c.set_source_surface(_surf(im), x - im.width / 2, y - im.height / 2)
+    c.paint_with_alpha(alpha)
+
+
+def _tier(c, hl=3):
+    """Armour tier list with the real chestplate items: S diamond / A iron / B gold / F leather."""
+    rows = [("S", "DIAMOND", "Diamond_Chestplate_item_JE2_BE2.png"), ("A", "IRON", "Iron_Chestplate_item_JE2_BE2.png"),
+            ("B", "GOLD", "Golden_Chestplate_item_JE3_BE3.png"), ("F", "LEATHER", "Leather_Tunic_item_JE4_BE3.png")]
+    tier_cols = ["#FF7F7F", "#FFBF7F", "#FFDF7F", "#7F7FFF"]
+    for k, (t, name, f) in enumerate(rows):
+        y = -230 + k * 120
+        D.rrect(c, -330, y, 120, 105, 14)
+        D.fs(c, D.hexc(tier_cols[k]), D.INK, 6)
+        D._font(c, 70)
+        e = c.text_extents(t)
+        c.move_to(-270 - e.x_advance / 2, y + 78)
+        D.src(c, D.INK)
+        c.show_text(t)
+        D.rrect(c, -195, y, 525, 105, 14)
+        D.fs(c, D.hexc("#FFF6E0") if k == hl else D.WHITE, D.INK, 6 if k != hl else 10)
+        _paint(c, _load(f, width=88), -130, y + 52)
+        D._font(c, 60)
+        c.move_to(-65, y + 75)
+        D.src(c, D.INK)
+        c.show_text(name)
+
+
+TIER = ST("tier_img", 700, 520, _tier)
 CHECK = A.sticker("check", 260, 260, A.draw_check)
 XMARK = A.sticker("xmark", 260, 260, A.draw_x)
 QMARK = A.sticker("qmark", 320, 320, F.draw_question)
@@ -282,13 +338,10 @@ JN_COLD = JN("slump", L(Expr(look=(0.0, 0.2), mouth="frown"), head="#DDF2FF", ti
 
 def _frozen(c):
     F.draw_jn_costume(c, "shrug", L(Expr(look=(0.0, -0.2), mouth="o"), eyes="shock", head="#E4F5FF"), "none")
-    c.save()
-    c.translate(0, 0)
-    D.draw_ice_cube(c, 470, 520)
-    c.restore()
+    _paint(c, _load("Ice_JE4_BE6.png", width=600), 0, 10, 0.62)
 
 
-JN_FROZEN = A.sticker(("df", "frozen"), 500, 560, _frozen)
+JN_FROZEN = A.sticker(("df", "frozen_ice"), 600, 620, _frozen)
 JN_OUCH = JN("shrug", L(Expr(look=(0.0, -0.6), mouth="o"), eyes="shock", tilt=-0.15), talk=False)
 
 TOP_SAFE = 200
@@ -331,7 +384,7 @@ TEAR = 0.4
 T_OPEN = S("know") - 0.12
 T_C0, T_C1 = S("caves") - 0.1, S("brittle") - 0.12
 T_R0, T_R1 = S("rant") - 0.08, S("fix") - 0.12
-T_LOOP = w("end", 21) - 0.25
+T_LOOP = WD("end", "and", 1) - 0.25
 ICE_TOP, ICE_BOT = (0.42, 0.74, 0.95), (0.12, 0.33, 0.66)
 COLOR_SEGS = [(-1.0, T_OPEN, ICE_TOP, ICE_BOT),
               (T_C0, T_C1, (0.13, 0.22, 0.45), (0.04, 0.08, 0.22)),        # the ice cave: dark
@@ -341,128 +394,141 @@ COLOR_SEGS = [(-1.0, T_OPEN, ICE_TOP, ICE_BOT),
 MID = 1180
 
 
+def ball_throw(u):
+    """The thrown ice ball, u s after it leaves the Frostbite's hand (shared by the last frames and frame 0,
+    so the loop is seamless)."""
+    return {"x": 470 + 640 * u, "y": MID - 170 - 330 * u + 120 * u * u, "s": 0.42 + 0.5 * u, "rot": 7 * u}
+
+
 def build_items():
     it = []
-    h, k_, c_, b_, f_, r_, x_, e_ = [(lambda i, l=l: w(l, i)) for l in
+    h, k_, c_, b_, f_, r_, x_, e_ = [(lambda wd, n=0, l=l: WD(l, wd, n)) for l in
                                     ("hook", "know", "caves", "brittle", "frost", "rant", "fix", "end")]
-    # 1 HOOK: every phrase a title; JN shocked -> zombie -> it turns into the Frostbite with an ice ball ->
-    #   the ball flies at the camera -> SPLAT on "face": JN frozen in an ice cube
-    t_face = h(11)
+    t_end = T_LOOP + 0.05
+    loop_u = DUR - t_end  # how far the ball has flown when the video loops back to frame 0
+    # 1 HOOK: frame 0 is already moving (the ball flying out of the Frostbite's hand, continuing the last frame)
+    #   -> zombie -> Frostbite with ice ball -> the ball flies at the camera -> SPLAT on "face": JN frozen in ice
+    t_face = h("face")
     hk_end = T_OPEN + 0.14
-    words(it, [(-0.3, "MINECRAFT"), (h(1), "JUST ADDED"), (h(3), "A ZOMBIE"), (h(5), "THAT THROWS"),
-               (h(7), "ICE BALLS"), (h(9), "AT YOUR|FACE!")], hk_end, size=260, exit="pop")
-    it.append(It(FROST_BALL, -0.3, h(3), 540, MID, 1.3, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(ZOMBIE, h(3), h(5), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="thud"))
-    it.append(It(FROST_BALL, h(5), h(7), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="sparkle"))
-    fly = lambda t: prog(t, h(7), t_face)
-    it.append(It(FROST, h(7), t_face, 300, MID, 1.0, enter="snap", exit="none", z=3))
-    it.append(It(BALL, h(7), t_face, 540, MID, 0.5, enter="none", exit="none", z=6, sfx="whoosh",
-                 path=lambda t: {"x": lerp(520, 560, fly(t)), "y": lerp(MID - 140, MID - 60, fly(t)),
-                                 "s": lerp(0.5, 3.4, ease_in(fly(t))), "rot": 6 * fly(t)}))
-    it.append(It(JN_FROZEN, t_face, hk_end, 540, MID + 40, 1.3, enter="snap", exit="pop", z=3, sfx="freeze",
+    words(it, [(-0.3, "MINECRAFT"), (h("just"), "JUST ADDED"), (h("zombie"), "A ZOMBIE"), (h("that"), "THAT THROWS"),
+               (h("ice"), "ICE BALLS"), (h("at"), "AT YOUR|FACE!")], hk_end, size=260, exit="pop")
+    it.append(It(FROST, -0.3, h("zombie"), 330, MID, 1.05, enter="none", exit="none", z=3))
+    it.append(It(BALL, -0.3, h("zombie"), 470, MID, 0.4, enter="none", exit="none", z=6,
+                 path=lambda t: ball_throw(t + loop_u)))
+    it.append(It(ZOMBIE, h("zombie"), h("that"), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="thud"))
+    it.append(It(FROST_BALL, h("that"), h("ice"), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="sparkle"))
+    fly = lambda t: prog(t, h("ice"), t_face)
+    it.append(It(FROST, h("ice"), t_face, 300, MID, 1.0, enter="snap", exit="none", z=3))
+    it.append(It(BALL, h("ice"), t_face, 540, MID, 0.5, enter="none", exit="none", z=6, sfx="whoosh",
+                 path=lambda t: {"x": lerp(470, 560, fly(t)), "y": lerp(MID - 170, MID - 60, fly(t)),
+                                 "s": lerp(0.42, 3.4, ease_in(fly(t))), "rot": 6 * fly(t)}))
+    it.append(It(JN_FROZEN, t_face, hk_end, 540, MID + 40, 1.2, enter="snap", exit="pop", z=3, sfx="freeze",
                  path=lambda t: {"x": 540 + 14 * math.sin(t * 70) * (t < t_face + 0.35)}))
     pile(it, FLAKE, t_face + 0.05, [(105, 780, -0.3), (975, 820, 0.25), (105, 1680, 0.2), (975, 1660, -0.2)],
          hk_end, s=0.38, dt=0.06, sfx=None)
-    # 2 KNOW: the Frostbite -> Deep Freeze, Dec 8 -> literally a zombie -> powder snow -> 22 s -> came back angry
-    words(it, [(k_(0), "IT'S CALLED"), (k_(2), "THE FROSTBITE")], k_(4), size=240)
-    it.append(It(FROST, k_(1), k_(4), 540, MID, 1.3, enter="pop", exit="none", z=3, sfx="pop"))
-    words(it, [(k_(4), "DEEP FREEZE|UPDATE"), (k_(11), "DECEMBER 8")], k_(15), size=240, color="#2F9BFF",
-          ink="#0B1E44")
-    it.append(It(KEYART, k_(4), k_(11), 540, MID + 40, 1.25, enter="snap", exit="none", z=3, sfx="sparkle"))
-    it.append(It(CAL, k_(11), k_(15), 540, MID, 1.6, enter="snap", exit="none", z=3, sfx="ding"))
-    words(it, [(k_(15), "LITERALLY|A ZOMBIE"), (k_(19), "SAT IN|POWDER SNOW"), (k_(25), "22 SECONDS")],
-          k_(27), size=230)
-    it.append(It(ZOMBIE, k_(15), k_(19), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="pop"))
-    sink = lambda t: ease_io(prog(t, k_(19), k_(25)))
-    it.append(It(ZOMBIE, k_(19), k_(27), 520, MID - 80, 1.0, enter="snap", exit="none", z=3, bob=0.2,
+    # 2 KNOW: the Frostbite (its face, close) -> Deep Freeze update -> literally a zombie -> sat in powder snow
+    #   -> 22 seconds (clock) -> came back angry (face, shaking)
+    words(it, [(k_("It's"), "IT'S CALLED"), (k_("Frostbite"), "THE FROSTBITE")], k_("from"), size=240)
+    it.append(It(FACE, k_("It's"), k_("from"), 540, MID, 1.0, enter="pop", exit="none", z=3, sfx="pop"))
+    words(it, [(k_("from"), "DEEP FREEZE|UPDATE")], k_("literally"), size=240, color="#2F9BFF", ink="#0B1E44")
+    it.append(It(KEYART, k_("from"), k_("literally"), 540, MID + 40, 1.2, enter="snap", exit="none", z=3,
+                 sfx="sparkle"))
+    words(it, [(k_("literally"), "LITERALLY|A ZOMBIE"), (k_("sat"), "SAT IN"), (k_("powder"), "POWDER SNOW"),
+               (k_("twentytwo"), "22 SECONDS")], k_("came"), size=250)
+    it.append(It(ZOMBIE, k_("literally"), k_("sat"), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="pop"))
+    sink = lambda t: ease_io(prog(t, k_("sat"), k_("came") - 0.2))
+    it.append(It(ZOMBIE, k_("sat"), k_("came"), 520, MID - 80, 1.0, enter="snap", exit="none", z=3, bob=0.2,
                  path=lambda t: {"y": MID - 160 + 260 * sink(t)}))
-    it.append(It(POWDER, k_(19), k_(27), 540, MID + 300, 1.45, enter="drop", exit="none", z=4, sfx="thud"))
-    it.append(It(TIMER, k_(25), k_(27), 860, 760, 0.7, enter="pop", exit="pop", z=5, sfx="tick"))
-    title(it, k_(27), T_C0 + 0.14, "CAME BACK|ANGRY", size=250)
-    it.append(It(FROST, k_(27), T_C0 + 0.14, 540, MID, 1.35, enter="snap", exit="pop", z=3, sfx="growl",
-                 path=lambda t: {"x": 540 + 10 * math.sin(t * 60) * (t < k_(30) + 0.4)}))
+    it.append(It(POWDER, k_("sat"), k_("came"), 540, MID + 300, 1.45, enter="drop", exit="none", z=4, sfx="thud"))
+    it.append(It(CLOCK, k_("twentytwo"), k_("came"), 880, 800, 0.8, enter="pop", exit="pop", z=5, sfx="tick"))
+    title(it, k_("came"), T_C0 + 0.14, "CAME BACK|ANGRY", size=250)
+    it.append(It(FACE, k_("came"), T_C0 + 0.14, 540, MID, 1.15, enter="snap", exit="pop", z=3,
+                 path=lambda t: {"x": 540 + 12 * math.sin(t * 60) * (t >= k_("angry") - 0.05)}))
     # 3 CAVES (dark): ice caves -> full of icicles -> "the evil part" -> place a torch -> light melts -> FALL on head
-    words(it, [(c_(0), "THE NEW|ICE CAVES"), (c_(7), "FULL OF|ICICLES")], c_(10), size=240, color="#FFFFFF",
-          ink="#0B1E44")
-    it.append(It(CAVE, c_(0), c_(7), 540, MID, 1.05, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(ICICLES, c_(7), c_(10), 540, MID, 1.1, enter="snap", exit="none", z=3, sfx="ding"))
-    title(it, c_(10), c_(15), "THE EVIL|PART", size=250, color="#FF3B3B", ink="#1A0505")
-    it.append(It(JN_EYEROLL, c_(10), c_(15), 540, MID + 60, 1.35, enter="snap", exit="none", z=3, sfx="pop"))
-    words(it, [(c_(15), "PLACE A|TORCH"), (c_(20), "LIGHT|MELTS THEM"), (c_(24), "THEY FALL..."),
-               (c_(27), "ON YOUR|HEAD!")], T_C1 + 0.14, size=240, color="#FFFFFF", ink="#0B1E44")
-    t_fall, t_bonk = c_(25), c_(29)
-    it.append(It(ICICLES, c_(15), c_(24), 540, 1010, 0.8, enter="snap", exit="none", z=3, bob=0.3))
-    it.append(It(TORCH, c_(17), c_(24), 540, 1520, 0.95, enter="drop", exit="none", z=4, sfx="place"))
-    it.append(It(JN_SCARED, c_(24), T_C1 + 0.14, 540, 1450, 1.2, enter="snap", exit="pop", z=3))
-    it.append(It(ICICLE, c_(24), t_bonk + 0.05, 540, 820, 1.0, enter="snap", exit="none", z=4,
+    words(it, [(c_("It"), "THE ICE|CAVES"), (c_("full"), "FULL OF|ICICLES")], c_("heres"), size=240,
+          color="#FFFFFF", ink="#0B1E44")
+    it.append(It(CAVE, c_("It"), c_("full"), 540, MID + 110, 0.86, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(ICICLES, c_("full"), c_("heres"), 540, MID, 1.1, enter="snap", exit="none", z=3, sfx="ding"))
+    title(it, c_("heres"), c_("place"), "THE EVIL|PART", size=250, color="#FF3B3B", ink="#1A0505")
+    it.append(It(JN_EYEROLL, c_("heres"), c_("place"), 540, MID + 60, 1.35, enter="snap", exit="none", z=3,
+                 sfx="pop"))
+    words(it, [(c_("place"), "PLACE A|TORCH"), (c_("light"), "LIGHT|MELTS THEM"), (c_("they"), "THEY FALL..."),
+               (c_("on"), "ON YOUR|HEAD!")], T_C1 + 0.14, size=240, color="#FFFFFF", ink="#0B1E44")
+    t_fall, t_bonk = c_("fall"), c_("head")
+    it.append(It(ICICLES, c_("place"), c_("they"), 540, 1010, 0.8, enter="snap", exit="none", z=3, bob=0.3))
+    it.append(It(TORCH, c_("torch"), c_("they"), 540, 1520, 0.95, enter="drop", exit="none", z=4, sfx="place"))
+    it.append(It(JN_SCARED, c_("they"), T_C1 + 0.14, 540, 1450, 1.2, enter="snap", exit="pop", z=3))
+    it.append(It(ICICLE, c_("they"), t_bonk + 0.05, 540, 820, 1.0, enter="snap", exit="none", z=4,
                  path=lambda t: {"y": lerp(820, 1100, ease_in(prog(t, t_fall, t_bonk)))}))
     it.append(It(BURST, t_bonk, T_C1 + 0.14, 540, 1160, 1.2, enter="pop", exit="pop", z=5, sfx="bonk"))
-    # 4 BRITTLE: the floor? brittle ice -> stand on it -> it cracks (stage by stage) -> you fall in
-    words(it, [(b_(0), "THE FLOOR?"), (b_(3), "BRITTLE ICE")], b_(5), size=260)
-    it.append(It(QMARK, b_(0), b_(3), 540, MID, 1.3, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(BRITTLE[0], b_(3), b_(5), 540, MID, 1.5, enter="snap", exit="none", z=3, sfx="thud"))
-    stage = lambda t: BRITTLE[min(3, int(t >= b_(8)) + int(t >= b_(11)) + int(t >= b_(13)))]
-    t_drop = b_(16)
-    it.append(It(stage, b_(5), T_R0 - 0.5, 540, 1500, 1.2, enter="snap", exit="none", z=3,
+    # 4 BRITTLE: the floor? brittle ice -> stand on it too long -> it cracks (stage by stage) -> you fall in
+    words(it, [(b_("And"), "THE FLOOR?"), (b_("Brittle"), "BRITTLE ICE")], b_("Stand"), size=260)
+    it.append(It(QMARK, b_("And"), b_("Brittle"), 540, MID, 1.3, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(BRITTLE[0], b_("Brittle"), b_("Stand"), 540, MID, 1.5, enter="snap", exit="none", z=3,
+                 sfx="thud"))
+    st1, st2, st3 = b_("too"), b_("cracks"), b_("and")
+    stage = lambda t: BRITTLE[min(3, int(t >= st1) + int(t >= st2) + int(t >= st3))]
+    t_drop = b_("fall")
+    it.append(It(stage, b_("Stand"), T_R0 - 0.5, 540, 1500, 1.2, enter="snap", exit="none", z=3,
                  path=lambda t: {"a": 1 - prog(t, t_drop - 0.05, t_drop + 0.1)}))
-    it.append(It(JN_SCARED, b_(5), b_(17) + 0.4, 540, 1080, 1.1, enter="drop", exit="none", z=4, bob=0.3,
+    it.append(It(JN_SCARED, b_("Stand"), b_("in") + 0.4, 540, 1080, 1.1, enter="drop", exit="none", z=4, bob=0.3,
                  path=lambda t: {"y": 1080 + 1400 * ease_in(prog(t, t_drop, t_drop + 0.45)),
-                                 "x": 540 + 6 * math.sin(t * 50) * (b_(12) <= t < t_drop)}))
-    words(it, [(b_(5), "STAND ON IT"), (b_(12), "IT CRACKS..."), (b_(14), "YOU FALL IN!")], S("frost") - 0.03,
-          size=250)
-    # 5 FROST: the Frostbite stands on it all day (no cracks) -> hits you -> FREEZE -> slow (snail) -> barely jump
-    words(it, [(f_(0), "BUT THE|FROSTBITE"), (f_(7), "ALL DAY")], f_(9), size=240)
-    it.append(It(BRITTLE[0], S("frost"), f_(9), 540, 1560, 1.1, enter="snap", exit="none", z=3))
-    it.append(It(FROST, S("frost"), f_(9), 540, 1060, 1.0, enter="drop", exit="none", z=4, sfx="thud"))
-    it.append(It(CHECK, f_(7), f_(9), 930, 1000, 0.75, enter="pop", exit="pop", z=5, sfx="ding"))
-    words(it, [(f_(9), "WHEN IT|HITS YOU"), (f_(14), "FREEZE!"), (f_(16), "SLOW DOWN"), (f_(19), "BARELY|JUMP")],
-          S("rant") - 0.03, size=250, color="#2F9BFF", ink="#0B1E44")
-    it.append(It(FROST, f_(9), f_(14), 320, MID, 1.0, enter="snap", exit="none", z=3, sfx="whoosh",
-                 path=lambda t: {"x": 320 + 120 * back_out(prog(t, f_(12) - 0.1, f_(12) + 0.15), 2)}))
-    it.append(It(JN_SHOCK, f_(9), f_(14), 820, MID + 60, 0.95, enter="snap", exit="none", z=3,
-                 path=lambda t: {"x": 820 + 40 * ease_out(prog(t, f_(12), f_(12) + 0.15))}))
-    it.append(It(JN_FROZEN, f_(14), f_(16), 540, MID + 40, 1.25, enter="snap", exit="none", z=3, sfx="freeze"))
-    it.append(It(JN_COLD, f_(16), S("rant") - 0.03, 540, MID + 60, 1.25, enter="snap", exit="none", z=3,
-                 path=lambda t: {"y": MID + 60 - 40 * abs(math.sin(t * 6)) * (t >= f_(21))}))
-    it.append(It(SNAIL, f_(16), f_(19), 540, 1700, 0.75, enter="slide_l", exit="pop", z=5, sfx="whoosh"))
+                                 "x": 540 + 6 * math.sin(t * 50) * (st1 <= t < t_drop)}))
+    words(it, [(b_("Stand"), "STAND ON IT"), (b_("it", 1), "IT CRACKS..."), (b_("you"), "YOU FALL IN!")],
+          S("frost") - 0.03, size=250)
+    # 5 FROST: the Frostbite stands on it all day (no cracks) -> hits you -> FREEZE -> slow (slowness) -> barely jump
+    words(it, [(f_("But"), "BUT THE|FROSTBITE"), (f_("all"), "ALL DAY")], f_("and"), size=240)
+    it.append(It(BRITTLE[0], t_drop + 0.4, f_("and"), 540, 1560, 1.1, enter="snap", exit="none", z=3))
+    it.append(It(FROST, t_drop + 0.4, f_("and"), 540, 1060, 1.0, enter="drop", exit="none", z=4, sfx="thud"))
+    it.append(It(CHECK, f_("all"), f_("and"), 930, 1000, 0.75, enter="pop", exit="pop", z=5, sfx="ding"))
+    words(it, [(f_("and"), "WHEN IT|HITS YOU"), (f_("freeze"), "FREEZE!"), (f_("slow"), "SLOW DOWN"),
+               (f_("barely"), "BARELY|JUMP")], S("rant") - 0.03, size=250, color="#2F9BFF", ink="#0B1E44")
+    t_hit = f_("hits")
+    it.append(It(FROST, f_("and"), f_("freeze"), 320, MID, 1.0, enter="snap", exit="none", z=3, sfx="whoosh",
+                 path=lambda t: {"x": 320 + 120 * back_out(prog(t, t_hit - 0.1, t_hit + 0.15), 2)}))
+    it.append(It(JN_SHOCK, f_("and"), f_("freeze"), 820, MID + 60, 0.95, enter="snap", exit="none", z=3,
+                 path=lambda t: {"x": 820 + 40 * ease_out(prog(t, t_hit, t_hit + 0.15))}))
+    it.append(It(JN_FROZEN, f_("freeze"), f_("slow"), 540, MID + 40, 1.15, enter="snap", exit="none", z=3,
+                 sfx="freeze"))
+    t_jump = f_("jump")
+    it.append(It(JN_COLD, f_("slow"), S("rant") - 0.03, 540, MID + 60, 1.25, enter="snap", exit="none", z=3,
+                 path=lambda t: {"y": MID + 60 - 40 * abs(math.sin(t * 6)) * (t >= t_jump)}))
+    it.append(It(SLOW, f_("slow"), f_("barely"), 540, 1670, 0.92, enter="pop", exit="pop", z=5, sfx="pop"))
     # 6 RANT (red): some throw ice balls -> from 16 blocks -> SIXTEEN! (ice balls pile in, JN rages)
-    words(it, [(r_(1), "SOME OF THEM|THROW ICE BALLS"), (r_(7), "FROM..."), (r_(8), "16 BLOCKS"),
-               (r_(11), "SIXTEEN!")], T_R1 + 0.14, size=230, color="#FFFFFF", ink="#2A0A0A")
-    it.append(It(FROST_BALL, r_(0), r_(11), 230, 1220, 0.85, enter="slide_l", exit="none", z=3, sfx="whoosh"))
-    it.append(It(JN_SCARED, r_(0), r_(11), 900, 1260, 0.85, enter="slide_r", exit="none", z=3))
-    it.append(It(RULER, r_(8), r_(11), 540, 1620, 1.1, enter="pop", exit="none", z=4, sfx="tick"))
-    it.append(It(JN_MAD, r_(11), T_R1 + 0.14, 540, MID + 80, 1.45, enter="snap", exit="pop", z=3, bob=0,
-                 path=lambda t: {"x": 540 + 12 * math.sin(t * 60)}))
-    pile(it, BALL, r_(11) + 0.05, [(120, 760, 0), (960, 760, 0), (120, 1700, 0), (960, 1700, 0)],
-         T_R1 + 0.14, s=0.55, dt=0.07)
-    # 7 FIX: the fix? leather armor -> the worst armor (tier list F) -> or... just be on fire (JN smug in flames)
-    words(it, [(x_(0), "THE FIX?"), (x_(2), "LEATHER|ARMOR")], x_(4), size=260)
-    it.append(It(QMARK, x_(0), x_(2), 540, MID, 1.3, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(TUNIC, x_(2), x_(4), 540, MID, 1.6, enter="snap", exit="none", z=3, sfx="thud"))
-    title(it, x_(4), x_(11), "THE WORST|ARMOR", size=250)
-    it.append(It(TIER, x_(4), x_(11), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="pop"))
-    words(it, [(x_(11), "OR..."), (x_(14), "JUST BE|ON FIRE")], S("end") - 0.03, size=260, color="#FF8A2B",
+    t_six = r_("SIXTEEN", 1)
+    words(it, [(r_("some"), "SOME OF THEM"), (r_("throw"), "THROW|ICE BALLS"), (r_("from"), "FROM..."),
+               (r_("sixteen"), "16 BLOCKS"), (t_six, "SIXTEEN!")], T_R1 + 0.14, size=240, color="#FFFFFF",
           ink="#2A0A0A")
-    it.append(It(JN_SMUG, x_(11), S("end") - 0.03, 540, MID + 40, 1.35, enter="snap", exit="none", z=4))
-    it.append(It(FIRE, x_(14), S("end") - 0.03, 540, MID + 230, 1.25, enter="pop", exit="none", z=3, sfx="fire"))
-    # 8 END: now you know -> bring leather -> torches away from icicles -> hit like before it finds you -> loop
-    words(it, [(e_(2), "NOW YOU|KNOW"), (e_(5), "BRING|LEATHER"), (e_(7), "NO TORCHES|UNDER ICICLES")], e_(15),
-          size=230)
-    it.append(It(JN_POINT, S("end"), e_(5), 540, MID + 60, 1.35, enter="snap", exit="none", z=3))
-    it.append(It(TUNIC, e_(5), e_(7), 540, MID, 1.4, enter="snap", exit="none", z=3, sfx="pop"))
-    it.append(It(ICICLES, e_(7), e_(15), 540, 960, 0.75, enter="snap", exit="none", z=3, bob=0.3))
-    it.append(It(TORCH, e_(9), e_(15), 540, 1500, 0.75, enter="pop", exit="none", z=4, sfx="pop"))
-    it.append(It(XMARK, e_(11), e_(15), 540, 1440, 1.0, enter="pop", exit="none", z=5, sfx="buzz"))
-    t_liked = e_(19)
-    t_end = T_LOOP + 0.05
-    words(it, [(e_(15), "HIT LIKE"), (e_(17), "BEFORE IT|FINDS YOU")], t_end, size=250, exit="pop")
-    it.append(It(lambda t: LIKED if t >= t_liked else LIKE, e_(15), t_end, 540, 980, 1.3, -0.03,
+    it.append(It(FROST_BALL, S("rant"), t_six, 230, 1150, 0.85, enter="slide_l", exit="none", z=3, sfx="whoosh"))
+    it.append(It(JN_SCARED, S("rant"), t_six, 900, 1190, 0.85, enter="slide_r", exit="none", z=3))
+    it.append(It(RULER, r_("sixteen"), t_six, 540, 1655, 0.92, enter="pop", exit="none", z=4, sfx="tick"))
+    it.append(It(JN_MAD, t_six, T_R1 + 0.14, 540, MID + 80, 1.45, enter="snap", exit="pop", z=3, bob=0,
+                 path=lambda t: {"x": 540 + 12 * math.sin(t * 60)}))
+    pile(it, BALL, t_six + 0.05, [(120, 760, 0), (960, 760, 0), (120, 1700, 0), (960, 1700, 0)],
+         T_R1 + 0.14, s=0.55, dt=0.07)
+    # 7 FIX: the fix? leather armor -> the worst armor (tier list F) -> or just be on fire (JN smug in real fire)
+    words(it, [(x_("The"), "THE FIX?"), (x_("Leather"), "LEATHER|ARMOR")], x_("The", 1), size=260)
+    it.append(It(QMARK, x_("The"), x_("Leather"), 540, MID, 1.3, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(TUNIC, x_("Leather"), x_("The", 1), 540, MID, 1.6, enter="snap", exit="none", z=3, sfx="thud"))
+    title(it, x_("The", 1), x_("Or"), "THE WORST|ARMOR", size=250)
+    it.append(It(TIER, x_("The", 1), x_("Or"), 540, MID, 1.25, enter="snap", exit="none", z=3, sfx="pop"))
+    words(it, [(x_("Or"), "OR JUST BE|ON FIRE")], S("end") - 0.03, size=250, color="#FF8A2B", ink="#2A0A0A")
+    it.append(It(JN_SMUG, x_("Or"), S("end") - 0.03, 540, MID + 20, 1.3, enter="snap", exit="none", z=4))
+    it.append(It(FIRE, x_("be"), S("end") - 0.03, 540, MID + 280, 1.35, enter="pop", exit="none", z=3, sfx="fire"))
+    # 8 END: bring leather -> hit like before it finds you (the Frostbite peeks in) -> loop: it throws again
+    t_liked = e_("finds")
+    words(it, [(S("end"), "BRING|LEATHER"), (e_("hit"), "HIT LIKE"), (e_("before"), "BEFORE IT|FINDS YOU")],
+          t_end, size=250, exit="pop")
+    it.append(It(TUNIC, S("end"), e_("hit"), 540, MID, 1.4, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(lambda t: LIKED if t >= t_liked else LIKE, e_("hit"), t_end, 540, 980, 1.3, -0.03,
                  enter="snap", exit="pop", z=3, sfx="thud",
                  path=lambda t: {"s": 1.3 * (1 + 0.1 * back_out(prog(t, t_liked, t_liked + 0.25), 3) *
                                               (1 - prog(t, t_liked + 0.25, t_liked + 0.5)))}))
-    it.append(It(FROST, e_(17), t_end, 900, 1520, 0.75, enter="slide_r", exit="slide_r", z=4, sfx="growl"))
-    it.append(It(JN_HAPPY, t_liked, t_end, 250, 1540, 0.95, enter="slide_l", exit="slide_l", z=4))
-    it.append(It(FROST_BALL, t_end, DUR + 1, 540, MID, 1.3, enter="pop", exit="none", z=3))
+    it.append(It(FACE, e_("before"), t_end, 860, 1540, 0.55, enter="slide_r", exit="slide_r", z=4, sfx="mc_growl2"))
+    it.append(It(JN_SCARED, t_liked, t_end, 250, 1540, 0.9, enter="slide_l", exit="slide_l", z=4))
+    it.append(It(FROST, t_end, DUR + 1, 330, MID, 1.05, enter="snap", exit="none", z=3))
+    it.append(It(BALL, t_end, DUR + 1, 470, MID, 0.4, enter="none", exit="none", z=6,
+                 path=lambda t: ball_throw(t - t_end)))
     # no empty frames between main pictures: the old one holds (hard cut) until the new one has popped in
     mains = sorted([i for i in it if i.z == 3], key=lambda i: i.t0)
     for a_ in mains:
@@ -480,15 +546,19 @@ def build_items():
 
 ITEMS = build_items()
 CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
-_h, _c, _b, _r, _f = (lambda i: w("hook", i)), (lambda i: w("caves", i)), (lambda i: w("brittle", i)), \
-    (lambda i: w("rant", i)), (lambda i: w("frost", i))
-PUNCHES = [(0.03, 0.06), (_h(11), 0.12), (w("know", 27), 0.08), (_c(29), 0.12), (_b(16), 0.08),
-           (_f(14), 0.1), (_r(11), 0.12), (w("fix", 14), 0.08), (w("end", 19), 0.07)]
-SHAKES = [(_h(11), 0.4, 30), (w("know", 27), 0.3, 16), (_c(29), 0.45, 30), (_b(16), 0.3, 18), (_f(12), 0.25, 16),
-          (_r(11), 0.6, 34)]
-EXTRA_SFX = [("whoosh", 0.0), ("splat", _h(11)), ("rip", T_OPEN), ("rip", T_C0), ("crack", _b(12)),
-             ("crack", _b(13)), ("fall", _b(16)), ("rip", T_C1), ("punch", _f(12)), ("rip", T_R0), ("boom", _r(11)),
-             ("rip", T_R1), ("xp", w("end", 19)), ("rip", T_LOOP)]
+_W = WD
+PUNCHES = [(0.03, 0.06), (_W("hook", "face"), 0.12), (_W("know", "angry"), 0.08), (_W("caves", "head"), 0.12),
+           (_W("brittle", "fall"), 0.08), (_W("frost", "freeze"), 0.1), (_W("rant", "SIXTEEN", 1), 0.12),
+           (_W("fix", "fire"), 0.08), (_W("end", "finds"), 0.07)]
+SHAKES = [(_W("hook", "face"), 0.4, 30), (_W("know", "angry"), 0.3, 16), (_W("caves", "head"), 0.45, 30),
+          (_W("brittle", "fall"), 0.3, 18), (_W("frost", "hits"), 0.25, 16), (_W("rant", "SIXTEEN", 1), 0.6, 34)]
+# real Minecraft sounds (mc_*): Frostbite growl / conversion, glass-like cracks, ice break, powder snow
+EXTRA_SFX = [("splat", _W("hook", "face")), ("rip", T_OPEN), ("mc_growl", _W("know", "Frostbite")),
+             ("mc_snow", _W("know", "sat")), ("mc_convert", _W("know", "came")), ("rip", T_C0),
+             ("mc_glass", _W("brittle", "too")), ("mc_glass", _W("brittle", "cracks")),
+             ("mc_icebreak", _W("brittle", "fall")), ("fall", _W("brittle", "fall") + 0.1), ("rip", T_C1),
+             ("mc_growl2", _W("frost", "Frostbite")), ("punch", _W("frost", "hits")), ("rip", T_R0),
+             ("boom", _W("rant", "SIXTEEN", 1)), ("rip", T_R1), ("xp", _W("end", "finds")), ("rip", T_LOOP)]
 
 _GRID = None
 

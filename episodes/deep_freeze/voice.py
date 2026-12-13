@@ -20,7 +20,7 @@ from cinecode import tts
 from episodes.deep_freeze.script import DIRECTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TAKE = os.path.join(ROOT, "assets", "audio", "tts_deepfreeze", "full_fenrir_v1.wav")  # gemini-3.8-flash-tts, Fenrir
+TAKE = os.path.join(ROOT, "assets", "audio", "tts_deepfreeze", "full_fenrir_v2.wav")  # gemini-3.8-flash-tts, Fenrir
 MODEL, VOICE = "gemini-3.8-flash-tts", "Fenrir"
 BUILD = os.path.join(ROOT, "build", "deep_freeze")
 LEAD_IN = 0.08

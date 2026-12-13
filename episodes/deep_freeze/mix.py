@@ -166,6 +166,27 @@ def sfx_tick():
 LOCAL = {"key": sfx_key, "boom": sfx_boom, "rip": sfx_rip, "place": sfx_place, "xp": sfx_xp, "fuse": sfx_fuse,
          "crack": sfx_crack, "splat": sfx_splat, "punch": sfx_punch, "buzz": sfx_buzz, "fire": sfx_fire,
          "tick": sfx_tick, "fall": lambda: au.get_sfx("slide_down")}
+MC_SND = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                      "assets", "audio", "mc_deepfreeze")
+
+
+def _mc(fname, dur=None):
+    """Real Minecraft sound (Minecraft Wiki .ogg), mono at our SR, optionally trimmed with a short fade."""
+    x, sr = sf.read(os.path.join(MC_SND, fname), always_2d=True)
+    x = signal.resample_poly(x.mean(axis=1), SR, sr)
+    if dur:
+        x = x[:int(dur * SR)]
+        f = int(0.05 * SR)
+        x[-f:] *= np.linspace(1, 0, f)
+    return x
+
+
+LOCAL.update({"mc_growl": lambda: _mc("Frostbite_ambient1.ogg", 1.6), "mc_growl2": lambda: _mc("Frostbite_ambient2.ogg", 1.6),
+              "mc_hurt": lambda: _mc("Frostbite_hurt1.ogg"), "mc_convert": lambda: _mc("Frostbite_convert1.ogg", 1.8),
+              "mc_glass": lambda: _mc("Glass_dig1.ogg"), "mc_snow": lambda: _mc("Powder_Snow_step1.ogg"),
+              "mc_icebreak": lambda: _mc("Blue_Ice_break1.ogg")})
+SFX_GAIN.update({"mc_growl": 0.75, "mc_growl2": 0.75, "mc_hurt": 0.8, "mc_convert": 0.7, "mc_glass": 0.7,
+                 "mc_snow": 0.6, "mc_icebreak": 0.8})
 for _k in range(1, 8):  # seven pops climbing a major scale for the seven Earths
     LOCAL[f"pop{_k}"] = (lambda k: (lambda: _pitch(au.get_sfx("pop"), 2 ** ([0, 2, 4, 5, 7, 9, 11][k - 1] / 12))))(_k)
 

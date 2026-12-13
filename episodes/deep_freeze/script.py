@@ -1,7 +1,7 @@
-"""Just Needy short: "Minecraft Just Added a Zombie That Throws Ice Balls" (vertical, ~41 s).
+"""Just Needy short: "Minecraft Just Added a Zombie That Throws Ice Balls" (vertical, ~35 s).
 
 Our style (STYLE_GUIDE.md): blunt claim hook, ~4 words/s, run-on sentences, one outburst ("SIXTEEN!"),
-an aside joke ("or, you know, just be on fire"), joking like-ask, and a loop: the last line ends on "and".
+an aside joke ("or just be on fire"), joking like-ask, and a loop: the last line ends on "and".
 
 Facts (Minecraft Wiki: "Deep Freeze", "Frostbite", "Icicle", "Brittle Ice", "Freezing", checked 13 Dec 2026):
 - Deep Freeze game drop released December 8, 2026 (Java 26.4 / Bedrock 26.70): ice caves, icicles,
@@ -19,17 +19,16 @@ TITLE = "Minecraft Just Added a Zombie That Throws Ice Balls"
 
 LINES = [
     ("hook",    "Minecraft just added a zombie that throws ice balls at your face."),
-    ("know",    "It's called the Frostbite, it came with the Deep Freeze update on December 8th, and it's literally "
-                "a zombie that sat in powder snow for twenty-two seconds and came back angry."),
-    ("caves",   "It lives in the new ice caves, full of icicles, and here's the evil part: if you place a torch, "
-                "the light melts them and they fall on your head."),
-    ("brittle", "And the floor? Brittle ice. Stand on it for a few seconds, it cracks, and you fall in."),
+    ("know",    "It's called the Frostbite, from the new Deep Freeze update, it's literally a zombie that sat in "
+                "powder snow for twenty-two seconds and came back angry."),
+    ("caves",   "It lives in ice caves full of icicles, and here's the evil part: place a torch, the light melts "
+                "them, and they fall on your head."),
+    ("brittle", "And the floor? Brittle ice. Stand on it too long, it cracks, and you fall in."),
     ("frost",   "But the Frostbite can stand on it all day, and when it hits you, you freeze, you slow down, "
-                "you can barely jump,"),
+                "you barely jump,"),
     ("rant",    "and some of them throw ice balls from sixteen blocks away! SIXTEEN!"),
-    ("fix",     "The fix? Leather armor. Yes, the worst armor in the game. Or, you know, just be on fire."),
-    ("end",     "So yeah, now you know, bring leather, keep your torches away from the icicles, and hit like "
-                "before it finds you, and"),
+    ("fix",     "The fix? Leather armor. The worst armor in the game. Or just be on fire."),
+    ("end",     "So bring leather, and hit like before it finds you, and"),
 ]
 
 SCRIPT = " ".join(t for _, t in LINES)

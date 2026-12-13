@@ -1,32 +1,32 @@
 1
-00:00:00,000 --> 00:00:03,540
+00:00:00,000 --> 00:00:03,200
 Minecraft just added a zombie that throws ice balls at your face.
 
 2
-00:00:03,760 --> 00:00:11,240
-It's called the Frostbite, it came with the Deep Freeze update on December 8th, and it's literally a zombie that sat in powder snow for twenty-two seconds and came back angry.
+00:00:03,460 --> 00:00:09,960
+It's called the Frostbite, from the new Deep Freeze update, it's literally a zombie that sat in powder snow for twenty-two seconds and came back angry.
 
 3
-00:00:11,380 --> 00:00:18,060
-It lives in the new ice caves, full of icicles, and here's the evil part: if you place a torch, the light melts them and they fall on your head.
+00:00:10,100 --> 00:00:15,640
+It lives in ice caves full of icicles, and here's the evil part: place a torch, the light melts them, and they fall on your head.
 
 4
-00:00:18,240 --> 00:00:22,160
-And the floor? Brittle ice. Stand on it for a few seconds, it cracks, and you fall in.
+00:00:15,820 --> 00:00:19,360
+And the floor? Brittle ice. Stand on it too long, it cracks, and you fall in.
 
 5
-00:00:22,240 --> 00:00:27,720
-But the Frostbite can stand on it all day, and when it hits you, you freeze, you slow down, you can barely jump,
+00:00:19,520 --> 00:00:24,840
+But the Frostbite can stand on it all day, and when it hits you, you freeze, you slow down, you barely jump,
 
 6
-00:00:27,920 --> 00:00:31,200
+00:00:25,020 --> 00:00:28,220
 and some of them throw ice balls from sixteen blocks away! SIXTEEN!
 
 7
-00:00:31,420 --> 00:00:36,100
-The fix? Leather armor. Yes, the worst armor in the game. Or, you know, just be on fire.
+00:00:28,520 --> 00:00:32,380
+The fix? Leather armor. The worst armor in the game. Or just be on fire.
 
 8
-00:00:36,380 --> 00:00:41,180
-So yeah, now you know, bring leather, keep your torches away from the icicles, and hit like before it finds you, and
+00:00:32,640 --> 00:00:35,100
+So bring leather, and hit like before it finds you, and
 
