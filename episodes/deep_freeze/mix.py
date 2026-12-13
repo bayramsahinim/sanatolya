@@ -33,7 +33,7 @@ RNG = np.random.default_rng(7)
 SFX_GAIN = {"whoosh": 0.55, "pop": 0.6, "ding": 0.4, "thud": 0.45, "boing": 0.35, "bonk": 0.75, "growl": 0.5,
             "crash_wood": 0.8, "tada": 0.6, "wah": 0.65, "rewind": 0.45, "scratch": 0.6, "clank": 0.6,
             "slide_down": 0.3, "sparkle": 0.5, "poof": 0.6, "click": 0.5, "boom": 0.45, "rip": 0.7, "gasp": 0.5, "crickets": 0.45, "cheer": 0.45,
-            "beep2": 0.4, "place": 0.6, "xp": 0.6, "fuse": 0.6, "swish": 0.55, "key": 1.0,
+            "beep2": 0.4, "place": 0.6, "xp": 0.6, "fuse": 0.6, "swish": 0.3, "key": 1.0,
             "freeze": 0.6, "splat": 0.8, "crack": 0.75, "fall": 0.45, "punch": 0.8, "buzz": 0.45, "fire": 0.55,
             "tick": 0.5,
             **{f"pop{k}": 0.6 for k in range(1, 8)}}
@@ -272,6 +272,52 @@ def rms_db(x):
 
 
 HOOK_GAIN = 10 ** (4.0 / 20)
+# -15 LUFS (YouTube only turns louder videos down) leaves the headroom the scream needs to stand out
+TARGET = -15.0
+
+
+def _wt(timing, l, word, n=0):
+    key = lambda x: "".join(ch for ch in x.lower() if ch.isalnum())
+    return [t for x, t in timing["lines"][l]["words"] if key(x) == key(word)][n]
+
+
+def _curve(n, pts):
+    """Gain curve (linear) from (t, dB) breakpoints, straight dB ramps between them."""
+    t = np.arange(n) / SR
+    ts, ds = zip(*sorted(pts))
+    return 10 ** (np.interp(t, ts, ds) / 20)
+
+
+def voice_dynamics(timing):
+    """The designed loud/quiet moves of the narration, applied AFTER the voice compressor (which would undo them):
+    the pained OW, the creepy whisper, the frustration build-up, the SIXTEEN scream, the deadpan fix."""
+    w = lambda l, word, n=0: _wt(timing, l, word, n)
+    L = timing["lines"]
+    r = 0.05
+    six = w("rant", "SIXTEEN", 1)
+    return [(0, 3), (w("hook", "Minecraft") - r, 3), (w("hook", "Minecraft") + r, 0),
+            (w("caves", "heres") - r, 0), (w("caves", "heres") + r, -6), (w("caves", "they") - r, -6),
+            (w("caves", "head") - r, -1), (w("caves", "head") + r, 2), (L["caves"]["end"] + 0.2, 0),
+            (w("frost", "and") - r, -2), (L["frost"]["end"], 4), (w("rant", "and"), 1), (six - 0.08, 1),
+            (six, 12), (L["rant"]["end"] + 0.3, 12), (L["rant"]["end"] + 0.4, 0),
+            (L["fix"]["start"] - r, 0), (L["fix"]["start"] + r, -3), (L["fix"]["end"], -3),
+            (L["end"]["start"] - r, -3), (L["end"]["start"] + r, 0), (timing["duration"] + 1, 0)]
+
+
+def music_dynamics(timing):
+    """Music follows the mood: silent under the OW, dark under the whisper, a hard stop before the scream then
+    a bigger return, a record-stop on 'The fix?', quiet under the deadpan."""
+    w = lambda l, word, n=0: _wt(timing, l, word, n)
+    L = timing["lines"]
+    six = w("rant", "SIXTEEN", 1)
+    m = -60
+    return [(0, m), (0.55, m), (0.75, 0),
+            (w("caves", "heres") - 0.05, 0), (w("caves", "heres") + 0.25, -14), (w("caves", "fall") - 0.1, -14),
+            (w("caves", "head"), 0),
+            (six - 0.45, 1), (six - 0.35, m), (six - 0.02, m), (six, 3), (L["rant"]["end"] + 0.3, 3),
+            (L["fix"]["start"] - 0.05, 3), (L["fix"]["start"] + 0.05, m), (w("fix", "Or") - 0.1, m),
+            (w("fix", "Or") + 0.1, -8), (L["end"]["start"] - 0.1, -8), (L["end"]["start"], 0),
+            (timing["duration"] + 1, 0)]
 
 
 def build_audio(voice=None, out=None):
@@ -279,6 +325,7 @@ def build_audio(voice=None, out=None):
     n = int(timing["duration"] * SR)
     v = signal.resample_poly(tts.read_wav(voice or os.path.join(BUILD, "voice.wav")), 2, 1)
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
+    v = v * _curve(n, voice_dynamics(timing))
     # refs: the hook is ~2-3.5 dB louder than the body -> lift the voice until the first paper tear
     t_hook = timing["lines"]["know"]["start"] - 0.12
     g = np.ones(n)
@@ -301,6 +348,7 @@ def build_audio(voice=None, out=None):
         x = get(name)
         x = x / (np.abs(x).max() + 1e-9) * SFX_GAIN.get(name, 0.5)
         au.add(fx, x, max(0.0, t - 0.02))
+    music = music * _curve(n, music_dynamics(timing))
     mixd = v + music * duck + fx * FX_BUS
     raw = os.path.join(BUILD, "mix_raw.wav")
     out = out or os.path.join(BUILD, "mix.wav")
@@ -311,11 +359,11 @@ def build_audio(voice=None, out=None):
         r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128", "-f", "null", "-"],
                            capture_output=True, text=True).stderr
         return float(r[r.rindex("I:"):].split()[1])
-    gain = -14.0 - lufs(raw)
+    gain = TARGET - lufs(raw)
     for _ in range(3):
-        af = f"volume={gain:.2f}dB,alimiter=limit=0.7:attack=2:release=60:level=disabled"
+        af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=1:release=60:level=disabled,aresample=48000"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
-        err = -14.0 - lufs(out)
+        err = TARGET - lufs(out)
         if abs(err) < 0.2:
             break
         gain += err

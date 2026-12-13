@@ -17,18 +17,18 @@ import subprocess
 import numpy as np
 
 from cinecode import tts
-from episodes.deep_freeze.script import DIRECTION, LINES
+from episodes.deep_freeze.script import LINE_DIRECTION, LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TAKE = os.path.join(ROOT, "assets", "audio", "tts_deepfreeze", "full_fenrir_v2.wav")  # gemini-3.8-flash-tts, Fenrir
+TAKES = os.path.join(ROOT, "assets", "audio", "tts_deepfreeze")  # v3_<line>.wav, gemini-3.8-flash-tts, Fenrir
 MODEL, VOICE = "gemini-3.8-flash-tts", "Fenrir"
 BUILD = os.path.join(ROOT, "build", "deep_freeze")
 LEAD_IN = 0.08
 MAX_PAUSE = 0.22
 TARGET_WPS = 4.0  # reference average 3.9
-MAX_TEMPO = 1.15
+MAX_TEMPO = 1.25
 TAIL = 0.05
-NUM = {"end": "and", "eighth": "8th", "8": "8th", "22": "twentytwo", "16": "sixteen"}
+NUM = {"oh": "ow", "ah": "ow", "ouch": "ow", "aw": "ow", "owww": "ow", "oww": "ow", "end": "and", "eighth": "8th", "8": "8th", "22": "twentytwo", "16": "sixteen"}
 
 
 def _whisper(a):
@@ -44,12 +44,12 @@ def _norm(w):
     return NUM.get(w, w)
 
 
-def _tighten(a, sr):
+def _tighten(a, sr, max_pause=None):
     hop = int(0.01 * sr)
     n = len(a) // hop
     db = 20 * np.log10(np.sqrt((a[: n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-9)
     silent = db < np.percentile(db, 95) - 30  # breaths count as pause too
-    out, i, keep = [], 0, int(MAX_PAUSE / 0.01)
+    out, i, keep = [], 0, int((max_pause or MAX_PAUSE) / 0.01)
     while i < n:
         if silent[i]:
             j = i
@@ -71,45 +71,60 @@ def _rms(x):
     return float(np.sqrt((x ** 2).mean())) if len(x) else 1.0
 
 
-def _take(path, text, direction, first2, last=None):
-    """Read (or synthesize) a take, cut the spoken direction before `first2`, optionally end after `last`."""
+def _take(path, text, direction, max_pause, tail=0.06):
+    """One line's take: synthesize (once), cut the spoken direction before the line's first words, end right after
+    its last word (before Gemini's end-of-take noise burst), shorten long pauses."""
     if not os.path.exists(path):
         tts.synth(direction + " " + text, path, MODEL, VOICE)
     a = tts.read_wav(path)
     sr = tts.SR
     words = _whisper(a)
-    first = next(k for k in range(len(words) - 2) if [_norm(x[0]) for x in words[k:k + 2]] == first2)
-    end = len(a)
-    if last:  # the main take's final "and" is replaced by the CTA take
-        k = max(i for i, x in enumerate(words) if _norm(x[0]) == last)
-        end = min(len(a), int((words[k][2] + 0.06) * sr))
-        # Gemini takes end in a full-scale noise burst that can start inside Whisper's last word: cut before it
-        w10 = int(0.01 * sr)
-        for i in range(int(words[k][1] * sr), end - w10, w10):
-            if np.abs(a[i:i + w10]).max() > 0.9:
-                end = max(int(words[k][1] * sr) + w10, i - w10)
-                break
-    a = a[int(max(0, words[first][1] - 0.05) * sr):end].copy()
+    ref = [_norm(x) for x in text.split()]
+    hyp = [_norm(x[0]) for x in words]
+    first = next((k for k in range(len(hyp) - 1) if hyp[k:k + 2] == ref[:2]), None)
+    if first is None:  # first word misheard: find words 2-3 and step back one word
+        first = next(k for k in range(1, len(hyp) - 1) if hyp[k:k + 2] == ref[1:3]) - 1
+    k = max(i for i, x in enumerate(hyp) if x == ref[-1])
+    end = min(len(a), int((words[k][2] + tail) * sr))
+    w10 = int(0.01 * sr)
+    for i in range(int(words[k][1] * sr), end - w10, w10):
+        if np.abs(a[i:i + w10]).max() > 0.97:
+            end = max(int(words[k][1] * sr) + w10, i - w10)
+            break
+    a = a[int(max(0, words[first][1] - 0.04) * sr):end].copy()
     fo = int(0.03 * sr)
-    a[-fo:] *= np.linspace(1, 0, fo)  # no click at the cut
-    return _tighten(a, sr)
+    a[-fo:] *= np.linspace(1, 0, fo)
+    return _tighten(a, sr, max_pause)
+
+
+# per line: (target words/s, longest pause kept, silence after the line)
+PACE = {"hook": (4.6, 0.16, 0.14), "know": (4.6, 0.18, 0.16), "caves": (3.9, 0.38, 0.18), "brittle": (4.3, 0.28, 0.14),
+        "frost": (4.6, 0.18, 0.12), "rant": (4.3, 0.3, 0.42), "fix": (3.6, 0.35, 0.18), "end": (4.6, 0.18, 0.0)}
 
 
 def build():
     sr = tts.SR
-    os.makedirs(os.path.dirname(TAKE), exist_ok=True)
-    # one take; the spoken direction is cut before "Minecraft just", and the take ends right after the last
-    # "and" (Gemini takes end in a full-scale noise burst). No pitch processing (it sounded robotic).
-    a = _take(TAKE, " ".join(t for _, t in LINES), DIRECTION, ["minecraft", "just"], last="and")
+    os.makedirs(TAKES, exist_ok=True)
     os.makedirs(BUILD, exist_ok=True)
-    raw, sped = os.path.join(BUILD, "voice_tight.wav"), os.path.join(BUILD, "voice_sped.wav")
-    tts.write_wav(raw, a.astype(np.float32))
-    n_words = sum(len(t.split()) for _, t in LINES)
-    tempo = min(MAX_TEMPO, max(1.0, (len(a) / sr) / (n_words / TARGET_WPS)))
-    print(f"tightened {len(a) / sr:.2f}s -> tempo {tempo:.3f}")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped], check=True)
-    a = tts.read_wav(sped)
-    a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32), a, np.zeros(int(TAIL * sr), np.float32)])
+    parts = []
+    for l, t in LINES:
+        wps, pause, gap = PACE[l]
+        x = _take(os.path.join(TAKES, f"v3_{l}.wav"), t, LINE_DIRECTION[l], pause, tail=0.14 if l == "rant" else 0.06)
+        n = len(t.split())
+        tempo = min(MAX_TEMPO, max(1.0, (len(x) / sr) / (n / wps)))
+        raw, sped = os.path.join(BUILD, f"vl_{l}.wav"), os.path.join(BUILD, f"vl_{l}_sped.wav")
+        tts.write_wav(raw, x.astype(np.float32))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped],
+                       check=True)
+        x = tts.read_wav(sped)
+        # same speech level for every take (the designed loud/quiet moves are applied in the mix, after the
+        # voice compressor); inside a take the natural dynamics (the whisper, the scream) stay
+        hop = int(0.02 * sr)
+        r = np.sqrt((x[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1))
+        x = x / (np.percentile(r, 90) + 1e-9) * 0.12
+        print(f"  {l:8s} {len(x) / sr:5.2f}s tempo {tempo:.3f}")
+        parts += [x, np.zeros(int(gap * sr), np.float32)]
+    a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32)] + parts + [np.zeros(int(TAIL * sr), np.float32)])
     a = a / (np.abs(a).max() + 1e-9) * 0.7
     tts.write_wav(os.path.join(BUILD, "voice.wav"), a)
     total = len(a) / sr

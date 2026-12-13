@@ -11,6 +11,7 @@ from PIL import Image
 from episodes.ancestry_en.people import Expr
 from episodes.first_emoji import art as F
 from episodes.jeans_pocket import art as A
+from episodes.deep_freeze import costume as K
 from episodes.deep_freeze import render as R
 
 ROOT = R.ROOT
@@ -39,8 +40,8 @@ def main():
     c.restore()
     A.place(c, R.FROST_BALL, 300, 1100, 1.05, -0.05)
     A.place(c, R.BALL, 640, 900, 0.75, 0.2)
-    jn = F.jn_sticker("shrug", A.Look(Expr(look=(-0.6, -0.4), mouth="o"), eyes="shock", sweat=True, tilt=-0.08))
-    A.place(c, jn, 800, 1250, 0.95, 0.06)
+    jn = K.jn_mc("shrug", A.Look(Expr(look=(-0.6, -0.4), mouth="o"), eyes="shock", sweat=True, tilt=-0.08))
+    A.place(c, jn, 790, 1250, 0.8, 0.06)
     word = A.text_sticker("ICE BALLS?!", 300, "#FF0000", "#111111", -0.05)
     A.place(c, word, 540, 600, min(1.0, 1000 / (2 * word[1])))
     out = os.path.join(ROOT, "output", "Just_Needy_Minecraft_Deep_Freeze_Short_cover.jpg")
