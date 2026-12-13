@@ -1,0 +1,23 @@
+Images for episodes/earth_share (real photos, cut out along their silhouette). Downloaded 13 Dec 2026.
+
+earth_as17-148-22727.png  "The Blue Marble", Apollo 17 crew, NASA photo AS17-148-22727. Public domain (NASA).
+                          https://images.nasa.gov/details/as17-148-22727
+milkyway_bg.jpg           crop of "The Milky Way panorama" eso0932a, ESO/S. Brunier. CC BY 4.0.
+                          https://www.eso.org/public/images/eso0932a/
+coin_met247144.png        Gold stater (Macedonia, ca. 323/2-315 BCE), The Metropolitan Museum of Art, Gift of
+                          J. Pierpont Morgan, 1905. Open Access, CC0. https://www.metmuseum.org/art/collection/search/247144
+
+iNaturalist photos (photo id -> https://www.inaturalist.org/photos/<id>):
+ant_284616165.png         red wood ant (Formica rufa), CC0
+rooster_356160890.png     chicken (Gallus gallus domesticus), (c) Jonathan Layman, CC BY
+hen_319743857.png         chickens, (c) Huey, CC BY
+cardinal_174841378.png    northern cardinal, (c) Bill Levine, CC BY
+cardinal_644694259.png    northern cardinal, (c) MarvalPhotography19, CC BY
+robin_741505389.png       European robin, (c) Keith Williams, CC BY
+bluejay_603805377.png     blue jay, (c) Texas Bird Family, CC BY
+goldfinch_12533322.png    American goldfinch, CC0
+acacia_624175037.png      umbrella thorn acacia (Acacia tortilis), (c) Михаил Голомысов, CC BY
+
+Credit line for the video description:
+Photos: NASA (Apollo 17), ESO/S. Brunier (CC BY 4.0), The Met (CC0), iNaturalist: Jonathan Layman, Huey,
+Bill Levine, MarvalPhotography19, Keith Williams, Texas Bird Family, Михаил Голомысов (CC BY) + CC0 contributors.
