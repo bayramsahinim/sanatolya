@@ -33,6 +33,22 @@
   - A loop back to line 1 ("…because now you know why I think…")
 - Voice: young male, high energy, American, fast, with big pitch swings on the reveal word, and sarcastic rather than cheerful.
 
+## Voice and sound: the approved recipe (Deep Freeze v3, the owner liked it: "from now on we do it like this")
+- **One TTS take per line**, each with its own emotion direction (episodes/deep_freeze/script.py `LINE_DIRECTION`,
+  voice.py). A single take of the whole script sounds flat and "AI-like". Typical arc: pain/shock hook -> fast story ->
+  creepy whisper -> suspicion then panic -> rising frustration -> one SCREAM -> deadpan fix -> upbeat ending.
+- **Designed loud/quiet moves applied after the voice compressor** (mix.py `voice_dynamics`), or the compressor flattens
+  them: whisper about -6 dB, frustration ramp up to +4 dB, the scream +12 dB, deadpan -3 dB. Check with the
+  momentary loudness: the scream should land about 5 dB above the line around it, the whisper about 10 dB below.
+- **Music follows the mood** (`music_dynamics`): silent under the cold-open "OW!", dark under the whisper, a hard stop
+  just before the scream and a bigger return on it, a record scratch and near-silence under the deadpan.
+- Loudness target -15 LUFS with a 4x-oversampled limiter (true peak <= -1 dBTP): the headroom lets the scream stand out.
+- Real game sounds for game topics (Minecraft Wiki .ogg: mob growls, ice break, glass crack); a soft swish on
+  every main-picture change; flash + big shake on the outburst.
+- Hook: a cold-open impact on frame 0 (the thing happens to Just Needy: hit, cracked screen, pain word), then the
+  claim, then a curiosity tease that the video pays off later; the last frames lead back into frame 0 (loop).
+- Just Needy wears topic gear when it fits (Minecraft: Steve shirt / leather tunic + diamond pickaxe; no hats).
+
 ## Graphics and motion (measured: 10 refs vs our emoji Short)
 
 | | References | Our emoji Short |
