@@ -12,7 +12,7 @@ import random
 import cairo
 from PIL import Image
 
-from cinecode.core import rrect
+from cinecode.core import lerp, rrect
 from episodes.ancestry_en.people import Expr
 from episodes.first_emoji import art as F
 from episodes.jeans_pocket import art as A
@@ -137,7 +137,7 @@ def main():
     # ants crawl in over the whole poster: top band, both edges and a big pile at the bottom
     _ant_field(c, 14, 1, lambda x, y: y < 380)
     _ant_field(c, 30, 2, lambda x, y: y > 1640)
-    _ant_field(c, 10, 4, lambda x, y: 780 < y < 1640 and (x < 60 or x > 1030))
+    _ant_field(c, 6, 4, lambda x, y: 900 < y < 1640 and x < 60)
     # left: the Earth, blown into 8 slices - one is missing (Just Needy has it)
     ex, ey, es = 280, 1180, 0.6
     for q, (st, dx, dy, mid) in enumerate(R.WEDGES):
@@ -148,23 +148,24 @@ def main():
     _glow(c, 760, 1230, 480, (1.0, 0.1, 0.05), 0.55)  # danger glow behind him
     # right: Just Needy, shocked, holding his slice - a giant ant crawls out of it, the swarm pours out
     jn = F.jn_sticker("hold", A.Look(Expr(look=(0.8, -0.2), mouth="o"), eyes="shock", sweat=True, tilt=0.08))
-    A.place(c, jn, 660, 1340, 1.12, 0.0)
-    A.place(c, R.WEDGE_ONE, 935, 1225, 0.68, -0.12)
+    A.place(c, jn, 560, 1340, 1.12, 0.0)
+    wx, wy = 890, 1235
+    A.place(c, R.WEDGE_ONE, wx, wy, 0.82, -0.12)  # his share - kept clearly visible
+    # ants spill out of the slice's lower edge and stream down the right side into the pile below
     rnd = random.Random(3)
-    for k in range(120):
-        a = rnd.uniform(0, 2 * math.pi)
-        r = rnd.uniform(260, 470)
-        x, y = 760 + r * math.cos(a), 1310 + 0.8 * r * math.sin(a)
-        if y < 1120 or x < 470 or x > 1070 or y > 1660 or (540 < x < 800 and y < 1300) or (y > 1480 and x < 1000):
-            continue
-        A.place(c, R.ANT_S, x, y, rnd.uniform(0.38, 0.52), a + math.pi + rnd.uniform(-0.4, 0.4))
-    A.place(c, R.ANT, 925, 1010, 0.7, -0.9)  # the giant ant climbing out of his slice
-    _speed_lines(c, 470, 1060, 570, 1120, n=4, spread=30)
+    for k in range(26):
+        u = k / 25
+        x = lerp(wx + 110, 1020, u) + rnd.uniform(-35, 35)
+        y = lerp(wy + 150, 1700, u) + rnd.uniform(-25, 25)
+        A.place(c, R.ANT_S, x, y, rnd.uniform(0.36, 0.5), math.pi / 2 + rnd.uniform(-0.6, 0.6))
+    for k in range(5):  # a few already climbing up his arm
+        A.place(c, R.ANT_S, 700 + 22 * k + rnd.uniform(-10, 10), 1340 - 10 * k + rnd.uniform(-10, 10),
+                0.36, math.pi + rnd.uniform(-0.4, 0.4))
+    A.place(c, R.ANT, 950, 1045, 0.55, -1.1)  # the giant ant climbing out over the slice's top edge
     # title: white letters, heavy black outline - reads on the orange and on any feed
     _big_text(c, 540, 545, "2.5 MILLION", 230, (1, 1, 1), rot=-0.03)
     _big_text(c, 540, 790, "ANTS?!", 320, (1.0, 0.9, 0.0), max_w=940, rot=0.03)
-    _tag(c, 300, 1560, "8 BILLION SLICES", -0.06)
-    _tag(c, 790, 1600, "MY SHARE", 0.08)
+    _tag(c, 790, 1540, "MY SHARE", -0.08)
     out = os.path.join(ROOT, "output", "Just_Needy_Earth_Split_Short_cover.jpg")
     Image.frombuffer("RGBA", (W, H), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB").save(out, quality=92)
     print(out)
