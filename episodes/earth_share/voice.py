@@ -99,7 +99,7 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 # per line: (target words/s, longest pause kept, silence after the line)
 PACE = {"hook": (4.4, 0.16, 0.3), "land": (4.3, 0.22, 0.16), "trees": (4.2, 0.22, 0.16),
-        "gold": (4.0, 0.32, 0.2), "ants": (2.9, 0.5, 0.22), "stars": (3.6, 0.3, 0.16), "end": (4.6, 0.18, 0.0)}
+        "gold": (4.0, 0.32, 0.2), "ants": (4.4, 0.16, 0.14), "stars": (3.6, 0.3, 0.16), "end": (4.6, 0.18, 0.0)}
 
 
 def build():

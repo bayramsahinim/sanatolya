@@ -395,10 +395,8 @@ T_G0, T_G1 = S("gold") - 0.1, S("ants") - 0.1
 T_A1 = S("stars") - 0.1
 T_S1 = S("end") - 0.1
 T_LOOP = WD("end", "and", 1) - 0.2
-COLOR_SEGS = [(-1.0, T_LAND, SPACE_TOP, SPACE_BOT),                       # hook: the Earth in space
-              (T_G0, T_G1, (1.0, 0.82, 0.3), (0.93, 0.55, 0.08)),          # gold
-              (T_G1, T_A1, (0.2, 0.13, 0.08), (0.06, 0.03, 0.02)),         # ants: dark soil
-              (T_LOOP, DUR + 5, SPACE_TOP, SPACE_BOT)]
+COLOR_SEGS = [(T_G0, T_G1, (1.0, 0.82, 0.3), (0.93, 0.55, 0.08)),          # gold
+              (T_G1, T_A1, (0.93, 0.6, 0.32), (0.62, 0.33, 0.13))]         # ants: warm, bright soil
 PHOTO_SEG = (T_A1, T_S1)  # the real Milky Way photo behind the stars line
 
 MID = 1160
@@ -449,9 +447,9 @@ def build_items():
     #   8 billion people, "you got..." (Just Needy happily holds his slice) -> 2.5 MILLION ANTS swarm him.
     t_split, t_eight, t_and, t_two = h("split"), h("eight"), h("and"), h("two")
     t_ants = h("ANTS")
-    words(it, [(-0.3, "WE SPLIT|THE WHOLE EARTH!"), (h("between"), "BETWEEN"), (t_eight, "8 BILLION|PEOPLE"),
+    words(it, [(T_BURST, "WE SPLIT|THE WHOLE EARTH!"), (h("between"), "BETWEEN"), (t_eight, "8 BILLION|PEOPLE"),
                (t_and, "AND YOU|GOT..."), (t_two, "2.5 MILLION"), (h("MILLION") + 0.05, "2.5 MILLION|ANTS!")],
-          T_LAND + 0.14, size=240, exit="pop")
+          T_LAND - 0.02, size=240, exit="pop")
     # frame 0 = the explosion: the slices are blown apart (big kick that settles), then split further on "split"
     kick = lambda t: 1.4 * math.exp(-max(0.0, t - T_BURST) / 0.18) if T_BURST <= t < T_BURST + 0.9 else 0.0
     # the slices only ever move outwards (fast at frame 0, then slowing), a second push on "eight billion"
@@ -545,16 +543,36 @@ def build_items():
     it.append(It(COIN_S, g_("about"), g_("Less"), 790, MID - 90, 1.1, enter="pop", exit="none", z=4, sfx="ding"))
     it.append(It(JN_DEAD, g_("Less"), T_G1 + 0.14, 540, MID + 140, 1.15, enter="snap", exit="pop", z=3, sfx="boing"))
     it.append(It(COIN_S, g_("Less"), T_G1 + 0.14, 780, MID + 90, 0.55, enter="pop", exit="pop", z=4))
-    # 5 ANTS (dark soil): one big ant creeps in -> they multiply -> per person -> they're yours now (closing in)
-    words(it, [(a_("But"), "BUT... THE ANTS"), (a_("Two"), "2,500,000"), (a_("Per"), "PER PERSON."),
-               (a_("Theyre"), "THEY'RE|YOURS NOW...")], T_A1 + 0.14, size=220, color="#FFFFFF", ink="#2A0E00")
-    creep = lambda t: ease_io(prog(t, a_("But"), a_("Two") + 0.3))
-    it.append(It(ANT, a_("But"), a_("Two") + 0.4, 540, MID, 1.5, enter="none", exit="fade", z=3, bob=0,
-                 path=lambda t: {"x": lerp(1060, 560, creep(t)), "y": MID + 40 * math.sin(t * 9),
-                                 "rot": 0.08 * math.sin(t * 18), "sx": -1}))
-    swarm(it, 60, a_("Two"), T_A1 + 0.2, mode="cross", z=4, scale=(0.3, 0.55), seed=2, dt=0.02)
-    it.append(It(JN_TINY, a_("Per"), T_A1 + 0.14, 540, MID + 120, 0.75, enter="pop", exit="pop", z=5, sfx="pop"))
-    swarm(it, 40, a_("Theyre"), T_A1 + 0.2, target=(540, MID + 100), z=6, scale=(0.3, 0.45), seed=3, dt=0.02)
+    # 5 ANTS (warm soil), fast: the giant ant slams in -> lunges -> runs off as the counter races to 2,500,000
+    #   while ants pour in from every side -> Just Needy panics -> they swarm all over him.
+    t_but, t_ant, t_two, t_mil = a_("But"), a_("ants"), a_("Two"), a_("million")
+    t_per, t_they = a_("Per"), a_("Theyre")
+    cnt_t0, cnt_t1 = t_two, t_mil + 0.25
+    n_cnt = max(6, int((cnt_t1 - cnt_t0) / 0.07))
+    seq = [(t_but, "BUT... THE ANTS!")]
+    for k in range(n_cnt):
+        u = (k + 1) / n_cnt
+        v = 2_500_000 if k == n_cnt - 1 else int(2_500_000 * u ** 2.2 / 1000 + 1) * 1000
+        seq.append((cnt_t0 + k * (cnt_t1 - cnt_t0) / n_cnt, f"{v:,}"))
+    seq += [(t_per, "PER|PERSON!"), (t_they, "THEY'RE|YOURS NOW!")]
+    words(it, seq, T_A1 + 0.14, size=220, color="#FFFFFF", ink="#2A0E00")
+
+    def giant(t):
+        x = lerp(1500, 560, ease_out(prog(t, T_G1, T_G1 + 0.28)))
+        x = lerp(x, -800, ease_in(prog(t, t_two + 0.15, t_two + 0.55)))
+        lunge = 0.35 * math.exp(-max(0.0, t - t_ant) / 0.2) if t >= t_ant else 0.0
+        return {"x": x + 10 * math.sin(t * 47), "y": MID + 18 * math.sin(t * 31), "s": 1.55 + lunge,
+                "rot": 0.06 * math.sin(t * 40), "sx": -1}
+    it.append(It(ANT, T_G1, t_two + 0.55, 540, MID, 1.55, enter="none", exit="none", z=3, bob=0, path=giant))
+    swarm(it, 70, t_two, t_per + 0.2, mode="cross", z=4, scale=(0.3, 0.55), seed=2, dt=0.012)
+
+    def panic(t):
+        k = 1.0 + 1.6 * prog(t, t_they, t_they + 0.5)
+        return {"x": 540 + 14 * k * math.sin(t * 60), "y": MID + 120 + 8 * k * math.cos(t * 53),
+                "rot": 0.05 * k * math.sin(t * 37)}
+    it.append(It(JN_RUN, t_per, T_A1 + 0.14, 540, MID + 120, 0.95, enter="pop", exit="pop", z=5, sfx="pop", path=panic))
+    swarm(it, 45, t_per + 0.05, T_A1 + 0.14, target=(540, MID + 120), z=6, scale=(0.28, 0.42), seed=5, dt=0.02)
+    swarm(it, 90, t_they, T_A1 + 0.14, target=(540, MID + 100), z=6, scale=(0.3, 0.48), seed=3, dt=0.006)
     # 6 STARS (Milky Way photo): look up -> the Milky Way (100-400 billion stars) -> 12 stars fly to JN -> just for you
     words(it, [(s_("Okay"), "LOOK UP."), (s_("Even"), "THE MILKY WAY"), (s_("at"), "AT LEAST|12 STARS"),
                (s_("just"), "JUST FOR YOU")], T_S1 + 0.14, size=230, color="#FFFFFF", ink="#1B1450")
@@ -606,18 +624,34 @@ def build_items():
 
 
 ITEMS = build_items()
+WHIPS = [S(l) - 0.1 for l in ("land", "trees", "gold", "ants", "stars", "end")]
+WHIP = 0.13  # seconds out + seconds in
+
+
+def whip(t):
+    """Whip-pan between lines: the old shot flies out to the left, the new one flies in from the right.
+    Returns (x offset, velocity in px/frame) for the content layer."""
+    for tw in WHIPS:
+        if tw - WHIP <= t < tw:
+            u = prog(t, tw - WHIP, tw)
+            return -1250 * ease_in(u), -1250 * 2 * u / (WHIP * 30)
+        if tw <= t < tw + WHIP:
+            u = prog(t, tw, tw + WHIP)
+            return 1250 * (1 - ease_out(u)), -1250 * 2 * (1 - u) / (WHIP * 30)
+    return 0.0, 0.0
 CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
 _W = WD
 PUNCHES = [(T_BURST, 0.14), (_W("hook", "split"), 0.1), (_W("hook", "ANTS"), 0.2), (_W("land", "About"), 0.08),
-           (_W("trees", "chickens"), 0.07), (_W("gold", "Less"), 0.06), (_W("ants", "Two"), 0.1),
+           (_W("trees", "chickens"), 0.07), (_W("gold", "Less"), 0.06), (_W("ants", "But"), 0.12), (_W("ants", "ants"), 0.12), (_W("ants", "Two"), 0.1),
+           (_W("ants", "Per"), 0.1), (_W("ants", "Theyre"), 0.16),
            (_W("stars", "twelve"), 0.08), (_W("end", "find"), 0.07)]
 SHAKES = [(T_BURST, 0.55, 28), (_W("hook", "split"), 0.3, 18), (_W("hook", "MILLION"), 0.9, 40),
-          (_W("ants", "Theyre"), 0.7, 10), (_W("end", "ants"), 0.4, 14)]
+          (_W("ants", "But"), 0.3, 18), (_W("ants", "ants"), 0.3, 14), (_W("ants", "Per"), 0.3, 12),
+          (_W("ants", "Theyre"), 0.9, 22), (_W("end", "ants"), 0.4, 14)]
 EXTRA_SFX = [("rumble", 0.0), ("boom", T_BURST), ("crack", T_BURST), ("slice", T_BURST + 0.03), ("slice", _W("hook", "split")), ("boom", _W("hook", "ANTS")),
-             ("crawl", _W("hook", "two")), ("rip", T_LAND), ("rip", T_G0), ("coins", _W("gold", "All")),
-             ("rip", T_G1), ("crawl", _W("ants", "Two")), ("crawl", _W("ants", "Theyre")),
-             ("rip", T_A1), ("shimmer", _W("stars", "Even")), ("rip", T_S1),
-             ("rip", T_LOOP)]
+             ("crawl", _W("hook", "two")), ("rip", T_G0), ("coins", _W("gold", "All")),
+             ("rip", T_G1), ("boom", _W("ants", "But")), ("crawl", _W("ants", "Two")), ("crawl", _W("ants", "Theyre")),
+             ("rip", T_A1), ("shimmer", _W("stars", "Even")), ("rip", T_S1)] + [("whoosh", tw - 0.12) for tw in WHIPS]
 
 _GRID = None
 
@@ -666,7 +700,7 @@ def draw_bg(cx, t):
     cx.transform(m)
     cx.rotate(a)
     cx.scale(1.0 + 0.03 * math.sin(t * 0.35), 1.0 + 0.03 * math.sin(t * 0.35))  # slow camera breathing
-    cx.translate(-1800 + (t * DRIFT[0]) % CELL, -1800 + (t * DRIFT[1]) % CELL)  # constant drift, like the refs
+    cx.translate(-1800 + (t * DRIFT[0] + 0.5 * whip(t)[0]) % CELL, -1800 + (t * DRIFT[1]) % CELL)  # constant drift, like the refs
     cx.set_source_surface(grid(), 0, 0)
     cx.paint()
     cx.restore()
@@ -761,6 +795,26 @@ def frame(t):
     for seg in COLOR_SEGS:
         draw_color(cx, t, seg)
     draw_photo(cx, t)
+    wx, wv = whip(t)
+    if wx:  # content layer, smeared along the motion (motion blur), then slid
+        lay = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        _draw_items(cairo.Context(lay), t)
+        acc = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        ac = cairo.Context(acc)
+        ac.set_operator(cairo.OPERATOR_ADD)
+        n = 16
+        for k in range(n):
+            ac.set_source_surface(lay, wx + wv * (k / (n - 1) - 0.5), 0)
+            ac.paint_with_alpha(1.0 / n)
+        cx.set_source_surface(acc, 0, 0)
+        cx.paint()
+    else:
+        _draw_items(cx, t)
+    s.flush()
+    return s
+
+
+def _draw_items(cx, t):
     cx.save()
     z, rot, px, py = camera(t)
     cx.translate(W / 2 + px, H / 2 + py)
@@ -774,8 +828,6 @@ def frame(t):
     for i in ITEMS:
         i.draw(cx, t)
     cx.restore()
-    s.flush()
-    return s
 
 
 def sfx_events():
