@@ -403,6 +403,7 @@ COLOR_SEGS = [(-1.0, T_LAND, SPACE_TOP, SPACE_BOT),                       # hook
 PHOTO_SEG = (T_A1, T_S1)  # the real Milky Way photo behind the stars line
 
 MID = 1160
+T_BURST = 0.5  # the whole Earth is on screen for half a second, then it bursts into slices
 
 
 def ant_path(seed, t0, t1, mode="cross", target=(540, MID)):
@@ -453,20 +454,27 @@ def build_items():
                (t_and, "AND YOU|GOT..."), (t_two, "2.5 MILLION"), (h("MILLION") + 0.05, "2.5 MILLION|ANTS!")],
           T_LAND + 0.14, size=240, exit="pop")
     # frame 0 = the explosion: the slices are blown apart (big kick that settles), then split further on "split"
-    kick = lambda t: 1.4 * math.exp(-max(0.0, t) / 0.18) * (t >= 0) if t < 0.9 else 0.0
+    kick = lambda t: 1.4 * math.exp(-max(0.0, t - T_BURST) / 0.18) if T_BURST <= t < T_BURST + 0.9 else 0.0
     # the slices only ever move outwards (fast at frame 0, then slowing), a second push on "eight billion"
-    spread = lambda t: 0.35 + 0.9 * ease_out(prog(t, -0.1, 0.6)) + 0.3 * ease_io(prog(t, t_eight, t_and))
+    spread = lambda t: (0.35 + 0.9 * ease_out(prog(t, T_BURST - 0.02, T_BURST + 0.6))
+                        + 0.3 * ease_io(prog(t, t_eight, t_and)))
     for q, (st, dx, dy, mid) in enumerate(WEDGES):
         def pth(t, dx=dx, dy=dy, mid=mid, q=q):
             k = spread(t)
             return {"x": 540 + dx + math.cos(mid) * 120 * k, "y": MID + dy + math.sin(mid) * 120 * k,
                     "rot": 0.15 * k * (1 if q % 2 else -1) + 0.4 * t + 0.6 * kick(t) * (1 if q % 2 else -1)}
-        it.append(It(st, -0.3, t_and, 540, MID, 1.0, enter="none", exit="none", z=3, bob=0, path=pth))
-    it.append(It(BOOM, -0.3, 0.45, 540, MID, 1.0, enter="none", exit="fade", z=2, bob=0,
-                 path=lambda t: {"s": 1.0 + 0.9 * ease_out(prog(t, 0, 0.4)), "rot": 0.6 * t,
-                                 "a": 1 - prog(t, 0.15, 0.45)}))
-    it.append(It(FLASH, 0.03, 0.22, 540, 960, 1.0, enter="none", exit="none", z=9, bob=0,
-                 path=lambda t: {"a": 0.7 * (1 - prog(t, 0.04, 0.22))}))
+        it.append(It(st, T_BURST, t_and, 540, MID, 1.0, enter="none", exit="none", z=3, bob=0, path=pth))
+    # frame 0: the whole planet, rumbling harder and harder for half a second, then BOOM
+    rumble = lambda t: 10 * prog(t, 0.15, T_BURST) ** 2
+    it.append(It(EARTH, -0.3, T_BURST, 540, MID, 1.0, enter="none", exit="none", z=3, bob=0,
+                 path=lambda t: {"x": 540 + rumble(t) * math.sin(t * 95), "y": MID + rumble(t) * math.cos(t * 83),
+                                 "s": 1.0 + 0.05 * prog(t, 0, T_BURST), "rot": 0.4 * t}))
+    tb = T_BURST
+    it.append(It(BOOM, tb, tb + 0.45, 540, MID, 1.0, enter="none", exit="fade", z=2, bob=0,
+                 path=lambda t: {"s": 1.0 + 0.9 * ease_out(prog(t, tb, tb + 0.4)), "rot": 0.6 * t,
+                                 "a": 1 - prog(t, tb + 0.15, tb + 0.45)}))
+    it.append(It(FLASH, tb, tb + 0.2, 540, 960, 1.0, enter="none", exit="none", z=9, bob=0,
+                 path=lambda t: {"a": 0.75 * (1 - prog(t, tb + 0.02, tb + 0.2))}))
     it.append(It(JN_HOLD, t_and, t_two, 470, MID + 120, 1.15, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(WEDGE_ONE, t_and, t_two, 760, MID - 140, 0.75, enter="pop", exit="none", z=4, sfx="sparkle"))
     it.append(It(JN_SCREAM, t_two, T_LAND + 0.14, 540, MID + 150, 1.15, enter="snap", exit="pop", z=3,
@@ -580,10 +588,9 @@ def build_items():
     it.append(It(LIKED, t_liked, T_LOOP + 0.05, 540, MID - 150, 1.3, enter="none", exit="pop", z=3, sfx="click"))
     it.append(It(JN_RUN, e_("before"), T_LOOP + 0.05, 540, 1500, 0.75, enter="slide_l", exit="slide_r", z=5))
     swarm(it, 30, e_("before"), T_LOOP + 0.1, target=(540, 1500), z=6, scale=(0.28, 0.42), seed=4, dt=0.02)
-    # loop: on the last "and" the whole Earth swings back in, ready to be split again (= frame 0)
-    for q, (st, dx, dy, mid) in enumerate(WEDGES):
-        it.append(It(st, T_LOOP, DUR + 1, 540 + dx, MID + dy, 1.0, enter="pop", exit="none", z=3, bob=0,
-                     sfx="whoosh" if q == 0 else None, path=lambda t, dx=dx, dy=dy: {"rot": 0.4 * (t - DUR)}))
+    # loop: on the last "and" the whole Earth pops back in (= frame 0)
+    it.append(It(EARTH, T_LOOP, DUR + 1, 540, MID, 1.0, enter="pop", exit="none", z=3, bob=0, sfx="whoosh",
+                 path=lambda t: {"rot": 0.4 * (t - DUR)}))
     # no empty frames between main pictures: the old one holds (hard cut) until the new one has popped in
     mains = sorted([i for i in it if i.z == 3], key=lambda i: i.t0)
     for a0 in mains:
@@ -605,15 +612,15 @@ def build_items():
 ITEMS = build_items()
 CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
 _W = WD
-PUNCHES = [(0.0, 0.1), (_W("hook", "split"), 0.1), (_W("hook", "ANTS"), 0.2), (_W("land", "About"), 0.08),
+PUNCHES = [(T_BURST, 0.14), (_W("hook", "split"), 0.1), (_W("hook", "ANTS"), 0.2), (_W("land", "About"), 0.08),
            (_W("trees", "chickens"), 0.07), (_W("gold", "Less"), 0.06), (_W("ants", "Two"), 0.1),
            (_W("stars", "twelve"), 0.08), (_W("end", "find"), 0.07)]
-SHAKES = [(0.0, 0.55, 28), (_W("hook", "split"), 0.3, 18), (_W("hook", "MILLION"), 0.9, 40),
+SHAKES = [(T_BURST, 0.55, 28), (_W("hook", "split"), 0.3, 18), (_W("hook", "MILLION"), 0.9, 40),
           (_W("ants", "Theyre"), 0.7, 10), (_W("end", "ants"), 0.4, 14)]
-EXTRA_SFX = [("boom", 0.0), ("crack", 0.0), ("slice", 0.05), ("slice", _W("hook", "split")), ("boom", _W("hook", "ANTS")),
+EXTRA_SFX = [("rumble", 0.0), ("boom", T_BURST), ("crack", T_BURST), ("slice", T_BURST + 0.03), ("slice", _W("hook", "split")), ("boom", _W("hook", "ANTS")),
              ("crawl", _W("hook", "two")), ("rip", T_LAND), ("rip", T_G0), ("coins", _W("gold", "All")),
-             ("sad", _W("gold", "Less")), ("rip", T_G1), ("crawl", _W("ants", "Two")), ("crawl", _W("ants", "Theyre")),
-             ("rip", T_A1), ("shimmer", _W("stars", "Even")), ("rip", T_S1), ("crawl", _W("end", "before")),
+             ("rip", T_G1), ("crawl", _W("ants", "Two")), ("crawl", _W("ants", "Theyre")),
+             ("rip", T_A1), ("shimmer", _W("stars", "Even")), ("rip", T_S1),
              ("rip", T_LOOP)]
 
 _GRID = None

@@ -177,6 +177,14 @@ def sfx_slice():
     return au.norm(out, 0.9)
 
 
+def sfx_rumble():
+    """Low rising earthquake rumble for the half second before the planet bursts."""
+    d = 0.55
+    t = au.t_arr(d)
+    x = au.lp(au.noise(d, 131), 160) * (t / d) ** 1.5 + 0.4 * np.sin(2 * np.pi * 42 * t) * (t / d)
+    return au.norm(x, 0.85)
+
+
 def sfx_crawl():
     """Thousands of tiny legs: dense random clicky ticks that swell and fade (~1.3 s)."""
     d = 1.3
@@ -230,9 +238,9 @@ def sfx_shimmer():
 
 
 LOCAL.update({"slice": sfx_slice, "crawl": sfx_crawl, "chirp": sfx_chirp, "coin": sfx_coin, "coins": sfx_coins,
-              "shimmer": sfx_shimmer, "sad": lambda: au.music_sting("wah")})
-SFX_GAIN.update({"slice": 0.7, "crawl": 0.55, "chirp": 0.45, "coin": 0.45, "coins": 0.55, "shimmer": 0.4,
-                 "sad": 0.55, "boom": 0.9, "crack": 0.7})
+              "shimmer": sfx_shimmer, "rumble": sfx_rumble})
+SFX_GAIN.update({"slice": 0.7, "crawl": 0.25, "rumble": 0.7, "chirp": 0.45, "coin": 0.45, "coins": 0.55, "shimmer": 0.4,
+                 "boom": 0.9, "crack": 0.7})
 
 
 for _k in range(1, 8):  # seven pops climbing a major scale for the seven Earths
@@ -337,33 +345,41 @@ def _curve(n, pts):
 
 
 def voice_dynamics(timing):
-    """The designed loud/quiet moves of the narration, applied AFTER the voice compressor (which would undo them):
-    the MILLION ANTS scream, the deadpan letdown, the ants whisper, the soft wonder under the stars."""
+    """Designed level moves, applied AFTER the voice compressor. User rule (Dec 2026): the voice is NEVER turned
+    down and never whispers; emotion comes from the delivery. Only lifts: the hook, and the MILLION ANTS scream."""
     w = lambda l, word, n=0: _wt(timing, l, word, n)
     L = timing["lines"]
-    r = 0.05
     mil = w("hook", "MILLION")
     return [(0, 1), (mil - 0.08, 1), (mil, 8), (L["hook"]["end"] + 0.2, 8), (L["hook"]["end"] + 0.3, 0),
-            (w("gold", "Less") - r, 0), (w("gold", "Less") + r, -3), (L["gold"]["end"] + 0.1, -3),
-            (L["ants"]["start"] - r, -3), (L["ants"]["start"] + r, -8), (L["ants"]["end"] + 0.1, -8),
-            (L["stars"]["start"] - r, -8), (L["stars"]["start"] + 0.15, -3), (L["stars"]["end"], -2),
-            (L["end"]["start"] - r, -2), (L["end"]["start"] + r, 0), (timing["duration"] + 1, 0)]
+            (timing["duration"] + 1, 0)]
 
 
 def music_dynamics(timing):
-    """Music follows the mood: out under the opening BOOM, a hard stop before the scream and a bigger return,
-    silence for the gold letdown (the sad trombone sings), dark and low under the ants, soft under the stars."""
+    """Music: silent under the rumble, in right after the BOOM, a short hard stop before the scream and a bigger
+    return; otherwise it stays at its level (no dips, per the user)."""
     w = lambda l, word, n=0: _wt(timing, l, word, n)
     L = timing["lines"]
     mil = w("hook", "MILLION")
     m = -60
-    return [(0, m), (0.35, m), (0.55, 0),
+    return [(0, m), (0.6, m), (0.75, 0),
             (mil - 0.45, 0), (mil - 0.35, m), (mil - 0.02, m), (mil, 3), (L["hook"]["end"] + 0.3, 3),
-            (L["land"]["start"], 0),
-            (w("gold", "Less") - 0.1, 0), (w("gold", "Less"), m), (L["gold"]["end"] + 0.2, m),
-            (L["ants"]["start"], -16), (L["ants"]["end"], -16),
-            (L["stars"]["start"] - 0.1, -16), (L["stars"]["start"] + 0.3, -9), (L["stars"]["end"], -9),
-            (L["end"]["start"] - 0.1, -9), (L["end"]["start"], 0), (timing["duration"] + 1, 0)]
+            (L["land"]["start"], 0), (timing["duration"] + 1, 0)]
+
+
+def level_up(v, win=0.3, max_db=8.0):
+    """Upward-only leveller (user rule: the voice never gets quieter): speech stretches that sit below the
+    typical speech level are lifted to it (up to max_db), never turned down. Pauses stay as they are."""
+    hop = int(0.01 * SR)
+    m = len(v) // hop
+    r = np.sqrt((v[: m * hop].reshape(m, hop) ** 2).mean(1) + 1e-12)
+    k = max(1, int(win / 0.01))
+    rs = np.sqrt(np.convolve(r ** 2, np.ones(k) / k, mode="same"))
+    speech = rs > 0.02
+    ref = np.median(rs[speech])
+    g = np.where(speech, np.clip(ref / rs, 1.0, 10 ** (max_db / 20)), 1.0)
+    g = np.convolve(g, np.ones(15) / 15, mode="same")  # 150 ms smoothing, no pumping
+    g = np.repeat(g, hop)
+    return np.pad(g, (0, len(v) - len(g)), constant_values=1.0)
 
 
 def build_audio(voice=None, out=None):
@@ -371,6 +387,7 @@ def build_audio(voice=None, out=None):
     n = int(timing["duration"] * SR)
     v = signal.resample_poly(tts.read_wav(voice or os.path.join(BUILD, "voice.wav")), 2, 1)
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
+    v = v * level_up(v)
     v = v * _curve(n, voice_dynamics(timing))
     # refs: the hook is ~2-3.5 dB louder than the body -> lift the voice until the first paper tear
     t_hook = timing["lines"]["land"]["start"] - 0.12
@@ -407,7 +424,7 @@ def build_audio(voice=None, out=None):
         return float(r[r.rindex("I:"):].split()[1])
     gain = TARGET - lufs(raw)
     for _ in range(3):
-        af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=1:release=60:level=disabled,aresample=48000"
+        af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.7:attack=1:release=60:level=disabled,aresample=48000"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
         err = TARGET - lufs(out)
         if abs(err) < 0.2:

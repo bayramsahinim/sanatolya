@@ -18,7 +18,7 @@ A thought experiment: nobody owns a star, and not all land is livable.
 Intro (user request): the first second hits HARD - frame 0 is an explosion (BOOM + crack + white flash, slices
 blown apart, screen shake), short (~0.5 s) so the voice is clear from ~0.1 s; second, bigger peak on the
 "MILLION ANTS!" scream. Peaks controlled by the oversampled limiter (YouTube normalises loudness).
-Mix needs these sfx names: boom, crack, slice, crawl, chirp, coin, coins, sad, shimmer, rip (+ the usual).
+Mix needs these sfx names: boom, crack, slice, crawl, chirp, coin, coins, shimmer, rumble, rip (+ the usual).
 """
 
 TITLE = "We Split the Whole Earth Between Everyone"
@@ -40,10 +40,12 @@ LINE_DIRECTION = {
             "SCREAM them:",
     "land": "Quickly calm yourself down, then happy and proud, like showing off a new house:",
     "trees": "Dreamy and delighted, getting softer and sweeter, and giggle a little on 'three chickens':",
-    "gold": "Hyped and greedy at first, rubbing your hands, then totally deflated, flat and deadpan for the last "
-            "sentence:",
-    "ants": "Slow, quiet, creepy whisper, like telling a horror story, a tiny shiver on the last words:",
-    "stars": "Soft, amazed and full of wonder, like seeing the night sky for the first time:",
+    "gold": "Hyped and greedy at first, rubbing your hands, then disappointed and annoyed for the last sentence, "
+            "but keep the same loud, clear voice the whole time:",
+    "ants": "Full, strong voice, NOT a whisper and not quiet: slow, dramatic and spooky like a movie trailer "
+            "narrator, then shocked and grossed out on the last words:",
+    "stars": "Full, clear voice, NOT soft or quiet: amazed and excited, full of wonder, like seeing the night "
+             "sky for the first time:",
     "end": "Quick, upbeat and friendly with a little smile in the voice. The line ENDS with the word 'and' - you "
            "must say that last 'and' out loud, rising, as if the sentence continues:",
 }
