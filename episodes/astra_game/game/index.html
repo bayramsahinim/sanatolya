@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>browser game scenes (Just Needy / Astra short)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: absolute; inset: 0; pointer-events: none; font-family: "Arial Black", Arial, sans-serif; color: #fff; }
+  .mini { position: absolute; right: 40px; top: 230px; width: 220px; height: 220px; border-radius: 50%;
+          border: 6px solid rgba(255,255,255,.85); background: rgba(10,20,40,.55); overflow: hidden; }
+  .mini i { position: absolute; background: rgba(120,200,255,.7); }
+  .mini b { position: absolute; left: 100px; top: 96px; width: 0; height: 0; border-left: 12px solid transparent;
+            border-right: 12px solid transparent; border-bottom: 26px solid #ff3366; }
+  .speed { position: absolute; right: 50px; bottom: 260px; text-align: right; text-shadow: 0 4px 0 #000; }
+  .speed .n { font-size: 130px; line-height: 1; }
+  .speed .u { font-size: 40px; opacity: .85; }
+  .stars { position: absolute; left: 40px; top: 240px; font-size: 64px; color: #ffd400; text-shadow: 0 4px 0 #000; }
+  .score { position: absolute; left: 40px; top: 230px; font-size: 60px; text-shadow: 0 4px 0 #000; }
+  .bar { position: absolute; left: 40px; bottom: 270px; width: 420px; height: 34px; border: 5px solid #fff;
+         border-radius: 20px; background: rgba(0,0,0,.4); overflow: hidden; }
+  .bar div { height: 100%; background: linear-gradient(90deg, #00ff88, #00c8ff); }
+  .clip .mini { top: 50px; } .clip .stars, .clip .score { top: 60px; }
+  .clip .speed { bottom: 60px; } .clip .bar { bottom: 70px; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js",
+               "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const P = new URLSearchParams(location.search);
+const SCENE = P.get("scene") || "city";
+const W = +(P.get("w") || 1080), H = +(P.get("h") || 1920);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+document.body.appendChild(renderer.domElement);
+
+// deterministic random
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, W / H, 0.1, 3000);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.7, 0.5, 0.72);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const hud = document.getElementById("hud");
+{ // HUD is laid out for 1080 px wide; scale it to the canvas, and pull it to the edges in short clips
+  const k = W / 1080;
+  hud.style.cssText = `position:absolute;left:0;top:0;width:1080px;height:${H / k}px;transform:scale(${k});transform-origin:0 0`;
+  if (H / W < 1.7) document.body.classList.add("clip");
+}
+let update = () => {};
+
+function windowTex(hue) {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0b0d18"; g.fillRect(0, 0, 128, 256);
+  for (let y = 6; y < 256; y += 16) for (let x = 6; x < 128; x += 14) {
+    if (rnd() < 0.55) {
+      const warm = rnd() < 0.6;
+      g.fillStyle = warm ? `hsl(${40 + rnd() * 15},100%,${60 + rnd() * 25}%)` : `hsl(${hue},100%,${55 + rnd() * 25}%)`;
+      g.fillRect(x, y, 8, 10);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.NearestFilter;
+  return t;
+}
+
+function car(color) {
+  const g = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({ color, metalness: 0.7, roughness: 0.25 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.3, roughness: 0.5 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x10223a, metalness: 0.9, roughness: 0.05 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 4.6), paint); body.position.y = 0.55; g.add(body);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 1.2), paint); nose.position.set(0, 0.75, -1.6);
+  nose.rotation.x = 0.18; g.add(nose);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.5, 2.0), glass); cab.position.set(0, 1.05, 0.25); g.add(cab);
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.45), dark); spoiler.position.set(0, 1.25, 2.15); g.add(spoiler);
+  for (const sx of [-0.8, 0.8]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.1), dark); leg.position.set(sx, 1.0, 2.15); g.add(leg);
+  }
+  const wheelG = new THREE.CylinderGeometry(0.42, 0.42, 0.35, 20); wheelG.rotateZ(Math.PI / 2);
+  for (const [x, z] of [[-1.05, -1.45], [1.05, -1.45], [-1.05, 1.5], [1.05, 1.5]]) {
+    const w = new THREE.Mesh(wheelG, dark); w.position.set(x, 0.42, z); g.add(w);
+  }
+  const tail = new THREE.MeshBasicMaterial({ color: 0xff1030 });
+  const tl = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.1, 0.05), tail); tl.position.set(0, 0.7, 2.31); g.add(tl);
+  const head = new THREE.MeshBasicMaterial({ color: 0xeaf6ff });
+  for (const sx of [-0.7, 0.7]) {
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.05), head); h.position.set(sx, 0.72, -2.31); g.add(h);
+  }
+  const under = new THREE.PointLight(color, 2, 5); under.position.set(0, 0.2, 0); g.add(under);
+  return g;
+}
+
+if (SCENE === "city") {
+  scene.background = new THREE.Color(0x1a0b33);
+  scene.fog = new THREE.Fog(0x3a1450, 120, 900);
+  // sunset sky gradient dome
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader: `varying vec3 p; void main(){ float h = normalize(p).y;
+      vec3 c = mix(vec3(1.0,0.45,0.2), vec3(0.55,0.1,0.55), smoothstep(0.0,0.25,h));
+      c = mix(c, vec3(0.06,0.03,0.18), smoothstep(0.25,0.7,h)); gl_FragColor = vec4(c,1.); }`
+  }));
+  scene.add(sky);
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(120, 48), new THREE.MeshBasicMaterial({ color: 0xffa040, fog: false }));
+  sun.position.set(0, 60, -1300); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xff88cc, 0x221133, 0.7));
+  const dl = new THREE.DirectionalLight(0xffb070, 1.6); dl.position.set(-20, 40, -60); scene.add(dl);
+
+  // wet road + sidewalks
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(26, 4000),
+    new THREE.MeshStandardMaterial({ color: 0x24243a, metalness: 0.7, roughness: 0.3 }));
+  road.rotation.x = -Math.PI / 2; road.position.z = -1800; scene.add(road);
+  const lineM = new THREE.MeshBasicMaterial({ color: 0xffe066 });
+  for (let z = 100; z > -3800; z -= 14) {
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 6), lineM); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.02, z); scene.add(l);
+  }
+  const walk = new THREE.MeshStandardMaterial({ color: 0x2b2440, roughness: 0.7 });
+  for (const sx of [-1, 1]) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 4000), walk); s.position.set(sx * 17, 0.2, -1800); scene.add(s);
+  }
+  // buildings
+  const texs = [windowTex(190), windowTex(300), windowTex(170)];
+  const neonCols = [0xff2bd6, 0x00e5ff, 0xffd400, 0x7cff3a, 0xff5a1f];
+  for (let z = 40; z > -3800; z -= 26) for (const sx of [-1, 1]) {
+    const w = 18 + rnd() * 14, h = 30 + rnd() * 140, d = 18 + rnd() * 6;
+    const t = texs[Math.floor(rnd() * 3)].clone(); t.needsUpdate = true; t.repeat.set(w / 14, h / 22);
+    const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.8 });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    b.position.set(sx * (24 + w / 2 + rnd() * 6), h / 2, z); scene.add(b);
+    if (rnd() < 0.55) { // neon sign
+      const col = neonCols[Math.floor(rnd() * neonCols.length)];
+      const sg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3 + rnd() * 6, 2 + rnd() * 10), new THREE.MeshBasicMaterial({ color: col }));
+      sg.position.set(sx * (24 + 0.3), 8 + rnd() * 20, z + rnd() * 10); scene.add(sg);
+    }
+  }
+  // street lights
+  for (let z = 0; z > -3800; z -= 40) for (const sx of [-1, 1]) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+    lamp.position.set(sx * 13.5, 11, z); scene.add(lamp);
+  }
+  // traffic
+  const hero = car(0xff1a5e); scene.add(hero);
+  const others = [];
+  for (let k = 0; k < 14; k++) {
+    const c = car([0x00c8ff, 0xffd400, 0x8a2be2, 0x22ff88][k % 4]); scene.add(c);
+    others.push({ c, lane: [-9, -3, 3, 9][k % 4], z0: -60 - k * 70, v: 14 + (k % 3) * 6 });
+  }
+  hud.innerHTML = `<div class="mini">${Array.from({ length: 9 }, (_, i) => `<i style="left:${20 + i * 22}px;top:0;width:6px;height:220px"></i>`).join("")}<b></b></div>
+    <div class="stars">★★★☆☆</div><div class="speed"><div class="n" id="spd">0</div><div class="u">KM/H</div></div>`;
+  update = (t) => {
+    const z = -t * 48;                        // ~170 km/h
+    const x = 4.5 * Math.sin(t * 0.9) - 1.5;  // weaving between lanes
+    hero.position.set(x, 0, z);
+    hero.rotation.y = -0.22 * Math.cos(t * 0.9);
+    hero.rotation.z = 0.04 * Math.cos(t * 0.9);
+    for (const o of others) o.c.position.set(o.lane, 0, o.z0 - o.v * t), o.c.rotation.y = 0;
+    camera.position.set(x * 0.6 + 2.5 * Math.sin(t * 0.35), 5.5, z + 13);
+    camera.lookAt(x * 0.8, 3.0, z - 30);
+    document.getElementById("spd").textContent = Math.round(168 + 14 * Math.sin(t * 1.7));
+  };
+}
+
+if (SCENE === "space") {
+  scene.background = new THREE.Color(0x02010a);
+  bloom.strength = 0.8; bloom.threshold = 0.55;
+  const starG = new THREE.BufferGeometry(), N = 6000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = (rnd() - 0.5) * 800; pos[i * 3 + 1] = (rnd() - 0.5) * 800; pos[i * 3 + 2] = -rnd() * 1600;
+    const c = new THREE.Color().setHSL(0.55 + rnd() * 0.2, 0.6, 0.6 + rnd() * 0.4); col.set([c.r, c.g, c.b], i * 3);
+  }
+  starG.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  starG.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  scene.add(new THREE.Points(starG, new THREE.PointsMaterial({ size: 1.0, vertexColors: true })));
+  // nebula planet
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(120, 64, 32), new THREE.MeshStandardMaterial({ color: 0x6a3cff, roughness: 0.6, emissive: 0x220a55 }));
+  planet.position.set(140, -60, -700); scene.add(planet);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(150, 230, 96), new THREE.MeshBasicMaterial({ color: 0xc070b0, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }));
+  ring.position.copy(planet.position); ring.rotation.x = 1.25; ring.rotation.y = 0.3; scene.add(ring);
+  scene.add(new THREE.AmbientLight(0x334, 1.0));
+  const sunL = new THREE.DirectionalLight(0xffeedd, 2); sunL.position.set(-100, 60, 50); scene.add(sunL);
+  // asteroids
+  const rocks = [];
+  const rockM = new THREE.MeshStandardMaterial({ color: 0x8a7a6a, roughness: 0.95, flatShading: true });
+  for (let k = 0; k < 90; k++) {
+    const r = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 + rnd() * 5, 0), rockM);
+    r.position.set((rnd() - 0.5) * 120, (rnd() - 0.5) * 160, -40 - rnd() * 700);
+    r.userData.s = [rnd(), rnd()]; scene.add(r); rocks.push(r);
+  }
+  // ship
+  const ship = new THREE.Group();
+  const hull = new THREE.MeshStandardMaterial({ color: 0xe8ecf5, metalness: 0.6, roughness: 0.3 });
+  const b = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7, 6), hull); b.rotation.x = -Math.PI / 2; ship.add(b);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(9, 0.25, 2.4), hull); wing.position.z = 1.6; ship.add(wing);
+  for (const sx of [-4.3, 4.3]) {
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.6, 2.2), new THREE.MeshBasicMaterial({ color: 0x00e5ff })); tip.position.set(sx, 0.5, 1.6); ship.add(tip);
+  }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.9, 4, 12), new THREE.MeshBasicMaterial({ color: 0x3399ff }));
+  flame.rotation.x = Math.PI / 2; flame.position.z = 5.4; ship.add(flame);
+  scene.add(ship);
+  // lasers
+  const lasers = [];
+  for (let k = 0; k < 12; k++) {
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 6), new THREE.MeshBasicMaterial({ color: 0xff2bd6 }));
+    scene.add(l); lasers.push(l);
+  }
+  hud.innerHTML = `<div class="score">SCORE <span id="sc">0</span></div><div class="bar"><div style="width:78%"></div></div>`;
+  update = (t) => {
+    const z = -t * 60;
+    ship.position.set(6 * Math.sin(t * 0.8), 3 * Math.sin(t * 1.3), z);
+    ship.rotation.z = -0.5 * Math.cos(t * 0.8);
+    flame.scale.set(1, 1 + 0.25 * Math.sin(t * 40), 1);
+    camera.position.set(ship.position.x * 0.5, ship.position.y * 0.5 + 6, z + 28);
+    camera.lookAt(ship.position.x, ship.position.y, z - 20);
+    for (const r of rocks) { r.rotation.set(t * r.userData.s[0], t * r.userData.s[1], 0); }
+    lasers.forEach((l, k) => {
+      const age = ((t * 4 + k / 3) % 4) / 4;
+      l.position.set(ship.position.x + (k % 2 ? 4.3 : -4.3), ship.position.y + 0.5, z - 4 - age * 160);
+    });
+    planet.rotation.y = t * 0.05;
+    document.getElementById("sc").textContent = (12000 + Math.floor(t * 1730)).toLocaleString("en-US");
+  };
+}
+
+window.renderAt = (t) => { update(t); composer.render(); return true; };
+window.ready = true;
+</script>
+</body>
+</html>

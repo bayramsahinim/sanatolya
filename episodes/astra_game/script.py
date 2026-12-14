@@ -16,32 +16,34 @@ Facts (checked 13 Dec 2026; OpenAI's launch post "Introducing GPT-6.3 Astra" + p
 - Limitations: can still misread speech/motion/timing; OpenAI notes some evaluation regressions.
 """
 
-TITLE = "You Can Now Make a Game With ONE Sentence"
+TITLE = "Can You REALLY Make a Game With ONE Sentence Now?"
 
 LINES = [
-    ("hook",  "You type ONE sentence, and AI makes you a GTA game!"),
-    ("know",  "It's the new ChatGPT, GPT-6.3 Astra, it just dropped, and people are building playable games with "
-              "one prompt, right in the browser."),
-    ("video", "And it can watch videos now, it hears the sound, sees the motion, rewatches the tricky part like an "
-              "instant replay, and OpenAI says it's way better at editing them too."),
-    ("quota", "Best part? Paid users get three times more uses, and companies say it eats way fewer tokens."),
+    ("hook",  "Wait, can you really make a whole game with just ONE sentence now? Yes. YES YOU CAN!"),
+    ("know",  "It's the new ChatGPT, GPT-6.3 Astra. It just dropped, and people are typing one prompt and getting "
+              "playable games, right in the browser!"),
+    ("video", "And it can watch videos now! It hears the sound, sees the motion, and even rewatches the tricky part "
+              "like an instant replay!"),
+    ("quota", "Paid users get three times more uses, and companies say it eats way fewer tokens."),
     ("catch", "The catch? No free plan, and it still messes up sometimes."),
-    ("big",   "AI went from text, to pictures, to watching videos and building games! WHAT'S NEXT?!"),
+    ("big",   "Text, then pictures, then videos, and now whole games! WHAT'S NEXT?!"),
     ("joke",  "Probably making my videos. Wait."),
-    ("end",   "So yeah, now you know, hit like before it replaces me, and"),
+    ("end",   "So what game would you make? Tell me, hit like before it replaces me, and"),
 ]
 
 LINE_DIRECTION = {
-    "hook": "Start slow and stunned, almost not believing it, then explode with amazement on the last part:",
-    "know": "Fast, excited, like a young gaming YouTuber sharing big news with friends:",
-    "video": "Amazed and getting more and more impressed with each phrase, like you can't believe the list keeps "
-             "going:",
-    "quota": "Smug and sly, like you're telling a secret deal, grinning:",
-    "catch": "Suddenly flat, dry and deadpan, unimpressed:",
+    "hook": "Full, loud voice the whole time. Start curious and doubtful on the question, then a short beat, then "
+            "EXPLODE with amazement and joy on 'Yes. YES YOU CAN!':",
+    "know": "Fast, excited, full voice, like a young gaming YouTuber sharing huge news with friends:",
+    "video": "Full voice, amazed and getting more and more impressed with each phrase, like you can't believe the "
+             "list keeps going:",
+    "quota": "Full voice, smug and sly, grinning, like you're telling a secret deal:",
+    "catch": "Full, clear voice, NOT quiet: suddenly dry and deadpan, unimpressed:",
     "big": "Building up, faster and louder with each step, then SCREAM the last two words in total disbelief:",
-    "joke": "Very quiet, slow, suspicious whisper, then a sudden worried realization on the last word:",
-    "end": "Quick, upbeat and friendly with a nervous laugh, and keep going on the final word as if the sentence "
-           "continues:",
+    "joke": "Full, clear voice, NOT a whisper and not quiet: slow and suspicious, then a sudden worried "
+            "realization on the last word:",
+    "end": "Quick, upbeat and friendly with a nervous laugh. The line ENDS with the word 'and' - you must say that "
+           "last 'and' out loud, rising, as if the sentence continues:",
 }
 
 SCRIPT = " ".join(t for _, t in LINES)

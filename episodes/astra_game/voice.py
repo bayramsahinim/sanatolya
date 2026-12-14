@@ -28,7 +28,7 @@ MAX_PAUSE = 0.22
 TARGET_WPS = 4.0  # reference average 3.9
 MAX_TEMPO = 1.25
 TAIL = 0.05
-NUM = {"3": "three", "1": "one", "end": "and", "a": "ai"}
+NUM = {"end": "and", "63": "six", "3": "three", "1": "one", "a": "ai", "whats": "whats"}
 
 
 def _whisper(a):
@@ -98,8 +98,8 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 
 # per line: (target words/s, longest pause kept, silence after the line)
-PACE = {"hook": (4.0, 0.3, 0.16), "know": (4.6, 0.18, 0.14), "video": (4.6, 0.18, 0.14), "quota": (4.3, 0.25, 0.14),
-        "catch": (3.6, 0.35, 0.22), "big": (4.4, 0.25, 0.4), "joke": (2.6, 0.5, 0.18), "end": (4.6, 0.18, 0.0)}
+PACE = {"hook": (4.2, 0.3, 0.18), "know": (4.8, 0.16, 0.14), "video": (4.8, 0.16, 0.14), "quota": (4.5, 0.2, 0.14),
+        "catch": (4.0, 0.3, 0.18), "big": (4.6, 0.2, 0.3), "joke": (3.4, 0.35, 0.16), "end": (4.8, 0.16, 0.0)}
 
 
 def build():
@@ -170,5 +170,26 @@ def build():
         print(f"  {l:8s} {v['start']:6.2f}-{v['end']:6.2f}  " + " ".join(f"{w}@{s:.2f}" for w, s in v["words"]))
 
 
+def fake():
+    """Preview timing (no audio): words at each line's target pace, so the shots can be laid out before the
+    real takes exist. Replaced by build() as soon as the voice is recorded."""
+    os.makedirs(BUILD, exist_ok=True)
+    t, timing = LEAD_IN, {}
+    for l, txt in LINES:
+        wps, pause, gap = PACE[l]
+        ws = []
+        for w in txt.split():
+            ws.append((w, round(t, 3)))
+            t += 1 / wps + (0.12 if w[-1] in ",.?!" else 0)
+        timing[l] = {"start": ws[0][1], "end": round(t, 3), "words": ws}
+        t += gap
+    sr = tts.SR
+    tts.write_wav(os.path.join(BUILD, "voice.wav"), np.zeros(int((t + TAIL) * sr), np.float32))
+    json.dump({"duration": round(t + TAIL, 3), "lines": timing, "fake": True},
+              open(os.path.join(BUILD, "timing.json"), "w"), indent=1)
+    print(f"FAKE timing {t:.2f}s")
+
+
 if __name__ == "__main__":
-    build()
+    import sys
+    fake() if sys.argv[1:] == ["fake"] else build()
