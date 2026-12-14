@@ -12,8 +12,10 @@ cuneiform_324238.png (cut-out)          Cuneiform tablet, ca. 850-750 BCE.
 iNaturalist (CC0): ladybug_328522677.png  seven-spot ladybird, https://www.inaturalist.org/photos/328522677
 Reused from assets/img/earth: Met gold stater coin (CC0), ESO Milky Way eso0932a (ESO/S. Brunier, CC BY 4.0).
 
-Game footage: our own three.js scenes (episodes/astra_game/game), rendered in headless Chromium. Not made by Astra.
+raw/apollo11_6901001.jpg: Apollo 11 launch, 16 July 1969. NASA (public domain), images.nasa.gov id 6901001.
+
+Game footage: our own three.js scenes city/space/cat (episodes/astra_game/game; the cat boss is a blocky tabby built for this video), rendered in headless Chromium. Not made by Astra.
 
 Credit line for the video description:
-Images: The Met (CC0): Muybridge 1887, Van Gogh, cuneiform tablet; iNaturalist (CC0); ESO/S. Brunier (CC BY 4.0).
+Images: The Met (CC0): Muybridge 1887, Van Gogh, cuneiform tablet; iNaturalist (CC0); NASA (Apollo 11); ESO/S. Brunier (CC BY 4.0).
 Game scenes made for this video.

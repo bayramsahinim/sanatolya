@@ -98,7 +98,7 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 
 # per line: (target words/s, longest pause kept, silence after the line)
-PACE = {"hook": (4.2, 0.3, 0.18), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.4, 0.22, 0.14),
+PACE = {"hook": (4.2, 0.3, 0.18), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.5, 0.22, 0.14),
         "catch": (4.0, 0.3, 0.18), "big": (4.6, 0.2, 0.3), "joke": (3.4, 0.35, 0.16), "end": (4.8, 0.16, 0.0)}
 
 

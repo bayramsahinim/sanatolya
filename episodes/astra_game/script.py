@@ -24,8 +24,8 @@ LINES = [
               "city... Bro. That's terrifying."),
     ("know",  "It's the new ChatGPT, GPT-6.3 Astra. It just dropped, and people are typing one prompt and getting "
               "playable games, right in the browser!"),
-    ("gta",   "GTA fans waited thirteen years for a new GTA. This takes ONE sentence! Okay okay, it's not GTA... "
-              "but STILL!"),
+    ("gta",   "Making a big game used to take hundreds of people and YEARS. GTA fans waited thirteen years for "
+              "a new one! Now? ONE sentence. Okay okay, it's not GTA... but STILL! A whole new era just started!"),
     ("catch", "The catch? It's not on the free plan, and it still glitches sometimes."),
     ("big",   "Text, then pictures, then videos, and now whole games! WHAT'S NEXT?!"),
     ("joke",  "Probably making my videos. Wait."),
@@ -39,9 +39,10 @@ LINE_DIRECTION = {
             "you're typing it, shout 'Boom!' excitedly and the second 'BOOM!' even bigger, then slow down, stunned, "
             "and finish shocked and laughing in disbelief on 'Bro. That's terrifying.':",
     "know": "Fast, excited, full voice, like a young gaming YouTuber sharing huge news with friends:",
-    "gta": "Full voice. First sentence dramatic and fake-outraged like a joke, then mind-blown on 'This takes ONE "
-           "sentence!', then quick and sheepish, honest, laughing on 'Okay okay, it's not GTA', then LOUD and hyped "
-           "again on 'but STILL!':",
+    "gta": "Full voice. Start serious and dramatic like a documentary narrator about the old days, then "
+           "fake-outraged and funny on the GTA part, then mind-blown on 'Now? ONE sentence.', then quick, sheepish "
+           "and laughing on 'Okay okay, it's not GTA', LOUD and hyped on 'but STILL!', and finish epic and "
+           "inspired, like a movie trailer, on 'A whole new era just started!':",
     "catch": "Full, clear voice, NOT quiet: suddenly dry and deadpan, unimpressed:",
     "big": "Building up, faster and louder with each step, then SCREAM the last two words in total disbelief:",
     "joke": "Full, clear voice, NOT a whisper and not quiet: slow and suspicious, then a sudden worried "

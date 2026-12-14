@@ -173,6 +173,8 @@ def PH(key, fname, width, border=13, folder=None):
 
 TABLET = PH("tablet", "cuneiform_324238.png", 420)
 LADYBUG = PH("ladybug", "ladybug_328522677.png", 300, 8)
+APOLLO = PH("apollo", "raw/apollo11_6901001.jpg", 560, 14)
+JN_MINI = F.jn_sticker("shrug", A.Look(Expr(look=(0.3, 0.2), mouth="o"), eyes="shock", sweat=True))
 COIN_S = PH("coin_s", "coin_met247144.png", 170, 6, IMG_EARTH)
 VANGOGH = PH("vangogh", "raw/wheatfield_436535_hi.jpg", 640, 14)
 
@@ -635,110 +637,129 @@ def build_items():
     #   on "Yes" the send button fires, FLASH, a real playable racing game bursts out of it.
     t_yes, t_yes2 = h("Yes"), h("YES", 1)
     words(it, [(h("Wait"), "WAIT..."), (h("whole"), "A WHOLE|GAME?"), (h("ONE"), "WITH ONE|SENTENCE?!"),
-               (t_yes, "YES."), (t_yes2, "YES YOU|CAN!")], T_SHOW + 0.14, size=240, exit="pop")
+               (t_yes, "YES."), (t_yes2, "YES YOU|CAN!")], T_SHOW, size=240, exit="pop")
     it.append(It(PROMPT_AT(0.05, min(1.6, t_yes - 0.6)), -0.3, t_yes, 540, 980, 0.95, enter="none", exit="pop",
                  z=3, bob=0, path=lambda t: {"s": 0.95 * (1 + 0.1 * math.exp(-max(0.0, t) / 0.08))}))
     it.append(It(JN_SUS(), -0.3, t_yes, 540, 1500, 0.95, enter="none", exit="pop", z=4))
     it.append(It(FLASH, t_yes, t_yes + 0.18, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.18))
-    it.append(It(CITY, t_yes, T_SHOW + 0.14, 540, 1150, 1.05, enter="none", exit="none", z=3, bob=0,
-                 path=slam(t_yes, 1.05)))
-    it.append(It(JN_YAY(), t_yes2, T_SHOW + 0.14, 860, 1660, 0.7, enter="pop", exit="pop", z=5, sfx="pop"))
-    for k in range(6):
-        a = -math.pi / 2 + (k - 2.5) * 0.5
-        it.append(It(STAR, t_yes2 + 0.04 * k, T_SHOW + 0.14, 540 + 520 * math.cos(a), 1450 + 600 * math.sin(a),
-                     0.5, enter="pop", exit="pop", z=6, sfx="sparkle" if k == 0 else None))
+    it.append(It(CITY, t_yes, T_SHOW + 0.14, 400, 1300, 0.85, enter="none", exit="none", z=3, bob=0,
+                 path=slam(t_yes, 0.85)))
+    it.append(It(JN_YAY(), t_yes2, T_SHOW + 0.14, 910, 1600, 0.68, enter="pop", exit="pop", z=5, sfx="pop"))
+    for k in range(4):
+        it.append(It(STAR, t_yes2 + 0.04 * k, T_SHOW + 0.14, (850, 990, 860, 1000)[k], (1050, 1120, 1800, 1760)[k],
+                     0.42, enter="pop", exit="pop", z=6, sfx="sparkle" if k == 0 else None))
     # 2 SHOW. Three one-sentence prompts, three games, each slams in bigger: racing -> space -> my cat destroys
     #   the city (giant tabby boss) -> "Bro." -> "That's terrifying." (Just Needy shocked)
-    t_mk, t_b1, t_sp, t_b2 = sh_("Make"), sh_("Boom"), sh_("A"), sh_("BOOM", 1)
-    t_cat, t_bro, t_ter = sh_("A", 1), sh_("Bro"), sh_("Thats")
+    t_mk, t_b1, t_sp, t_b2 = sh_("Make"), sh_("Boom"), sh_("A", 1), sh_("BOOM", 1)
+    t_cat, t_bro, t_ter = sh_("A", 2), sh_("Bro"), sh_("Thats")
     words(it, [(sh_("Watch"), "WATCH THIS!"), (t_b1, "BOOM!"), (t_b2, "BOOM!!"), (t_cat + 0.3, "MY CAT...?"),
-               (t_bro, "BRO."), (t_ter, "THAT'S|TERRIFYING!")], T_KNOW + 0.14, size=250)
+               (t_bro, "BRO."), (t_ter, "THAT'S|TERRIFYING!")], T_KNOW, size=250)
     prompts = [(sh_("Watch"), t_b1, "make me a racing game"), (t_b1 + 0.15, t_b2, "a space shooter"),
                (t_b2 + 0.15, t_bro, "my cat destroys the city")]
     for k, (p0, p1, txt) in enumerate(prompts):
         typ0 = (t_mk if k == 0 else (t_sp if k == 1 else t_cat)) - 0.05
         if k == 0:  # first prompt: big in the middle while he types, jumps to the top when the game appears
-            up = lambda t, g=t_b1: {"y": lerp(1000, 650, ease_out(prog(t, g, g + 0.25))),
+            up = lambda t, g=t_b1: {"y": lerp(1000, 720, ease_out(prog(t, g, g + 0.25))),
                                     "s": lerp(1.0, 0.8, ease_out(prog(t, g, g + 0.25)))}
             it.append(It(PROMPT_AT(typ0, max(0.4, p1 - typ0 - 0.25), txt), p0, p1, 540, 1000, 1.0, enter="snap",
                          exit="none", z=7, bob=0, path=up))
         else:
-            it.append(It(PROMPT_AT(typ0, max(0.4, p1 - typ0 - 0.25), txt), p0, p1, 540, 650, 0.8, enter="snap",
+            it.append(It(PROMPT_AT(typ0, max(0.4, p1 - typ0 - 0.25), txt), p0, p1, 540, 720, 0.8, enter="snap",
                          exit="none", z=7, bob=0))
     games = [(t_b1, t_b2, CITY_B, 1.0), (t_b2, t_bro, SPACE, 1.0), (t_bro, T_KNOW + 0.14, CAT, 1.08)]
     for k, (g0, g1, st, sc) in enumerate(games):
         it.append(It(FLASH, g0, g0 + 0.16, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.16))
-        it.append(It(st, g0, g1, 540, 1340, 0.95 * sc, enter="none", exit="none", z=3, bob=0,
-                     path=slam(g0, 0.95 * sc)))
+        it.append(It(st, g0, g1, 400 if sc == 1.0 else 410, 1330 if sc == 1.0 else 1370, 0.85 * sc, enter="none", exit="none", z=3, bob=0,
+                     path=slam(g0, 0.85 * sc)))
     it.append(It(JN("point", L(Expr(look=(0.0, -0.6), mouth="grin"), tilt=-0.05)), sh_("Watch"), t_b1, 540, 1500,
                  1.0, enter="snap", exit="pop", z=4))
-    it.append(It(JN_YAY(), t_b1, t_bro, 900, 1700, 0.6, enter="pop", exit="pop", z=8))
-    it.append(It(JN_SHOCK(), t_bro, T_KNOW + 0.14, 880, 1640, 0.85, enter="pop", exit="pop", z=8, sfx="pop"))
+    it.append(It(JN_YAY(), t_b1, t_bro, 925, 1560, 0.58, enter="pop", exit="pop", z=8))
+    it.append(It(JN_SHOCK(), t_bro, T_KNOW + 0.14, 925, 1520, 0.68, enter="pop", exit="pop", z=8, sfx="pop"))
     # 3 KNOW (teal): the new ChatGPT -> GPT-6.3 Astra badge -> just dropped -> one prompt -> playable games
     words(it, [(k_("Its"), "THE NEW|CHATGPT"), (k_("GPT63"), "GPT-6.3|ASTRA"), (k_("just"), "JUST|DROPPED!"),
                (k_("people"), "ONE PROMPT..."), (k_("getting"), "PLAYABLE|GAMES!"), (k_("right"), "RIGHT IN THE|BROWSER!")],
-          T_GTA + 0.14, size=220, color="#FFFFFF", ink="#063D30")
-    it.append(It(JN("point", L(Expr(look=(0.6, -0.4), mouth="grin"), tilt=-0.05)), k_("Its"), k_("people"), 540, 1460,
+          T_GTA, size=220, color="#FFFFFF", ink="#063D30")
+    it.append(It(JN("point", L(Expr(look=(0.6, -0.4), mouth="grin"), tilt=-0.05)), k_("Its"), k_("people"), 540, 1570,
                  1.0, enter="snap", exit="pop", z=4))
-    it.append(It(BADGE, k_("GPT63"), k_("people"), 540, 900, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(_tag("DEC 11, 2026", "#FFFFFF", "#111111", 70), k_("just"), k_("people"), 540, 1080, 1.0, -0.05,
+    it.append(It(BADGE, k_("GPT63"), k_("people"), 540, 1010, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(_tag("DEC 11, 2026", "#FFFFFF", "#111111", 70), k_("just"), k_("people"), 540, 1225, 1.0, -0.03,
                  enter="pop", exit="pop", z=5, sfx="pop2"))
     it.append(It(PROMPT_FULL, k_("people"), k_("getting") + 0.1, 540, 1000, 0.95, enter="snap", exit="pop", z=3))
-    fan = [(CITY_B, 250, 1200, -0.12), (CAT, 540, 1130, 0.0), (SPACE, 830, 1200, 0.12)]
+    fan = [(CITY_B, 192, 1180, -0.03), (CAT, 540, 1180, 0.0), (SPACE, 888, 1180, 0.03)]
     for k, (st, x, y, r) in enumerate(fan):
-        it.append(It(st, k_("getting") + 0.1 * k, T_GTA + 0.14, x, y, 0.5, r, enter="pop", exit="none",
+        it.append(It(st, k_("getting") + 0.1 * k, T_GTA + 0.14, x, y, 0.38, r, enter="pop", exit="none",
                      z=3 + (k == 1), sfx=f"pop{k + 3}"))
-    # 4 GTA JOKE (gold): fans waited 13 years (year counter 2013 -> 2026, JN slumped) -> this takes ONE sentence
-    #   (chat box + FLASH) -> "okay it's not GTA" (sheepish) -> BUT STILL! (all three games burst around him)
-    t_13, t_this, t_ok, t_but = g_("thirteen"), g_("This"), g_("Okay"), g_("but")
-    words(it, [(g_("GTA"), "GTA FANS|WAITED..."), (t_13, "13 YEARS!"), (t_this, "THIS TAKES|ONE SENTENCE!"),
-               (t_ok, "OK, IT'S|NOT GTA..."), (t_but, "BUT STILL!!")], T_C0 + 0.14, size=240, color="#FFFFFF",
-          ink="#5A2A00")
-    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="flat"), eyes="squint")), g_("GTA"), t_this, 540, 1450,
-                 1.0, enter="snap", exit="pop", z=4))
+    # 4 THE OLD DAYS -> NEW ERA (gold): big games took hundreds of people (an army of tiny Just Needys pops in)
+    #   and years (year counter 2013 -> 2026, GTA fans waited 13 years) -> NOW? ONE sentence (chat box, FLASH)
+    #   -> ok it's not GTA (it's a cat) -> BUT STILL! (three games burst) -> a whole new era (Apollo 11 lifts off)
+    t_mk2, t_hun, t_yrs, t_gta = g_("Making"), g_("hundreds"), g_("YEARS"), g_("GTA")
+    t_now, t_one, t_ok, t_but, t_era = g_("Now"), g_("ONE", 1), g_("Okay"), g_("but"), g_("whole")
+    T_G_END = T_C0 + 0.14
+    words(it, [(t_mk2, "BIG GAMES|USED TO TAKE..."), (t_hun, "HUNDREDS|OF PEOPLE"), (t_yrs, "AND YEARS!"),
+               (t_gta, "GTA FANS WAITED|13 YEARS!"), (t_now, "NOW?"), (t_one, "ONE SENTENCE."),
+               (t_ok, "OK, IT'S|NOT GTA..."), (t_but, "BUT STILL!!"), (t_era, "A WHOLE|NEW ERA!")],
+          T_C0, size=230, color="#FFFFFF", ink="#5A2A00")
+    it.append(It(JN("think", L(Expr(look=(0.0, -0.3), mouth="flat"), eyes="squint")), t_mk2, t_hun, 540, 1350, 1.0,
+                 enter="snap", exit="pop", z=3))
+    rnd = random.Random(9)
+    army = [(130 + 117 * (k % 8) + rnd.uniform(-12, 12), 790 + 125 * (k // 8) + rnd.uniform(-10, 10)) for k in range(56)]
+    dt_a = (t_yrs - t_hun - 0.25) / len(army)
+    for k, (x, y) in enumerate(army):
+        it.append(It(JN_MINI, t_hun + k * dt_a, t_yrs, x, y, 0.3, rnd.uniform(-0.2, 0.2), enter="pop", exit="pop",
+                     z=4, bob=0, sfx=("pop1", "pop2", "pop3")[k % 3] if k % 6 == 0 else None))
     years = list(range(2013, 2027))
+    span = t_now - t_yrs - 0.1
     for k, yv in enumerate(years):
-        y0 = g_("GTA") + 0.15 + k * (t_this - g_("GTA") - 0.4) / len(years)
-        y1 = g_("GTA") + 0.15 + (k + 1) * (t_this - g_("GTA") - 0.4) / len(years) if k < len(years) - 1 else t_this
-        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 190), y0, y1, 540, 900, 1.0, (-0.04, 0.04)[k % 2],
+        y0 = t_yrs + k * span / len(years)
+        y1 = t_yrs + (k + 1) * span / len(years) if k < len(years) - 1 else t_now
+        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 200), y0, y1, 540, 940, 1.0, (-0.04, 0.04)[k % 2],
                      enter="snap" if k else "pop", exit="none" if k < len(years) - 1 else "pop", z=3, bob=0,
                      sfx="click" if k % 3 == 0 else None))
-    it.append(It(FLASH, t_this, t_this + 0.16, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.16))
-    it.append(It(PROMPT_FULL, t_this, t_ok, 540, 900, 1.0, enter="none", exit="none", z=3, bob=0,
-                 path=slam(t_this, 1.0)))
-    it.append(It(JN_YAY(), t_this, t_ok, 540, 1450, 1.0, enter="pop", exit="pop", z=4))
+    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="flat"), eyes="squint")), t_yrs, t_now, 540, 1480,
+                 1.0, enter="snap", exit="pop", z=4))
+    it.append(It(PROMPT_AT(t_now + 0.05, max(0.4, t_one - t_now - 0.1), "make me a racing game"), t_now, t_ok, 540,
+                 960, 1.0, enter="snap", exit="none", z=3, bob=0,
+                 path=lambda t: {"s": 1.0 + 0.12 * math.exp(-max(0.0, t - t_one) / 0.12) * (t >= t_one)}))
+    it.append(It(FLASH, t_one, t_one + 0.16, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.16))
+    it.append(It(JN_YAY(), t_now, t_ok, 540, 1480, 1.0, enter="snap", exit="none", z=4))
+    it.append(It(CAT, t_ok, t_but, 560, 1020, 0.6, 0.04, enter="snap", exit="none", z=3, sfx="pop"))
     it.append(It(JN("shrug", L(Expr(look=(-0.5, 0.2), brows=0.3, mouth="smile"), eyes="squint", tilt=0.12)), t_ok,
-                 t_but, 300, 1560, 0.85, enter="snap", exit="none", z=5))
-    it.append(It(CAT, t_ok, t_but, 600, 1000, 0.6, 0.05, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(_tag("(IT'S A CAT)", "#FFFFFF", "#111111", 64), t_ok + 0.35, t_but, 760, 1500, 1.0, -0.06,
-                 enter="pop", exit="pop", z=6, sfx="pop2"))
-    it.append(It(JN_YAY(), t_but, T_C0 + 0.14, 540, 1500, 1.1, enter="snap", exit="pop", z=5))
-    burst3 = [(CITY_B, 230, 950, -0.18), (SPACE, 850, 950, 0.16), (CAT, 540, 820, 0.0)]
+                 t_but, 230, 1620, 0.7, enter="snap", exit="none", z=5))
+    it.append(It(_tag("(IT'S A CAT)", "#FFFFFF", "#111111", 64), t_ok + 0.35, t_but, 760, 1640, 1.0, -0.06,
+                 enter="pop", exit="none", z=6, sfx="pop2"))
+    burst3 = [(CITY_B, 192, 940, -0.03), (SPACE, 888, 940, 0.03), (CAT, 540, 940, 0.0)]
     for k, (st, x, y, r) in enumerate(burst3):
-        it.append(It(st, t_but + 0.05 * k, T_C0 + 0.14, x, y, 0.42, r, enter="pop", exit="pop", z=3 + (k == 2),
+        it.append(It(st, t_but + 0.05 * k, t_era, x, y, 0.38, r, enter="pop", exit="none", z=3 + (k == 2),
                      sfx=f"pop{k + 4}"))
+    it.append(It(JN_YAY(), t_but, t_era, 540, 1560, 0.95, enter="snap", exit="none", z=5))
+    lift = lambda t: {"y": lerp(2500, 1170, ease_out(prog(t, t_era, t_era + 0.5))) + 6 * math.sin(t * 70) * (t > t_era),
+                      "s": 0.82 + 0.03 * prog(t, t_era, T_G_END)}
+    it.append(It(APOLLO, t_era, T_G_END, 540, 1170, 0.82, -0.03, enter="none", exit="none", z=3, bob=0, path=lift,
+                 sfx="whoosh"))
+    it.append(It(_tag("APOLLO 11, 1969", "#FFFFFF", "#111111", 50), t_era + 0.4, T_G_END, 760, 1690, 1.0, 0.05,
+                 enter="pop", exit="none", z=6))
     # 5 CATCH (grey, deadpan): the catch? -> not on the free plan (lock) -> still glitches (bug walks on the game)
     t_gl = c_("still")
     words(it, [(c_("The"), "THE CATCH?"), (c_("not"), "NOT ON THE|FREE PLAN"), (t_gl, "STILL GLITCHES|SOMETIMES")],
-          T_BIG + 0.14, size=230, color="#FFFFFF", ink="#222222")
+          T_BIG, size=230, color="#FFFFFF", ink="#222222")
     it.append(It(JN("slump", L(Expr(look=(0.0, 0.1), mouth="flat"), eyes="squint")), c_("The"), T_BIG + 0.14,
                  540, 1520, 0.95, enter="snap", exit="pop", z=4))
-    it.append(It(LOCK, c_("not"), t_gl, 540, 950, 1.0, enter="drop", exit="pop", z=3, sfx="thud"))
+    it.append(It(LOCK, c_("not"), t_gl, 540, 930, 1.0, enter="pop", exit="pop", z=3, sfx="thud"))
     gl = lambda t: 1.0 if (int(t * 7) % 3 == 0) else 0.25
     it.append(It(game_window("clip_cat", N_CAT, "cat-destroys-city.html", t_off=3.0, glitch=gl), t_gl, T_BIG + 0.14,
-                 540, 930, 0.62, 0.05, enter="snap", exit="pop", z=3))
+                 460, 950, 0.62, 0.04, enter="snap", exit="pop", z=3))
     it.append(It(LADYBUG, t_gl + 0.2, T_BIG + 0.14, 0, 0, 0.75, enter="none", exit="pop", z=6, bob=0,
-                 path=lambda t: {"x": lerp(1250, 620, ease_out(prog(t, t_gl + 0.2, t_gl + 0.9))),
-                                 "y": 860 + 12 * math.sin(t * 20), "rot": -1.6 + 0.08 * math.sin(t * 30)}))
-    it.append(It(_tag("BUG!", "#FF3B3B", "#FFFFFF", 90), t_gl + 0.7, T_BIG + 0.14, 820, 640, 1.0, 0.1,
+                 path=lambda t: {"x": lerp(1250, 540, ease_out(prog(t, t_gl + 0.2, t_gl + 0.9))),
+                                 "y": 880 + 12 * math.sin(t * 20), "rot": -1.6 + 0.08 * math.sin(t * 30)}))
+    it.append(It(_tag("BUG!", "#FF3B3B", "#FFFFFF", 90), t_gl + 0.7, T_BIG + 0.14, 915, 1080, 1.0, 0.1,
                  enter="pop", exit="pop", z=7, sfx="pop"))
     # 6 BIG: text (clay tablet) -> pictures (Van Gogh) -> videos (1887 gallop) -> games, a staircase
     #   -> WHAT'S NEXT?! (Milky Way photo, Just Needy looks up)
-    steps = [(b_("Text"), TABLET, 230, 1470, 0.75), (b_("pictures"), VANGOGH, 470, 1230, 0.62),
-             (b_("videos"), player(lambda t: (t * 12, 0), 640), 700, 990, 0.6),
-             (b_("now"), game_window("clip_cat", N_CAT, "cat-destroys-city.html", t_off=5.0), 860, 800, 0.44)]
+    steps = [(b_("Text"), TABLET, 275, 1000, 0.7), (b_("pictures"), VANGOGH, 805, 1000, 0.6),
+             (b_("videos"), player(lambda t: (t * 12, 0), 640), 275, 1560, 0.6),
+             (b_("now"), game_window("clip_cat", N_CAT, "cat-destroys-city.html", t_off=5.0), 805, 1560, 0.46)]
     words(it, [(b_("Text"), "TEXT"), (b_("pictures"), "PICTURES"), (b_("videos"), "VIDEOS"),
-               (b_("now"), "NOW WHOLE|GAMES!"), (T_NEXT + 0.05, "WHAT'S|NEXT?!")], T_JOKE + 0.14, size=240)
+               (b_("now"), "NOW WHOLE|GAMES!"), (T_NEXT + 0.05, "WHAT'S|NEXT?!")], T_JOKE, size=240)
     for k, (t0, st, x, y, s) in enumerate(steps):
         it.append(It(st, t0, T_NEXT, x, y, s, (-0.06, 0.05, -0.04, 0.06)[k], enter="pop", exit="pop", z=3,
                      sfx=f"pop{k + 2}"))
@@ -746,13 +767,13 @@ def build_items():
                  1.1, enter="slide_d", exit="pop", z=3))
     for k in range(10):
         a = math.pi * (1.1 + k * 0.8 / 9)
-        it.append(It(STAR, T_NEXT + 0.15 + 0.04 * k, T_JOKE + 0.14, 540 + 420 * math.cos(a), 1050 + 380 * math.sin(a),
+        it.append(It(STAR, T_NEXT + 0.15 + 0.04 * k, T_JOKE + 0.14, 540 + 400 * math.cos(a), 1180 + 360 * math.sin(a),
                      0.45, enter="pop", exit="pop", z=5, sfx="sparkle" if k % 4 == 0 else None))
     # 7 JOKE: probably making my videos (an AI video of Just Needy) -> "Wait." (zoom on his scared face)
     t_wait = j_("Wait")
-    words(it, [(j_("Probably"), "PROBABLY MAKING|MY VIDEOS..."), (t_wait, "WAIT.")], T_END + 0.14, size=220)
+    words(it, [(j_("Probably"), "PROBABLY MAKING|MY VIDEOS..."), (t_wait, "WAIT.")], T_END, size=220)
     it.append(It(AI_VIDEO, j_("Probably"), t_wait, 640, 1000, 1.0, 0.04, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(_tag("MADE BY AI", "#7CFFB2", "#111111", 60), j_("Probably") + 0.3, t_wait, 700, 700, 1.0, 0.06,
+    it.append(It(_tag("MADE BY AI", "#7CFFB2", "#111111", 60), j_("Probably") + 0.3, t_wait, 760, 1420, 1.0, 0.04,
                  enter="pop", exit="pop", z=5))
     it.append(It(JN_SUS(), j_("Probably"), t_wait, 220, 1500, 0.8, enter="slide_l", exit="none", z=4))
     it.append(It(JN_SHOCK(False), t_wait, T_END + 0.14, 540, 1250, 1.5, enter="snap", exit="pop", z=4, sfx="boom"))
@@ -811,18 +832,18 @@ CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 an
 _W = WD
 PUNCHES = [(_W("hook", "Yes"), 0.16), (_W("hook", "YES", 1), 0.14), (_W("show", "Boom"), 0.14),
            (_W("show", "BOOM", 1), 0.18), (_W("show", "Bro"), 0.22), (_W("know", "GPT63"), 0.08),
-           (_W("know", "getting"), 0.07), (_W("gta", "This"), 0.16), (_W("gta", "but"), 0.18),
+           (_W("know", "getting"), 0.07), (_W("gta", "ONE", 1), 0.16), (_W("gta", "but"), 0.18), (_W("gta", "whole"), 0.1),
            (_W("catch", "not"), 0.06), (_W("big", "now"), 0.08), (T_NEXT, 0.12), (_W("joke", "Wait"), 0.25),
            (_W("end", "like"), 0.07)]
 SHAKES = [(0.0, 0.35, 18), (_W("hook", "Yes"), 0.5, 30), (_W("hook", "YES", 1), 0.5, 22),
           (_W("show", "Boom"), 0.4, 22), (_W("show", "BOOM", 1), 0.5, 30), (_W("show", "Bro"), 0.9, 34),
-          (_W("gta", "This"), 0.4, 22), (_W("gta", "but"), 0.6, 30), (T_NEXT, 0.5, 16),
+          (_W("gta", "ONE", 1), 0.4, 22), (_W("gta", "but"), 0.6, 30), (_W("gta", "whole"), 1.2, 12), (T_NEXT, 0.5, 16),
           (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)]
 EXTRA_SFX = [("boom", 0.0), ("thud", 0.02), ("click", _W("hook", "Yes") - 0.05), ("boom", _W("hook", "Yes")),
              ("slice", _W("hook", "Yes") + 0.02), ("boom", _W("hook", "YES", 1)),
              ("boom", _W("show", "Boom")), ("boom", _W("show", "BOOM", 1)), ("rumble", _W("show", "Bro") - 0.1),
              ("boom", _W("show", "Bro")), ("shimmer", _W("know", "GPT63")), ("rip", T_KNOW), ("rip", T_GTA),
-             ("boom", _W("gta", "This")), ("boom", _W("gta", "but")), ("rip", T_C0),
+             ("boom", _W("gta", "ONE", 1)), ("boom", _W("gta", "but")), ("rumble", _W("gta", "whole")), ("rip", T_C0),
              ("crack", _W("catch", "still")), ("rip", T_BIG), ("shimmer", T_NEXT), ("rip", T_JOKE)] \
     + [("whoosh", tw - 0.12) for tw in WHIPS]
 
