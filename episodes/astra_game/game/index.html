@@ -22,6 +22,10 @@
   .bar div { height: 100%; background: linear-gradient(90deg, #00ff88, #00c8ff); }
   .clip .mini { top: 50px; } .clip .stars, .clip .score { top: 60px; }
   .clip .speed { bottom: 60px; } .clip .bar { bottom: 70px; }
+  .boss { position: absolute; left: 60px; right: 60px; top: 230px; text-align: center; text-shadow: 0 4px 0 #000; }
+  .boss .bn { font-size: 54px; color: #ffd400; } .boss .bb { margin-top: 10px; height: 34px; border: 5px solid #fff; border-radius: 20px; background: rgba(0,0,0,.5); overflow: hidden; }
+  .boss .bb div { height: 100%; background: linear-gradient(90deg, #ff2b55, #ff9a3c); }
+  .clip .boss { top: 50px; }
 </style>
 </head>
 <body>
@@ -113,7 +117,8 @@ function car(color) {
   return g;
 }
 
-if (SCENE === "city") {
+const blds = [];
+if (SCENE === "city" || SCENE === "cat") {
   scene.background = new THREE.Color(0x1a0b33);
   scene.fog = new THREE.Fog(0x3a1450, 120, 900);
   // sunset sky gradient dome
@@ -150,7 +155,7 @@ if (SCENE === "city") {
     const t = texs[Math.floor(rnd() * 3)].clone(); t.needsUpdate = true; t.repeat.set(w / 14, h / 22);
     const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.8 });
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    b.position.set(sx * (24 + w / 2 + rnd() * 6), h / 2, z); scene.add(b);
+    b.position.set(sx * (24 + w / 2 + rnd() * 6), h / 2, z); scene.add(b); blds.push({ b, h, sx });
     if (rnd() < 0.55) { // neon sign
       const col = neonCols[Math.floor(rnd() * neonCols.length)];
       const sg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3 + rnd() * 6, 2 + rnd() * 10), new THREE.MeshBasicMaterial({ color: col }));
@@ -162,6 +167,7 @@ if (SCENE === "city") {
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
     lamp.position.set(sx * 13.5, 11, z); scene.add(lamp);
   }
+  if (SCENE === "city") {
   // traffic
   const hero = car(0xff1a5e); scene.add(hero);
   const others = [];
@@ -181,6 +187,73 @@ if (SCENE === "city") {
     camera.position.set(x * 0.6 + 2.5 * Math.sin(t * 0.35), 5.5, z + 13);
     camera.lookAt(x * 0.8, 3.0, z - 30);
     document.getElementById("spd").textContent = Math.round(168 + 14 * Math.sin(t * 1.7));
+  };
+  }
+}
+
+if (SCENE === "cat") {
+  // "a game where my cat destroys the city": a giant low-poly tabby stomps down the neon street
+  const fur = new THREE.MeshStandardMaterial({ color: 0xff9a3c, roughness: 0.7, flatShading: true });
+  const stripe = new THREE.MeshStandardMaterial({ color: 0xc4561a, roughness: 0.7, flatShading: true });
+  const white = new THREE.MeshStandardMaterial({ color: 0xfff3e6, roughness: 0.6 });
+  const cat = new THREE.Group(); scene.add(cat);
+  const catRig = new THREE.Group(); cat.add(catRig); catRig.rotation.y = Math.PI;
+  const key = new THREE.DirectionalLight(0xffe2c0, 1.3); key.position.set(30, 80, 120); scene.add(key); key.target = cat;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(26, 24, 46), fur); body.position.y = 34; catRig.add(body);
+  for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(26.4, 4, 4), stripe); st.position.set(0, 44, -12 + k * 9); catRig.add(st); }
+  const head = new THREE.Group(); head.position.set(0, 50, -26); catRig.add(head);
+  head.add(new THREE.Mesh(new THREE.BoxGeometry(24, 20, 18), fur));
+  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 4), white); muzzle.position.set(0, -5, -10); head.add(muzzle);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 1), new THREE.MeshBasicMaterial({ color: 0xff6f91 })); nose.position.set(0, -2, -12.2); head.add(nose);
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(5, 9, 4), fur); ear.position.set(sx * 7.5, 13, 0); ear.rotation.y = Math.PI / 4; head.add(ear);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff200 })); eye.position.set(sx * 6, 3, -9); eye.scale.z = 0.4; head.add(eye);
+    const pupil = new THREE.Mesh(new THREE.BoxGeometry(1.1, 5, 1), new THREE.MeshBasicMaterial({ color: 0x111111 })); pupil.position.set(sx * 6, 3, -10.4); head.add(pupil);
+    for (const wy of [-4, -6]) { const wh = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 0.4), white); wh.position.set(sx * 11, wy, -10); wh.rotation.z = sx * (wy + 5) * 0.12; head.add(wh); }
+  }
+  const legs = [];
+  for (const [x, z] of [[-9, -18], [9, -18], [-9, 18], [9, 18]]) {
+    const leg = new THREE.Group(); leg.position.set(x, 26, z); catRig.add(leg);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(7, 26, 7), fur); m.position.y = -13; leg.add(m);
+    const paw = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4, 9), white); paw.position.set(0, -25, -1); leg.add(paw);
+    legs.push(leg);
+  }
+  const tail = new THREE.Group(); tail.position.set(0, 42, 23); catRig.add(tail);
+  const tm = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 26), fur); tm.position.z = 12; tail.add(tm);
+  // fleeing cars
+  const flee = [];
+  for (let k = 0; k < 10; k++) { const c = car([0x00c8ff, 0xffd400, 0x8a2be2, 0xff1a5e, 0x22ff88][k % 5]); c.rotation.y = Math.PI; scene.add(c); flee.push({ c, lane: [-9, -3, 3, 9][k % 4], z0: -40 - k * 22, v: 26 + (k % 3) * 8 }); }
+  // debris
+  const debris = [];
+  const dm = new THREE.MeshStandardMaterial({ color: 0x8890a8, flatShading: true });
+  for (let k = 0; k < 60; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(2 + rnd() * 3, 2 + rnd() * 3, 2 + rnd() * 3), dm); d.userData = { a: rnd(), b: rnd(), c: rnd() }; d.visible = false; scene.add(d); debris.push(d); }
+  hud.innerHTML = `<div class="boss"><div class="bn">BOSS: MR. WHISKERS</div><div class="bb"><div id="bh" style="width:100%"></div></div></div>`;
+  const zAt = (t) => -150 + t * 16;
+  update = (t) => {
+    const cz = zAt(t);
+    const step = t * 2.4;
+    cat.position.set(2 * Math.sin(step * 0.5), Math.abs(Math.sin(step * Math.PI)) * 2, cz);
+    legs.forEach((l, k) => { l.rotation.x = 0.45 * Math.sin(step * Math.PI + (k % 3 ? Math.PI : 0)); });
+    head.rotation.y = 0.25 * Math.sin(t * 0.9); head.rotation.z = 0.1 * Math.sin(t * 1.7);
+    tail.rotation.y = 0.6 * Math.sin(t * 3); tail.rotation.x = -0.5;
+    for (const { b, h, sx } of blds) { // buildings next to the cat get swatted over
+      const dz = b.position.z - cz;
+      const k = Math.min(1, Math.max(0, (8 - dz) / 30));
+      if (Math.abs(b.position.x) < 60 && b.position.z > cz - 40) {
+        b.rotation.z = -sx * 1.2 * k * k; b.position.y = h / 2 - h * 0.25 * k * k;
+      }
+    }
+    flee.forEach((o) => { o.c.position.set(o.lane + Math.sin(t * 3 + o.z0) * 0.8, 0, o.z0 + o.v * t); });
+    debris.forEach((d, k) => {
+      const age = (t * 0.9 + d.userData.a * 3) % 3;
+      d.visible = true;
+      d.position.set((d.userData.b - 0.5) * 80, 10 + 50 * age - 30 * age * age, cz - 10 + (d.userData.c - 0.5) * 50);
+      d.rotation.set(t * 3 * d.userData.a, t * 2 * d.userData.b, 0);
+    });
+    const shake = 0.8 * Math.pow(Math.max(0, Math.cos(step * Math.PI)), 12);
+    camera.position.set(8 * Math.sin(t * 0.3) + shake * Math.sin(t * 90), 24 + shake * Math.cos(t * 80), cz + 120);
+    camera.lookAt(0, 38, cz);
+    document.getElementById("bh").style.width = (100 - t * 2) + "%";
   };
 }
 

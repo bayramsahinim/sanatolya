@@ -28,7 +28,7 @@ MAX_PAUSE = 0.22
 TARGET_WPS = 4.0  # reference average 3.9
 MAX_TEMPO = 1.25
 TAIL = 0.05
-NUM = {"end": "and", "63": "six", "3": "three", "1": "one", "a": "ai", "whats": "whats"}
+NUM = {"end": "and", "63": "six", "3": "three", "1": "one", "13": "thirteen", "a": "ai", "whats": "whats"}
 
 
 def _whisper(a):
@@ -98,7 +98,7 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 
 # per line: (target words/s, longest pause kept, silence after the line)
-PACE = {"hook": (4.2, 0.3, 0.18), "know": (4.8, 0.16, 0.14), "video": (4.8, 0.16, 0.14), "quota": (4.5, 0.2, 0.14),
+PACE = {"hook": (4.2, 0.3, 0.18), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.4, 0.22, 0.14),
         "catch": (4.0, 0.3, 0.18), "big": (4.6, 0.2, 0.3), "joke": (3.4, 0.35, 0.16), "end": (4.8, 0.16, 0.0)}
 
 

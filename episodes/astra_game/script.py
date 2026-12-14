@@ -20,24 +20,28 @@ TITLE = "Can You REALLY Make a Game With ONE Sentence Now?"
 
 LINES = [
     ("hook",  "Wait, can you really make a whole game with just ONE sentence now? Yes. YES YOU CAN!"),
+    ("show",  "Watch this! Make me a racing game. Boom! A space shooter. BOOM! A game where my cat destroys the "
+              "city... Bro. That's terrifying."),
     ("know",  "It's the new ChatGPT, GPT-6.3 Astra. It just dropped, and people are typing one prompt and getting "
               "playable games, right in the browser!"),
-    ("video", "And it can watch videos now! It hears the sound, sees the motion, and even rewatches the tricky part "
-              "like an instant replay!"),
-    ("quota", "Paid users get three times more uses, and companies say it eats way fewer tokens."),
-    ("catch", "The catch? No free plan, and it still messes up sometimes."),
+    ("gta",   "GTA fans waited thirteen years for a new GTA. This takes ONE sentence! Okay okay, it's not GTA... "
+              "but STILL!"),
+    ("catch", "The catch? It's not on the free plan, and it still glitches sometimes."),
     ("big",   "Text, then pictures, then videos, and now whole games! WHAT'S NEXT?!"),
     ("joke",  "Probably making my videos. Wait."),
-    ("end",   "So what game would you make? Tell me, hit like before it replaces me, and"),
+    ("end",   "So what game would YOU make with one sentence? Tell me, hit like before it replaces me, and"),
 ]
 
 LINE_DIRECTION = {
     "hook": "Full, loud voice the whole time. Start curious and doubtful on the question, then a short beat, then "
             "EXPLODE with amazement and joy on 'Yes. YES YOU CAN!':",
+    "show": "Full loud voice, hyped and fast like showing friends a magic trick. Say each game request quickly like "
+            "you're typing it, shout 'Boom!' excitedly and the second 'BOOM!' even bigger, then slow down, stunned, "
+            "and finish shocked and laughing in disbelief on 'Bro. That's terrifying.':",
     "know": "Fast, excited, full voice, like a young gaming YouTuber sharing huge news with friends:",
-    "video": "Full voice, amazed and getting more and more impressed with each phrase, like you can't believe the "
-             "list keeps going:",
-    "quota": "Full voice, smug and sly, grinning, like you're telling a secret deal:",
+    "gta": "Full voice. First sentence dramatic and fake-outraged like a joke, then mind-blown on 'This takes ONE "
+           "sentence!', then quick and sheepish, honest, laughing on 'Okay okay, it's not GTA', then LOUD and hyped "
+           "again on 'but STILL!':",
     "catch": "Full, clear voice, NOT quiet: suddenly dry and deadpan, unimpressed:",
     "big": "Building up, faster and louder with each step, then SCREAM the last two words in total disbelief:",
     "joke": "Full, clear voice, NOT a whisper and not quiet: slow and suspicious, then a sudden worried "
