@@ -347,7 +347,6 @@ def _overlay(key, draw):
     return (sf, 540, 960, 1.0)
 
 
-BOOM = _overlay("boom", lambda c: (c.translate(540, 960), c.scale(1.6, 1.6), A.draw_burst(c, 190, "")))
 FLASH = _overlay("flash", lambda c: (c.set_source_rgba(1, 1, 1, 0.85), c.paint()))
 
 
@@ -470,9 +469,6 @@ def build_items():
                  path=lambda t: {"x": 540 + rumble(t) * math.sin(t * 95), "y": MID + rumble(t) * math.cos(t * 83),
                                  "s": 1.0 + 0.05 * prog(t, 0, T_BURST), "rot": 0.4 * t}))
     tb = T_BURST
-    it.append(It(BOOM, tb, tb + 0.45, 540, MID, 1.0, enter="none", exit="fade", z=2, bob=0,
-                 path=lambda t: {"s": 1.0 + 0.9 * ease_out(prog(t, tb, tb + 0.4)), "rot": 0.6 * t,
-                                 "a": 1 - prog(t, tb + 0.15, tb + 0.45)}))
     it.append(It(FLASH, tb, tb + 0.2, 540, 960, 1.0, enter="none", exit="none", z=9, bob=0,
                  path=lambda t: {"a": 0.75 * (1 - prog(t, tb + 0.02, tb + 0.2))}))
     it.append(It(JN_HOLD, t_and, t_two, 470, MID + 120, 1.15, enter="pop", exit="none", z=3, sfx="pop"))

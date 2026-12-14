@@ -49,7 +49,8 @@
   claim, then a curiosity tease that the video pays off later; the last frames lead back into frame 0 (loop).
 - Never use the sad-trombone 'wah wah' sting (user, Dec 2026). Never turn the voice down or whisper: emotion
   changes come from the delivery, not from lower volume. Swarm/crawl sounds stay low and short.
-- Hook visual: show the thing whole for ~0.5 s, THEN it breaks/explodes (the change must be seen).
+- Hook visual: show the thing whole for ~0.5 s, THEN it breaks/explodes (the change must be seen). No yellow
+  burst shape behind explosions: flash + shake + flying pieces only.
 - Intro sound (user, Dec 2026): the first second must HIT - a short, hard impact (boom/crack, ~0.5 s, flash +
   shake) on frame 0 with the voice clear by ~0.1 s; never a 3-4 s wall of noise. Second, bigger peak on the hook's
   scream word. Peaks stay under the oversampled limiter so YouTube's loudness normalisation doesn't sink the rest.
