@@ -455,7 +455,7 @@ def build_items():
     # frame 0 = the explosion: the slices are blown apart (big kick that settles), then split further on "split"
     kick = lambda t: 1.4 * math.exp(-max(0.0, t) / 0.18) * (t >= 0) if t < 0.9 else 0.0
     # the slices only ever move outwards (fast at frame 0, then slowing), a second push on "eight billion"
-    spread = lambda t: 0.35 + 0.9 * ease_out(prog(t, -0.1, 0.6)) + 0.6 * ease_io(prog(t, t_eight, t_and))
+    spread = lambda t: 0.35 + 0.9 * ease_out(prog(t, -0.1, 0.6)) + 0.3 * ease_io(prog(t, t_eight, t_and))
     for q, (st, dx, dy, mid) in enumerate(WEDGES):
         def pth(t, dx=dx, dy=dy, mid=mid, q=q):
             k = spread(t)

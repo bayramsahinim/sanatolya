@@ -44,8 +44,8 @@ LINE_DIRECTION = {
             "sentence:",
     "ants": "Slow, quiet, creepy whisper, like telling a horror story, a tiny shiver on the last words:",
     "stars": "Soft, amazed and full of wonder, like seeing the night sky for the first time:",
-    "end": "Quick, upbeat and friendly with a little smile in the voice, and keep going on the final word as if "
-           "the sentence continues:",
+    "end": "Quick, upbeat and friendly with a little smile in the voice. The line ENDS with the word 'and' - you "
+           "must say that last 'and' out loud, rising, as if the sentence continues:",
 }
 
 SCRIPT = " ".join(t for _, t in LINES)
