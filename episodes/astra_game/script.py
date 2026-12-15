@@ -19,7 +19,7 @@ Facts (checked 13 Dec 2026; OpenAI's launch post "Introducing GPT-6.3 Astra" + p
 TITLE = "Can You REALLY Make a Game With ONE Sentence Now?"
 
 LINES = [
-    ("hook",  "Wait, can you really make a whole game with just ONE sentence now? Yes. YES YOU CAN!"),
+    ("hook",  "This whole game... came from ONE sentence?! NO WAY! NO WAY!"),
     ("show",  "Watch this! Make me a racing game. Boom! A space shooter. BOOM! A game where my cat destroys the "
               "city... Bro. That's terrifying."),
     ("know",  "It's the new ChatGPT, GPT-6.3 Astra. It just dropped, and people are typing one prompt and getting "
@@ -33,16 +33,19 @@ LINES = [
 ]
 
 LINE_DIRECTION = {
-    "hook": "Full, loud voice the whole time. Start curious and doubtful on the question, then a short beat, then "
-            "EXPLODE with amazement and joy on 'Yes. YES YOU CAN!':",
-    "show": "Full loud voice, hyped and fast like showing friends a magic trick. Say each game request quickly like "
-            "you're typing it, shout 'Boom!' excitedly and the second 'BOOM!' even bigger, then slow down, stunned, "
-            "and finish shocked and laughing in disbelief on 'Bro. That's terrifying.':",
+    "hook": "Full, loud voice, a young gamer losing his mind. Start low and stunned, almost not believing it, on "
+            "'This whole game...', then louder and shocked on 'came from ONE sentence?!', then SHOUT 'NO WAY!' in total "
+            "shock, and the second 'NO WAY!' even louder and longer, laughing in disbelief:",
+    "show": "Full loud voice, hyped and fast like showing friends a magic trick. Type-talk each game request quickly, "
+            "then SHOUT 'Boom!' like an explosion, the second 'BOOM!' even LOUDER and longer, BOOOOM. Then stop, stunned "
+            "and slow on 'A game where my cat destroys the city...', then a shocked 'Bro.' and finish half-scared, "
+            "half-laughing on 'That's terrifying.':",
     "know": "Fast, excited, full voice, like a young gaming YouTuber sharing huge news with friends:",
-    "gta": "Full voice. Start serious and dramatic like a documentary narrator about the old days, then "
-           "fake-outraged and funny on the GTA part, then mind-blown on 'Now? ONE sentence.', then quick, sheepish "
-           "and laughing on 'Okay okay, it's not GTA', LOUD and hyped on 'but STILL!', and finish epic and "
-           "inspired, like a movie trailer, on 'A whole new era just started!':",
+    "gta": "Full voice, clear mood changes. 1) Slow, heavy and serious like a sad documentary narrator on 'Making a "
+           "big game used to take hundreds of people and YEARS.' 2) Fake-outraged and dramatic on 'GTA fans waited "
+           "thirteen years for a new one!' 3) Short stunned pause, then a mind-blown SHOUT on 'Now? ONE sentence.' "
+           "4) Quick, sheepish laugh on 'Okay okay, it's not GTA...' 5) LOUD and hyped on 'but STILL!' 6) Epic and "
+           "inspired like a movie trailer on 'A whole new era just started!':",
     "catch": "Full, clear voice, NOT quiet: suddenly dry and deadpan, unimpressed:",
     "big": "Building up, faster and louder with each step, then SCREAM the last two words in total disbelief:",
     "joke": "Full, clear voice, NOT a whisper and not quiet: slow and suspicious, then a sudden worried "

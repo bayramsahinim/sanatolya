@@ -81,7 +81,10 @@ def _take(path, text, direction, max_pause, tail=0.06):
     words = _whisper(a)
     ref = [_norm(x) for x in text.split()]
     hyp = [_norm(x[0]) for x in words]
-    first = next((k for k in range(len(hyp) - 1) if hyp[k:k + 2] == ref[:2]), None)
+    # the model sometimes reads the direction aloud, and directions quote bits of the line: take the LAST start
+    # that still leaves room for the whole line
+    first = max((k for k in range(len(hyp) - 1) if hyp[k:k + 2] == ref[:2] and len(hyp) - k >= 0.8 * len(ref)),
+                default=None)
     if first is None:  # first word misheard: find words 2-3 and step back one word
         first = next(k for k in range(1, len(hyp) - 1) if hyp[k:k + 2] == ref[1:3]) - 1
     k = max(i for i, x in enumerate(hyp) if x == ref[-1])
@@ -98,7 +101,9 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 
 # per line: (target words/s, longest pause kept, silence after the line)
-PACE = {"hook": (4.2, 0.3, 0.18), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.5, 0.22, 0.14),
+# re-recorded lines (Dec 15: stronger hook, bigger shouts, clearer emotion turns)
+TAKE_VER = {"hook": "v4", "show": "v4", "gta": "v4"}
+PACE = {"hook": (3.6, 0.22, 0.16), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.5, 0.22, 0.14),
         "catch": (4.0, 0.3, 0.18), "big": (4.6, 0.2, 0.3), "joke": (3.4, 0.35, 0.16), "end": (4.8, 0.16, 0.0)}
 
 
@@ -109,7 +114,7 @@ def build():
     parts = []
     for l, t in LINES:
         wps, pause, gap = PACE[l]
-        x = _take(os.path.join(TAKES, f"v3_{l}.wav"), t, LINE_DIRECTION[l], pause, tail=0.14 if l == "big" else 0.06)
+        x = _take(os.path.join(TAKES, f"{TAKE_VER.get(l, 'v3')}_{l}.wav"), t, LINE_DIRECTION[l], pause, tail=0.14 if l == "big" else 0.06)
         n = len(t.split())
         tempo = min(MAX_TEMPO, max(1.0, (len(x) / sr) / (n / wps)))
         raw, sped = os.path.join(BUILD, f"vl_{l}.wav"), os.path.join(BUILD, f"vl_{l}_sped.wav")

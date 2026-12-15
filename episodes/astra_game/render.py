@@ -420,6 +420,23 @@ def PROMPT_AT(t0, dur=1.5, txt=None):
         n = int(n_all * min(1.0, max(0.0, (t - t0) / dur)))
         cur = (int(t * 3) % 2 == 0) or 0 < n < n_all
         return ST(("prompt", txt, n, cur), 960, 200, lambda c: _draw_prompt(c, txt, n, cur))
+    get.typing = (t0, dur, n_all)
+    return get
+
+
+def DEVBAR(t0, t1):
+    """'GAME DEVELOPMENT' progress bar that crawls from 0% to 2% (the old days)."""
+    def get(t):
+        p = int(round(2 * min(1.0, max(0.0, (t - t0) / max(0.1, t1 - t0)))))
+        def draw(c):
+            c.translate(-460, -170)
+            c.set_source_rgb(1, 1, 1); rrect(c, 20, 20, 880, 300, 46); c.fill_preserve()
+            c.set_source_rgb(0.07, 0.07, 0.07); c.set_line_width(10); c.stroke()
+            A._font(c, 78); c.move_to(70, 125); c.show_text("GAME DEVELOPMENT")
+            c.set_source_rgb(0.88, 0.88, 0.88); rrect(c, 70, 175, 600, 90, 30); c.fill()
+            c.set_source_rgb(0.2, 0.75, 0.35); rrect(c, 70, 175, max(30, 600 * (0.004 + p / 100)), 90, 30); c.fill()
+            c.set_source_rgb(0.07, 0.07, 0.07); A._font(c, 86); c.move_to(700, 252); c.show_text(f"{p}%")
+        return ST(("devbar", p), 920, 340, draw)
     return get
 
 
@@ -635,18 +652,25 @@ def build_items():
                                       ("hook", "show", "know", "gta", "catch", "big", "joke", "end")]
     # 1 HOOK. Frame 0: the chat box slams in and types the one sentence, Just Needy doubts it ->
     #   on "Yes" the send button fires, FLASH, a real playable racing game bursts out of it.
-    t_yes, t_yes2 = h("Yes"), h("YES", 1)
-    words(it, [(h("Wait"), "WAIT..."), (h("whole"), "A WHOLE|GAME?"), (h("ONE"), "WITH ONE|SENTENCE?!"),
-               (t_yes, "YES."), (t_yes2, "YES YOU|CAN!")], T_SHOW, size=240, exit="pop")
-    it.append(It(PROMPT_AT(0.05, min(1.6, t_yes - 0.6)), -0.3, t_yes, 540, 980, 0.95, enter="none", exit="pop",
-                 z=3, bob=0, path=lambda t: {"s": 0.95 * (1 + 0.1 * math.exp(-max(0.0, t) / 0.08))}))
-    it.append(It(JN_SUS(), -0.3, t_yes, 540, 1500, 0.95, enter="none", exit="pop", z=4))
-    it.append(It(FLASH, t_yes, t_yes + 0.18, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.18))
-    it.append(It(CITY, t_yes, T_SHOW + 0.14, 400, 1300, 0.85, enter="none", exit="none", z=3, bob=0,
-                 path=slam(t_yes, 0.85)))
-    it.append(It(JN_YAY(), t_yes2, T_SHOW + 0.14, 910, 1600, 0.68, enter="pop", exit="pop", z=5, sfx="pop"))
+    t_came, t_one_h, t_no, t_no2 = h("came"), h("ONE"), h("NO"), h("NO", 1)
+    words(it, [(h("This"), "THIS WHOLE|GAME..."), (t_came, "CAME FROM|ONE SENTENCE?!"), (t_no, "NO WAY!"),
+               (t_no2, "NO WAAAY!!")], T_SHOW, size=240, exit="pop")
+    # frame 0: the giant-cat game is already on screen, playing (whole for a beat), then it slides left/down to
+    #   make room: the chat box types the ONE sentence that made it (key clicks), send -> NO WAY (shock)
+    mv = lambda t: ease_out(prog(t, t_came, t_came + 0.22))
+    it.append(It(CAT, -0.3, T_SHOW + 0.14, 540, 1250, 0.92, enter="none", exit="none", z=3, bob=0,
+                 path=lambda t: {"x": lerp(540, 400, mv(t)), "y": lerp(1250, 1330, mv(t)),
+                                 "s": lerp(0.92 * (1 + 0.12 * math.exp(-max(0.0, t) / 0.1)), 0.85, mv(t))
+                                 * (1 + 0.06 * math.exp(-max(0.0, t - t_no) / 0.1) * (t >= t_no)
+                                    + 0.08 * math.exp(-max(0.0, t - t_no2) / 0.1) * (t >= t_no2))}))
+    t_send = t_no - 0.12
+    it.append(It(PROMPT_AT(t_came + 0.15, max(0.4, t_send - t_came - 0.3), "my cat destroys the city"),
+                 t_came + 0.1, T_SHOW + 0.14, 540, 700, 0.8, enter="snap", exit="none", z=7, bob=0))
+    it.append(It(FLASH, t_no, t_no + 0.16, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.16))
+    it.append(It(JN_SHOCK(), t_no, T_SHOW + 0.14, 925, 1520, 0.68, enter="pop", exit="none", z=8, sfx="pop",
+                 path=lambda t: {"s": 0.68 * (1 + 0.25 * math.exp(-max(0.0, t - t_no2) / 0.12) * (t >= t_no2))}))
     for k in range(4):
-        it.append(It(STAR, t_yes2 + 0.04 * k, T_SHOW + 0.14, (850, 990, 860, 1000)[k], (1050, 1120, 1800, 1760)[k],
+        it.append(It(STAR, t_no2 + 0.04 * k, T_SHOW + 0.14, (850, 990, 860, 1000)[k], (1050, 1120, 1800, 1760)[k],
                      0.42, enter="pop", exit="pop", z=6, sfx="sparkle" if k == 0 else None))
     # 2 SHOW. Three one-sentence prompts, three games, each slams in bigger: racing -> space -> my cat destroys
     #   the city (giant tabby boss) -> "Bro." -> "That's terrifying." (Just Needy shocked)
@@ -681,6 +705,8 @@ def build_items():
           T_GTA, size=220, color="#FFFFFF", ink="#063D30")
     it.append(It(JN("point", L(Expr(look=(0.6, -0.4), mouth="grin"), tilt=-0.05)), k_("Its"), k_("people"), 540, 1570,
                  1.0, enter="snap", exit="pop", z=4))
+    it.append(It(_tag("NEW!", "#FFE14D", "#111111", 170), k_("new"), k_("GPT63"), 540, 1020, 1.0, -0.06,
+                 enter="pop", exit="pop", z=3, sfx="pop"))
     it.append(It(BADGE, k_("GPT63"), k_("people"), 540, 1010, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     it.append(It(_tag("DEC 11, 2026", "#FFFFFF", "#111111", 70), k_("just"), k_("people"), 540, 1225, 1.0, -0.03,
                  enter="pop", exit="pop", z=5, sfx="pop2"))
@@ -699,8 +725,9 @@ def build_items():
                (t_gta, "GTA FANS WAITED|13 YEARS!"), (t_now, "NOW?"), (t_one, "ONE SENTENCE."),
                (t_ok, "OK, IT'S|NOT GTA..."), (t_but, "BUT STILL!!"), (t_era, "A WHOLE|NEW ERA!")],
           T_C0, size=230, color="#FFFFFF", ink="#5A2A00")
-    it.append(It(JN("think", L(Expr(look=(0.0, -0.3), mouth="flat"), eyes="squint")), t_mk2, t_hun, 540, 1350, 1.0,
-                 enter="snap", exit="pop", z=3))
+    it.append(It(JN("think", L(Expr(look=(0.3, -0.5), brows=-0.6, mouth="flat"))), t_mk2, t_hun, 540, 1450, 0.9,
+                 enter="snap", exit="pop", z=4))
+    it.append(It(DEVBAR(t_mk2, t_hun), t_mk2, t_hun, 540, 960, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     rnd = random.Random(9)
     army = [(130 + 117 * (k % 8) + rnd.uniform(-12, 12), 790 + 125 * (k // 8) + rnd.uniform(-10, 10)) for k in range(56)]
     dt_a = (t_yrs - t_hun - 0.25) / len(army)
@@ -715,7 +742,7 @@ def build_items():
         it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 200), y0, y1, 540, 940, 1.0, (-0.04, 0.04)[k % 2],
                      enter="snap" if k else "pop", exit="none" if k < len(years) - 1 else "pop", z=3, bob=0,
                      sfx="click" if k % 3 == 0 else None))
-    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="flat"), eyes="squint")), t_yrs, t_now, 540, 1480,
+    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="frown"), angry=True)), t_yrs, t_now, 540, 1480,
                  1.0, enter="snap", exit="pop", z=4))
     it.append(It(PROMPT_AT(t_now + 0.05, max(0.4, t_one - t_now - 0.1), "make me a racing game"), t_now, t_ok, 540,
                  960, 1.0, enter="snap", exit="none", z=3, bob=0,
@@ -742,7 +769,7 @@ def build_items():
     t_gl = c_("still")
     words(it, [(c_("The"), "THE CATCH?"), (c_("not"), "NOT ON THE|FREE PLAN"), (t_gl, "STILL GLITCHES|SOMETIMES")],
           T_BIG, size=230, color="#FFFFFF", ink="#222222")
-    it.append(It(JN("slump", L(Expr(look=(0.0, 0.1), mouth="flat"), eyes="squint")), c_("The"), T_BIG + 0.14,
+    it.append(It(JN("slump", L(Expr(look=(0.0, 0.1), mouth="flat")), talk=False), c_("The"), T_BIG + 0.14,
                  540, 1520, 0.95, enter="snap", exit="pop", z=4))
     it.append(It(LOCK, c_("not"), t_gl, 540, 930, 1.0, enter="pop", exit="pop", z=3, sfx="thud"))
     gl = lambda t: 1.0 if (int(t * 7) % 3 == 0) else 0.25
@@ -780,7 +807,8 @@ def build_items():
     # 8 END: what game would YOU make? (empty chat box) -> tell me -> like -> before it replaces me -> loop
     words(it, [(e_("So"), "WHAT GAME WOULD|YOU MAKE?"), (e_("Tell"), "TELL ME!"), (e_("hit"), "HIT LIKE"),
                (e_("before"), "BEFORE IT|REPLACES ME!")], T_LOOP + 0.05, size=230, exit="pop")
-    it.append(It(PROMPT_AT(1e9), e_("So"), e_("hit"), 540, 900, 0.95, enter="snap", exit="pop", z=3))
+    it.append(It(PROMPT_AT(e_("So") + 0.25, 1.1, "a game where..."), e_("So"), e_("hit"), 540, 900, 0.95,
+                 enter="snap", exit="pop", z=3))
     it.append(It(JN("point", L(Expr(look=(0.0, -0.4), mouth="smile"))), e_("So"), e_("hit"), 540, 1450, 1.0,
                  enter="snap", exit="none", z=4))
     t_liked = e_("like") + 0.12
@@ -790,9 +818,9 @@ def build_items():
                  e_("before"), T_LOOP + 0.05, 380, 1500, 0.75, enter="slide_l", exit="slide_r", z=5))
     it.append(It(AI_VIDEO, e_("before") + 0.1, T_LOOP + 0.05, 830, 1480, 0.5, -0.06, enter="slide_r", exit="slide_r",
                  z=5))
-    # loop: on the last "and" the chat box drops back in (= frame 0)
-    it.append(It(PROMPT_AT(1e9), T_LOOP, DUR + 1, 540, 980, 0.95, enter="drop", exit="none", z=3, bob=0, sfx="thud"))
-    it.append(It(JN_SUS(), T_LOOP + 0.08, DUR + 1, 540, 1500, 0.95, enter="pop", exit="none", z=4))
+    # loop: on the last "and" the giant-cat game slams back in (= frame 0)
+    it.append(It(CAT, T_LOOP, DUR + 1, 540, 1250, 0.92, enter="none", exit="none", z=3, bob=0,
+                 path=slam(T_LOOP, 0.92), sfx="boom"))
     # no empty frames between main pictures
     mains = sorted([i for i in it if i.z == 3], key=lambda i: i.t0)
     for a0 in mains:
@@ -830,18 +858,20 @@ def whip(t):
 
 CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
 _W = WD
-PUNCHES = [(_W("hook", "Yes"), 0.16), (_W("hook", "YES", 1), 0.14), (_W("show", "Boom"), 0.14),
+PUNCHES = [(_W("hook", "NO"), 0.18), (_W("hook", "NO", 1), 0.24), (_W("show", "Boom"), 0.14),
            (_W("show", "BOOM", 1), 0.18), (_W("show", "Bro"), 0.22), (_W("know", "GPT63"), 0.08),
            (_W("know", "getting"), 0.07), (_W("gta", "ONE", 1), 0.16), (_W("gta", "but"), 0.18), (_W("gta", "whole"), 0.1),
            (_W("catch", "not"), 0.06), (_W("big", "now"), 0.08), (T_NEXT, 0.12), (_W("joke", "Wait"), 0.25),
            (_W("end", "like"), 0.07)]
-SHAKES = [(0.0, 0.35, 18), (_W("hook", "Yes"), 0.5, 30), (_W("hook", "YES", 1), 0.5, 22),
+SHAKES = [(0.0, 0.35, 18), (_W("hook", "NO"), 0.5, 28), (_W("hook", "NO", 1), 0.7, 26),
           (_W("show", "Boom"), 0.4, 22), (_W("show", "BOOM", 1), 0.5, 30), (_W("show", "Bro"), 0.9, 34),
           (_W("gta", "ONE", 1), 0.4, 22), (_W("gta", "but"), 0.6, 30), (_W("gta", "whole"), 1.2, 12), (T_NEXT, 0.5, 16),
           (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)]
-EXTRA_SFX = [("boom", 0.0), ("thud", 0.02), ("click", _W("hook", "Yes") - 0.05), ("boom", _W("hook", "Yes")),
-             ("slice", _W("hook", "Yes") + 0.02), ("boom", _W("hook", "YES", 1)),
-             ("boom", _W("show", "Boom")), ("boom", _W("show", "BOOM", 1)), ("rumble", _W("show", "Bro") - 0.1),
+EXTRA_SFX = [("impact", 0.0), ("boom", 0.0), ("click", _W("hook", "NO") - 0.12), ("riser", _W("hook", "NO") - 0.45),
+             ("impact", _W("hook", "NO")), ("boom", _W("hook", "NO", 1)), ("rumble", _W("hook", "NO", 1) - 0.05),
+             ("riser", _W("show", "Boom") - 0.4), ("impact", _W("show", "Boom")), ("boom", _W("show", "Boom")),
+             ("riser", _W("show", "BOOM", 1) - 0.4), ("impact", _W("show", "BOOM", 1)), ("boom", _W("show", "BOOM", 1)),
+             ("riser", _W("show", "Bro") - 0.45), ("impact", _W("show", "Bro")), ("rumble", _W("show", "Bro") - 0.1),
              ("boom", _W("show", "Bro")), ("shimmer", _W("know", "GPT63")), ("rip", T_KNOW), ("rip", T_GTA),
              ("boom", _W("gta", "ONE", 1)), ("boom", _W("gta", "but")), ("rumble", _W("gta", "whole")), ("rip", T_C0),
              ("crack", _W("catch", "still")), ("rip", T_BIG), ("shimmer", T_NEXT), ("rip", T_JOKE)] \
@@ -1029,6 +1059,12 @@ def sfx_events():
     ev = [(i.sfx, round(max(0.0, i.t0), 3)) for i in ITEMS if i.sfx]
     ev += [(i.sfx_out, round(i.t1 - i.eout, 3)) for i in ITEMS if i.sfx_out]
     ev += [(n, round(t, 3)) for n, t in EXTRA_SFX]
+    for i in ITEMS:  # a key click for every typed letter of a visible chat box
+        ty = getattr(i.st, "typing", None)
+        if ty and ty[0] < 1e8:
+            t0, dur, n_all = ty
+            ev += [("key", round(t0 + dur * k / n_all, 3)) for k in range(n_all)
+                   if i.t0 <= t0 + dur * k / n_all < i.t1]
     return sorted(ev, key=lambda e: e[1])
 
 

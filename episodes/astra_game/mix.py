@@ -237,10 +237,41 @@ def sfx_shimmer():
     return au.norm(out, 0.7)
 
 
-LOCAL.update({"slice": sfx_slice, "crawl": sfx_crawl, "chirp": sfx_chirp, "coin": sfx_coin, "coins": sfx_coins,
+def sfx_key():
+    """One mechanical keyboard key: short bright tick + tiny body, a different key every time."""
+    d = 0.06
+    t = au.t_arr(d)
+    f = RNG.uniform(1800, 3200)
+    tick = au.bp(au.noise(d, int(RNG.integers(1 << 30))), f, f * 2.2) * np.exp(-t * 160)
+    body = np.sin(2 * np.pi * RNG.uniform(180, 260) * t) * np.exp(-t * 90) * 0.5
+    return au.norm(tick + body, RNG.uniform(0.6, 1.0))
+
+
+def sfx_riser():
+    """0.45 s rising whoosh into a hit (noise sweep up + pitch rise)."""
+    d = 0.45
+    t = au.t_arr(d)
+    f = 200 * (1 + 12 * (t / d) ** 2)
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.3
+    x = au.bp(au.noise(d, 211), 600, 7000) * (t / d) ** 2 + tone * (t / d) ** 2
+    return au.norm(x, 0.8)
+
+
+def sfx_impact():
+    """Big game-arrival hit: sub drop + crunchy transient + short reverb-ish tail."""
+    d = 1.0
+    t = au.t_arr(d)
+    f = 30 + 140 * np.exp(-t * 14)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3.5)
+    crunch = au.bp(au.noise(d, 223), 300, 5000) * np.exp(-t * 18)
+    tail = au.lp(au.noise(d, 227), 1200) * np.exp(-t * 4) * 0.25
+    return au.norm(np.tanh((sub + crunch * 0.8 + tail) * 2.5), 0.95)
+
+
+LOCAL.update({"key": sfx_key, "riser": sfx_riser, "impact": sfx_impact, "slice": sfx_slice, "crawl": sfx_crawl, "chirp": sfx_chirp, "coin": sfx_coin, "coins": sfx_coins,
               "shimmer": sfx_shimmer, "rumble": sfx_rumble})
 SFX_GAIN.update({"slice": 0.7, "crawl": 0.25, "rumble": 0.7, "chirp": 0.45, "coin": 0.45, "coins": 0.55, "shimmer": 0.4,
-                 "boom": 0.9, "crack": 0.7})
+                 "boom": 0.9, "crack": 0.7, "key": 0.28, "riser": 0.45, "impact": 1.0})
 
 
 for _k in range(1, 8):  # seven pops climbing a major scale for the seven Earths
@@ -350,13 +381,16 @@ def voice_dynamics(timing):
 
 
 def music_dynamics(timing):
-    """Music: in under the typing, a hard stop right before "Yes" so the reveal lands, back bigger on the game;
-    a short stop before "Wait." for the joke beat; otherwise steady (no dips under the voice)."""
+    """Hard stops before the big moments so they land: NO WAY (hook), Now?/ONE (gta), WHAT'S NEXT, Wait (joke).
+    Never dipped under the voice otherwise."""
     w = lambda l, word, n=0: _wt(timing, l, word, n)
     m = -60
-    yes, wait = w("hook", "Yes"), w("joke", "Wait")
-    return [(0, -4), (yes - 0.35, -4), (yes - 0.25, m), (yes - 0.02, m), (yes, 2), (timing["lines"]["show"]["start"], 0),
-            (wait - 0.3, 0), (wait - 0.2, m), (wait + 0.35, m), (wait + 0.5, 0), (timing["duration"] + 1, 0)]
+    no, one, nxt, wait = w("hook", "NO"), w("gta", "ONE", 1), w("big", "WHATS"), w("joke", "Wait")
+    pts = [(0, 2), (no - 0.3, 2), (no - 0.2, m), (no - 0.02, m), (no, 3), (timing["lines"]["show"]["start"], 0)]
+    for t0, back in ((one, 3), (nxt, 2), (wait, m)):
+        pts += [(t0 - 0.45, 0), (t0 - 0.35, m), (t0 - 0.02, m), (t0, back), (t0 + 0.6, back if back > m else m),
+                (t0 + 0.9, 0)]
+    return sorted(pts + [(timing["duration"] + 1, 0)])
 
 
 def level_up(v, win=0.3, max_db=8.0):
@@ -373,6 +407,38 @@ def level_up(v, win=0.3, max_db=8.0):
     g = np.convolve(g, np.ones(15) / 15, mode="same")  # 150 ms smoothing, no pumping
     g = np.repeat(g, hop)
     return np.pad(g, (0, len(v) - len(g)), constant_values=1.0)
+
+
+def pad(dur, root=50):
+    """Slow, heavy minor pad (the 'old days' documentary mood): detuned saws, low-passed, long swells."""
+    t = au.t_arr(dur)
+    x = np.zeros(len(t))
+    for m in (root, root + 3, root + 7, root + 12):
+        for dt in (-0.08, 0.08):
+            ph = (au.midi_f(m + dt) * t) % 1.0
+            x += 2 * ph - 1
+    x = au.lp(x, 700) + 0.6 * np.sin(2 * np.pi * au.midi_f(root - 12) * t)
+    return x * (0.6 + 0.4 * np.sin(2 * np.pi * t / 2.2) ** 2)
+
+
+def mood(music, timing, n):
+    """Music follows the emotion turns: hype chiptune -> heavy pad for 'the old days' -> chiptune back on
+    'Now? ONE sentence' -> muffled (deadpan) for the catch -> builds up through 'text, pictures, videos'."""
+    L = timing["lines"]
+    w = lambda l, word, k=0: _wt(timing, l, word, k)
+    t = np.arange(n) / SR
+    g0, t_now = L["gta"]["start"], w("gta", "Now")
+    p = pad(n / SR + 0.1)[:n]
+    p *= np.sqrt(np.mean(music ** 2)) / (np.sqrt(np.mean(p ** 2)) + 1e-9) * 1.1
+    wp = np.clip(np.minimum((t - g0 + 0.1) / 0.15, (t_now - 0.05 - t) / 0.08), 0, 1)
+    c0, c1 = L["catch"]["start"], L["catch"]["end"]
+    muf = au.lp(music, 500) * 1.4
+    wm = np.clip(np.minimum((t - c0 + 0.1) / 0.1, (c1 + 0.2 - t) / 0.1), 0, 1)
+    out = music * (1 - wp) * (1 - wm) + p * wp + muf * wm
+    b0, b1 = L["big"]["start"], w("big", "WHATS")
+    build = 10 ** (np.clip((t - b0) / (b1 - b0), 0, 1) * 4 / 20)  # +4 dB rise
+    build[t > b1] = 1
+    return out * build
 
 
 def build_audio(voice=None, out=None):
@@ -404,6 +470,7 @@ def build_audio(voice=None, out=None):
         x = get(name)
         x = x / (np.abs(x).max() + 1e-9) * SFX_GAIN.get(name, 0.5)
         au.add(fx, x, max(0.0, t - 0.02))
+    music = mood(music, timing, n)
     music = music * _curve(n, music_dynamics(timing))
     mixd = v + music * duck + fx * FX_BUS
     raw = os.path.join(BUILD, "mix_raw.wav")
