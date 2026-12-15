@@ -190,6 +190,7 @@ APOLLO = PH("apollo", "raw/apollo11_6901001.jpg", 560, 14)
 JN_MINI = F.jn_sticker("shrug", A.Look(Expr(look=(0.3, 0.2), mouth="o"), eyes="shock", sweat=True))
 COIN_S = PH("coin_s", "coin_met247144.png", 170, 6, IMG_EARTH)
 VANGOGH = PH("vangogh", "raw/wheatfield_436535_hi.jpg", 640, 14)
+CHATGPT = PH("chatgpt", "raw/chatgpt_logo_square.png", 300, 10)  # Wikimedia Commons, public domain; OpenAI trademark
 GTA6 = PH("gta6", "raw/gta6_logo_gradient.png", 520, 12)  # Wikimedia Commons, public domain (text logo); trademark of Rockstar Games
 
 
