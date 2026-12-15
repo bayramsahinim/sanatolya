@@ -55,10 +55,13 @@ def draw_prompt(c, n=None, cursor=True, glow=False):
     fs(c, GREY, INK, 5)
     line(c, [(-418, 0), (-382, 0)], INK, 6)
     line(c, [(-400, -18), (-400, 18)], INK, 6)
-    _font(c, 56)
+    _font(c, 56)  # shrink long prompts so the full sentence always ends before the send button
+    full = c.text_extents(PROMPT).x_advance if PROMPT else 1
+    fsz = 56 * min(1.0, 650 / max(1.0, full))
+    _font(c, fsz)
     w = c.text_extents(txt).x_advance if txt else 0
     if txt:
-        _text(c, txt, 56, -340, 0, INK, "l")
+        _text(c, txt, fsz, -340, 0, INK, "l")
     if cursor:
         rrect(c, -340 + w + 8, -34, 9, 68, 4)
         src(c, TEAL)
