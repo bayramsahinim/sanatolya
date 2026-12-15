@@ -87,6 +87,19 @@ class It:
         x += (t - self.t0) * 6 * self.bob * (1 if self.seed % 2 else -1)
         y += math.sin(t * 2.6 + ph) * 5 * self.bob
         rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
+        if getattr(self.st, "is_jn", False):  # Just Needy is never a statue
+            e = mouth_energy(t) if self.st.talk else 0.0
+            y -= (6 + 26 * e) * abs(math.sin(2 * math.pi * 2.3 * t + ph))
+            rot += (0.025 + 0.07 * e) * math.sin(2 * math.pi * 1.15 * t + ph)
+            q = math.sin(2 * math.pi * 4.6 * t + ph) * (0.02 + 0.04 * e)
+            sy, sx = sy * (1 + q), sx * (1 - 0.8 * q)
+            for tp, _ in PUNCHES:  # jumps on the stressed words
+                if 0 <= t - tp < 0.38 and t - self.t0 > 0.1:
+                    uj = (t - tp) / 0.38
+                    y -= 95 * math.sin(math.pi * min(1.0, uj / 0.8))
+                    if uj > 0.8:
+                        k = math.sin((uj - 0.8) / 0.2 * math.pi)
+                        sy, sx = sy * (1 - 0.15 * k), sx * (1 + 0.12 * k)
         u = prog(t, self.t0, self.t0 + self.ein)
         if self.enter == "pop":
             s *= back_out(u, 2.2)
@@ -542,16 +555,55 @@ MOUTH = _mouth_track()
 
 
 
-def JN(pose, look, talk=True):
-    """Just Needy, lip-flapping with the voice."""
+def _beard(c):
+    """Long grey 'waited 13 years' beard (no hats)."""
+    y = F.HEAD_Y + F.HEAD_R * 0.32
+    c.new_path()
+    c.move_to(-F.HEAD_R * 0.62, y - 20)
+    c.curve_to(-F.HEAD_R * 0.7, y + 60, -40, y + 170, 0, y + 200)
+    c.curve_to(40, y + 170, F.HEAD_R * 0.7, y + 60, F.HEAD_R * 0.62, y - 20)
+    c.curve_to(F.HEAD_R * 0.3, y + 10, -F.HEAD_R * 0.3, y + 10, -F.HEAD_R * 0.62, y - 20)
+    c.close_path()
+    F.fs(c, hexc("#D9D9D9"), F.INK2, 4)
+    for k in (-1, 0, 1):
+        c.move_to(k * 25, y + 40)
+        c.curve_to(k * 30, y + 90, k * 20, y + 130, k * 10, y + 160)
+    src(c, (0.6, 0.6, 0.6, 1))
+    c.set_line_width(4)
+    c.stroke()
+
+
+F.COSTUMES["beard"] = (_beard,)
+ALT_POSE = {"point": "shrug", "shrug": "point", "think": "point", "cross": "shrug", "angry": "shrug"}
+_MS = None
+
+
+def mouth_energy(t):
+    """0..1: how much Just Needy is talking right now (smoothed mouth track)."""
+    global _MS
+    if _MS is None:
+        import numpy as np
+        m = np.asarray(MOUTH, float) / 2
+        _MS = np.convolve(m, np.ones(7) / 7, mode="same")
+    i = int(t * FPS)
+    return float(_MS[i]) if 0 <= i < len(_MS) else 0.0
+
+
+def JN(pose, look, talk=True, alt=True, costume="none"):
+    """Just Needy, lip-flapping with the voice; while talking he gestures (swaps to a second pose on the beat)."""
     cache = {}
+    p2 = ALT_POSE.get(pose, pose) if alt else pose
 
     def get(t):
         i = int(t * FPS)
         m = (int(MOUTH[i]) if 0 <= i < len(MOUTH) else 0) if talk else 0
-        if m not in cache:
-            cache[m] = F.jn_sticker(pose, look.talking(m) if m else look)
-        return cache[m]
+        ps = p2 if (talk and mouth_energy(t) > 0.25 and int(t / 0.42) % 2) else pose
+        if (m, ps) not in cache:
+            lk = look.talking(m) if m else look
+            cache[(m, ps)] = F.jn_sticker(ps, lk, costume) if costume != "none" else F.jn_sticker(ps, lk)
+        return cache[(m, ps)]
+    get.is_jn = True
+    get.talk = talk
     return get
 
 
@@ -646,6 +698,9 @@ def slam(t0, s0=1.0, kick=0.18):
                       "rot": 0.45 * (1 - ease_out(prog(t, t0, t0 + 0.35))) - 0.03}
 
 
+YEAR_TICKS = []
+
+
 def build_items():
     it = []
     h, sh_, k_, g_, c_, b_, j_, e_ = [(lambda wd, n=0, l=l: WD(l, wd, n)) for l in
@@ -729,21 +784,49 @@ def build_items():
                  enter="snap", exit="pop", z=4))
     it.append(It(DEVBAR(t_mk2, t_hun), t_mk2, t_hun, 540, 960, 1.0, enter="pop", exit="pop", z=3, sfx="pop"))
     rnd = random.Random(9)
-    army = [(130 + 117 * (k % 8) + rnd.uniform(-12, 12), 790 + 125 * (k // 8) + rnd.uniform(-10, 10)) for k in range(56)]
-    dt_a = (t_yrs - t_hun - 0.25) / len(army)
+    army = [(130 + 117 * (k % 8) + rnd.uniform(-12, 12), 800 + 118 * (k // 8) + rnd.uniform(-10, 10)) for k in range(56)]
+    dt_a = (t_yrs - t_hun - 0.35) / 7
     for k, (x, y) in enumerate(army):
-        it.append(It(JN_MINI, t_hun + k * dt_a, t_yrs, x, y, 0.3, rnd.uniform(-0.2, 0.2), enter="pop", exit="pop",
-                     z=4, bob=0, sfx=("pop1", "pop2", "pop3")[k % 3] if k % 6 == 0 else None))
+        t0a = t_hun + (k // 8) * dt_a + rnd.uniform(0, 0.08)
+        side = -1 if (k // 8) % 2 == 0 else 1
+        ph, fr = rnd.uniform(0, 6.3), rnd.uniform(2.6, 3.6)
+        run = (lambda t, x=x, y=y, t0a=t0a, side=side, ph=ph, fr=fr:
+               {"x": lerp(x + side * 900, x, ease_out(prog(t, t0a, t0a + 0.3))),
+                "y": y - 30 * abs(math.sin(2 * math.pi * fr * t + ph)),
+                "rot": 0.18 * math.sin(2 * math.pi * fr * t / 2 + ph) - side * 0.3 * (1 - prog(t, t0a, t0a + 0.3)),
+                "sx": -1.0 if side > 0 and t < t0a + 0.3 else 1.0})
+        it.append(It(JN_MINI, t0a, t_yrs, x, y, 0.3, enter="none", exit="pop", z=4, bob=0, path=run,
+                     sfx=("pop1", "pop2", "pop3", "pop4")[k // 8 % 4] if k % 8 == 0 else None))
+    team = [12, 40, 90, 150, 230, 320, 410, 500]
+    dt_t = (t_yrs - t_hun - 0.1) / len(team)
+    for k, nv in enumerate(team):
+        it.append(It(_tag(f"TEAM: {nv}" + ("!!" if k == len(team) - 1 else ""), "#FFE14D", "#111111", 110),
+                     t_hun + 0.1 + k * dt_t, t_hun + 0.1 + (k + 1) * dt_t if k < len(team) - 1 else t_yrs,
+                     540, 1720, 1.0 + 0.04 * k, (-0.04, 0.04)[k % 2], enter="snap" if k else "pop",
+                     exit="none" if k < len(team) - 1 else "pop", z=6, bob=0, sfx="click" if k % 2 == 0 else None))
     years = list(range(2013, 2027))
     span = t_now - t_yrs - 0.1
+    YEAR_TICKS.clear()
     for k, yv in enumerate(years):
         y0 = t_yrs + k * span / len(years)
         y1 = t_yrs + (k + 1) * span / len(years) if k < len(years) - 1 else t_now
-        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 200), y0, y1, 540, 940, 1.0, (-0.04, 0.04)[k % 2],
-                     enter="snap" if k else "pop", exit="none" if k < len(years) - 1 else "pop", z=3, bob=0,
-                     sfx="click" if k % 3 == 0 else None))
-    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="frown"), angry=True)), t_yrs, t_now, 540, 1480,
-                 1.0, enter="snap", exit="pop", z=4))
+        YEAR_TICKS.append(y0)
+        last = k == len(years) - 1
+        fly = (lambda t, y0=y0, y1=y1, last=last, k=k:
+               {"x": lerp(1500, 540, ease_out(prog(t, y0, y0 + 0.12))) - (0 if last else 1600 * ease_in(prog(t, y1, y1 + 0.14))),
+                "rot": 0.5 * (1 - ease_out(prog(t, y0, y0 + 0.14))) - (0 if last else 1.2 * prog(t, y1, y1 + 0.14))
+                       + (-0.04, 0.04)[k % 2],
+                "s": 1.0 + 0.15 * math.exp(-max(0.0, t - y0 - 0.12) / 0.08) * (t > y0 + 0.12)})
+        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 230), y0, y1 + (0 if last else 0.14), 540, 930, 1.0,
+                     enter="none", exit="pop" if last else "none", z=3 if k == 0 else 5, bob=0, path=fly,
+                     sfx="click"))
+    t_half = t_yrs + span * 0.45
+    pace = lambda t, t0=t_yrs: {"x": 540 + 250 * math.sin(2 * math.pi * (t - t0) / 1.5),
+                                "sx": 1.0 if math.cos(2 * math.pi * (t - t0) / 1.5) >= 0 else -1.0}
+    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="frown"), angry=True)), t_yrs, t_half, 540, 1480,
+                 1.0, enter="snap", exit="none", z=4, path=pace))
+    it.append(It(JN("slump", L(Expr(look=(0.0, 0.3), mouth="frown"), angry=True), costume="beard"), t_half, t_now,
+                 540, 1480, 1.0, enter="none", exit="pop", z=4, path=pace, sfx="poof"))
     it.append(It(PROMPT_AT(t_now + 0.05, max(0.4, t_one - t_now - 0.1), "make me a racing game"), t_now, t_ok, 540,
                  960, 1.0, enter="snap", exit="none", z=3, bob=0,
                  path=lambda t: {"s": 1.0 + 0.12 * math.exp(-max(0.0, t - t_one) / 0.12) * (t >= t_one)}))
@@ -866,7 +949,7 @@ PUNCHES = [(_W("hook", "NO"), 0.18), (_W("hook", "NO", 1), 0.24), (_W("show", "B
 SHAKES = [(0.0, 0.35, 18), (_W("hook", "NO"), 0.5, 28), (_W("hook", "NO", 1), 0.7, 26),
           (_W("show", "Boom"), 0.4, 22), (_W("show", "BOOM", 1), 0.5, 30), (_W("show", "Bro"), 0.9, 34),
           (_W("gta", "ONE", 1), 0.4, 22), (_W("gta", "but"), 0.6, 30), (_W("gta", "whole"), 1.2, 12), (T_NEXT, 0.5, 16),
-          (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)]
+          (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)] + [(t + 0.1, 0.2, 9) for t in YEAR_TICKS]
 EXTRA_SFX = [("impact", 0.0), ("boom", 0.0), ("click", _W("hook", "NO") - 0.12), ("riser", _W("hook", "NO") - 0.45),
              ("impact", _W("hook", "NO")), ("boom", _W("hook", "NO", 1)), ("rumble", _W("hook", "NO", 1) - 0.05),
              ("riser", _W("show", "Boom") - 0.4), ("impact", _W("show", "Boom")), ("boom", _W("show", "Boom")),
@@ -875,7 +958,8 @@ EXTRA_SFX = [("impact", 0.0), ("boom", 0.0), ("click", _W("hook", "NO") - 0.12),
              ("boom", _W("show", "Bro")), ("shimmer", _W("know", "GPT63")), ("rip", T_KNOW), ("rip", T_GTA),
              ("boom", _W("gta", "ONE", 1)), ("boom", _W("gta", "but")), ("rumble", _W("gta", "whole")), ("rip", T_C0),
              ("crack", _W("catch", "still")), ("rip", T_BIG), ("shimmer", T_NEXT), ("rip", T_JOKE)] \
-    + [("whoosh", tw - 0.12) for tw in WHIPS]
+    + [("whoosh", tw - 0.12) for tw in WHIPS] + [("whoosh", t - 0.08) for t in YEAR_TICKS[1:]] \
+    + [("crawl", _W("gta", "hundreds"))]
 
 
 _GRID = None
