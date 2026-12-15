@@ -19,7 +19,7 @@ Facts (checked 13 Dec 2026; OpenAI's launch post "Introducing GPT-6.3 Astra" + p
 TITLE = "Can You REALLY Make a Game With ONE Sentence Now?"
 
 LINES = [
-    ("hook",  "This whole game... came from ONE sentence?! NO WAY! NO WAY!"),
+    ("hook",  "NO WAY! This whole game came from ONE sentence?! NO WAY!"),
     ("show",  "Watch this! Make me a racing game. Boom! A space shooter. BOOM! A game where my cat destroys the "
               "city... Bro. That's terrifying."),
     ("know",  "It's the new ChatGPT, GPT-6.3 Astra. It just dropped, and people are typing one prompt and getting "
@@ -33,9 +33,8 @@ LINES = [
 ]
 
 LINE_DIRECTION = {
-    "hook": "Full, loud voice, a young gamer losing his mind. Start low and stunned, almost not believing it, on "
-            "'This whole game...', then louder and shocked on 'came from ONE sentence?!', then SHOUT 'NO WAY!' in total "
-            "shock, and the second 'NO WAY!' even louder and longer, laughing in disbelief:",
+    "hook": "SCREAM from the very first word, full volume, a young gamer yelling at his screen in total shock. "
+            "Fast, no quiet parts, no pauses, maximum energy all the way through, and the last 'NO WAY!' the loudest:",
     "show": "Full loud voice, hyped and fast like showing friends a magic trick. Type-talk each game request quickly, "
             "then SHOUT 'Boom!' like an explosion, the second 'BOOM!' even LOUDER and longer, BOOOOM. Then stop, stunned "
             "and slow on 'A game where my cat destroys the city...', then a shocked 'Bro.' and finish half-scared, "

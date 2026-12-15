@@ -708,22 +708,24 @@ def build_items():
                                       ("hook", "show", "know", "gta", "catch", "big", "joke", "end")]
     # 1 HOOK. Frame 0: the chat box slams in and types the one sentence, Just Needy doubts it ->
     #   on "Yes" the send button fires, FLASH, a real playable racing game bursts out of it.
-    t_came, t_one_h, t_no, t_no2 = h("came"), h("ONE"), h("NO"), h("NO", 1)
-    words(it, [(h("This"), "THIS WHOLE|GAME..."), (t_came, "CAME FROM|ONE SENTENCE?!"), (t_no, "NO WAY!"),
-               (t_no2, "NO WAAAY!!")], T_SHOW, size=240, exit="pop")
+    t_came, t_one_h, t_no, t_no2 = h("came"), h("ONE"), h("NO", 1), h("NO", 1)
+    T_IN = 0.1  # frame 0 is empty paper; title, game and Just Needy all slam in together on the first NO
+    words(it, [(T_IN, "NO WAY!"), (h("This"), "THIS WHOLE|GAME..."), (t_came, "CAME FROM|ONE SENTENCE?!"),
+               (t_no2, "NO WAAAY!!")], T_SHOW, size=240, exit="pop", enter="pop")
     # frame 0: the giant-cat game is already on screen, playing (whole for a beat), then it slides left/down to
     #   make room: the chat box types the ONE sentence that made it (key clicks), send -> NO WAY (shock)
-    mv = lambda t: ease_out(prog(t, t_came, t_came + 0.22))
-    it.append(It(CAT, -0.3, T_SHOW + 0.14, 540, 1250, 0.92, enter="none", exit="none", z=3, bob=0,
+    mv = lambda t: 1.0
+    it.append(It(CAT, T_IN, T_SHOW + 0.14, 540, 1250, 0.92, enter="none", exit="none", z=3, bob=0,
                  path=lambda t: {"x": lerp(540, 400, mv(t)), "y": lerp(1250, 1330, mv(t)),
-                                 "s": lerp(0.92 * (1 + 0.12 * math.exp(-max(0.0, t) / 0.1)), 0.85, mv(t))
+                                 "s": 0.85 * back_out(prog(t, T_IN, T_IN + 0.28), 2.0)
                                  * (1 + 0.06 * math.exp(-max(0.0, t - t_no) / 0.1) * (t >= t_no)
                                     + 0.08 * math.exp(-max(0.0, t - t_no2) / 0.1) * (t >= t_no2))}))
-    t_send = t_no - 0.12
+    t_send = t_no - 0.15
     it.append(It(PROMPT_AT(t_came + 0.15, max(0.4, t_send - t_came - 0.3), "my cat destroys the city"),
                  t_came + 0.1, T_SHOW + 0.14, 540, 700, 0.8, enter="snap", exit="none", z=7, bob=0))
+    it.append(It(FLASH, T_IN, T_IN + 0.14, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.14))
     it.append(It(FLASH, t_no, t_no + 0.16, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.16))
-    it.append(It(JN_SHOCK(), t_no, T_SHOW + 0.14, 925, 1520, 0.68, enter="pop", exit="none", z=8, sfx="pop",
+    it.append(It(JN_SHOCK(), T_IN, T_SHOW + 0.14, 925, 1520, 0.68, enter="pop", exit="none", z=8, sfx="pop",
                  path=lambda t: {"s": 0.68 * (1 + 0.25 * math.exp(-max(0.0, t - t_no2) / 0.12) * (t >= t_no2))}))
     for k in range(4):
         it.append(It(STAR, t_no2 + 0.04 * k, T_SHOW + 0.14, (850, 990, 860, 1000)[k], (1050, 1120, 1800, 1760)[k],
@@ -815,10 +817,10 @@ def build_items():
         last = k == len(years) - 1
         fly = (lambda t, y0=y0, y1=y1, last=last, k=k:
                {"x": lerp(1500, 540, ease_out(prog(t, y0, y0 + 0.12))) - (0 if last else 1600 * ease_in(prog(t, y1, y1 + 0.14))),
-                "rot": 0.5 * (1 - ease_out(prog(t, y0, y0 + 0.14))) - (0 if last else 1.2 * prog(t, y1, y1 + 0.14))
+                "rot": 0.3 * (1 - ease_out(prog(t, y0, y0 + 0.14))) - (0 if last else 0.35 * prog(t, y1, y1 + 0.14))
                        + (-0.04, 0.04)[k % 2],
                 "s": 1.0 + 0.15 * math.exp(-max(0.0, t - y0 - 0.12) / 0.08) * (t > y0 + 0.12)})
-        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 230), y0, y1 + (0 if last else 0.14), 540, 1010, 1.0,
+        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 230), y0, y1 + (0 if last else 0.14), 540, 1050, 1.0,
                      enter="none", exit="pop" if last else "none", z=3 if k == 0 else 5, bob=0, path=fly))
     it.append(It(GTA6, t_gta, t_now, 540, 690, 0.72, enter="none", exit="pop", z=6, bob=0.5,
                  path=lambda t: {"s": 0.72 * back_out(prog(t, t_gta, t_gta + 0.3), 2.0),
@@ -856,7 +858,7 @@ def build_items():
     words(it, [(c_("The"), "THE CATCH?"), (c_("not"), "NOT ON THE|FREE PLAN"), (t_gl, "STILL GLITCHES|SOMETIMES")],
           T_BIG, size=230, color="#FFFFFF", ink="#222222")
     it.append(It(JN("slump", L(Expr(look=(0.0, 0.1), mouth="flat")), talk=False), c_("The"), T_BIG + 0.14,
-                 540, 1520, 0.95, enter="snap", exit="pop", z=4))
+                 540, 1580, 0.95, enter="snap", exit="pop", z=4))
     it.append(It(LOCK, c_("not"), t_gl, 540, 930, 1.0, enter="pop", exit="pop", z=3, sfx="thud"))
     gl = lambda t: 1.0 if (int(t * 7) % 3 == 0) else 0.25
     it.append(It(game_window("clip_cat", N_CAT, "cat-destroys-city.html", t_off=3.0, glitch=gl), t_gl, T_BIG + 0.14,
@@ -885,7 +887,7 @@ def build_items():
     # 7 JOKE: probably making my videos (an AI video of Just Needy) -> "Wait." (zoom on his scared face)
     t_wait = j_("Wait")
     words(it, [(j_("Probably"), "PROBABLY MAKING|MY VIDEOS..."), (t_wait, "WAIT.")], T_END, size=220)
-    it.append(It(AI_VIDEO, j_("Probably"), t_wait, 640, 1000, 1.0, 0.04, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(AI_VIDEO, j_("Probably"), t_wait, 640, 1000, 1.0, 0.04, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(_tag("MADE BY AI", "#7CFFB2", "#111111", 60), j_("Probably") + 0.3, t_wait, 760, 1420, 1.0, 0.04,
                  enter="pop", exit="pop", z=5))
     it.append(It(JN_SUS(), j_("Probably"), t_wait, 220, 1500, 0.8, enter="slide_l", exit="none", z=4))
@@ -905,8 +907,7 @@ def build_items():
     it.append(It(AI_VIDEO, e_("before") + 0.1, T_LOOP + 0.05, 830, 1480, 0.5, -0.06, enter="slide_r", exit="slide_r",
                  z=5))
     # loop: on the last "and" the giant-cat game slams back in (= frame 0)
-    it.append(It(CAT, T_LOOP, DUR + 1, 540, 1250, 0.92, enter="none", exit="none", z=3, bob=0,
-                 path=slam(T_LOOP, 0.92), sfx="boom"))
+
     # no empty frames between main pictures
     mains = sorted([i for i in it if i.z == 3], key=lambda i: i.t0)
     for a0 in mains:
@@ -944,17 +945,17 @@ def whip(t):
 
 CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
 _W = WD
-PUNCHES = [(_W("hook", "NO"), 0.18), (_W("hook", "NO", 1), 0.24), (_W("show", "Boom"), 0.14),
+PUNCHES = [(0.12, 0.2), (_W("hook", "This"), 0.08), (_W("hook", "ONE"), 0.12), (_W("hook", "NO", 1), 0.24), (_W("show", "Boom"), 0.14),
            (_W("show", "BOOM", 1), 0.18), (_W("show", "Bro"), 0.22), (_W("know", "GPT63"), 0.08),
            (_W("know", "getting"), 0.07), (_W("gta", "ONE", 1), 0.16), (_W("gta", "but"), 0.18), (_W("gta", "whole"), 0.1),
            (_W("catch", "not"), 0.06), (_W("big", "now"), 0.08), (T_NEXT, 0.12), (_W("joke", "Wait"), 0.25),
            (_W("end", "like"), 0.07)]
-SHAKES = [(0.0, 0.35, 18), (_W("hook", "NO"), 0.5, 28), (_W("hook", "NO", 1), 0.7, 26),
+SHAKES = [(0.1, 0.6, 34), (_W("hook", "ONE"), 0.3, 16), (_W("hook", "NO", 1), 0.7, 26),
           (_W("show", "Boom"), 0.4, 22), (_W("show", "BOOM", 1), 0.5, 30), (_W("show", "Bro"), 0.9, 34),
           (_W("gta", "ONE", 1), 0.4, 22), (_W("gta", "but"), 0.6, 30), (_W("gta", "whole"), 1.2, 12), (T_NEXT, 0.5, 16),
           (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)] + [(t + 0.1, 0.15, 5) for t in YEAR_TICKS]
-EXTRA_SFX = [("impact", 0.0), ("boom", 0.0), ("click", _W("hook", "NO") - 0.12), ("riser", _W("hook", "NO") - 0.45),
-             ("impact", _W("hook", "NO")), ("boom", _W("hook", "NO", 1)), ("rumble", _W("hook", "NO", 1) - 0.05),
+EXTRA_SFX = [("impact", 0.1), ("boom", 0.1), ("click", _W("hook", "NO", 1) - 0.15), ("riser", _W("hook", "NO", 1) - 0.45),
+             ("impact", _W("hook", "NO", 1)), ("boom", _W("hook", "NO", 1)),
              ("riser", _W("show", "Boom") - 0.4), ("impact", _W("show", "Boom")), ("boom", _W("show", "Boom")),
              ("riser", _W("show", "BOOM", 1) - 0.4), ("impact", _W("show", "BOOM", 1)), ("boom", _W("show", "BOOM", 1)),
              ("riser", _W("show", "Bro") - 0.45), ("impact", _W("show", "Bro")), ("rumble", _W("show", "Bro") - 0.1),

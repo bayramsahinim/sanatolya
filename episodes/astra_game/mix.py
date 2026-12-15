@@ -25,7 +25,7 @@ BUILD = os.path.join(ROOT, "build", "astra_game")
 OUT_DIR = os.path.join(ROOT, "output")
 NAME = "Just_Needy_Astra_One_Sentence_Game_Short"
 SR = au.SR
-MUSIC_DB = 16.0   # music RMS below active speech RMS (before ducking)
+MUSIC_DB = 13.0   # music RMS below active speech RMS (user: a bit louder, Dec 15)
 FX_BUS = 0.7
 RNG = np.random.default_rng(7)
 
@@ -358,7 +358,7 @@ def rms_db(x):
     return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
 
 
-HOOK_GAIN = 10 ** (4.0 / 20)
+HOOK_GAIN = 10 ** (6.0 / 20)  # user: the video must burst in LOUD, then settle
 # -15 LUFS (YouTube only turns louder videos down) leaves the headroom the scream needs to stand out
 TARGET = -15.0
 
@@ -484,7 +484,7 @@ def build_audio(voice=None, out=None):
         return float(r[r.rindex("I:"):].split()[1])
     gain = TARGET - lufs(raw)
     for _ in range(3):
-        af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.7:attack=1:release=60:level=disabled,aresample=48000"
+        af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.6:attack=1:release=60:level=disabled,aresample=48000"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", out], check=True)
         err = TARGET - lufs(out)
         if abs(err) < 0.2:

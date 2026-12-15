@@ -95,6 +95,11 @@ def _take(path, text, direction, max_pause, tail=0.06):
             end = max(int(words[k][1] * sr) + w10, i - w10)
             break
     a = a[int(max(0, words[first][1] - 0.04) * sr):end].copy()
+    # whisper's word start can include the silence before it: start right at the voice onset
+    w5 = int(0.005 * sr)
+    env = np.array([np.abs(a[i:i + w5]).max() for i in range(0, min(len(a), sr) - w5, w5)])
+    on = int(np.argmax(env > 0.05)) if (env > 0.05).any() else 0
+    a = a[max(0, on * w5 - int(0.015 * sr)):]
     fo = int(0.03 * sr)
     a[-fo:] *= np.linspace(1, 0, fo)
     return _tighten(a, sr, max_pause)
@@ -102,8 +107,8 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 # per line: (target words/s, longest pause kept, silence after the line)
 # re-recorded lines (Dec 15: stronger hook, bigger shouts, clearer emotion turns)
-TAKE_VER = {"hook": "v4", "show": "v4", "gta": "v4"}
-PACE = {"hook": (3.6, 0.22, 0.16), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.5, 0.22, 0.14),
+TAKE_VER = {"hook": "v5", "show": "v4", "gta": "v4"}
+PACE = {"hook": (4.6, 0.12, 0.16), "show": (4.4, 0.22, 0.14), "know": (4.8, 0.16, 0.14), "gta": (4.5, 0.22, 0.14),
         "catch": (4.0, 0.3, 0.18), "big": (4.6, 0.2, 0.3), "joke": (3.4, 0.35, 0.16), "end": (4.8, 0.16, 0.0)}
 
 
