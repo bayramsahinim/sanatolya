@@ -268,10 +268,10 @@ def sfx_impact():
     return au.norm(np.tanh((sub + crunch * 0.8 + tail) * 2.5), 0.95)
 
 
-LOCAL.update({"key": sfx_key, "riser": sfx_riser, "impact": sfx_impact, "slice": sfx_slice, "crawl": sfx_crawl, "chirp": sfx_chirp, "coin": sfx_coin, "coins": sfx_coins,
+LOCAL.update({"yeartick": lambda: sfx_key() * 0.8, "key": sfx_key, "riser": sfx_riser, "impact": sfx_impact, "slice": sfx_slice, "crawl": sfx_crawl, "chirp": sfx_chirp, "coin": sfx_coin, "coins": sfx_coins,
               "shimmer": sfx_shimmer, "rumble": sfx_rumble})
 SFX_GAIN.update({"slice": 0.7, "crawl": 0.25, "rumble": 0.7, "chirp": 0.45, "coin": 0.45, "coins": 0.55, "shimmer": 0.4,
-                 "boom": 0.9, "crack": 0.7, "key": 0.28, "riser": 0.45, "impact": 1.0})
+                 "boom": 0.9, "crack": 0.7, "key": 0.28, "yeartick": 0.22, "riser": 0.45, "impact": 1.0})
 
 
 for _k in range(1, 8):  # seven pops climbing a major scale for the seven Earths

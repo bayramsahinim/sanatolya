@@ -190,6 +190,7 @@ APOLLO = PH("apollo", "raw/apollo11_6901001.jpg", 560, 14)
 JN_MINI = F.jn_sticker("shrug", A.Look(Expr(look=(0.3, 0.2), mouth="o"), eyes="shock", sweat=True))
 COIN_S = PH("coin_s", "coin_met247144.png", 170, 6, IMG_EARTH)
 VANGOGH = PH("vangogh", "raw/wheatfield_436535_hi.jpg", 640, 14)
+GTA6 = PH("gta6", "raw/gta6_logo_gradient.png", 520, 12)  # Wikimedia Commons, public domain (text logo); trademark of Rockstar Games
 
 
 def _surf(im):
@@ -817,9 +818,11 @@ def build_items():
                 "rot": 0.5 * (1 - ease_out(prog(t, y0, y0 + 0.14))) - (0 if last else 1.2 * prog(t, y1, y1 + 0.14))
                        + (-0.04, 0.04)[k % 2],
                 "s": 1.0 + 0.15 * math.exp(-max(0.0, t - y0 - 0.12) / 0.08) * (t > y0 + 0.12)})
-        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 230), y0, y1 + (0 if last else 0.14), 540, 930, 1.0,
-                     enter="none", exit="pop" if last else "none", z=3 if k == 0 else 5, bob=0, path=fly,
-                     sfx="click"))
+        it.append(It(_tag(str(yv), "#FFFFFF", "#111111", 230), y0, y1 + (0 if last else 0.14), 540, 1010, 1.0,
+                     enter="none", exit="pop" if last else "none", z=3 if k == 0 else 5, bob=0, path=fly))
+    it.append(It(GTA6, t_gta, t_now, 540, 690, 0.72, enter="none", exit="pop", z=6, bob=0.5,
+                 path=lambda t: {"s": 0.72 * back_out(prog(t, t_gta, t_gta + 0.3), 2.0),
+                                 "rot": 0.35 * (1 - ease_out(prog(t, t_gta, t_gta + 0.3))) - 0.04}))
     t_half = t_yrs + span * 0.45
     pace = lambda t, t0=t_yrs: {"x": 540 + 250 * math.sin(2 * math.pi * (t - t0) / 1.5),
                                 "sx": 1.0 if math.cos(2 * math.pi * (t - t0) / 1.5) >= 0 else -1.0}
@@ -949,16 +952,16 @@ PUNCHES = [(_W("hook", "NO"), 0.18), (_W("hook", "NO", 1), 0.24), (_W("show", "B
 SHAKES = [(0.0, 0.35, 18), (_W("hook", "NO"), 0.5, 28), (_W("hook", "NO", 1), 0.7, 26),
           (_W("show", "Boom"), 0.4, 22), (_W("show", "BOOM", 1), 0.5, 30), (_W("show", "Bro"), 0.9, 34),
           (_W("gta", "ONE", 1), 0.4, 22), (_W("gta", "but"), 0.6, 30), (_W("gta", "whole"), 1.2, 12), (T_NEXT, 0.5, 16),
-          (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)] + [(t + 0.1, 0.2, 9) for t in YEAR_TICKS]
+          (_W("joke", "Wait"), 0.4, 20), (_W("catch", "still"), 0.6, 8)] + [(t + 0.1, 0.15, 5) for t in YEAR_TICKS]
 EXTRA_SFX = [("impact", 0.0), ("boom", 0.0), ("click", _W("hook", "NO") - 0.12), ("riser", _W("hook", "NO") - 0.45),
              ("impact", _W("hook", "NO")), ("boom", _W("hook", "NO", 1)), ("rumble", _W("hook", "NO", 1) - 0.05),
              ("riser", _W("show", "Boom") - 0.4), ("impact", _W("show", "Boom")), ("boom", _W("show", "Boom")),
              ("riser", _W("show", "BOOM", 1) - 0.4), ("impact", _W("show", "BOOM", 1)), ("boom", _W("show", "BOOM", 1)),
              ("riser", _W("show", "Bro") - 0.45), ("impact", _W("show", "Bro")), ("rumble", _W("show", "Bro") - 0.1),
              ("boom", _W("show", "Bro")), ("shimmer", _W("know", "GPT63")), ("rip", T_KNOW), ("rip", T_GTA),
-             ("boom", _W("gta", "ONE", 1)), ("boom", _W("gta", "but")), ("rumble", _W("gta", "whole")), ("rip", T_C0),
+             ("thud", _W("gta", "GTA")), ("boom", _W("gta", "ONE", 1)), ("boom", _W("gta", "but")), ("rumble", _W("gta", "whole")), ("rip", T_C0),
              ("crack", _W("catch", "still")), ("rip", T_BIG), ("shimmer", T_NEXT), ("rip", T_JOKE)] \
-    + [("whoosh", tw - 0.12) for tw in WHIPS] + [("whoosh", t - 0.08) for t in YEAR_TICKS[1:]] \
+    + [("whoosh", tw - 0.12) for tw in WHIPS] + [("yeartick", t) for t in YEAR_TICKS] \
     + [("crawl", _W("gta", "hundreds"))]
 
 

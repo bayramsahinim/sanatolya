@@ -14,6 +14,9 @@ Reused from assets/img/earth: Met gold stater coin (CC0), ESO Milky Way eso0932a
 
 raw/apollo11_6901001.jpg: Apollo 11 launch, 16 July 1969. NASA (public domain), images.nasa.gov id 6901001.
 
+raw/gta6_logo_gradient.svg/.png: Grand Theft Auto VI logo (with gradient), Wikimedia Commons, marked public domain
+  (text logo, below the threshold of originality). Trademark of Rockstar Games / Take-Two; used only to name the game.
+
 Game footage: our own three.js scenes city/space/cat (episodes/astra_game/game; the cat boss is a blocky tabby built for this video), rendered in headless Chromium. Not made by Astra.
 
 Credit line for the video description:
