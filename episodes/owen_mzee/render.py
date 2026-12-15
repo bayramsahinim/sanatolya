@@ -1,0 +1,952 @@
+"""Shot list + frame renderer for the Owen & Mzee short (1080x1920, 30 fps).
+
+Real photos where they exist under a free licence (the real Mzee at Haller Park, hippo families, the Kenyan
+ocean; sources: assets/img/owen/SOURCES.txt). Owen's own photos are copyrighted, so the scenes of the two
+together are our drawings (episodes/owen_mzee/art.py). Beats are keyed to narration words
+(build/owen_mzee/timing.json).
+
+usage: python -m episodes.owen_mzee.render still 3.2 [5.0 ...]
+       python -m episodes.owen_mzee.render sheet
+       python -m episodes.owen_mzee.render video
+"""
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image
+import cairo
+
+from cinecode.core import hexc, rrect, src
+from cinecode.core import back_out, ease_in, ease_io, ease_out, lerp, noise1, prog, smooth
+from episodes.ancestry_en.people import Expr
+from episodes.first_emoji import art as F
+from episodes.jeans_pocket import art as A
+from episodes.astra_game import art as X  # star shape only
+from episodes.owen_mzee import art as O
+from cinecode.core import fs
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BUILD = os.path.join(ROOT, "build", "owen_mzee")
+W, H, FPS = 1080, 1920, 30
+TM = json.load(open(os.path.join(BUILD, "timing.json")))
+HOLD = 1.2  # the last picture stays a moment after "who you find."
+DUR = TM["duration"] + HOLD
+LN = TM["lines"]
+
+
+def S(l):
+    return LN[l]["start"]
+
+
+def E(l):
+    return LN[l]["end"]
+
+
+def w(l, i):
+    return LN[l]["words"][i][1]
+
+
+def WD(l, word, n=0):
+    """Start time of the n-th spoken `word` (case/punctuation-insensitive) in line `l`."""
+    key = lambda x: "".join(ch for ch in x.lower() if ch.isalnum())
+    hits = [t for x, t in LN[l]["words"] if key(x) == key(word)]
+    return hits[n]
+
+
+SLIDES = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}
+
+
+class It:
+    def __init__(self, st, t0, t1, x, y, s=1.0, rot=0.0, enter="pop", exit="pop", z=0, bob=1.0,
+                 path=None, sfx=None, sfx_out=None, clip_y=None, ein=0.24, eout=0.16, side=1):
+        self.st, self.t0, self.t1 = st, t0, t1
+        self.x, self.y, self.s, self.rot = x, y, s, rot
+        self.enter, self.exit, self.z, self.bob = enter, exit, z, bob
+        self.path, self.clip_y, self.side = path, clip_y, side
+        self.ein = 0.42 if enter == "tumble" and ein == 0.24 else ein
+        self.eout = 0.4 if exit == "fall" and eout == 0.16 else eout
+        default_in = {"pop": "pop", "slide_l": "whoosh", "slide_r": "whoosh", "slide_u": "whoosh",
+                      "slide_d": "whoosh", "drop": "thud", "tumble": "whoosh", "none": None, "fade": None}
+        self.sfx = sfx or None  # refs: ~0.3 sfx/s, only on chosen beats, so nothing is automatic
+        self.sfx_out = sfx_out or None
+        self.seed = abs(hash((round(t0, 2), x, y))) % 1000
+
+    def state(self, t):
+        if t < self.t0 or t >= self.t1:
+            return None
+        x, y, s, rot, a, sx, sy = self.x, self.y, self.s, self.rot, 1.0, 1.0, 1.0
+        if self.path:
+            d = self.path(t)
+            x, y, s, rot = d.get("x", x), d.get("y", y), d.get("s", s), d.get("rot", rot)
+            a = d.get("a", a)
+            sx = d.get("sx", sx)
+        ph = self.seed * 0.37
+        s *= 1.0 + 0.05 * self.bob * min(1.0, (t - self.t0) / 3.0)  # slow 'camera push' while on screen
+        x += (t - self.t0) * 6 * self.bob * (1 if self.seed % 2 else -1)
+        y += math.sin(t * 2.6 + ph) * 5 * self.bob
+        rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
+        if getattr(self.st, "is_jn", False):  # Just Needy is never a statue
+            e = mouth_energy(t) if self.st.talk else 0.0
+            y -= (6 + 26 * e) * abs(math.sin(2 * math.pi * 2.3 * t + ph))
+            rot += (0.025 + 0.07 * e) * math.sin(2 * math.pi * 1.15 * t + ph)
+            q = math.sin(2 * math.pi * 4.6 * t + ph) * (0.02 + 0.04 * e)
+            sy, sx = sy * (1 + q), sx * (1 - 0.8 * q)
+            for tp, _ in PUNCHES:  # jumps on the stressed words
+                if 0 <= t - tp < 0.38 and t - self.t0 > 0.1:
+                    uj = (t - tp) / 0.38
+                    y -= 95 * math.sin(math.pi * min(1.0, uj / 0.8))
+                    if uj > 0.8:
+                        k = math.sin((uj - 0.8) / 0.2 * math.pi)
+                        sy, sx = sy * (1 - 0.15 * k), sx * (1 + 0.12 * k)
+        u = prog(t, self.t0, self.t0 + self.ein)
+        if self.enter == "pop":
+            s *= back_out(u, 2.2)
+            rot += (1 - smooth(u)) * (0.3 if self.seed % 2 else -0.3)
+        elif self.enter == "snap":  # hard cut in: starts near full size, so the swap has no gap and no overlap
+            s *= 0.8 + 0.2 * back_out(u, 2.0)
+        elif self.enter in SLIDES:
+            k = 1 - back_out(u, 1.2)
+            dx, dy = SLIDES[self.enter]
+            x += dx * k
+            y += dy * k
+        elif self.enter == "tumble":
+            # flies in spinning on an arc, lands with a squash
+            uf = prog(t, self.t0, self.t0 + self.ein * 0.8)
+            k = 1 - ease_out(uf)
+            x += -self.side * 1100 * k
+            y += -700 * math.sin(k * math.pi) * 0.9 + 300 * k
+            rot += -self.side * 2 * math.pi * 1.25 * k
+            land = prog(t, self.t0 + self.ein * 0.8, self.t0 + self.ein * 0.8 + 0.25)
+            if 0 < land < 1:
+                q = math.sin(land * math.pi) * (1 - land)
+                sy, sx = 1 - 0.22 * q, 1 + 0.16 * q
+        elif self.enter == "drop":
+            ud = prog(t, self.t0, self.t0 + self.ein * 0.75)
+            y -= (1 - ease_in(ud)) * 1500
+            land = prog(t, self.t0 + self.ein * 0.75, self.t0 + self.ein * 0.75 + 0.22)
+            if 0 < land < 1:
+                q = math.sin(land * math.pi) * (1 - land)
+                sy, sx = 1 - 0.25 * q, 1 + 0.18 * q
+        elif self.enter == "fade":
+            a *= smooth(u)
+        if self.exit != "none" and self.t1 - self.eout < t:
+            v = prog(t, self.t1 - self.eout, self.t1)
+            if self.exit == "pop":
+                s *= 1 - ease_in(v)
+            elif self.exit in SLIDES:
+                dx, dy = SLIDES[self.exit]
+                x += dx * ease_in(v)
+                y += dy * ease_in(v)
+            elif self.exit == "fall":  # topples over and drops off the bottom
+                rot += self.side * 1.5 * ease_in(min(1, v * 1.6))
+                y += 1600 * ease_in(v)
+            elif self.exit == "fade":
+                a *= 1 - v
+        return x, y, s, rot, a, sx, sy
+
+    def draw(self, cx, t):
+        stt = self.state(t)
+        if stt is None:
+            return
+        x, y, s, rot, a, sx, sy = stt
+        if abs(sx) < 0.004 or abs(sy) < 0.004:
+            return
+        st = self.st(t) if callable(self.st) else self.st
+        if self.clip_y is not None:
+            cx.save()
+            cx.rectangle(0, 0, W, self.clip_y)
+            cx.clip()
+        A.place(cx, st, x, y, s, rot, a, sx, sy)
+        if self.clip_y is not None:
+            cx.restore()
+
+
+
+# ------------------------------------------------------------------ stickers
+
+
+def T(txt, size=150, color="#FF0000", ink="#111111", tilt=0.0):
+    return A.text_sticker(txt, size, color, ink, tilt)
+
+
+L = A.Look
+
+
+# ------------------------------------------------------------------ stickers
+IMG = os.path.join(ROOT, "assets", "img", "owen")  # sources + licences: assets/img/owen/SOURCES.txt
+
+
+def PH(key, fname, width, border=14, box=None):
+    """Real photo as a die-cut sticker."""
+    return F.photo_color(("ow", key), os.path.join(IMG, fname), width=width, border=border, box=box)
+
+
+MZEE_PH = PH("mzee", "mzee_haller_1993.jpg", 820)            # the real Mzee, Haller Park (B. Dupont, CC BY-SA 2.0)
+MZEE_PH_S = PH("mzee_s", "mzee_haller_1993.jpg", 620)
+FAMILY_PH = PH("family", "hippo_family_water.jpg", 900)       # hippo family in the water (P. Singh, CC BY-SA 4.0)
+MOTHER_PH = PH("mother", "mother_baby.jpg", 880)              # mother + baby hippo (F. Wouters, CC BY 2.0)
+MOTHER_PH_S = PH("mother_s", "mother_baby.jpg", 620)
+BABY_PH = PH("baby", "baby_on_adult.jpg", 820)                # baby resting on an adult (F. Wouters, CC BY 2.0)
+HISS_PH = PH("hiss", "aldabra_hiss.jpg", 820)                # an Aldabra tortoise, mouth open (N. Nagel, CC BY-SA 4.0)
+EXTRA_PH = {}
+
+
+def AS(key, w_, h_, fn):
+    return A.sticker(("om",) + (key if isinstance(key, tuple) else (key,)), w_, h_, fn)
+
+
+def OWEN(mood="happy", flip=1, **kw):
+    return AS(("owen", mood, flip, tuple(sorted(kw.items()))), 620, 440,
+              lambda c: (c.scale(0.95 * flip, 0.95), c.translate(-15, -10), O.draw_owen(c, mood, **kw)))
+
+
+def MZEE(mood="calm", flip=1, **kw):
+    return AS(("mzee", mood, flip, tuple(sorted(kw.items()))), 640, 420,
+              lambda c: (c.scale(0.95 * flip, 0.95), c.translate(40, 0), O.draw_mzee(c, mood, **kw)))
+
+
+def RUN_OWEN(t0):
+    """Owen trotting (legs cycle)."""
+    def get(t):
+        ph = round(((t - t0) * 14) % (2 * math.pi), 1)
+        return OWEN("happy", legs=ph)
+    return get
+
+
+def WALK_MZEE(t0, mood="grumpy"):
+    def get(t):
+        ph = round(((t - t0) * 6) % (2 * math.pi), 1)
+        return MZEE(mood, legs=ph, look=(-0.8, 0.0))
+    return get
+
+
+def FOLLOW(t0):
+    def get(t):
+        ph = round(((t - t0) * 7) % (2 * math.pi), 1)
+        return AS(("follow", ph), 960, 480, lambda c: O.draw_follow(c, ph))
+    return get
+
+
+SLEEP = AS("sleep", 960, 460, O.draw_sleep)
+LICK = AS("lick", 960, 460, O.draw_lick)
+GUARD = AS("guard", 960, 480, O.draw_guard)
+SWIM = AS("swim", 960, 460, O.draw_swim)
+EAT = AS("eat", 960, 440, O.draw_eat)
+FLAG = AS("flag", 380, 260, O.draw_kenya_flag)
+HEART = AS("heart", 260, 240, lambda c: O.draw_heart(c, 95))
+
+
+def _sign(c, txt, sub):
+    rrect(c, -330, -120, 660, 210, 30)
+    fs(c, hexc("#2E8B3A"), F.INK2, 9)
+    rrect(c, -305, -98, 610, 166, 22)
+    src(c, (1, 1, 1, 0.9))
+    c.set_line_width(5)
+    c.stroke()
+    A._font(c, 78)
+    src(c, (1, 1, 1))
+    e = c.text_extents(txt)
+    c.move_to(-e.x_advance / 2, -10)
+    c.show_text(txt)
+    A._font(c, 46)
+    e = c.text_extents(sub)
+    c.move_to(-e.x_advance / 2, 52)
+    c.show_text(sub)
+    for s in (-1, 1):  # posts
+        rrect(c, s * 220 - 18, 90, 36, 130, 8)
+        fs(c, hexc("#8A5A2B"), F.INK2, 7)
+
+
+PARK = AS("park", 700, 380, lambda c: (c.translate(0, -50), _sign(c, "HALLER PARK", "MOMBASA, KENYA")))
+
+
+def _ring(c):
+    """Life ring (the rescue)."""
+    c.new_path()
+    c.arc(0, 0, 120, 0, 2 * math.pi)
+    c.arc_negative(0, 0, 62, 2 * math.pi, 0)
+    fs(c, hexc("#FFFFFF"), F.INK2, 9)
+    for k in range(4):
+        a0 = k * math.pi / 2 + math.pi / 8
+        c.new_path()
+        c.arc(0, 0, 120, a0, a0 + math.pi / 4)
+        c.arc_negative(0, 0, 62, a0 + math.pi / 4, a0)
+        c.close_path()
+        fs(c, hexc("#E53935"), F.INK2, 6)
+
+
+RING = AS("ring", 300, 300, _ring)
+
+
+def _star_glow(c, r=70):
+    g = cairo.RadialGradient(0, 0, 0, 0, 0, r * 1.6)
+    g.add_color_stop_rgba(0, 1, 1, 0.8, 0.9)
+    g.add_color_stop_rgba(1, 1, 0.9, 0.4, 0)
+    c.set_source(g)
+    c.arc(0, 0, r * 1.6, 0, 2 * math.pi)
+    c.fill()
+    X._star(c, 0, 0, r, hexc("#FFD23F"))
+
+
+STAR = AS("star", 230, 230, _star_glow)
+
+
+def _tag(txt, color="#FFFFFF", ink="#111111", size=80):
+    return A.text_sticker(txt, size, color, ink, 0.0)
+
+
+def _eq(c):
+    A._font(c, 190)
+    src(c, (1, 1, 1))
+    c.move_to(-60, 65)
+    c.text_path("=")
+    c.set_line_width(14)
+    src(c, F.INK2)
+    c.stroke_preserve()
+    src(c, (1, 1, 1))
+    c.fill()
+
+
+def _eq2(c):
+    for y in (-38, 38):
+        rrect(c, -95, y - 22, 190, 44, 18)
+        fs(c, hexc("#FF0000"), hexc("#111111"), 8)
+
+
+EQ = AS("eq2", 240, 200, _eq2)
+
+
+def _mouth_track():
+    import numpy as np
+    from cinecode import tts
+    v = tts.read_wav(os.path.join(BUILD, "voice.wav"))
+    hop = tts.SR // FPS
+    n = len(v) // hop + 2
+    v = np.pad(v, (0, n * hop - len(v)))
+    rms = np.sqrt((v[: n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+    if not (rms > 1e-3).any():  # preview timing (silent track): mouth closed
+        return np.zeros(n, int)
+    ref = np.percentile(rms[rms > 1e-3], 90)
+    lv = rms / ref
+    out = np.where(lv > 0.55, 2, np.where(lv > 0.16, 1, 0))
+    for i in range(3, n):
+        if out[i] == 2 and out[i - 1] == 2 and out[i - 2] == 2 and out[i - 3] == 2:
+            out[i] = 1
+    return out
+
+
+MOUTH = _mouth_track()
+
+
+
+
+def _beard(c):
+    """Long grey 'waited 13 years' beard (no hats)."""
+    y = F.HEAD_Y + F.HEAD_R * 0.32
+    c.new_path()
+    c.move_to(-F.HEAD_R * 0.62, y - 20)
+    c.curve_to(-F.HEAD_R * 0.7, y + 60, -40, y + 170, 0, y + 200)
+    c.curve_to(40, y + 170, F.HEAD_R * 0.7, y + 60, F.HEAD_R * 0.62, y - 20)
+    c.curve_to(F.HEAD_R * 0.3, y + 10, -F.HEAD_R * 0.3, y + 10, -F.HEAD_R * 0.62, y - 20)
+    c.close_path()
+    F.fs(c, hexc("#D9D9D9"), F.INK2, 4)
+    for k in (-1, 0, 1):
+        c.move_to(k * 25, y + 40)
+        c.curve_to(k * 30, y + 90, k * 20, y + 130, k * 10, y + 160)
+    src(c, (0.6, 0.6, 0.6, 1))
+    c.set_line_width(4)
+    c.stroke()
+
+
+F.COSTUMES["beard"] = (_beard,)
+ALT_POSE = {"point": "shrug", "shrug": "point", "think": "point", "cross": "shrug", "angry": "shrug"}
+_MS = None
+
+
+def mouth_energy(t):
+    """0..1: how much Just Needy is talking right now (smoothed mouth track)."""
+    global _MS
+    if _MS is None:
+        import numpy as np
+        m = np.asarray(MOUTH, float) / 2
+        _MS = np.convolve(m, np.ones(7) / 7, mode="same")
+    i = int(t * FPS)
+    return float(_MS[i]) if 0 <= i < len(_MS) else 0.0
+
+
+def JN(pose, look, talk=True, alt=True, costume="none"):
+    """Just Needy, lip-flapping with the voice; while talking he gestures (swaps to a second pose on the beat)."""
+    cache = {}
+    p2 = ALT_POSE.get(pose, pose) if alt else pose
+
+    def get(t):
+        i = int(t * FPS)
+        m = (int(MOUTH[i]) if 0 <= i < len(MOUTH) else 0) if talk else 0
+        ps = p2 if (talk and mouth_energy(t) > 0.25 and int(t / 0.42) % 2) else pose
+        if (m, ps) not in cache:
+            lk = look.talking(m) if m else look
+            cache[(m, ps)] = F.jn_sticker(ps, lk, costume) if costume != "none" else F.jn_sticker(ps, lk)
+        return cache[(m, ps)]
+    get.is_jn = True
+    get.talk = talk
+    return get
+
+
+JN_HAPPY = JN("shrug", L(Expr(look=(0.0, -0.2), mouth="grin"), tilt=0.06))
+JN_HOLD = JN("hold", L(Expr(look=(0.5, -0.3), mouth="grin")))
+JN_SCREAM = JN("angry", L(Expr(look=(0.0, 0.0), mouth="o"), eyes="shock", sweat=True), talk=False)
+JN_CALM = JN("wave", L(Expr(look=(0.3, -0.2), mouth="smile")))
+JN_PROUD = JN("point", L(Expr(look=(0.6, -0.4), mouth="grin"), tilt=-0.05))
+JN_LOVE = JN("shrug", L(Expr(look=(0.0, -0.5), brows=0.6, mouth="smile"), eyes="squint", tilt=0.1))
+JN_GREEDY = JN("think", L(Expr(look=(0.6, -0.3), mouth="grin"), eyes="squint"))
+JN_DEAD = JN("slump", L(Expr(look=(0.0, 0.3), mouth="flat"), eyes="squint"))
+JN_SCARED = JN("shrug", L(Expr(look=(-0.6, 0.2), mouth="flat"), eyes="shock", sweat=True, tilt=0.1))
+JN_TINY = JN("slump", L(Expr(look=(0.5, 0.4), mouth="o"), eyes="shock", sweat=True), talk=False)
+JN_UP = JN("shrug", L(Expr(look=(0.0, -1.0), brows=0.8, mouth="o")))
+JN_WOW = JN("shrug", L(Expr(look=(0.2, -0.8), brows=0.9, mouth="grin"), tilt=0.08))
+JN_POINT = JN("point", L(Expr(look=(0.6, -0.3), mouth="smile")))
+JN_RUN = JN("shrug", L(Expr(look=(0.7, 0.1), mouth="o"), eyes="shock", sweat=True, tilt=-0.12))
+
+
+def _overlay(key, draw):
+    """Full-frame overlay (no sticker border), placed at the frame centre."""
+    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1080, 1920)
+    draw(cairo.Context(sf))
+    return (sf, 540, 960, 1.0)
+
+
+FLASH = _overlay("flash", lambda c: (c.set_source_rgba(1, 1, 1, 0.85), c.paint()))
+
+
+
+
+TOP_SAFE = 200
+
+
+def safe_y(st, sc, y):
+    return max(y, TOP_SAFE + st[2] * sc * 1.08)
+
+
+def title(it, t0, t1, txt, y=300, size=230, tilt=0.0, sfx="", **kw):
+    st = T(txt, size, kw.get("color", "#FF0000"), kw.get("ink", "#111111"), tilt)
+    sc = min(1.0, 960 / (2 * st[1]))
+    it.append(It(st, t0 - 0.03, t1, 540, safe_y(st, sc, y), sc, enter=kw.get("enter", "pop"),
+                 exit=kw.get("exit", "pop"), z=9, sfx=sfx, bob=0.6, ein=kw.get("ein", 0.24)))
+    it[-1].txt = txt
+
+
+def words(it, seq, t_end, y=280, size=250, enter="pop", **kw):
+    """Each spoken phrase lands as a big title that replaces the previous one (hard swaps, no overlap)."""
+    for k, (t0, txt) in enumerate(seq):
+        t1 = seq[k + 1][0] if k + 1 < len(seq) else t_end
+        title(it, t0 + (0.03 if k else 0), t1 + (0 if k + 1 < len(seq) else (-0.03 if kw.get("exit", "none") == "none" else 0.03)),
+              txt, y=y, size=size,
+              tilt=(-0.03, 0.025, -0.02, 0.03)[k % 4], enter=enter if k == 0 else "snap",
+              exit="none" if k + 1 < len(seq) else kw.get("exit", "none"), **{k_: v for k_, v in kw.items() if k_ != "exit"})
+
+
+def pile(it, st, t0, spots, t1, dt=0.1, s=1.0, sfx="pop", exit="pop", z=5):
+    for k, (x, y, r) in enumerate(spots):
+        it.append(It(st, t0 + dt * k, t1, x, y, s, r, enter="pop", exit=exit, z=z,
+                     sfx=f"pop{min(7, 1 + k)}" if sfx == "pop" else None))
+
+
+def shake_x(t0, t1, amp=10, f=55):
+    return lambda t: {"x_off": amp * math.sin(t * f) * (t0 <= t < t1)}
+
+
+
+# ------------------------------------------------------------------ JN reactions
+JN_CRY = lambda talk=True: JN("shrug", L(Expr(look=(0.2, 0.1), mouth="frown"), eyes="tears", tilt=-0.06), talk=talk)
+JN_SHOCK = lambda talk=True: JN("shrug", L(Expr(look=(-0.3, -0.2), mouth="o"), eyes="shock", sweat=True), talk=talk)
+JN_WORRY = lambda: JN("think", L(Expr(look=(-0.5, -0.2), mouth="frown"), eyes="shock", sweat=True))
+JN_AWW = lambda: JN("shrug", L(Expr(look=(-0.5, -0.3), mouth="smile"), eyes="squint", tilt=-0.1))
+JN_YAY = lambda: JN("shrug", L(Expr(look=(-0.2, -0.8), brows=0.9, mouth="grin"), tilt=0.08))
+JN_LOL = lambda: JN("point", L(Expr(look=(-0.6, -0.2), mouth="grin"), eyes="squint", tilt=-0.08))
+JN_PROUD = lambda: JN("cross", L(Expr(look=(-0.4, -0.3), mouth="grin")))
+JN_TEARS_HAPPY = lambda: JN("shrug", L(Expr(look=(-0.3, -0.3), mouth="smile"), eyes="tears", tilt=0.06))
+
+
+def it_jn(it, st, t0, t1, x=880, y=1610, s=0.7, enter="pop", exit="pop", sfx=None):
+    it.append(It(st, t0, t1, x, y, s, enter=enter, exit=exit, z=8, sfx=sfx))
+
+
+def pop_hearts(it, t0, t1, spots, s=0.45):
+    for k, (x, y) in enumerate(spots):
+        it.append(It(HEART, t0 + 0.07 * k, t1, x, y, s, (-0.2, 0.15, -0.1, 0.2, -0.15)[k % 5], enter="pop",
+                     exit="pop", z=6, sfx=f"pop{min(7, k + 1)}"))
+
+
+# ------------------------------------------------------------------ background segments
+TEAR = 0.4
+T_LOST, T_RESC, T_MEET, T_HISS = S("lost") - 0.1, S("rescue") - 0.1, S("meet") - 0.1, S("hiss") - 0.1
+T_FOLL, T_TOG, T_WHY, T_END = S("follow") - 0.1, S("together") - 0.1, S("why") - 0.1, S("end") - 0.1
+T_OCEAN = WD("lost", "in", 0) - 0.05
+COLOR_SEGS = [(T_LOST, T_OCEAN, (0.22, 0.45, 0.75), (0.07, 0.18, 0.4)),       # lost: deep, worried blue
+              (T_RESC, T_MEET, (0.55, 0.85, 0.55), (0.18, 0.55, 0.3)),         # rescue: relief green
+              (T_FOLL, T_TOG, (1.0, 0.84, 0.35), (0.95, 0.58, 0.12)),          # follow: warm gold
+              (T_TOG, T_WHY, (1.0, 0.72, 0.8), (0.9, 0.42, 0.6)),              # together: pink
+              (T_END, DUR + 1, (1.0, 0.68, 0.42), (0.62, 0.3, 0.55))]          # ending: sunset
+PHOTO_SEG = (T_OCEAN, T_RESC)  # the real Kenyan ocean (Malindi) behind "in the ocean"
+
+MID = 1020
+
+
+def build_items():
+    it = []
+    h, lo, re_, me, hi, fo, tg, wy, en = [(lambda wd, n=0, l=l: WD(l, wd, n)) for l in
+                                          ("hook", "lost", "rescue", "meet", "hiss", "follow", "together", "why", "end")]
+    # 1 HOOK. Frame 0 empty; on the first word the title, the real hippo family photo and Just Needy slam in
+    #   together (flash + hit). "lost his whole family" -> the photo falls away, Owen (drawn) is left alone and
+    #   cries; "new mom" -> he looks around; "TORTOISE!" -> the real Mzee photo slams in (flash, impact, shake).
+    T_IN = 0.1
+    t_lost, t_so, t_A, t_tort = h("lost"), h("so"), h("A"), h("TORTOISE")
+    words(it, [(T_IN, "THIS BABY|HIPPO..."), (t_lost, "LOST HIS|FAMILY..."), (t_so, "NEW MOM?"),
+               (t_tort - 0.05, "100-YEAR-OLD|TORTOISE!")], T_LOST, size=230, exit="pop")
+    it.append(It(MOTHER_PH, T_IN, t_lost + 0.55, 540, MID, 1.0, 0.02, enter="pop", exit="fall", z=3, sfx="impact",
+                 ein=0.2))
+    it.append(It(FLASH, T_IN, T_IN + 0.14, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.14))
+    it.append(It(OWEN("sad", flip=-1, look=(0.0, 0.5)), t_lost + 0.35, t_so, 540, MID + 40, 1.15, enter="pop",
+                 exit="none", z=4, sfx="pop"))
+    it.append(It(OWEN("o", look=(0.7, -0.3)), t_so, t_tort - 0.05, 540, MID + 40, 1.15, enter="snap", exit="none", z=4,
+                 path=lambda t: {"sx": 1 if int((t - t_so) / 0.45) % 2 else -1}))  # looks left, right, left...
+    it.append(It(FLASH, t_tort - 0.05, t_tort + 0.12, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.16))
+    it.append(It(MZEE_PH, t_tort - 0.05, T_LOST + 0.14, 540, MID, 1.0, -0.03, enter="none", exit="none", z=3,
+                 path=lambda t: {"s": back_out(prog(t, t_tort - 0.05, t_tort + 0.25), 1.8),
+                                 "rot": 0.4 * (1 - ease_out(prog(t, t_tort - 0.05, t_tort + 0.3))) - 0.03}))
+    for k in range(4):
+        it.append(It(STAR, t_tort + 0.05 * k, T_LOST + 0.1, (130, 950, 160, 960)[k], (700, 690, 1330, 1350)[k],
+                     0.4, enter="pop", exit="pop", z=6, sfx="sparkle" if k == 0 else None))
+    it_jn(it, JN_SHOCK(), T_IN, t_lost)
+    it_jn(it, JN_CRY(), t_lost, t_tort - 0.05, enter="snap", exit="none")
+    it_jn(it, JN_SHOCK(), t_tort - 0.05, T_LOST + 0.14, enter="snap", exit="none")
+    # 2 LOST (blue sheet, then the real Kenyan ocean)
+    t_ken, t_he, t_sep, t_and, t_in = lo("Kenya"), lo("He"), lo("separated"), lo("and"), lo("in")
+    words(it, [(t_ken, "KENYA, 2004"), (t_sep, "SEPARATED"), (t_and + 0.1, "ALL ALONE..."), (t_in, "IN THE|OCEAN!")],
+          T_RESC, size=220, exit="pop")
+    it.append(It(FLAG, t_ken, t_he + 0.1, 540, MID - 40, 1.6, -0.05, enter="drop", exit="pop", z=3, sfx="thud"))
+    # Owen drifts away from his herd (the family photo, small, at the top-left)
+    it.append(It(PH("family_s", "hippo_family_water.jpg", 600), t_he, t_in - 0.05, 360, 800, 1.0, -0.04,
+                 enter="pop", exit="pop", z=4))
+    it.append(It(OWEN("sad", flip=-1, look=(-0.6, 0.2)), t_he + 0.1, t_in, 620, 1260, 0.95, 0.0, enter="pop", exit="none",
+                 z=5, path=lambda t: {"x": lerp(620, 760, ease_io(prog(t, t_he, t_in))),
+                                      "y": lerp(1260, 1330, ease_io(prog(t, t_he, t_in)))}))
+    it.append(It(OWEN("sad", look=(0.0, 0.6)), t_in, T_RESC + 0.14, 540, 1180, 0.85, enter="snap", exit="none", z=5,
+                 path=lambda t: {"y": 1180 + 24 * math.sin(t * 3.2), "rot": 0.08 * math.sin(t * 2.1)}))
+    it_jn(it, JN_WORRY(), t_ken, t_in)
+    it_jn(it, JN_SHOCK(), t_in, T_RESC + 0.14, enter="snap", exit="none")
+    # 3 RESCUE (green): life ring flies in, rangers -> "His name? Owen." Owen pops big and happy
+    t_rng, t_just, t_his, t_owen = re_("Rangers"), re_("just"), re_("His"), re_("Owen")
+    words(it, [(t_rng, "RANGERS!"), (t_just, "JUST IN TIME!"), (t_his, "HIS NAME?"), (t_owen, "OWEN!")],
+          T_MEET, size=240, exit="pop")
+    if "ranger" in EXTRA_PH:
+        it.append(It(EXTRA_PH["ranger"], t_rng, t_his, 400, MID, 1.0, -0.03, enter="slide_l", exit="pop", z=3))
+        it.append(It(RING, t_just - 0.1, t_his, 850, 1180, 0.9, enter="tumble", exit="pop", z=5, sfx="whoosh", side=-1))
+    else:
+        it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="pop", z=3, sfx="whoosh"))
+    it.append(It(OWEN("o", look=(-0.3, -0.5)), t_his, t_owen, 540, MID + 30, 1.25, enter="pop", exit="none", z=3))
+    it.append(It(OWEN("love", look=(-0.3, -0.3)), t_owen, T_MEET + 0.14, 540, MID + 30, 1.35, enter="snap",
+                 exit="none", z=3, sfx="ding"))
+    for k in range(3):
+        it.append(It(STAR, t_owen + 0.06 * k, T_MEET + 0.1, (180, 900, 860)[k], (780, 760, 1300)[k], 0.36,
+                     enter="pop", exit="pop", z=6))
+    it_jn(it, JN_AWW(), t_rng, t_owen)
+    it_jn(it, JN_YAY(), t_owen, T_MEET + 0.14, enter="snap", exit="none")
+    # 4 MEET: park sign -> Owen runs in from the left -> the real Mzee photo -> "100+ YEARS OLD"
+    t_at, t_ran, t_mz, t_giant, t_over = me("At"), me("ran"), me("Mzee"), me("giant"), me("over")
+    words(it, [(t_at, "ANIMAL PARK"), (t_ran, "RAN STRAIGHT|TO..."), (t_mz, "MZEE!"), (t_over, "100+ YEARS|OLD!")],
+          T_HISS, size=230, exit="pop")
+    it.append(It(PARK, t_at, t_ran, 540, MID, 1.2, enter="drop", exit="pop", z=3, sfx="thud"))
+    it.append(It(RUN_OWEN(t_ran), t_ran, t_mz + 0.2, 540, MID + 40, 1.0, enter="none", exit="slide_r", z=4,
+                 path=lambda t: {"x": lerp(-300, 540, ease_out(prog(t, t_ran, t_ran + 0.5))),
+                                 "y": MID + 40 - 30 * abs(math.sin((t - t_ran) * 9))}, sfx="whoosh"))
+    it.append(It(MZEE_PH, t_mz, T_HISS + 0.14, 540, MID, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="impact"))
+    it_jn(it, JN_YAY(), t_at, t_mz)
+    it_jn(it, JN_SHOCK(), t_mz, T_HISS + 0.14, enter="snap", exit="none")
+    # 5 HISS: grumpy cartoon Mzee, HISS (shake), he walks off to the left; Owen alone; Just Needy laughs
+    t_and2, t_hissed, t_walk = hi("And"), hi("He"), hi("and", 1)
+    words(it, [(t_and2, "AND MZEE?"), (t_hissed, "HISSSS!"), (t_walk, "...BYE."), ], T_FOLL, size=240, exit="pop")
+    it.append(It(MZEE("grumpy"), t_and2, t_hissed, 540, MID, 1.25, enter="pop", exit="none", z=3))
+    it.append(It(FLASH, t_hissed, t_hissed + 0.12, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.12))
+    it.append(It(HISS_PH, t_hissed, t_walk, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="hiss",
+                 path=lambda t: {"s": 1.0 + 0.12 * math.exp(-max(0.0, t - t_hissed) / 0.15)}))
+    it.append(It(WALK_MZEE(t_walk), t_walk, T_FOLL + 0.14, 540, MID, 1.2, enter="none", exit="none", z=3,
+                 path=lambda t: {"x": lerp(400, -450, ease_in(prog(t, t_walk, T_FOLL + 0.1)))}))
+    it.append(It(OWEN("sad", flip=-1, look=(0.6, 0.2)), t_walk + 0.15, T_FOLL + 0.14, 830, 1300, 0.62, enter="pop",
+                 exit="none", z=4))
+    it_jn(it, JN_LOL(), t_and2, T_FOLL + 0.14, x=880, y=1680, s=0.5)
+    # 6 FOLLOW (gold): Owen doesn't give up, follows him everywhere -> in just days -> INSEPARABLE (hearts)
+    t_but, t_fol, t_days, t_they = fo("But"), fo("followed"), fo("days"), fo("they")
+    words(it, [(t_but, "DIDN'T|GIVE UP!"), (t_fol, "EVERYWHERE!"), (t_days - 0.2, "IN JUST|DAYS..."),
+               (t_they, "INSEPARABLE!")], T_TOG, size=230, exit="pop")
+    it.append(It(OWEN("angry", look=(0.6, -0.3)), t_but, t_fol, 540, MID, 1.3, enter="pop", exit="none", z=3))
+    it.append(It(FOLLOW(t_fol), t_fol, t_they, 540, MID, 1.25, enter="snap", exit="none", z=3,
+                 path=lambda t: {"x": lerp(760, 320, prog(t, t_fol, t_they))}))
+    it.append(It(AS("pair", 960, 480, lambda c: (c.save(), c.translate(-200, 40), c.scale(0.62, 0.62),
+                                                  O.draw_owen(c, "love"), c.restore(), c.translate(230, 40),
+                                                  c.scale(0.6, 0.6), O.draw_mzee(c, "happy", neck=0.3))),
+                 t_they, T_TOG + 0.14, 540, MID + 20, 1.22, enter="snap", exit="none", z=3))
+    pop_hearts(it, t_they + 0.1, T_TOG + 0.1, [(180, 760), (900, 740), (540, 700), (230, 1330), (860, 1330)])
+    it_jn(it, JN_PROUD(), t_but, t_they)
+    it_jn(it, JN_AWW(), t_they, T_TOG + 0.14, enter="snap", exit="none")
+    # 7 TOGETHER (pink): ate / swam / slept / LICK / bodyguard, a new picture on every phrase
+    t_ate, t_swam, t_slept, t_owen2, t_guard = tg("ate"), tg("swam"), tg("slept"), tg("Owen"), tg("guarded")
+    words(it, [(t_ate, "ATE!"), (t_swam, "SWAM!"), (t_slept, "SLEPT!"), (t_owen2 + 0.15, "LICK!"),
+               (t_guard, "BODY|GUARD!")], T_WHY, size=250, exit="pop")
+    for st, a0, a1 in ((EAT, t_ate, t_swam), (SWIM, t_swam, t_slept), (SLEEP, t_slept, t_owen2),
+                       (LICK, t_owen2, t_guard), (GUARD, t_guard, T_WHY + 0.14)):
+        it.append(It(st, a0, a1, 540, MID, 1.12, enter="pop" if a0 == t_ate else "snap", exit="none", z=3))
+    it_jn(it, JN_YAY(), t_ate, t_owen2)
+    it_jn(it, JN_LOL(), t_owen2, t_guard, enter="snap", exit="none")
+    it_jn(it, JN_PROUD(), t_guard, T_WHY + 0.14, enter="snap", exit="none")
+    # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
+    t_keep, t_shell, t_looked, t_mama = wy("The"), wy("shell"), wy("looked"), wy("mama")
+    words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "= MAMA|HIPPO?!")], T_END, size=210, exit="pop")
+    it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 890, 1.0, -0.03, enter="slide_l", exit="none", z=3))
+    it.append(It(EQ, t_looked, T_END + 0.1, 540, 1168, 0.8, enter="pop", exit="pop", z=6, sfx="pop"))
+    it.append(It(MOTHER_PH_S, t_looked + 0.1, T_END + 0.14, 470, 1450, 1.0, 0.03, enter="slide_r", exit="none", z=4,
+                 sfx="whoosh"))
+    it_jn(it, JN("think", L(Expr(look=(-0.5, -0.4), mouth="flat"), eyes="squint")), t_keep, t_mama, x=930, y=1700,
+          s=0.5)
+    it_jn(it, JN_SHOCK(), t_mama, T_END + 0.14, x=930, y=1700, s=0.5, enter="snap", exit="none")
+    # 9 END (sunset): asleep together, hearts; the message; Just Needy with happy tears
+    t_some, t_its = en("Sometimes"), en("its")
+    words(it, [(t_some, "FAMILY ISN'T|WHO YOU'RE|BORN WITH..."), (t_its, "IT'S WHO|YOU FIND.")], DUR + 0.1,
+          size=200, exit="none")
+    it.append(It(SLEEP, t_some, DUR + 0.1, 540, MID + 60, 1.25, enter="pop", exit="none", z=3))
+    pop_hearts(it, t_its + 0.1, DUR + 0.1, [(200, 760), (880, 760), (540, 1400)], s=0.5)
+    it_jn(it, JN_TEARS_HAPPY(), t_some, DUR + 0.1, exit="none")
+
+    # no empty frames between main pictures
+    mains = sorted([i for i in it if i.z == 3], key=lambda i: i.t0)
+    for a0 in mains:
+        if a0.exit != "pop":
+            continue
+        nxt = [b2 for b2 in mains if b2 is not a0 and a0.t1 - 0.4 <= b2.t0 <= a0.t1 + 0.4]
+        if nxt:
+            b0 = min(nxt, key=lambda b2: b2.t0)
+            a0.t1, a0.exit = b0.t0, "none"
+            if b0.enter == "pop":
+                b0.enter = "snap"
+    for i in it:
+        if i.z == 3 and not i.sfx and i.t0 > 0.3:
+            i.sfx = "swish"
+    it.sort(key=lambda i: i.z)
+    return it
+
+
+ITEMS = build_items()
+WHIPS = [S(l) - 0.1 for l in ("lost", "rescue", "meet", "hiss", "follow", "together", "why", "end")]
+WHIP = 0.13
+
+
+def whip(t):
+    """Whip-pan between lines: the old shot flies out to the left, the new one flies in from the right."""
+    for tw in WHIPS:
+        if tw - WHIP <= t < tw:
+            u = prog(t, tw - WHIP, tw)
+            return -1250 * ease_in(u), -1250 * 2 * u / (WHIP * 30)
+        if tw <= t < tw + WHIP:
+            u = prog(t, tw, tw + WHIP)
+            return 1250 * (1 - ease_out(u)), -1250 * 2 * (1 - u) / (WHIP * 30)
+    return 0.0, 0.0
+
+
+CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 and i.t0 > 0})
+_W = WD
+YEAR_TICKS = []
+PUNCHES = [(0.12, 0.2), (_W("hook", "lost"), 0.06), (_W("hook", "TORTOISE"), 0.24), (_W("lost", "ocean"), 0.12),
+           (_W("rescue", "Owen"), 0.14), (_W("meet", "Mzee"), 0.12), (_W("hiss", "He"), 0.18),
+           (_W("follow", "they"), 0.1), (_W("together", "licked"), 0.12), (_W("together", "guarded"), 0.1),
+           (_W("why", "mama"), 0.14)]
+SHAKES = [(0.1, 0.5, 30), (_W("hook", "TORTOISE"), 0.7, 28), (_W("lost", "ocean"), 0.4, 12),
+          (_W("hiss", "He"), 0.6, 22), (_W("meet", "Mzee"), 0.35, 12), (_W("why", "mama"), 0.35, 10)]
+EXTRA_SFX = [("boom", 0.1), ("riser", _W("hook", "TORTOISE") - 0.45), ("impact", _W("hook", "TORTOISE") - 0.05),
+             ("boom", _W("hook", "TORTOISE") - 0.05), ("fall", _W("hook", "lost") + 0.4),
+             ("splash", _W("lost", "in")), ("splash", _W("together", "swam")), ("slurp", _W("together", "licked")),
+             ("snore", _W("together", "slept") + 0.1), ("munch", _W("together", "ate")),
+             ("shimmer", _W("follow", "they")), ("shimmer", _W("end", "its"))] \
+    + [("rip", t0) for t0, *_ in COLOR_SEGS] + [("whoosh", tw - 0.12) for tw in WHIPS]
+
+
+_GRID = None
+
+
+CELL = 128  # reference grid: ~1/8 of the frame width, lines ~25 grey levels below the paper
+DRIFT = (110, 160)  # px/s
+
+
+def grid():
+    global _GRID
+    if _GRID is None:
+        n = 3600
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, n, n)
+        c = cairo.Context(s)
+        c.set_source_rgb(0.905, 0.925, 0.945)
+        c.paint()
+        for k in range(0, n, CELL // 4):
+            major = k % CELL == 0
+            c.set_source_rgba(0.70, 0.76, 0.84, 0.95 if major else 0.28)
+            c.set_line_width(3.4 if major else 1.4)
+            c.move_to(k, 0)
+            c.line_to(k, n)
+            c.move_to(0, k)
+            c.line_to(n, k)
+            c.stroke()
+        _GRID = s
+    return _GRID
+
+
+def bg_angle(t):
+    """The paper turns a little at every cut (Riggy-style 'camera' bumps)."""
+    idx = sum(1 for c in CUTS if c <= t)
+    base = [-0.62, 0.48, -0.3, 0.7, -0.5, 0.36, -0.72, 0.55, -0.4, 0.66, -0.58, 0.3, -0.68, 0.45, -0.35]
+    a_now = base[idx % len(base)]
+    a_prev = base[(idx - 1) % len(base)]
+    tc = CUTS[idx - 1] if idx else 0
+    k = ease_out(prog(t, tc, tc + 0.35))
+    return lerp(a_prev, a_now, k) if idx else a_now, idx
+
+
+def draw_bg(cx, t):
+    a, idx = bg_angle(t)
+    cx.save()
+    cx.translate(W / 2, H / 2)
+    m = cairo.Matrix(1.0, 0.0, -0.18 * math.sin(a * 3), 0.82, 0, 0)  # mild skew = perspective feel
+    cx.transform(m)
+    cx.rotate(a)
+    cx.scale(1.0 + 0.03 * math.sin(t * 0.35), 1.0 + 0.03 * math.sin(t * 0.35))  # slow camera breathing
+    cx.translate(-1800 + (t * DRIFT[0] + 0.5 * whip(t)[0]) % CELL, -1800 + (t * DRIFT[1]) % CELL)  # constant drift, like the refs
+    cx.set_source_surface(grid(), 0, 0)
+    cx.paint()
+    cx.restore()
+    g = cairo.RadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0)
+    g.add_color_stop_rgba(1, 0.55, 0.62, 0.72, 0.35)
+    cx.set_source(g)
+    cx.paint()
+
+
+def _torn_edge(y, seed, n=28):
+    """Jagged horizontal paper-tear line at height y."""
+    pts = []
+    for i in range(n + 1):
+        x = -40 + i * (W + 80) / n
+        pts.append((x, y + 26 * noise1(i * 0.9, seed) + 12 * noise1(i * 3.1, seed + 5)))
+    return pts
+
+
+def draw_color(cx, t, seg):
+    t0, t1, top, bot = seg
+    if not (t0 <= t < t1 + TEAR):
+        return
+    # entering: sheet slides down from the top; leaving: it is ripped away top-down
+    if t < t0 + TEAR and t0 > 0:
+        y_edge, keep_above = lerp(-60, H + 60, ease_out(prog(t, t0, t0 + TEAR))), True
+    elif t >= t1:
+        y_edge, keep_above = lerp(-60, H + 60, ease_in(prog(t, t1, t1 + TEAR))), False
+    else:
+        y_edge, keep_above = None, True
+    seed = int(t0 * 10) % 97
+    cx.save()
+    if y_edge is not None:
+        pts = _torn_edge(y_edge, seed)
+        cx.move_to(-40, -100 if keep_above else H + 100)
+        for p in pts:
+            cx.line_to(*p)
+        cx.line_to(W + 40, -100 if keep_above else H + 100)
+        cx.close_path()
+        cx.clip()
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0, *top)
+    g.add_color_stop_rgb(1, *bot)
+    cx.set_source(g)
+    cx.paint()
+    cx.save()  # faint grid on the coloured sheet
+    a, _ = bg_angle(t)
+    cx.translate(W / 2, H / 2)
+    cx.rotate(a)
+    cx.translate((t * DRIFT[0]) % CELL, (t * DRIFT[1]) % CELL)
+    for k in range(-1800, 1800, CELL):  # darker grid lines on the colour, as on the reference covers
+        cx.move_to(k, -1800)
+        cx.line_to(k, 1800)
+        cx.move_to(-1800, k)
+        cx.line_to(1800, k)
+    cx.set_source_rgba(0.02, 0.05, 0.2, 0.2)
+    cx.set_line_width(4)
+    cx.stroke()
+    cx.restore()
+    cx.restore()
+    if y_edge is not None:  # white fibrous torn edge + shadow
+        pts = _torn_edge(y_edge, seed)
+        for off, col, lw in ((10, (0.2, 0.25, 0.33, 0.25), 30), (0, (1, 1, 1, 1), 22), (0, (0.93, 0.94, 0.96, 1), 8)):
+            cx.new_path()
+            for i, (x, y) in enumerate(pts):
+                (cx.move_to if i == 0 else cx.line_to)(x, y + off + (6 if keep_above else -6))
+            cx.set_source_rgba(*col)
+            cx.set_line_width(lw)
+            cx.set_line_join(cairo.LINE_JOIN_ROUND)
+            cx.stroke()
+
+
+
+def camera(t):
+    """Our restless camera: every shot pushes in, drifts and turns a little; zoom punches on the hits."""
+    idx = sum(1 for c in CUTS if c <= t)
+    t0 = CUTS[idx - 1] if idx else 0.0
+    t1 = CUTS[idx] if idx < len(CUTS) else DUR
+    u = (t - t0) / max(0.5, t1 - t0)
+    sg = 1 if idx % 2 else -1
+    z = 1.0 + 0.09 * u
+    for tp, amp in PUNCHES:
+        if tp <= t < tp + 0.35:
+            z *= 1 + amp * (1 - (t - tp) / 0.35) ** 2
+    return z, sg * (0.035 * u - 0.012), sg * 60 * (u - 0.5), -40 * (u - 0.5)
+
+
+def frame(t):
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    cx = cairo.Context(s)
+    draw_bg(cx, t)
+    for seg in COLOR_SEGS:
+        draw_color(cx, t, seg)
+    draw_photo(cx, t)
+    wx, wv = whip(t)
+    if wx:  # content layer, smeared along the motion (motion blur), then slid
+        lay = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        _draw_items(cairo.Context(lay), t)
+        acc = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        ac = cairo.Context(acc)
+        ac.set_operator(cairo.OPERATOR_ADD)
+        n = 16
+        for k in range(n):
+            ac.set_source_surface(lay, wx + wv * (k / (n - 1) - 0.5), 0)
+            ac.paint_with_alpha(1.0 / n)
+        cx.set_source_surface(acc, 0, 0)
+        cx.paint()
+    else:
+        _draw_items(cx, t)
+    s.flush()
+    return s
+
+
+def _draw_items(cx, t):
+    cx.save()
+    z, rot, px, py = camera(t)
+    cx.translate(W / 2 + px, H / 2 + py)
+    cx.rotate(rot)
+    cx.scale(z, z)
+    cx.translate(-W / 2, -H / 2)
+    for t0, d, amp in SHAKES:
+        if t0 <= t < t0 + d:
+            k = (1 - (t - t0) / d) * amp
+            cx.translate(k * noise1(t * 40, 21), k * noise1(t * 40, 22))
+    for i in ITEMS:
+        i.draw(cx, t)
+    cx.restore()
+
+
+def sfx_events():
+    ev = [(i.sfx, round(max(0.0, i.t0), 3)) for i in ITEMS if i.sfx]
+    ev += [(i.sfx_out, round(i.t1 - i.eout, 3)) for i in ITEMS if i.sfx_out]
+    ev += [(n, round(t, 3)) for n, t in EXTRA_SFX]
+    for i in ITEMS:  # a key click for every typed letter of a visible chat box
+        ty = getattr(i.st, "typing", None)
+        if ty and ty[0] < 1e8:
+            t0, dur, n_all = ty
+            ev += [("key", round(t0 + dur * k / n_all, 3)) for k in range(n_all)
+                   if i.t0 <= t0 + dur * k / n_all < i.t1]
+    return sorted(ev, key=lambda e: e[1])
+
+
+def _render(n):
+    return bytes(frame(n / FPS).get_data())
+
+
+def video():
+    from multiprocessing import Pool
+    n = int(math.ceil(DUR * FPS))
+    out = os.path.join(BUILD, "video_silent.mp4")
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                          "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    with Pool(os.cpu_count()) as pool:
+        for k, buf in enumerate(pool.imap(_render, range(n), chunksize=4)):
+            p.stdin.write(buf)
+            if k % 150 == 0:
+                print(f"  frame {k}/{n}", flush=True)
+    p.stdin.close()
+    p.wait()
+    json.dump(sfx_events(), open(os.path.join(BUILD, "sfx.json"), "w"), indent=0)
+    print(out, n, "frames")
+
+
+
+
+_MW = None
+
+
+def ocean():
+    global _MW
+    if _MW is None:
+        im = Image.open(os.path.join(IMG, "malindi_bg.jpg")).convert("RGBA")
+        a = np.asarray(im).copy()
+        a[..., [0, 2]] = a[..., [2, 0]]
+        _MW = cairo.ImageSurface.create_for_data(bytearray(a.tobytes()), cairo.FORMAT_ARGB32, 1080, 1920)
+    return _MW
+
+
+def draw_photo(cx, t):
+    """The real Kenyan ocean (Malindi) as the background of "in the ocean" (torn in / ripped away)."""
+    t0, t1 = PHOTO_SEG
+    if not (t0 <= t < t1 + TEAR):
+        return
+    if t < t0 + TEAR:
+        y_edge, keep_above = lerp(-60, H + 60, ease_out(prog(t, t0, t0 + TEAR))), True
+    elif t >= t1:
+        y_edge, keep_above = lerp(-60, H + 60, ease_in(prog(t, t1, t1 + TEAR))), False
+    else:
+        y_edge, keep_above = None, True
+    cx.save()
+    if y_edge is not None:
+        pts = _torn_edge(y_edge, 11)
+        cx.move_to(-40, -100 if keep_above else H + 100)
+        for p in pts:
+            cx.line_to(*p)
+        cx.line_to(W + 40, -100 if keep_above else H + 100)
+        cx.close_path()
+        cx.clip()
+    z = 1.0 + 0.06 * prog(t, t0, t1)
+    cx.translate(W / 2, H / 2)
+    cx.scale(z, z)
+    cx.rotate(0.02 * math.sin(t * 0.5))
+    cx.translate(-W / 2, -H / 2)
+    cx.set_source_surface(ocean(), 0, 0)
+    cx.paint()
+    cx.restore()
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "still":
+        for a in sys.argv[2:]:
+            frame(float(a)).write_to_png(os.path.join(BUILD, f"still_{float(a):05.2f}.png"))
+    elif sys.argv[1] == "sheet":
+        from PIL import Image
+        ts = [x / 2 for x in range(int(DUR * 2))]
+        tiles = []
+        for t in ts:
+            im = Image.frombuffer("RGBA", (W, H), bytes(frame(t).get_data()), "raw", "BGRA", 0, 1)
+            tiles.append(im.convert("RGB").resize((216, 384)))
+        cols = 10
+        rows = (len(tiles) + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * 216, rows * 384), "black")
+        for k, im in enumerate(tiles):
+            sheet.paste(im, ((k % cols) * 216, (k // cols) * 384))
+        sheet.save(os.path.join(BUILD, "sheet.jpg"), quality=85)
+    elif sys.argv[1] == "video":
+        video()
+
