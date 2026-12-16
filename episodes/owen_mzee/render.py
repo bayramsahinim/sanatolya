@@ -147,6 +147,9 @@ class It:
                 y += 1600 * ease_in(v)
             elif self.exit == "fade":
                 a *= 1 - v
+        if getattr(self, "shot", None) is not None:  # v7: every shot lives at its own spot on one big canvas
+            dx, dy = canvas_off(self.shot, t)
+            x, y = x + dx, y + dy
         return x, y, s, rot, a, sx, sy
 
     def draw(self, cx, t):
@@ -544,7 +547,7 @@ def build_items():
     words(it, [(t_ken, "KENYA, 2004"), (t_sep, "SEPARATED"), (t_and + 0.1, "ALL ALONE..."), (t_in, "IN THE|OCEAN!")],
           T_RESC + 0.03, size=220, exit="pop", **NAVY)
     it.append(It(FLAG, t_ken, t_he + 0.1, 540, MID - 40, 1.6, -0.05, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(FAMILY_PH_S, t_he, t_in - 0.05, 380, 860, 1.0, -0.04,
+    it.append(It(FAMILY_PH_S, t_he, t_in - 0.05, 380, 800, 1.0, -0.04,
                  enter="pop", exit="pop", z=4, sfx="pop2"))
     it.append(It(OWEN("sad", flip=-1, look=(-0.6, 0.2)), t_he + 0.1, t_in, 620, 1380, 1.0, 0.0, enter="pop",
                  exit="none", z=5, sfx="pop3",
@@ -559,7 +562,7 @@ def build_items():
     it.append(It(OWEN("o", look=(0.3, -0.4)), t_his, t_owen, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
                  sfx="pop"))
     it.append(It(OWEN_REAL, t_owen, T_MEET + 0.14, 540, MID, 1.0, -0.03, enter="snap", exit="pop", z=3, sfx="ding"))
-    it.append(It(_tag("THE REAL OWEN", "#FFD23F", "#3A1408", 70), t_owen + 0.25, T_MEET + 0.1, 600, MID + 385, 1.0,
+    it.append(It(_tag("THE REAL OWEN", "#FFD23F", "#3A1408", 70), t_owen + 0.25, T_MEET + 0.1, 600, MID + 425, 1.0,
                  0.04, enter="pop", exit="pop", z=6, sfx="pop2"))
     for k in range(3):
         it.append(It(STAR, t_owen + 0.06 * k, T_MEET + 0.1, (150, 930, 160)[k], (780, 760, 1560)[k], 0.36,
@@ -617,13 +620,13 @@ def build_items():
                      enter="pop" if a0 == t_ate else "snap", exit="none", z=3, sfx=fx))
     t_lk = tg("licked")
     it.append(It(LICK, t_owen2, t_guard, 540, MID, 1.1, enter="snap", exit="none", z=3, sfx="pop",
-                 path=lambda t: {"s": lerp(1.1, 1.9, smooth(prog(t, t_lk - 0.1, t_lk + 0.5))),
+                 path=lambda t: {"s": lerp(1.1, 1.7, smooth(prog(t, t_lk - 0.1, t_lk + 0.5))),
                                  "x": lerp(540, 420, smooth(prog(t, t_lk - 0.1, t_lk + 0.5)))}))
     it.append(It(A.sticker(("om", "slurp_fx"), 10, 10, lambda c: None), t_lk, t_lk + 0.1, 0, 0, z=0, sfx="slurp"))
-    pile(it, HEART, t_lk + 0.35, [(170, 780, -0.3), (910, 800, 0.25), (880, 1600, -0.2)], t_guard, s=0.5, dt=0.1,
+    pile(it, HEART, t_lk + 0.35, [(150, 730, -0.3), (930, 730, 0.25), (900, 1660, -0.2)], t_guard, s=0.5, dt=0.1,
          sfx="pop")
-    it.append(It(GUARD, t_guard, T_WHY + 0.14, 540, MID, 1.35, enter="none", exit="pop", z=3, sfx="pop",
-                 path=lambda t: {"y": MID - 1500 * (1 - ease_in(prog(t, t_guard, t_guard + 0.25)))
+    it.append(It(GUARD, t_guard, T_WHY + 0.14, 540, MID, 1.15, enter="none", exit="pop", z=3, sfx="pop",
+                 path=lambda t: {"y": MID
                                  - 60 * abs(math.sin(max(0.0, t - t_guard - 0.25) * 7))
                                  * math.exp(-max(0.0, t - t_guard - 0.25) * 1.2)}))
     # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
@@ -661,23 +664,60 @@ def build_items():
             a0.t1, a0.exit = b0.t0, "none"
             if b0.enter == "pop":
                 b0.enter = "snap"
-    # v5 (user: "çok durağan, daha fazla geçiş"): picture -> picture inside a section is a PUSH: the old picture
-    # slides out one way while the new one slides in from the other side (silent; the whip pans join sections)
-    dirs = [("slide_r", "slide_l"), ("slide_l", "slide_r")]
-    k = 0
-    for a0, b0 in zip(mains, mains[1:]):
-        if (b0.t0 >= T_END - 0.2 or any(abs(b0.t0 - w) < 0.25 for w in WHIPS) or a0.path or b0.path
-                or b0.enter not in ("snap", "pop") or abs(a0.t1 - b0.t0) > 0.05):
+    # v7 (user: "üst üste biniyor, akıcı değil" -> the Danno/Riggy way): no cuts at all. Every main picture is a shot
+    #   at its own spot on one endless canvas; the camera GLIDES from shot to shot and the grid paper scrolls with it,
+    #   so nothing ever covers anything and the whole video is one continuous move.
+    shots = []
+    for m in sorted([i for i in it if i.z == 3], key=lambda i: i.t0):
+        if m.t0 >= T_END - 0.2:
+            break
+        if not shots or m.t0 - shots[-1] > 0.15:
+            shots.append(m.t0)
+    shots.append(T_END - 0.1)
+    SHOT_T[:] = shots
+    for i in it:
+        if i.z == 9:
             continue
-        din, dout = dirs[k % len(dirs)]
-        k += 1
-        b0.enter, b0.ein = din, 0.3
-        a0.exit, a0.t1, a0.eout = dout, b0.t0 + 0.22, 0.22
+        k = max(0, sum(1 for st in shots if st <= i.t0 + 0.05) - 1)
+        i.shot = k
+        if k + 1 < len(shots):
+            nxt = shots[k + 1]
+            if nxt - 0.5 <= i.t1 <= nxt + 0.6:  # it stays on the canvas and glides out of view with the camera
+                i.t1, i.exit = nxt - PAN_LEAD + PAN + 0.05, "none"
+        if i.z == 3 and k > 0 and abs(i.t0 - shots[k]) < 0.06 and i.t0 < T_END - 0.2:
+            i.t0, i.enter = i.t0 - PAN_LEAD + 0.06, "pop"  # pops up as the camera arrives
     it.sort(key=lambda i: i.z)
     return it
 
 
-WHIPS = [S(l) - 0.1 for l in ("lost", "rescue", "meet", "hiss", "follow", "together", "why")]  # silent whip pans
+WHIPS = []  # v7: the camera glides across the canvas instead
+SHOT_T = []
+PAN, PAN_LEAD = 0.34, 0.14
+STEP_X, STEP_Y = 1300, 460
+
+
+def canvas_spot(k):
+    """Shot k's spot on the canvas: a winding path to the right, gently up and down."""
+    return k * STEP_X, (STEP_Y if k % 2 else 0) - (STEP_Y if k % 4 == 3 else 0) * 2
+
+
+def cam_pos(t):
+    """Camera position on the canvas: holds on a shot, then glides (ease in-out) to the next one."""
+    x, y = canvas_spot(0)
+    for k in range(1, len(SHOT_T)):
+        a0 = SHOT_T[k] - PAN_LEAD
+        if t < a0:
+            break
+        u = smooth(prog(t, a0, a0 + PAN))
+        nx, ny = canvas_spot(k)
+        x, y = lerp(x, nx, u), lerp(y, ny, u)
+    return x, y
+
+
+def canvas_off(k, t):
+    px, py = canvas_spot(k)
+    cx_, cy_ = cam_pos(t)
+    return px - cx_, py - cy_
 WHIP = 0.13
 ITEMS = build_items()
 
@@ -758,7 +798,9 @@ def draw_bg(cx, t):
     cx.transform(m)
     cx.rotate(a)
     cx.scale(1.0 + 0.03 * math.sin(t * 0.35), 1.0 + 0.03 * math.sin(t * 0.35))  # slow camera breathing
-    cx.translate(-1800 + (t * DRIFT[0] + 0.5 * whip(t)[0]) % CELL, -1800 + (t * DRIFT[1]) % CELL)  # constant drift, like the refs
+    gx, gy = cam_pos(t)
+    ux, uy = -gx * math.cos(-a) + gy * math.sin(-a), -gx * math.sin(-a) - gy * math.cos(-a)
+    cx.translate(-1800 + (t * DRIFT[0] + ux / 0.9) % CELL, -1800 + (t * DRIFT[1] + uy / 0.82) % CELL)  # scrolls with the camera
     cx.set_source_surface(grid(), 0, 0)
     cx.paint()
     cx.restore()
@@ -808,7 +850,9 @@ def draw_color(cx, t, seg):
     a, _ = bg_angle(t)
     cx.translate(W / 2, H / 2)
     cx.rotate(a)
-    cx.translate((t * DRIFT[0]) % CELL, (t * DRIFT[1]) % CELL)
+    gx, gy = cam_pos(t)
+    cx.translate((t * DRIFT[0] - gx * math.cos(a) - gy * math.sin(a)) % CELL,
+                 (t * DRIFT[1] + gx * math.sin(a) - gy * math.cos(a)) % CELL)
     for k in range(-1800, 1800, CELL):  # darker grid lines on the colour, as on the reference covers
         cx.move_to(k, -1800)
         cx.line_to(k, 1800)
@@ -833,19 +877,26 @@ def draw_color(cx, t, seg):
 
 
 def camera(t):
-    """Our restless camera: every shot pushes in, drifts and turns a little; zoom punches on the hits."""
-    idx = sum(1 for c in CUTS if c <= t)
-    t0 = CUTS[idx - 1] if idx else 0.0
-    t1 = CUTS[idx] if idx < len(CUTS) else DUR
-    u = (t - t0) / max(0.5, t1 - t0)
-    sg = 1 if idx % 2 else -1
-    z = 1.0 + 0.14 * u
-    if t >= T_END:  # the ending: calm, slow push only
-        return 1.0 + 0.04 * prog(t, T_END, DUR), 0.0, 0.0, 0.0
+    """v7: one continuous camera, never reset at a cut: a slow breathing zoom and sway, a little lean into each glide,
+    soft zoom punches on the key words. The ending eases into a calm, still push."""
+    z = 1.05 + 0.035 * math.sin(t * 0.7)
+    rot = 0.018 * math.sin(t * 0.55)
+    px, py = 0.0, 0.0
+    for k in range(1, len(SHOT_T)):  # lean (tilt + slight zoom-out) while gliding to the next shot
+        a0 = SHOT_T[k] - PAN_LEAD
+        if a0 <= t < a0 + PAN:
+            q = math.sin(math.pi * prog(t, a0, a0 + PAN))
+            z *= 1 - 0.06 * q
+            rot += (0.025 if k % 2 else -0.025) * q
     for tp, amp in PUNCHES:
-        if tp <= t < tp + 0.35:
-            z *= 1 + amp * (1 - (t - tp) / 0.35) ** 2
-    return z, sg * (0.045 * u - 0.016), sg * 90 * (u - 0.5), -60 * (u - 0.5)
+        if tp - 0.08 <= t < tp + 0.45:  # smooth in and out, no snap
+            u = (t - tp + 0.08) / 0.53
+            z *= 1 + amp * 0.8 * math.sin(math.pi * u) ** 2
+    if t >= T_END:
+        k = smooth(prog(t, T_END, T_END + 0.8))
+        z = lerp(z, 1.0 + 0.05 * prog(t, T_END, DUR), k)
+        rot *= 1 - k
+    return z, rot, px, py
 
 
 def frame(t):
