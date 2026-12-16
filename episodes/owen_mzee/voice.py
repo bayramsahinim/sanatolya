@@ -189,7 +189,8 @@ def _align(a, sr):
 
 
 
-FULL_TAKE = os.path.join(TAKES, "full_fenrir_v3.wav")  # one take, Punch v3 storyteller direction (monkey video)
+FULL_TAKE = os.path.join(TAKES, "full_fenrir_v4.wav")  # v4: emotions at their peak (user, Dec 16)
+FULL_TAKE_V3 = os.path.join(TAKES, "full_fenrir_v3.wav")  # one take, Punch v3 storyteller direction (monkey video)
 FULL_TEMPO_MAX = 1.15  # as in the monkey video
 FULL_WPS = 4.0
 
@@ -197,9 +198,9 @@ FULL_WPS = 4.0
 def build_full():
     """v3 (user, Dec 16): the monkey video's narration - ONE take of the whole script, pauses tightened, one tempo."""
     from episodes.punch_tribute import voice as PV
-    from episodes.owen_mzee.script import DIRECTION
+    from episodes.owen_mzee.script import DIRECTION, DIRECTION_V4
     sr = tts.SR
-    a = PV._take(FULL_TAKE, " ".join(t for _, t in LINES), DIRECTION, ["this", "baby"], last="find")
+    a = PV._take(FULL_TAKE, " ".join(t for _, t in LINES), DIRECTION_V4, ["this", "baby"], last="find")
     os.makedirs(BUILD, exist_ok=True)
     raw, sped = os.path.join(BUILD, "voice_tight.wav"), os.path.join(BUILD, "voice_sped.wav")
     tts.write_wav(raw, a.astype(np.float32))

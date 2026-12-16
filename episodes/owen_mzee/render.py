@@ -529,9 +529,9 @@ def build_items():
     words(it, [(t_so, "NEW MOM?")], t_tort - 0.05, size=250, **ORANGE)
     words(it, [(t_tort - 0.05, "100-YEAR-OLD|TORTOISE!")], T_LOST, size=230, exit="pop", **ORANGE)
     it.append(It(MOTHER_PH, T_IN, t_lost + 0.1, 540, MID, 1.0, 0.02, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(JN_CRY(), t_lost, t_so, 540, MID + 60, 1.3, enter="snap", exit="none", z=3, sfx="pop"))
-    it.append(It(OWEN("o", look=(0.7, -0.3)), t_so, t_tort - 0.05, 540, MID + 40, 1.2, enter="snap", exit="none", z=3,
-                 sfx="pop", path=lambda t: {"sx": 1 if int((t - t_so) / 0.45) % 2 else -1}))  # looks left, right...
+    it.append(It(OWEN("sad", look=(0.0, 0.5)), t_lost, t_so, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
+                 sfx="pop"))
+    it.append(It(BABY_PH, t_so, t_tort - 0.05, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="pop"))
     it.append(It(MZEE_PH, t_tort - 0.05, T_LOST + 0.14, 540, MID, 1.0, -0.03, enter="snap", exit="pop", z=3,
                  sfx="ding"))
     pile(it, HEART, t_tort + 0.1, [(180, 1620, 0.15), (900, 1630, -0.2)],
@@ -553,8 +553,8 @@ def build_items():
     words(it, [(t_rng, "RANGERS!"), (t_just, "JUST IN TIME!"), (t_his, "HIS NAME?")], t_owen, size=230)
     words(it, [(t_owen, "OWEN!")], T_MEET + 0.03, size=270, exit="pop", **ORANGE)
     it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="none", z=3, sfx="pop"))
-    it.append(It(JN("think", L(Expr(look=(-0.3, -0.5), mouth="o"), tilt=0.06)), t_his, t_owen, 540, MID + 60, 1.3,
-                 enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(OWEN("o", look=(0.3, -0.4)), t_his, t_owen, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
+                 sfx="pop"))
     it.append(It(OWEN_REAL, t_owen, T_MEET + 0.14, 540, MID, 1.0, -0.03, enter="snap", exit="pop", z=3, sfx="ding"))
     it.append(It(_tag("THE REAL OWEN", "#FFD23F", "#3A1408", 70), t_owen + 0.25, T_MEET + 0.1, 600, MID + 385, 1.0,
                  0.04, enter="pop", exit="pop", z=6, sfx="pop2"))
@@ -593,7 +593,8 @@ def build_items():
                  sfx="pop"))
     it.append(It(FOLLOW(t_fol), t_fol, t_and3, 540, MID, 1.2, enter="snap", exit="none", z=3, sfx="pop",
                  path=lambda t: {"x": lerp(760, 360, prog(t, t_fol, t_and3))}))
-    it.append(It(JN_AWW(), t_and3, t_they, 540, MID + 60, 1.3, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(OWEN("love", look=(0.5, -0.2)), t_and3, t_they, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
+                 sfx="pop"))
     it.append(It(AS("pair", 960, 480, lambda c: (c.save(), c.translate(-200, 40), c.scale(0.62, 0.62),
                                                   O.draw_owen(c, "love"), c.restore(), c.translate(230, 40),
                                                   c.scale(0.6, 0.6), O.draw_mzee(c, "happy", neck=0.3))),

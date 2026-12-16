@@ -56,3 +56,12 @@ DIRECTION = ("Read this like our energetic YouTube explainer Shorts: fast, expre
              "telling a crazy true story to a friend, big pitch swings, amazed on 'TORTOISE', worried on 'in the "
              "ocean', playful on 'His name? Owen.' and 'He hissed', excited on 'inseparable'. Then on 'Sometimes "
              "family' a little calmer, warm and sincere, not crying:")
+
+# v4 (user, Dec 16: "duyguları daha doruklarda yaşasın sesi"): same storyteller, every emotion pushed to its peak
+DIRECTION_V4 = ("Read this like a young YouTuber telling the most emotional true story of their life, full voice the whole "
+                "time, never whispering, HUGE emotion swings: heartbroken on 'lost his whole family', then SHOUTING in "
+                "total amazement on 'A 100-year-old TORTOISE!', scared and urgent on 'all alone... in the ocean', huge "
+                "relief on 'just in time', bursting with joy on 'His name? Owen.', shocked and offended on 'He hissed... "
+                "and walked away', determined on 'Owen didn't give up', overjoyed on 'inseparable', laughing with love on "
+                "'licked his face', then deeply moved, warm and from the heart on 'Sometimes family isn't who you're "
+                "born with... it's who you find.':")
