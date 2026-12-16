@@ -140,6 +140,10 @@ def build():
         parts += [x, np.zeros(int(gap * sr), np.float32)]
     a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32)] + parts + [np.zeros(int(TAIL * sr), np.float32)])
     a = a / (np.abs(a).max() + 1e-9) * 0.7
+    _align(a, sr)
+
+
+def _align(a, sr):
     tts.write_wav(os.path.join(BUILD, "voice.wav"), a)
     total = len(a) / sr
     # word timing: Whisper on the final track, aligned to the script words
@@ -184,6 +188,41 @@ def build():
         print(f"  {l:8s} {v['start']:6.2f}-{v['end']:6.2f}  " + " ".join(f"{w}@{s:.2f}" for w, s in v["words"]))
 
 
+
+FULL_TAKE = os.path.join(TAKES, "full_fenrir_v3.wav")  # one take, Punch v3 storyteller direction (monkey video)
+FULL_TEMPO_MAX = 1.15  # as in the monkey video
+FULL_WPS = 4.0
+
+
+def build_full():
+    """v3 (user, Dec 16): the monkey video's narration - ONE take of the whole script, pauses tightened, one tempo."""
+    from episodes.punch_tribute import voice as PV
+    from episodes.owen_mzee.script import DIRECTION
+    sr = tts.SR
+    a = PV._take(FULL_TAKE, " ".join(t for _, t in LINES), DIRECTION, ["this", "baby"], last="find")
+    os.makedirs(BUILD, exist_ok=True)
+    raw, sped = os.path.join(BUILD, "voice_tight.wav"), os.path.join(BUILD, "voice_sped.wav")
+    tts.write_wav(raw, a.astype(np.float32))
+    n_words = sum(len(t.split()) for _, t in LINES)
+    tempo = min(FULL_TEMPO_MAX, max(1.0, (len(a) / sr) / (n_words / FULL_WPS)))
+    print(f"tightened {len(a) / sr:.2f}s -> tempo {tempo:.3f}")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped], check=True)
+    a = tts.read_wav(sped)
+    a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32), a, np.zeros(int(TAIL * sr), np.float32)])
+    a = a / (np.abs(a).max() + 1e-9) * 0.7
+    _align(a, sr)
+    # breathing room (one take runs straight on): after "His name? Owen." so the name lands, and a breath
+    # before the calm ending "Sometimes family..." (as before "But on December 11th" in the monkey video)
+    for line, gap in (("end", 0.3), ("meet", 0.4)):  # later cut first, so earlier times stay valid
+        tm = json.load(open(os.path.join(BUILD, "timing.json")))["lines"]
+        t_on = tm[line]["start"]
+        lo, hi, win = int((t_on - 0.35) * sr), int((t_on + 0.03) * sr), int(0.02 * sr)
+        en = [np.sqrt(np.mean(a[k:k + win] ** 2)) for k in range(lo, hi - win, win // 2)]
+        cut = lo + int(np.argmin(en)) * (win // 2) + win // 2
+        a = np.concatenate([a[:cut], np.zeros(int(gap * sr), np.float32), a[cut:]])
+    _align(a, sr)
+
+
 def fake():
     """Preview timing (no audio): words at each line's target pace, so the shots can be laid out before the
     real takes exist. Replaced by build() as soon as the voice is recorded."""
@@ -206,4 +245,4 @@ def fake():
 
 if __name__ == "__main__":
     import sys
-    fake() if sys.argv[1:] == ["fake"] else build()
+    {"fake": fake, "lines": build}.get((sys.argv[1:] or ["full"])[0], build_full)()

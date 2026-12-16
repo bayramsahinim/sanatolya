@@ -394,7 +394,11 @@ def rms_db(x):
     return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
 
 
-HOOK_GAIN = 10 ** (5.0 / 20)  # user: the video must burst in LOUD, then settle
+# v3 (user, Dec 16: the stone-like hits were annoying): soft levels like the monkey video
+SFX_GAIN.update({"pop": 0.55, "whoosh": 0.35, "swish": 0.25, "sparkle": 0.35, "ding": 0.4, "hiss": 0.45,
+                 "slurp": 0.35, "snore": 0.35, "splash": 0.35, "munch": 0.35,
+                 **{f"pop{k}": 0.55 for k in range(1, 8)}})
+HOOK_GAIN = 10 ** (3.0 / 20)  # the hook a little louder, as in the monkey video
 # -15 LUFS (YouTube only turns louder videos down) leaves the headroom the scream needs to stand out
 TARGET = -15.0
 
@@ -420,9 +424,7 @@ def music_dynamics(timing):
     """Hard stops right before the big moments so they land: TORTOISE (hook), He hissed. Never dipped otherwise."""
     w = lambda l, word, n=0: _wt(timing, l, word, n)
     m = -60
-    pts = [(0, 2)]
-    for t0, back in ((w("hook", "TORTOISE"), 3), (w("hiss", "He"), 2)):
-        pts += [(t0 - 0.45, 0), (t0 - 0.35, m), (t0 - 0.06, m), (t0 - 0.04, back), (t0 + 0.6, back), (t0 + 0.9, 0)]
+    pts = [(0, 0)]  # v3 (monkey style): no hard music stops
     return sorted(pts + [(timing["duration"] + 3, 0)])
 
 
@@ -459,18 +461,16 @@ def _xf(t, a, b, d=0.25):
 
 
 def story_music(timing, n, ref_db):
-    """Piano in the hook -> worried minor pad (lost) -> bouncy plucks (rescue .. why) -> warm piano (ending)."""
+    """As in the monkey video: the bouncy pluck bed from the very start, the warm piano bed for the ending."""
     L = timing["lines"]
     t = np.arange(n) / SR
     beds = []
-    for kind, a, b, db in (("piano", -1, L["lost"]["start"] - 0.1, 11.0), ("pad", L["lost"]["start"] - 0.1,
-                           L["rescue"]["start"] - 0.1, 13.0), ("play", L["rescue"]["start"] - 0.1,
-                           L["end"]["start"] - 0.15, 13.0), ("piano", L["end"]["start"] - 0.15, n / SR + 1, 13.0)):
-        x = {"piano": lambda: soft_bed(n / SR + 1, bpm=84), "pad": lambda: pad(n / SR + 1),
-             "play": lambda: playful_bed(n / SR + 1, bpm=118)}[kind]()[:n]
+    for kind, a, b, db in (("play", -1, L["end"]["start"] - 0.15, 13.0), ("piano", L["end"]["start"] - 0.15,
+                                                                            n / SR + 1, 16.0)):
+        x = {"piano": lambda: soft_bed(n / SR + 1, bpm=84), "play": lambda: playful_bed(n / SR + 1, bpm=118)}[kind]()[:n]
         x = np.pad(x, (0, n - len(x)))
         x *= 10 ** ((ref_db - db - rms_db(x[x != 0] if (x != 0).any() else x)) / 20)
-        beds.append(x * _xf(t, a, b))
+        beds.append(x * _xf(t, a, b, 0.6))
     out = sum(beds)
     fo = int(1.5 * SR)
     out[-fo:] *= np.linspace(1, 0, fo) ** 1.5

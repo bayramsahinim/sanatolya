@@ -49,3 +49,10 @@ LINE_DIRECTION = {
 }
 
 SCRIPT = " ".join(t for _, t in LINES)
+
+# v3 (Dec 16, user: "use the same narrator voice as the monkey video, rebuild it mostly like the monkey video"):
+# ONE take of the whole script with the Punch v3 storyteller direction (episodes/punch_tribute/script.py), Fenrir.
+DIRECTION = ("Read this like our energetic YouTube explainer Shorts: fast, expressive and fun, like a young YouTuber "
+             "telling a crazy true story to a friend, big pitch swings, amazed on 'TORTOISE', worried on 'in the "
+             "ocean', playful on 'His name? Owen.' and 'He hissed', excited on 'inseparable'. Then on 'Sometimes "
+             "family' a little calmer, warm and sincere, not crying:")
