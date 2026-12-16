@@ -189,8 +189,8 @@ def PH(key, fname, width, border=14, box=None):
     return F.photo_color(("ow", key), os.path.join(IMG, fname), width=width, border=border, box=box)
 
 
-MZEE_PH = PH("mzee", "cut/mzee_oval.png", 820)            # the real Mzee, Haller Park (B. Dupont, CC BY-SA 2.0)
-MZEE_PH_S = PH("mzee_s", "cut/mzee_oval.png", 560)
+MZEE_PH = PH("mzee", "cut/mzee_cut.png", 860)            # the real Mzee, Haller Park (B. Dupont, CC BY-SA 2.0)
+MZEE_PH_S = PH("mzee_s", "cut/mzee_cut.png", 580)
 FAMILY_PH = PH("family", "cut/family_oval.png", 900)       # hippo family in the water (P. Singh, CC BY-SA 4.0)
 MOTHER_PH = PH("mother", "cut/mother_baby_oval.png", 860)              # mother + baby hippo (F. Wouters, CC BY 2.0)
 MOTHER_PH_S = PH("mother_s", "cut/mother_baby_oval.png", 540)
@@ -203,7 +203,7 @@ SWIM_PH = PH("swim", "cut/swim_oval.png", 900)       # hippo swimming, Haller Pa
 TORT_PH = PH("tort", "cut/haller_tortoise.png", 900)     # giant tortoise resting, Haller Park
 PARK_PH = PH("park", "cut/haller_park.png", 860)        # Haller Park: hippo + buffalo
 HIPPO_EAT = PH("hippo_eat", "cut/hippo_eating.png", 700)  # a hippo munching grass (F. Wouters, CC BY 2.0)
-MZEE_HEAD = PH("mzee_head", "cut/mzee_head_oval.png", 760)  # close-up: Mzee's face
+MZEE_HEAD = PH("mzee_head", "cut/mzee_cut.png", 1500)  # close-up: Mzee's face
 EXTRA_PH = {}
 CREDITS = {id(MZEE_PH): "Photo: Bernard Dupont / CC BY-SA 2.0", id(MZEE_PH_S): "Photo: Bernard Dupont / CC BY-SA 2.0",
            id(FAMILY_PH): "Photo: Prabhmeet Singh / CC BY-SA 4.0",
@@ -652,7 +652,7 @@ def build_items():
     t_and2, t_hissed, t_walk = hi("And"), hi("He"), hi("and", 1)
     words(it, [(t_and2, "MZEE?")], t_hissed, size=280, **NAVY)
     words(it, [(t_hissed, "HISSS!"), (t_walk, "BYE.")], T_FOLL + 0.03, size=280, exit="pop", **NAVY)
-    it.append(It(MZEE_HEAD, t_and2, t_hissed, 540, MID, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(MZEE_HEAD, t_and2, t_hissed, 1000, MID - 180, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(HISS_PH, t_hissed, t_walk, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="hiss"))
     for k_, (bx, by, br) in enumerate(((160, 690, -0.2), (930, 720, 0.2))):
         it.append(It(BANG, t_hissed + 0.1 + 0.08 * k_, t_walk, bx, by, 0.8, br, enter="pop", exit="pop", z=5,
