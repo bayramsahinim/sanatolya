@@ -199,6 +199,7 @@ OWEN_REAL_S = PH("owen_real_s", "cut/owen_real_haller.png", 600)
 SWIM_PH = PH("swim", "cut/swim_oval.png", 900)       # hippo swimming, Haller Park
 TORT_PH = PH("tort", "cut/haller_tortoise.png", 900)     # giant tortoise resting, Haller Park
 PARK_PH = PH("park", "cut/haller_park.png", 860)        # Haller Park: hippo + buffalo
+HIPPO_EAT = PH("hippo_eat", "cut/hippo_eating.png", 700)  # a hippo munching grass (F. Wouters, CC BY 2.0)
 MZEE_HEAD = PH("mzee_head", "cut/mzee_head_oval.png", 760)  # close-up: Mzee's face
 EXTRA_PH = {}
 CREDITS = {id(MZEE_PH): "Photo: Bernard Dupont / CC BY-SA 2.0", id(MZEE_PH_S): "Photo: Bernard Dupont / CC BY-SA 2.0",
@@ -210,6 +211,7 @@ CREDITS = {id(MZEE_PH): "Photo: Bernard Dupont / CC BY-SA 2.0", id(MZEE_PH_S): "
            id(SWIM_PH): "Photo: Inmotion Inc / CC BY-SA 4.0", id(TORT_PH): "Photo: Inmotion Inc / CC BY-SA 4.0",
            id(PARK_PH): "Photo: Inmotion Inc / CC BY-SA 4.0",
            id(MZEE_HEAD): "Photo: Bernard Dupont / CC BY-SA 2.0",
+           id(HIPPO_EAT): "Photo: Frank Wouters / CC BY 2.0",
            id(BABY_PH): "Photo: Frank Wouters / CC BY 2.0", id(HISS_PH): "Photo: Norbert Nagel / CC BY-SA 4.0"}
 
 
@@ -607,11 +609,23 @@ def build_items():
     t_ate, t_swam, t_slept, t_owen2, t_guard = tg("ate"), tg("swam"), tg("slept"), tg("Owen"), tg("guarded")
     words(it, [(t_ate, "ATE!"), (t_swam, "SWAM!"), (t_slept, "SLEPT!"), (t_owen2 + 0.15, "LICK!"),
                (t_guard, "BODY|GUARD!")], T_WHY + 0.03, size=250, exit="pop", **PINK)
-    for st, a0, a1, fx in ((EAT, t_ate, t_swam, "munch"), (SWIM_PH, t_swam, t_slept, "splash"),
-                           (TORT_PH, t_slept, t_owen2, "snore"), (LICK, t_owen2, t_guard, "slurp"),
-                           (GUARD, t_guard, T_WHY + 0.14, "pop")):
-        it.append(It(st, a0, a1, 540, MID, 1.0 if id(st) in CREDITS else 1.12, enter="pop" if a0 == t_ate else "snap",
-                     exit="pop" if st is GUARD else "none", z=3, sfx=fx))
+    # v6 (user: the drawings here looked the same): real munching hippo -> real swim -> real nap -> a zoom right into
+    #   the LICK -> Owen drops in as the puffed-up bodyguard and bounces
+    for st, a0, a1, fx in ((HIPPO_EAT, t_ate, t_swam, "munch"), (SWIM_PH, t_swam, t_slept, "splash"),
+                           (TORT_PH, t_slept, t_owen2, "snore")):
+        it.append(It(st, a0, a1, 770 if st is HIPPO_EAT else 540, MID, 1.0, 0.03 if st is SWIM_PH else -0.03,
+                     enter="pop" if a0 == t_ate else "snap", exit="none", z=3, sfx=fx))
+    t_lk = tg("licked")
+    it.append(It(LICK, t_owen2, t_guard, 540, MID, 1.1, enter="snap", exit="none", z=3, sfx="pop",
+                 path=lambda t: {"s": lerp(1.1, 1.9, smooth(prog(t, t_lk - 0.1, t_lk + 0.5))),
+                                 "x": lerp(540, 420, smooth(prog(t, t_lk - 0.1, t_lk + 0.5)))}))
+    it.append(It(A.sticker(("om", "slurp_fx"), 10, 10, lambda c: None), t_lk, t_lk + 0.1, 0, 0, z=0, sfx="slurp"))
+    pile(it, HEART, t_lk + 0.35, [(170, 780, -0.3), (910, 800, 0.25), (880, 1600, -0.2)], t_guard, s=0.5, dt=0.1,
+         sfx="pop")
+    it.append(It(GUARD, t_guard, T_WHY + 0.14, 540, MID, 1.35, enter="none", exit="pop", z=3, sfx="pop",
+                 path=lambda t: {"y": MID - 1500 * (1 - ease_in(prog(t, t_guard, t_guard + 0.25)))
+                                 - 60 * abs(math.sin(max(0.0, t - t_guard - 0.25) * 7))
+                                 * math.exp(-max(0.0, t - t_guard - 0.25) * 1.2)}))
     # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
     t_keep, t_looked, t_mama = wy("The"), wy("looked"), wy("mama")
     words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "MAMA|HIPPO?!")], T_END + 0.03, size=160, exit="pop")
