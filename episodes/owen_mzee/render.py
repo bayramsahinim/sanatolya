@@ -526,14 +526,14 @@ def build_items():
     it = []
     h, lo, re_, me, hi, fo, tg, wy, en = [(lambda wd, n=0, l=l: WD(l, wd, n)) for l in
                                           ("hook", "lost", "rescue", "meet", "hiss", "follow", "together", "why", "end")]
-    NAVY = dict(color="#FFFFFF", ink="#1B2348")
-    ORANGE = dict(color="#FF8A2B")
+    # v8 (user: do what Danno does well): ONE big keyword per beat, red with a dark outline, on a white sticker
+    NAVY = ORANGE = dict(color="#E8262B", ink="#3A0606")
     # 1 HOOK: real mother + baby photo -> Just Needy cries -> Owen looks around for a mom -> the real Mzee photo
     T_IN = 0.1
     t_lost, t_so, t_tort = h("lost"), h("so"), h("TORTOISE")
-    words(it, [(T_IN, "THIS BABY|HIPPO..."), (t_lost, "LOST HIS|FAMILY...")], t_so, size=240, **NAVY)
-    words(it, [(t_so, "NEW MOM?")], t_tort - 0.05, size=250, **ORANGE)
-    words(it, [(t_tort - 0.05, "100-YEAR-OLD|TORTOISE!")], T_LOST, size=230, exit="pop", **ORANGE)
+    words(it, [(T_IN, "BABY HIPPO"), (t_lost, "ALONE...")], t_so, size=210, **NAVY)
+    words(it, [(t_so, "NEW MOM?")], t_tort - 0.05, size=270, **ORANGE)
+    words(it, [(t_tort - 0.05, "TORTOISE!")], T_LOST, size=270, exit="pop", **ORANGE)
     it.append(It(MOTHER_PH, T_IN, t_lost + 0.1, 540, MID, 1.0, 0.02, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(OWEN("sad", look=(0.0, 0.5)), t_lost, t_so, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
                  sfx="pop"))
@@ -544,20 +544,20 @@ def build_items():
          T_LOST + 0.1, s=0.45, dt=0.08)
     # 2 LOST (dusk blue): Kenya 2004 -> drifts away from his herd -> all alone -> the real Kenyan ocean
     t_ken, t_he, t_sep, t_and, t_in = lo("Kenya"), lo("He"), lo("separated"), lo("and"), lo("in")
-    words(it, [(t_ken, "KENYA, 2004"), (t_sep, "SEPARATED"), (t_and + 0.1, "ALL ALONE..."), (t_in, "IN THE|OCEAN!")],
+    words(it, [(t_ken, "KENYA 2004"), (t_sep, "LOST!"), (t_and + 0.1, "ALONE..."), (t_in, "OCEAN!")],
           T_RESC + 0.03, size=220, exit="pop", **NAVY)
-    it.append(It(FLAG, t_ken, t_he + 0.1, 540, MID - 40, 1.6, -0.05, enter="pop", exit="pop", z=3, sfx="pop"))
-    it.append(It(FAMILY_PH_S, t_he, t_in - 0.05, 380, 800, 1.0, -0.04,
+    it.append(It(FLAG, t_ken, t_he, 540, MID - 40, 1.6, -0.05, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(FAMILY_PH_S, t_he, t_in - 0.05, 380, 880, 1.0, -0.04,
                  enter="pop", exit="pop", z=4, sfx="pop2"))
     it.append(It(OWEN("sad", flip=-1, look=(-0.6, 0.2)), t_he + 0.1, t_in, 620, 1380, 1.0, 0.0, enter="pop",
                  exit="none", z=5, sfx="pop3",
-                 path=lambda t: {"x": lerp(600, 760, ease_io(prog(t, t_he, t_in))), "y": 1380}))
+                 path=lambda t: {"x": lerp(600, 760, ease_io(prog(t, t_he, t_in))), "y": 1420}))
     it.append(It(OWEN("sad", look=(0.0, 0.6)), t_in, T_RESC + 0.14, 540, 1250, 1.0, enter="snap", exit="none", z=5,
                  sfx="splash", path=lambda t: {"y": 1250 + 24 * math.sin(t * 3.2), "rot": 0.08 * math.sin(t * 2.1)}))
     # 3 RESCUE (green): life ring -> "His name?" (Just Needy wonders) -> "OWEN!" (big, happy, stars)
     t_rng, t_just, t_his, t_owen = re_("Rangers"), re_("just"), re_("His"), re_("Owen")
-    words(it, [(t_rng, "RANGERS!"), (t_just, "JUST IN TIME!"), (t_his, "HIS NAME?")], t_owen, size=230)
-    words(it, [(t_owen, "OWEN!")], T_MEET + 0.03, size=270, exit="pop", **ORANGE)
+    words(it, [(t_rng, "RANGERS!"), (t_just, "SAVED!"), (t_his, "NAME?")], t_owen, size=270, **NAVY)
+    words(it, [(t_owen, "OWEN!")], T_MEET + 0.03, size=290, exit="pop", **ORANGE)
     it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="none", z=3, sfx="pop"))
     it.append(It(OWEN("o", look=(0.3, -0.4)), t_his, t_owen, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
                  sfx="pop"))
@@ -569,9 +569,9 @@ def build_items():
                      enter="pop", exit="pop", z=6, sfx="sparkle" if k == 0 else None))
     # 4 MEET: park sign -> Owen runs in -> the real Mzee photo -> "100+ YEARS OLD"
     t_at, t_ran, t_mz, t_over = me("At"), me("ran"), me("Mzee"), me("over")
-    words(it, [(t_at, "ANIMAL PARK"), (t_ran, "RAN STRAIGHT|TO...")], t_mz, size=220)
-    words(it, [(t_mz, "MZEE!")], t_over, size=270, **ORANGE)
-    words(it, [(t_over, "100+ YEARS|OLD!")], T_HISS + 0.03, size=230, exit="pop")
+    words(it, [(t_at, "PARK!"), (t_ran, "RAN TO...")], t_mz, size=260, **NAVY)
+    words(it, [(t_mz, "MZEE!")], t_over, size=290, **ORANGE)
+    words(it, [(t_over, "100+ YEARS!")], T_HISS + 0.03, size=200, exit="pop", **NAVY)
     it.append(It(PARK_PH, t_at, t_ran, 540, MID - 80, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(PARK, t_at + 0.2, t_ran, 540, MID + 380, 0.55, enter="pop", exit="none", z=6, sfx="pop2"))
     it.append(It(RUN_OWEN(t_ran), t_ran, t_mz, 540, MID + 40, 1.0, enter="none", exit="none", z=3, sfx="pop",
@@ -580,9 +580,8 @@ def build_items():
     it.append(It(MZEE_PH, t_mz, T_HISS + 0.14, 540, MID, 1.0, 0.03, enter="snap", exit="pop", z=3, sfx="pop"))
     # 5 HISS: grumpy (drawn) Mzee -> HISSSS! (a real Aldabra tortoise, mouth open) -> he walks off, Owen alone
     t_and2, t_hissed, t_walk = hi("And"), hi("He"), hi("and", 1)
-    words(it, [(t_and2, "AND MZEE?")], t_hissed, size=240)
-    words(it, [(t_hissed, "HISSSS!"), (t_walk, "...BYE.")], T_FOLL + 0.03, size=250, exit="pop",
-          color="#FF3B3B", ink="#2A0A0A")
+    words(it, [(t_and2, "MZEE?")], t_hissed, size=280, **NAVY)
+    words(it, [(t_hissed, "HISSS!"), (t_walk, "BYE.")], T_FOLL + 0.03, size=280, exit="pop", **NAVY)
     it.append(It(MZEE_HEAD, t_and2, t_hissed, 540, MID, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(HISS_PH, t_hissed, t_walk, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="hiss"))
     it.append(It(WALK_MZEE(t_walk), t_walk, T_FOLL + 0.14, 540, MID, 1.2, enter="none", exit="none", z=3,
@@ -591,9 +590,9 @@ def build_items():
                  exit="pop", z=4, sfx="pop2"))
     # 6 FOLLOW (warm yellow): didn't give up -> follows everywhere -> "in just days" (Just Needy, aww) ->
     #   INSEPARABLE (the two together + hearts)
-    GOLD = dict(color="#FFFFFF", ink="#6B2A05")
+    GOLD = dict(color="#E8262B", ink="#3A0606")
     t_but, t_fol, t_and3, t_they = fo("But"), fo("followed"), fo("and"), fo("they")
-    words(it, [(t_but, "DIDN'T|GIVE UP!"), (t_fol, "EVERYWHERE!"), (t_and3, "IN JUST|DAYS..."),
+    words(it, [(t_but, "NEVER|QUIT!"), (t_fol, "FOLLOW!"), (t_and3, "DAYS|LATER..."),
                (t_they, "INSEPARABLE!")], T_TOG + 0.03, size=220, exit="pop", **GOLD)
     it.append(It(OWEN("angry", look=(0.6, -0.3)), t_but, t_fol, 540, MID, 1.3, enter="pop", exit="none", z=3,
                  sfx="pop"))
@@ -608,7 +607,7 @@ def build_items():
     pile(it, HEART, t_they + 0.1, [(150, 760, -0.3), (930, 760, 0.25), (150, 1600, 0.2), (930, 1600, -0.2),
                                    (540, 1680, 0.05)], T_TOG + 0.1, s=0.45, dt=0.08)
     # 7 TOGETHER (pink): ate / swam / slept / LICK / bodyguard, a new picture on every phrase
-    PINK = dict(color="#FFFFFF", ink="#5A0F2E")
+    PINK = dict(color="#E8262B", ink="#3A0606")
     t_ate, t_swam, t_slept, t_owen2, t_guard = tg("ate"), tg("swam"), tg("slept"), tg("Owen"), tg("guarded")
     words(it, [(t_ate, "ATE!"), (t_swam, "SWAM!"), (t_slept, "SLEPT!"), (t_owen2 + 0.15, "LICK!"),
                (t_guard, "BODY|GUARD!")], T_WHY + 0.03, size=250, exit="pop", **PINK)
@@ -631,7 +630,7 @@ def build_items():
                                  * math.exp(-max(0.0, t - t_guard - 0.25) * 1.2)}))
     # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
     t_keep, t_looked, t_mama = wy("The"), wy("looked"), wy("mama")
-    words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "MAMA|HIPPO?!")], T_END + 0.03, size=160, exit="pop")
+    words(it, [(t_keep, "SHELL..."), (t_mama - 0.1, "MAMA?!")], T_END + 0.03, size=240, exit="pop", **NAVY)
     it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 960, 1.0, -0.03, enter="slide_l", exit="pop", z=3, bob=0.4,
                  sfx="pop"))
     it.append(It(EQ, t_looked, T_END + 0.1, 965, 1240, 0.6, enter="pop", exit="pop", z=6, sfx="pop"))
