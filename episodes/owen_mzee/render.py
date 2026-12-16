@@ -193,11 +193,22 @@ MOTHER_PH_S = PH("mother_s", "mother_baby.jpg", 560)
 BABY_PH = PH("baby", "baby_on_adult.jpg", 820)                # baby resting on an adult (F. Wouters, CC BY 2.0)
 HISS_PH = PH("hiss", "aldabra_hiss.jpg", 820)                # an Aldabra tortoise, mouth open (N. Nagel, CC BY-SA 4.0)
 FAMILY_PH_S = PH("family_s", "hippo_family_water.jpg", 640)
+OWEN_REAL = PH("owen_real", "owen_real_haller.jpg", 860, box=(60, 120, 1000, 720))   # the real Owen (D. Urbanska)
+OWEN_REAL_S = PH("owen_real_s", "owen_real_haller.jpg", 560, box=(60, 120, 1000, 720))
+SWIM_PH = PH("swim", "haller_swim.jpg", 860, box=(260, 80, 1180, 560))       # hippo swimming, Haller Park
+TORT_PH = PH("tort", "haller_tortoise.jpg", 860, box=(0, 60, 1280, 960))     # giant tortoise resting, Haller Park
+PARK_PH = PH("park", "haller_park.jpg", 860, box=(0, 120, 1280, 960))        # Haller Park: hippo + buffalo
+MZEE_HEAD = PH("mzee_head", "mzee_haller_1993.jpg", 760, box=(0, 270, 500, 640))  # close-up: Mzee's face
 EXTRA_PH = {}
 CREDITS = {id(MZEE_PH): "Photo: Bernard Dupont / CC BY-SA 2.0", id(MZEE_PH_S): "Photo: Bernard Dupont / CC BY-SA 2.0",
            id(FAMILY_PH): "Photo: Prabhmeet Singh / CC BY-SA 4.0",
            id(FAMILY_PH_S): "Photo: Prabhmeet Singh / CC BY-SA 4.0",
            id(MOTHER_PH): "Photo: Frank Wouters / CC BY 2.0", id(MOTHER_PH_S): "Photo: Frank Wouters / CC BY 2.0",
+           id(OWEN_REAL): "Photo: Doreen Urbanska / CC BY-SA 4.0",
+           id(OWEN_REAL_S): "Photo: Doreen Urbanska / CC BY-SA 4.0",
+           id(SWIM_PH): "Photo: Inmotion Inc / CC BY-SA 4.0", id(TORT_PH): "Photo: Inmotion Inc / CC BY-SA 4.0",
+           id(PARK_PH): "Photo: Inmotion Inc / CC BY-SA 4.0",
+           id(MZEE_HEAD): "Photo: Bernard Dupont / CC BY-SA 2.0",
            id(BABY_PH): "Photo: Frank Wouters / CC BY 2.0", id(HISS_PH): "Photo: Norbert Nagel / CC BY-SA 4.0"}
 
 
@@ -544,17 +555,19 @@ def build_items():
     it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="none", z=3, sfx="pop"))
     it.append(It(JN("think", L(Expr(look=(-0.3, -0.5), mouth="o"), tilt=0.06)), t_his, t_owen, 540, MID + 60, 1.3,
                  enter="snap", exit="none", z=3, sfx="pop"))
-    it.append(It(OWEN("love", look=(-0.3, -0.3)), t_owen, T_MEET + 0.14, 540, MID + 30, 1.35, enter="snap",
-                 exit="pop", z=3, sfx="ding"))
+    it.append(It(OWEN_REAL, t_owen, T_MEET + 0.14, 540, MID, 1.0, -0.03, enter="snap", exit="pop", z=3, sfx="ding"))
+    it.append(It(_tag("THE REAL OWEN", "#FFD23F", "#3A1408", 70), t_owen + 0.25, T_MEET + 0.1, 600, MID + 385, 1.0,
+                 0.04, enter="pop", exit="pop", z=6, sfx="pop2"))
     for k in range(3):
-        it.append(It(STAR, t_owen + 0.06 * k, T_MEET + 0.1, (180, 900, 860)[k], (880, 860, 1450)[k], 0.36,
+        it.append(It(STAR, t_owen + 0.06 * k, T_MEET + 0.1, (150, 930, 160)[k], (780, 760, 1560)[k], 0.36,
                      enter="pop", exit="pop", z=6, sfx="sparkle" if k == 0 else None))
     # 4 MEET: park sign -> Owen runs in -> the real Mzee photo -> "100+ YEARS OLD"
     t_at, t_ran, t_mz, t_over = me("At"), me("ran"), me("Mzee"), me("over")
     words(it, [(t_at, "ANIMAL PARK"), (t_ran, "RAN STRAIGHT|TO...")], t_mz, size=220)
     words(it, [(t_mz, "MZEE!")], t_over, size=270, **ORANGE)
     words(it, [(t_over, "100+ YEARS|OLD!")], T_HISS + 0.03, size=230, exit="pop")
-    it.append(It(PARK, t_at, t_ran, 540, MID, 1.2, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(PARK_PH, t_at, t_ran, 540, MID - 80, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(PARK, t_at + 0.2, t_ran, 540, MID + 380, 0.55, enter="pop", exit="none", z=6, sfx="pop2"))
     it.append(It(RUN_OWEN(t_ran), t_ran, t_mz, 540, MID + 40, 1.0, enter="none", exit="none", z=3, sfx="pop",
                  path=lambda t: {"x": lerp(-300, 540, ease_out(prog(t, t_ran, t_ran + 0.5))),
                                  "y": MID + 40 - 30 * abs(math.sin((t - t_ran) * 9))}))
@@ -564,7 +577,7 @@ def build_items():
     words(it, [(t_and2, "AND MZEE?")], t_hissed, size=240)
     words(it, [(t_hissed, "HISSSS!"), (t_walk, "...BYE.")], T_FOLL + 0.03, size=250, exit="pop",
           color="#FF3B3B", ink="#2A0A0A")
-    it.append(It(MZEE("grumpy"), t_and2, t_hissed, 540, MID, 1.25, enter="pop", exit="none", z=3, sfx="pop"))
+    it.append(It(MZEE_HEAD, t_and2, t_hissed, 540, MID, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(HISS_PH, t_hissed, t_walk, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="hiss"))
     it.append(It(WALK_MZEE(t_walk), t_walk, T_FOLL + 0.14, 540, MID, 1.2, enter="none", exit="none", z=3,
                  path=lambda t: {"x": lerp(400, -450, ease_in(prog(t, t_walk, T_FOLL + 0.1)))}))
@@ -592,10 +605,10 @@ def build_items():
     t_ate, t_swam, t_slept, t_owen2, t_guard = tg("ate"), tg("swam"), tg("slept"), tg("Owen"), tg("guarded")
     words(it, [(t_ate, "ATE!"), (t_swam, "SWAM!"), (t_slept, "SLEPT!"), (t_owen2 + 0.15, "LICK!"),
                (t_guard, "BODY|GUARD!")], T_WHY + 0.03, size=250, exit="pop", **PINK)
-    for st, a0, a1, fx in ((EAT, t_ate, t_swam, "munch"), (SWIM, t_swam, t_slept, "splash"),
-                           (SLEEP, t_slept, t_owen2, "snore"), (LICK, t_owen2, t_guard, "slurp"),
+    for st, a0, a1, fx in ((EAT, t_ate, t_swam, "munch"), (SWIM_PH, t_swam, t_slept, "splash"),
+                           (TORT_PH, t_slept, t_owen2, "snore"), (LICK, t_owen2, t_guard, "slurp"),
                            (GUARD, t_guard, T_WHY + 0.14, "pop")):
-        it.append(It(st, a0, a1, 540, MID, 1.12, enter="pop" if a0 == t_ate else "snap",
+        it.append(It(st, a0, a1, 540, MID, 1.0 if id(st) in CREDITS else 1.12, enter="pop" if a0 == t_ate else "snap",
                      exit="pop" if st is GUARD else "none", z=3, sfx=fx))
     # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
     t_keep, t_looked, t_mama = wy("The"), wy("looked"), wy("mama")
@@ -610,11 +623,15 @@ def build_items():
     kw = dict(color="#FFFFFF", ink="#3B1740", enter="fade", ein=0.4)
     words(it, [(t_some, "FAMILY ISN'T|WHO YOU'RE|BORN WITH...")], t_its - 0.05, size=200, exit="fade", **kw)
     words(it, [(t_its, "IT'S WHO|YOU FIND.")], DUR + 1, size=230, exit="none", **kw)
-    it.append(It(SLEEP, t_some - 0.1, DUR + 1, 540, MID + 40, 1.2, enter="fade", exit="none", z=3, ein=0.6,
+    it.append(It(FAMILY_PH, t_some - 0.1, t_its, 540, MID, 0.95, -0.02, enter="fade", exit="fade", z=3, ein=0.6,
                  bob=0.4))
-    it.append(It(HEART, t_its + 0.1, DUR + 1, 880, 1500, 0.5, 0.2, enter="fade", exit="none", z=4, ein=0.6, bob=0.5,
+    it.append(It(MZEE_PH_S, t_its - 0.05, DUR + 1, 540, 950, 1.0, -0.04, enter="fade", exit="none", z=3, ein=0.5,
+                 bob=0.4))
+    it.append(It(OWEN_REAL_S, t_its + 0.15, DUR + 1, 540, 1450, 1.0, 0.04, enter="fade", exit="none", z=4, ein=0.5,
+                 bob=0.4))
+    it.append(It(HEART, t_its + 0.1, DUR + 1, 920, 1230, 0.5, 0.2, enter="fade", exit="none", z=4, ein=0.6, bob=0.5,
                  sfx="sparkle"))
-    it.append(It(HEART, t_its + 0.4, DUR + 1, 200, 1520, 0.42, -0.2, enter="fade", exit="none", z=4, ein=0.6,
+    it.append(It(HEART, t_its + 0.4, DUR + 1, 160, 1240, 0.42, -0.2, enter="fade", exit="none", z=4, ein=0.6,
                  bob=0.5))
 
     # no empty frames between main pictures: the old one holds until the new one has popped in
