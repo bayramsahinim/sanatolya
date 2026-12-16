@@ -85,7 +85,8 @@ class It:
             a = d.get("a", a)
             sx = d.get("sx", sx)
         ph = self.seed * 0.37
-        s *= 1.0 + 0.05 * self.bob * min(1.0, (t - self.t0) / 3.0)  # slow 'camera push' while on screen
+        push = 0.16 if id(self.st) in CREDITS else 0.05  # real photos: a clear slow zoom-in (Ken Burns)
+        s *= 1.0 + push * self.bob * smooth(min(1.0, (t - self.t0) / 3.0))  # slow 'camera push' while on screen
         x += (t - self.t0) * 6 * self.bob * (1 if self.seed % 2 else -1)
         y += math.sin(t * 2.6 + ph) * 5 * self.bob
         rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
@@ -185,20 +186,20 @@ def PH(key, fname, width, border=14, box=None):
     return F.photo_color(("ow", key), os.path.join(IMG, fname), width=width, border=border, box=box)
 
 
-MZEE_PH = PH("mzee", "mzee_haller_1993.jpg", 820)            # the real Mzee, Haller Park (B. Dupont, CC BY-SA 2.0)
-MZEE_PH_S = PH("mzee_s", "mzee_haller_1993.jpg", 560)
-FAMILY_PH = PH("family", "hippo_family_water.jpg", 900)       # hippo family in the water (P. Singh, CC BY-SA 4.0)
-MOTHER_PH = PH("mother", "mother_baby.jpg", 880)              # mother + baby hippo (F. Wouters, CC BY 2.0)
-MOTHER_PH_S = PH("mother_s", "mother_baby.jpg", 560)
-BABY_PH = PH("baby", "baby_on_adult.jpg", 820)                # baby resting on an adult (F. Wouters, CC BY 2.0)
-HISS_PH = PH("hiss", "aldabra_hiss.jpg", 820)                # an Aldabra tortoise, mouth open (N. Nagel, CC BY-SA 4.0)
-FAMILY_PH_S = PH("family_s", "hippo_family_water.jpg", 640)
-OWEN_REAL = PH("owen_real", "owen_real_haller.jpg", 860, box=(60, 120, 1000, 720))   # the real Owen (D. Urbanska)
-OWEN_REAL_S = PH("owen_real_s", "owen_real_haller.jpg", 560, box=(60, 120, 1000, 720))
-SWIM_PH = PH("swim", "haller_swim.jpg", 860, box=(260, 80, 1180, 560))       # hippo swimming, Haller Park
-TORT_PH = PH("tort", "haller_tortoise.jpg", 860, box=(0, 60, 1280, 960))     # giant tortoise resting, Haller Park
-PARK_PH = PH("park", "haller_park.jpg", 860, box=(0, 120, 1280, 960))        # Haller Park: hippo + buffalo
-MZEE_HEAD = PH("mzee_head", "mzee_haller_1993.jpg", 760, box=(0, 270, 500, 640))  # close-up: Mzee's face
+MZEE_PH = PH("mzee", "cut/mzee_oval.png", 820)            # the real Mzee, Haller Park (B. Dupont, CC BY-SA 2.0)
+MZEE_PH_S = PH("mzee_s", "cut/mzee_oval.png", 560)
+FAMILY_PH = PH("family", "cut/family_oval.png", 900)       # hippo family in the water (P. Singh, CC BY-SA 4.0)
+MOTHER_PH = PH("mother", "cut/mother_baby_oval.png", 860)              # mother + baby hippo (F. Wouters, CC BY 2.0)
+MOTHER_PH_S = PH("mother_s", "cut/mother_baby_oval.png", 540)
+BABY_PH = PH("baby", "cut/baby_on_adult.png", 880)                # baby resting on an adult (F. Wouters, CC BY 2.0)
+HISS_PH = PH("hiss", "cut/aldabra_hiss.png", 600)                # an Aldabra tortoise, mouth open (N. Nagel, CC BY-SA 4.0)
+FAMILY_PH_S = PH("family_s", "cut/family_oval.png", 640)
+OWEN_REAL = PH("owen_real", "cut/owen_real_haller.png", 900)   # the real Owen (D. Urbanska)
+OWEN_REAL_S = PH("owen_real_s", "cut/owen_real_haller.png", 600)
+SWIM_PH = PH("swim", "cut/swim_oval.png", 900)       # hippo swimming, Haller Park
+TORT_PH = PH("tort", "cut/haller_tortoise.png", 900)     # giant tortoise resting, Haller Park
+PARK_PH = PH("park", "cut/haller_park.png", 860)        # Haller Park: hippo + buffalo
+MZEE_HEAD = PH("mzee_head", "cut/mzee_head_oval.png", 760)  # close-up: Mzee's face
 EXTRA_PH = {}
 CREDITS = {id(MZEE_PH): "Photo: Bernard Dupont / CC BY-SA 2.0", id(MZEE_PH_S): "Photo: Bernard Dupont / CC BY-SA 2.0",
            id(FAMILY_PH): "Photo: Prabhmeet Singh / CC BY-SA 4.0",
@@ -614,10 +615,10 @@ def build_items():
     # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
     t_keep, t_looked, t_mama = wy("The"), wy("looked"), wy("mama")
     words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "MAMA|HIPPO?!")], T_END + 0.03, size=160, exit="pop")
-    it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 960, 1.0, -0.03, enter="slide_l", exit="pop", z=3,
+    it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 960, 1.0, -0.03, enter="slide_l", exit="pop", z=3, bob=0.4,
                  sfx="pop"))
     it.append(It(EQ, t_looked, T_END + 0.1, 965, 1240, 0.6, enter="pop", exit="pop", z=6, sfx="pop"))
-    it.append(It(MOTHER_PH_S, t_looked + 0.1, T_END + 0.14, 470, 1520, 1.0, 0.03, enter="slide_r", exit="pop", z=4,
+    it.append(It(MOTHER_PH_S, t_looked + 0.1, T_END + 0.14, 470, 1520, 1.0, 0.03, enter="slide_r", exit="pop", z=4, bob=0.4,
                  sfx="pop"))
     # 9 END (sunset): soft fades only, as in the monkey video
     t_some, t_its = en("Sometimes"), en("its")
@@ -630,9 +631,9 @@ def build_items():
                  bob=0.4))
     it.append(It(OWEN_REAL_S, t_its + 0.15, DUR + 1, 540, 1450, 1.0, 0.04, enter="fade", exit="none", z=4, ein=0.5,
                  bob=0.4))
-    it.append(It(HEART, t_its + 0.1, DUR + 1, 920, 1230, 0.5, 0.2, enter="fade", exit="none", z=4, ein=0.6, bob=0.5,
+    it.append(It(HEART, t_its + 0.1, DUR + 1, 930, 1170, 0.5, 0.2, enter="fade", exit="none", z=4, ein=0.6, bob=0.5,
                  sfx="sparkle"))
-    it.append(It(HEART, t_its + 0.4, DUR + 1, 160, 1240, 0.42, -0.2, enter="fade", exit="none", z=4, ein=0.6,
+    it.append(It(HEART, t_its + 0.4, DUR + 1, 150, 1170, 0.42, -0.2, enter="fade", exit="none", z=4, ein=0.6,
                  bob=0.5))
 
     # no empty frames between main pictures: the old one holds until the new one has popped in
@@ -646,16 +647,36 @@ def build_items():
             a0.t1, a0.exit = b0.t0, "none"
             if b0.enter == "pop":
                 b0.enter = "snap"
+    # v5 (user: "çok durağan, daha fazla geçiş"): picture -> picture inside a section is a PUSH: the old picture
+    # slides out one way while the new one slides in from the other side (silent; the whip pans join sections)
+    dirs = [("slide_r", "slide_l"), ("slide_l", "slide_r")]
+    k = 0
+    for a0, b0 in zip(mains, mains[1:]):
+        if (b0.t0 >= T_END - 0.2 or any(abs(b0.t0 - w) < 0.25 for w in WHIPS) or a0.path or b0.path
+                or b0.enter not in ("snap", "pop") or abs(a0.t1 - b0.t0) > 0.05):
+            continue
+        din, dout = dirs[k % len(dirs)]
+        k += 1
+        b0.enter, b0.ein = din, 0.3
+        a0.exit, a0.t1, a0.eout = dout, b0.t0 + 0.22, 0.22
     it.sort(key=lambda i: i.z)
     return it
 
 
-ITEMS = build_items()
-WHIPS = []  # monkey style: no whip pans
+WHIPS = [S(l) - 0.1 for l in ("lost", "rescue", "meet", "hiss", "follow", "together", "why")]  # silent whip pans
 WHIP = 0.13
+ITEMS = build_items()
 
 
 def whip(t):
+    """Whip-pan between sections: the old shot flies out to the left, the new one flies in from the right."""
+    for tw in WHIPS:
+        if tw - WHIP <= t < tw:
+            u = prog(t, tw - WHIP, tw)
+            return -1250 * ease_in(u), -1250 * 2 * u / (WHIP * 30)
+        if tw <= t < tw + WHIP:
+            u = prog(t, tw, tw + WHIP)
+            return 1250 * (1 - ease_out(u)), -1250 * 2 * (1 - u) / (WHIP * 30)
     return 0.0, 0.0
 
 
@@ -663,9 +684,15 @@ CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 an
 _W = WD
 YEAR_TICKS = []
 # as in the monkey video: small zoom punches on a few words, a couple of light shakes, no hits or flashes
-PUNCHES = [(0.12, 0.06), (_W("hook", "TORTOISE"), 0.08), (_W("lost", "ocean"), 0.06), (_W("rescue", "Owen"), 0.08),
-           (_W("meet", "Mzee"), 0.06), (_W("hiss", "He"), 0.1), (_W("follow", "they"), 0.06),
-           (_W("why", "mama"), 0.06)]
+PUNCHES = [(0.12, 0.1), (_W("hook", "lost"), 0.07), (_W("hook", "so"), 0.06), (_W("hook", "TORTOISE"), 0.14),
+           (_W("lost", "Kenya"), 0.06), (_W("lost", "separated"), 0.06), (_W("lost", "alone"), 0.06),
+           (_W("lost", "ocean"), 0.1), (_W("rescue", "Rangers"), 0.06), (_W("rescue", "time"), 0.06),
+           (_W("rescue", "Owen"), 0.12), (_W("meet", "ran"), 0.06), (_W("meet", "Mzee"), 0.1),
+           (_W("meet", "100"), 0.06), (_W("hiss", "hissed"), 0.12), (_W("hiss", "walked"), 0.06),
+           (_W("follow", "didnt"), 0.07), (_W("follow", "everywhere"), 0.07), (_W("follow", "inseparable"), 0.1),
+           (_W("together", "ate"), 0.06), (_W("together", "swam"), 0.06), (_W("together", "slept"), 0.06),
+           (_W("together", "licked"), 0.08), (_W("together", "guarded"), 0.08), (_W("why", "shell"), 0.06),
+           (_W("why", "mama"), 0.1)]
 SHAKES = [(_W("hiss", "hissed"), 0.3, 12), (_W("hook", "TORTOISE"), 0.25, 8)]
 EXTRA_SFX = []  # user: no paper-tear / swish sounds at all
 
@@ -798,13 +825,13 @@ def camera(t):
     t1 = CUTS[idx] if idx < len(CUTS) else DUR
     u = (t - t0) / max(0.5, t1 - t0)
     sg = 1 if idx % 2 else -1
-    z = 1.0 + 0.09 * u
+    z = 1.0 + 0.14 * u
     if t >= T_END:  # the ending: calm, slow push only
         return 1.0 + 0.04 * prog(t, T_END, DUR), 0.0, 0.0, 0.0
     for tp, amp in PUNCHES:
         if tp <= t < tp + 0.35:
             z *= 1 + amp * (1 - (t - tp) / 0.35) ** 2
-    return z, sg * (0.035 * u - 0.012), sg * 60 * (u - 0.5), -40 * (u - 0.5)
+    return z, sg * (0.045 * u - 0.016), sg * 90 * (u - 0.5), -60 * (u - 0.5)
 
 
 def frame(t):
