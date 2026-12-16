@@ -186,10 +186,10 @@ def PH(key, fname, width, border=14, box=None):
 
 
 MZEE_PH = PH("mzee", "mzee_haller_1993.jpg", 820)            # the real Mzee, Haller Park (B. Dupont, CC BY-SA 2.0)
-MZEE_PH_S = PH("mzee_s", "mzee_haller_1993.jpg", 620)
+MZEE_PH_S = PH("mzee_s", "mzee_haller_1993.jpg", 560)
 FAMILY_PH = PH("family", "hippo_family_water.jpg", 900)       # hippo family in the water (P. Singh, CC BY-SA 4.0)
 MOTHER_PH = PH("mother", "mother_baby.jpg", 880)              # mother + baby hippo (F. Wouters, CC BY 2.0)
-MOTHER_PH_S = PH("mother_s", "mother_baby.jpg", 620)
+MOTHER_PH_S = PH("mother_s", "mother_baby.jpg", 560)
 BABY_PH = PH("baby", "baby_on_adult.jpg", 820)                # baby resting on an adult (F. Wouters, CC BY 2.0)
 HISS_PH = PH("hiss", "aldabra_hiss.jpg", 820)                # an Aldabra tortoise, mouth open (N. Nagel, CC BY-SA 4.0)
 EXTRA_PH = {}
@@ -507,7 +507,7 @@ def build_items():
     t_lost, t_so, t_A, t_tort = h("lost"), h("so"), h("A"), h("TORTOISE")
     words(it, [(T_IN, "THIS BABY|HIPPO..."), (t_lost, "LOST HIS|FAMILY..."), (t_so, "NEW MOM?"),
                (t_tort - 0.05, "100-YEAR-OLD|TORTOISE!")], T_LOST, size=230, exit="pop")
-    it.append(It(MOTHER_PH, T_IN, t_lost + 0.55, 540, MID, 1.0, 0.02, enter="pop", exit="fall", z=3, sfx="impact",
+    it.append(It(MOTHER_PH, T_IN, t_lost + 0.55, 540, MID, 1.0, 0.02, enter="pop", exit="slide_d", z=3, sfx="impact",
                  ein=0.2))
     it.append(It(FLASH, T_IN, T_IN + 0.14, 540, 960, 1.0, enter="none", exit="fade", z=9, bob=0, eout=0.14))
     it.append(It(OWEN("sad", flip=-1, look=(0.0, 0.5)), t_lost + 0.35, t_so, 540, MID + 40, 1.15, enter="pop",
@@ -528,13 +528,13 @@ def build_items():
     t_ken, t_he, t_sep, t_and, t_in = lo("Kenya"), lo("He"), lo("separated"), lo("and"), lo("in")
     words(it, [(t_ken, "KENYA, 2004"), (t_sep, "SEPARATED"), (t_and + 0.1, "ALL ALONE..."), (t_in, "IN THE|OCEAN!")],
           T_RESC, size=220, exit="pop")
-    it.append(It(FLAG, t_ken, t_he + 0.1, 540, MID - 40, 1.6, -0.05, enter="drop", exit="pop", z=3, sfx="thud"))
+    it.append(It(FLAG, t_ken, t_he + 0.1, 540, MID - 40, 1.6, -0.05, enter="pop", exit="pop", z=3, sfx="thud"))
     # Owen drifts away from his herd (the family photo, small, at the top-left)
     it.append(It(PH("family_s", "hippo_family_water.jpg", 600), t_he, t_in - 0.05, 360, 800, 1.0, -0.04,
                  enter="pop", exit="pop", z=4))
     it.append(It(OWEN("sad", flip=-1, look=(-0.6, 0.2)), t_he + 0.1, t_in, 620, 1260, 0.95, 0.0, enter="pop", exit="none",
-                 z=5, path=lambda t: {"x": lerp(620, 760, ease_io(prog(t, t_he, t_in))),
-                                      "y": lerp(1260, 1330, ease_io(prog(t, t_he, t_in)))}))
+                 z=5, path=lambda t: {"x": lerp(560, 700, ease_io(prog(t, t_he, t_in))),
+                                      "y": lerp(1220, 1250, ease_io(prog(t, t_he, t_in)))}))
     it.append(It(OWEN("sad", look=(0.0, 0.6)), t_in, T_RESC + 0.14, 540, 1180, 0.85, enter="snap", exit="none", z=5,
                  path=lambda t: {"y": 1180 + 24 * math.sin(t * 3.2), "rot": 0.08 * math.sin(t * 2.1)}))
     it_jn(it, JN_WORRY(), t_ken, t_in)
@@ -605,10 +605,10 @@ def build_items():
     it_jn(it, JN_PROUD(), t_guard, T_WHY + 0.14, enter="snap", exit="none")
     # 8 WHY: the real Mzee photo on top = the real mama hippo photo below
     t_keep, t_shell, t_looked, t_mama = wy("The"), wy("shell"), wy("looked"), wy("mama")
-    words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "= MAMA|HIPPO?!")], T_END, size=210, exit="pop")
-    it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 890, 1.0, -0.03, enter="slide_l", exit="none", z=3))
-    it.append(It(EQ, t_looked, T_END + 0.1, 540, 1168, 0.8, enter="pop", exit="pop", z=6, sfx="pop"))
-    it.append(It(MOTHER_PH_S, t_looked + 0.1, T_END + 0.14, 470, 1450, 1.0, 0.03, enter="slide_r", exit="none", z=4,
+    words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "MAMA|HIPPO?!")], T_END, size=160, exit="pop")
+    it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 950, 1.0, -0.03, enter="slide_l", exit="none", z=3))
+    it.append(It(EQ, t_looked, T_END + 0.1, 965, 1222, 0.6, enter="pop", exit="pop", z=6, sfx="pop"))
+    it.append(It(MOTHER_PH_S, t_looked + 0.1, T_END + 0.14, 470, 1490, 1.0, 0.03, enter="slide_r", exit="none", z=4,
                  sfx="whoosh"))
     it_jn(it, JN("think", L(Expr(look=(-0.5, -0.4), mouth="flat"), eyes="squint")), t_keep, t_mama, x=930, y=1700,
           s=0.5)

@@ -26,9 +26,9 @@ BUILD = os.path.join(ROOT, "build", "owen_mzee")
 LEAD_IN = 0.08
 MAX_PAUSE = 0.22
 TARGET_WPS = 3.7
-MAX_TEMPO = 1.12
+MAX_TEMPO = 1.18  # 1.12 gave 3.0 words/s (style guide: 3.3-4.7); Astra at 1.25 felt rushed
 TAIL = 0.05
-NUM = {"100yearold": "100", "hundred": "100", "100": "100", "two": "2004", "2004": "2004", "kenia": "kenya",
+NUM = {"eight": "ate", "zs": "mzees", "100yearold": "100", "hundred": "100", "100": "100", "two": "2004", "2004": "2004", "kenia": "kenya",
        "owens": "owen", "oen": "owen"}
 
 
@@ -42,7 +42,7 @@ def _whisper(a):
 
 def _norm(w):
     w = re.sub(r"[^a-z0-9]", "", w.lower())
-    if re.fullmatch(r"(e|u|a)?m+(z|s)(e|a|i|y)+s?|mz.*|mazi|mzees?", w):  # Whisper spells "Mzee" many ways
+    if re.fullmatch(r"(e|u|a)?m+(z|s)(e|a|i|y)+s?|mz.*|mazi|mzees?", w) or (w[:1] == "m" and "z" in w and len(w) <= 7):  # Whisper spells "Mzee" many ways
         return "mzee"
     return NUM.get(w, w)
 
@@ -109,8 +109,9 @@ def _take(path, text, direction, max_pause, tail=0.06):
 
 
 # per line: (target words/s, longest pause kept, silence after the line)
-TAKE_VER = {}
-PACE = {"hook": (4.0, 0.2, 0.2), "lost": (3.6, 0.3, 0.16), "rescue": (3.5, 0.3, 0.16), "meet": (3.9, 0.2, 0.14),
+TAKE_VER = {"hook": "v2"}  # v1 hook read the long direction aloud and came out slow
+MAX_TEMPO_LINE = {"hook": 1.2}  # the hook bursts in fast (user rule); the story keeps a natural pace
+PACE = {"hook": (4.0, 0.2, 0.2), "lost": (3.6, 0.3, 0.16), "rescue": (3.5, 0.3, 0.55), "meet": (3.9, 0.2, 0.14),
         "hiss": (3.0, 0.4, 0.14), "follow": (3.8, 0.22, 0.14), "together": (3.9, 0.2, 0.16), "why": (3.6, 0.22, 0.2),
         "end": (3.1, 0.4, 0.0)}
 
@@ -124,7 +125,7 @@ def build():
         wps, pause, gap = PACE[l]
         x = _take(os.path.join(TAKES, f"{TAKE_VER.get(l, 'v1')}_{l}.wav"), t, LINE_DIRECTION[l], pause, tail=0.12 if l == "end" else 0.06)
         n = len(t.split())
-        tempo = min(MAX_TEMPO, max(1.0, (len(x) / sr) / (n / wps)))
+        tempo = min(MAX_TEMPO_LINE.get(l, MAX_TEMPO), max(1.0, (len(x) / sr) / (n / wps)))
         raw, sped = os.path.join(BUILD, f"vl_{l}.wav"), os.path.join(BUILD, f"vl_{l}_sped.wav")
         tts.write_wav(raw, x.astype(np.float32))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped],

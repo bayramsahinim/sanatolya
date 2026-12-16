@@ -31,6 +31,7 @@ LINES = [
 ]
 
 LINE_DIRECTION = {
+    "hook_v2": "Shout it, fast, amazed:",
     "hook": "LOUD and full of amazement from the very first word, fast, like a young YouTuber who can't believe this "
             "true story: a quick touch of sadness on 'lost his whole family', then excited, and SHOUT 'TORTOISE!' in "
             "happy shock:",
