@@ -263,6 +263,61 @@ FLAG = AS("flag", 380, 260, O.draw_kenya_flag)
 HEART = AS("heart", 260, 240, lambda c: O.draw_heart(c, 95))
 
 
+def _broken(c):
+    O.draw_heart(c, 95)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.move_to(-8, -70)
+    for x, y in ((14, -30), (-12, 0), (12, 34), (-4, 70)):
+        c.line_to(x, y)
+    c.set_source_rgb(0.23, 0.04, 0.04)
+    c.set_line_width(16)
+    c.stroke_preserve()
+    c.set_source_rgb(1, 1, 1)
+    c.set_line_width(7)
+    c.stroke()
+
+
+def _qcard(c):
+    rrect(c, -120, -150, 240, 300, 36)
+    c.set_source_rgb(0.07, 0.07, 0.09)
+    c.fill()
+    A._font(c, 230)
+    e = c.text_extents("?")
+    c.move_to(-e.x_advance / 2, 80)
+    c.set_source_rgb(1, 1, 1)
+    c.show_text("?")
+
+
+def _wave(c):
+    c.move_to(-240, 70)
+    for k in range(4):
+        x0 = -240 + k * 120
+        c.curve_to(x0 + 20, -60, x0 + 100, -70, x0 + 120, 10)
+    c.line_to(240, 80)
+    c.close_path()
+    c.set_source_rgb(0.16, 0.55, 0.86)
+    c.fill_preserve()
+    c.set_source_rgb(0.05, 0.2, 0.4)
+    c.set_line_width(10)
+    c.stroke()
+    c.set_source_rgb(1, 1, 1)
+    c.set_line_width(9)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k in range(4):
+        x0 = -240 + k * 120
+        c.move_to(x0 + 30, -20)
+        c.curve_to(x0 + 50, -50, x0 + 85, -52, x0 + 100, -25)
+        c.stroke()
+
+
+BROKEN = AS("broken", 260, 240, _broken)
+QCARD = AS("qcard", 300, 360, _qcard)
+WAVE = AS("wave", 540, 220, _wave)
+BANG = A.text_sticker("!", 260, "#E8262B", "#3A0606", 0.12)
+NUM_2004 = A.text_sticker("2004", 300, "#FFD23F", "#3A1408", -0.05)
+
+
 def _sign(c, txt, sub):
     rrect(c, -330, -120, 660, 210, 30)
     fs(c, hexc("#2E8B3A"), F.INK2, 9)
@@ -549,29 +604,33 @@ def build_items():
     it.append(It(OWEN("sad", look=(0.0, 0.5)), t_lost, t_so, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
                  sfx="pop"))
     it.append(It(BABY_PH, t_so, t_tort - 0.05, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="pop"))
+    it.append(It(BROKEN, t_lost + 0.35, t_so, 820, 720, 1.05, 0.2, enter="pop", exit="pop", z=5, sfx="pop3"))
+    it.append(It(QCARD, h("new"), t_tort - 0.55, 870, 690, 0.75, 0.15, enter="pop", exit="pop", z=5, sfx="pop4"))
     it.append(It(MZEE_PH, t_tort - 0.05, T_LOST + 0.14, 540, MID, 1.0, -0.03, enter="snap", exit="pop", z=3,
                  sfx="ding"))
     pile(it, HEART, t_tort + 0.1, [(180, 1620, 0.15), (900, 1630, -0.2)],
          T_LOST + 0.1, s=0.45, dt=0.08)
     # 2 LOST (dusk blue): Kenya 2004 -> drifts away from his herd -> all alone -> the real Kenyan ocean
     t_ken, t_he, t_sep, t_and, t_in = lo("Kenya"), lo("He"), lo("separated"), lo("and"), lo("in")
-    words(it, [(t_ken, "KENYA 2004"), (t_sep, "LOST!"), (t_and + 0.1, "ALONE..."), (t_in, "OCEAN!")],
+    words(it, [(t_ken, "KENYA!"), (t_sep, "LOST!"), (t_and + 0.1, "ALONE..."), (t_in, "OCEAN!")],
           T_RESC + 0.03, size=220, exit="pop", **NAVY)
-    it.append(It(FLAG, t_ken, t_he, 540, MID - 40, 1.6, -0.05, enter="pop", exit="pop", z=3, sfx="pop"))
+    it.append(It(NUM_2004, t_ken + 0.35, t_he, 540, 1480, 1.0, -0.04, enter="pop", exit="pop", z=5, sfx="pop5"))
+    it.append(It(FLAG, t_ken, t_he, 540, MID - 140, 1.5, -0.05, enter="pop", exit="pop", z=3, sfx="pop"))
     it.append(It(FAMILY_PH_S, t_he, t_in - 0.05, 380, 880, 1.0, -0.04,
                  enter="pop", exit="pop", z=4, sfx="pop2"))
     it.append(It(OWEN("sad", flip=-1, look=(-0.6, 0.2)), t_he + 0.1, t_in, 620, 1380, 1.0, 0.0, enter="pop",
                  exit="none", z=5, sfx="pop3",
                  path=lambda t: {"x": lerp(600, 760, ease_io(prog(t, t_he, t_in))), "y": 1420}))
-    it.append(It(OWEN("sad", look=(0.0, 0.6)), t_in, T_RESC + 0.14, 540, 1250, 1.0, enter="snap", exit="none", z=5,
-                 sfx="splash", path=lambda t: {"y": 1250 + 24 * math.sin(t * 3.2), "rot": 0.08 * math.sin(t * 2.1)}))
+    it.append(It(OWEN("sad", look=(0.0, 0.6)), t_in, T_RESC + 0.14, 540, 1180, 1.0, enter="snap", exit="none", z=5,
+                 sfx="splash", path=lambda t: {"y": 1180 + 24 * math.sin(t * 3.2), "rot": 0.08 * math.sin(t * 2.1)}))
     # 3 RESCUE (green): life ring -> "His name?" (Just Needy wonders) -> "OWEN!" (big, happy, stars)
     t_rng, t_just, t_his, t_owen = re_("Rangers"), re_("just"), re_("His"), re_("Owen")
     words(it, [(t_rng, "RANGERS!"), (t_just, "SAVED!"), (t_his, "NAME?")], t_owen, size=270, **NAVY)
     words(it, [(t_owen, "OWEN!")], T_MEET + 0.03, size=290, exit="pop", **ORANGE)
     it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="none", z=3, sfx="pop"))
-    it.append(It(OWEN("o", look=(0.3, -0.4)), t_his, t_owen, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
+    it.append(It(OWEN("o", look=(0.3, -0.4)), t_his, t_owen, 540, MID + 60, 1.3, enter="snap", exit="none", z=3,
                  sfx="pop"))
+    it.append(It(QCARD, t_his + 0.15, t_owen, 830, 740, 0.85, 0.15, enter="pop", exit="pop", z=5, sfx="pop4"))
     it.append(It(OWEN_REAL, t_owen, T_MEET + 0.14, 540, MID, 1.0, -0.03, enter="snap", exit="pop", z=3, sfx="ding"))
     it.append(It(_tag("THE REAL OWEN", "#FFD23F", "#3A1408", 70), t_owen + 0.25, T_MEET + 0.1, 600, MID + 425, 1.0,
                  0.04, enter="pop", exit="pop", z=6, sfx="pop2"))
@@ -595,6 +654,10 @@ def build_items():
     words(it, [(t_hissed, "HISSS!"), (t_walk, "BYE.")], T_FOLL + 0.03, size=280, exit="pop", **NAVY)
     it.append(It(MZEE_HEAD, t_and2, t_hissed, 540, MID, 1.0, 0.03, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(HISS_PH, t_hissed, t_walk, 540, MID, 1.0, 0.03, enter="snap", exit="none", z=3, sfx="hiss"))
+    for k_, (bx, by, br) in enumerate(((160, 690, -0.2), (930, 720, 0.2))):
+        it.append(It(BANG, t_hissed + 0.1 + 0.08 * k_, t_walk, bx, by, 0.8, br, enter="pop", exit="pop", z=5,
+                     path=lambda t, bx=bx: {"x": bx + 8 * math.sin(t * 50)}))
+        it[-1].pop_out = True
     it.append(It(WALK_MZEE(t_walk), t_walk, T_FOLL + 0.14, 540, MID, 1.2, enter="none", exit="none", z=3,
                  path=lambda t: {"x": lerp(400, -450, ease_in(prog(t, t_walk, T_FOLL + 0.1)))}))
     it.append(It(OWEN("sad", flip=-1, look=(0.6, 0.2)), t_walk + 0.15, T_FOLL + 0.14, 800, 1500, 0.7, enter="pop",
@@ -692,7 +755,7 @@ def build_items():
         i.shot = k
         if k + 1 < len(shots):
             nxt = shots[k + 1]
-            if nxt - 0.5 <= i.t1 <= nxt + 0.6:  # it stays on the canvas and glides out of view with the camera
+            if nxt - 0.5 <= i.t1 <= nxt + 0.6 and not getattr(i, "pop_out", False):  # it stays on the canvas and glides out of view with the camera
                 i.t1, i.exit = nxt - PAN_LEAD + PAN + 0.05, "none"
         if i.z == 3 and k > 0 and abs(i.t0 - shots[k]) < 0.06 and i.t0 < T_END - 0.2:
             i.t0, i.enter = i.t0 - PAN_LEAD + 0.06, "pop"  # pops up as the camera arrives
