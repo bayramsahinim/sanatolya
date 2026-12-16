@@ -541,7 +541,7 @@ def build_items():
     t_rng, t_just, t_his, t_owen = re_("Rangers"), re_("just"), re_("His"), re_("Owen")
     words(it, [(t_rng, "RANGERS!"), (t_just, "JUST IN TIME!"), (t_his, "HIS NAME?")], t_owen, size=230)
     words(it, [(t_owen, "OWEN!")], T_MEET + 0.03, size=270, exit="pop", **ORANGE)
-    it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="none", z=3, sfx="whoosh"))
+    it.append(It(RING, t_rng, t_his, 540, MID, 1.6, enter="tumble", exit="none", z=3, sfx="pop"))
     it.append(It(JN("think", L(Expr(look=(-0.3, -0.5), mouth="o"), tilt=0.06)), t_his, t_owen, 540, MID + 60, 1.3,
                  enter="snap", exit="none", z=3, sfx="pop"))
     it.append(It(OWEN("love", look=(-0.3, -0.3)), t_owen, T_MEET + 0.14, 540, MID + 30, 1.35, enter="snap",
@@ -555,7 +555,7 @@ def build_items():
     words(it, [(t_mz, "MZEE!")], t_over, size=270, **ORANGE)
     words(it, [(t_over, "100+ YEARS|OLD!")], T_HISS + 0.03, size=230, exit="pop")
     it.append(It(PARK, t_at, t_ran, 540, MID, 1.2, enter="pop", exit="none", z=3, sfx="pop"))
-    it.append(It(RUN_OWEN(t_ran), t_ran, t_mz, 540, MID + 40, 1.0, enter="none", exit="none", z=3, sfx="whoosh",
+    it.append(It(RUN_OWEN(t_ran), t_ran, t_mz, 540, MID + 40, 1.0, enter="none", exit="none", z=3, sfx="pop",
                  path=lambda t: {"x": lerp(-300, 540, ease_out(prog(t, t_ran, t_ran + 0.5))),
                                  "y": MID + 40 - 30 * abs(math.sin((t - t_ran) * 9))}))
     it.append(It(MZEE_PH, t_mz, T_HISS + 0.14, 540, MID, 1.0, 0.03, enter="snap", exit="pop", z=3, sfx="pop"))
@@ -578,7 +578,7 @@ def build_items():
                (t_they, "INSEPARABLE!")], T_TOG + 0.03, size=220, exit="pop", **GOLD)
     it.append(It(OWEN("angry", look=(0.6, -0.3)), t_but, t_fol, 540, MID, 1.3, enter="pop", exit="none", z=3,
                  sfx="pop"))
-    it.append(It(FOLLOW(t_fol), t_fol, t_and3, 540, MID, 1.2, enter="snap", exit="none", z=3, sfx="whoosh",
+    it.append(It(FOLLOW(t_fol), t_fol, t_and3, 540, MID, 1.2, enter="snap", exit="none", z=3, sfx="pop",
                  path=lambda t: {"x": lerp(760, 360, prog(t, t_fol, t_and3))}))
     it.append(It(JN_AWW(), t_and3, t_they, 540, MID + 60, 1.3, enter="snap", exit="none", z=3, sfx="pop"))
     it.append(It(AS("pair", 960, 480, lambda c: (c.save(), c.translate(-200, 40), c.scale(0.62, 0.62),
@@ -601,10 +601,10 @@ def build_items():
     t_keep, t_looked, t_mama = wy("The"), wy("looked"), wy("mama")
     words(it, [(t_keep, "BIG ROUND|SHELL..."), (t_mama - 0.1, "MAMA|HIPPO?!")], T_END + 0.03, size=160, exit="pop")
     it.append(It(MZEE_PH_S, t_keep, T_END + 0.14, 540, 960, 1.0, -0.03, enter="slide_l", exit="pop", z=3,
-                 sfx="whoosh"))
+                 sfx="pop"))
     it.append(It(EQ, t_looked, T_END + 0.1, 965, 1240, 0.6, enter="pop", exit="pop", z=6, sfx="pop"))
     it.append(It(MOTHER_PH_S, t_looked + 0.1, T_END + 0.14, 470, 1520, 1.0, 0.03, enter="slide_r", exit="pop", z=4,
-                 sfx="whoosh"))
+                 sfx="pop"))
     # 9 END (sunset): soft fades only, as in the monkey video
     t_some, t_its = en("Sometimes"), en("its")
     kw = dict(color="#FFFFFF", ink="#3B1740", enter="fade", ein=0.4)
@@ -649,7 +649,7 @@ PUNCHES = [(0.12, 0.06), (_W("hook", "TORTOISE"), 0.08), (_W("lost", "ocean"), 0
            (_W("meet", "Mzee"), 0.06), (_W("hiss", "He"), 0.1), (_W("follow", "they"), 0.06),
            (_W("why", "mama"), 0.06)]
 SHAKES = [(_W("hiss", "hissed"), 0.3, 12), (_W("hook", "TORTOISE"), 0.25, 8)]
-EXTRA_SFX = [("swish", t0) for t0, *_ in COLOR_SEGS if 0 < t0 < DUR]  # soft swish under each paper sheet
+EXTRA_SFX = []  # user: no paper-tear / swish sounds at all
 
 
 _GRID = None
