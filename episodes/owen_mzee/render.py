@@ -468,8 +468,9 @@ def words(it, seq, t_end, y=280, size=250, enter="pop", **kw):
         t1 = seq[k + 1][0] if k + 1 < len(seq) else t_end
         title(it, t0 + (0.03 if k else 0), t1 + (0 if k + 1 < len(seq) else (-0.03 if kw.get("exit", "none") == "none" else 0.03)),
               txt, y=y, size=size,
-              tilt=(-0.03, 0.025, -0.02, 0.03)[k % 4], enter=enter if k == 0 else "snap",
-              exit="none" if k + 1 < len(seq) else kw.get("exit", "none"), **{k_: v for k_, v in kw.items() if k_ != "exit"})
+              tilt=(-0.03, 0.025, -0.02, 0.03)[k % 4], enter=enter if k == 0 else "pop", ein=0.16,
+              exit="none" if k + 1 < len(seq) else kw.get("exit", "none"),
+              **{k_: v for k_, v in kw.items() if k_ not in ("exit", "ein")})
 
 
 def pile(it, st, t0, spots, t1, dt=0.1, s=1.0, sfx="pop", exit="pop", z=5):
@@ -531,9 +532,19 @@ def build_items():
     # 1 HOOK: real mother + baby photo -> Just Needy cries -> Owen looks around for a mom -> the real Mzee photo
     T_IN = 0.1
     t_lost, t_so, t_tort = h("lost"), h("so"), h("TORTOISE")
-    words(it, [(T_IN, "BABY HIPPO"), (t_lost, "ALONE...")], t_so, size=210, **NAVY)
-    words(it, [(t_so, "NEW MOM?")], t_tort - 0.05, size=270, **ORANGE)
-    words(it, [(t_tort - 0.05, "TORTOISE!")], T_LOST, size=270, exit="pop", **ORANGE)
+    hw = [(max(T_IN, t), "".join(ch for ch in w.upper() if ch.isalnum() or ch in "-'")) for w, t in LN["hook"]["words"]]
+    hw = [(t, w) for t, w in hw if w and w != "TORTOISE"]
+    hw = [(t, w + ("..." if w in ("FAMILY",) else "?" if w == "MOM" else "")) for t, w in hw]
+    merged = []  # a word shorter than ~0.25 s joins the next one, so nothing flickers
+    for k, (t, w) in enumerate(hw):
+        if merged and merged[-1][2]:
+            t0_, w0_, _ = merged.pop()
+            t, w = t0_, w0_ + " " + w
+        nxt = hw[k + 1][0] if k + 1 < len(hw) else t_tort
+        merged.append((t, w, nxt - t < 0.25))
+    hw = [(t, w) for t, w, _ in merged]
+    words(it, [(t, w) for t, w in hw if t < t_tort - 0.05], t_tort - 0.05, size=300, **NAVY)
+    words(it, [(t_tort - 0.05, "TORTOISE!")], T_LOST, size=300, exit="pop", color="#FF8A2B", ink="#3A1408")
     it.append(It(MOTHER_PH, T_IN, t_lost + 0.1, 540, MID, 1.0, 0.02, enter="pop", exit="none", z=3, sfx="pop"))
     it.append(It(OWEN("sad", look=(0.0, 0.5)), t_lost, t_so, 540, MID + 40, 1.3, enter="snap", exit="none", z=3,
                  sfx="pop"))
@@ -754,7 +765,7 @@ _GRID = None
 
 
 CELL = 128  # reference grid: ~1/8 of the frame width, lines ~25 grey levels below the paper
-DRIFT = (110, 160)  # px/s
+DRIFT = (170, 230)  # px/s (refs: the paper never stops moving)
 
 
 def grid():
@@ -786,7 +797,8 @@ def bg_angle(t):
     a_prev = base[(idx - 1) % len(base)]
     tc = CUTS[idx - 1] if idx else 0
     k = ease_out(prog(t, tc, tc + 0.35))
-    return lerp(a_prev, a_now, k) if idx else a_now, idx
+    sway = 0.07 * math.sin(t * 0.9) + 0.03 * math.sin(t * 2.3)
+    return (lerp(a_prev, a_now, k) if idx else a_now) + sway, idx
 
 
 def draw_bg(cx, t):

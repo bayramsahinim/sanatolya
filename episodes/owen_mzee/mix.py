@@ -400,7 +400,7 @@ SFX_GAIN.update({"pop": 0.55, "whoosh": 0.35, "swish": 0.25, "sparkle": 0.35, "d
                  **{f"pop{k}": 0.55 for k in range(1, 8)}})
 HOOK_GAIN = 10 ** (3.0 / 20)  # the hook a little louder, as in the monkey video
 # -15 LUFS (YouTube only turns louder videos down) leaves the headroom the scream needs to stand out
-TARGET = -15.0
+TARGET = -14.0  # refs are far louder; YouTube plays everything at about -14
 
 
 def _wt(timing, l, word, n=0):
