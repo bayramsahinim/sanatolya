@@ -311,8 +311,10 @@ def build_items():
     words(it, [(0.03, "IF YOU"), (h("wear"), "WEAR"), (h("glasses"), "GLASSES..."), (t_sec, "SECRETLY...")],
           t_three, size=280)
     words(it, [(t_three, "3 SUPER|POWERS!")], T_ONE + 0.03, size=260, exit="pop")
+    hops = [h("wear"), h("glasses")]
     it.append(It(KID("smile", look=(0.0, -0.2), glow=True), 0.0, t_sec, 540, MID + 110, 1.5, enter="none",
-                 exit="none", z=3))
+                 exit="none", z=3, path=lambda t: {"y": MID + 110 - sum(45 * math.sin(math.pi * prog(t, a, a + 0.26))
+                                                                         for a in hops)}))
     sharp(it)
     it.append(It(KID("wink", "cool", glow=True), t_sec, T_ONE + 0.14, 540, MID + 110, 1.5, enter="snap", exit="pop",
                  z=3, sfx="sparkle"))
@@ -361,7 +363,7 @@ def build_items():
           size=250, exit="pop")
     TVY = MID - 70
     it.append(It(TV, T_TWO + 0.1, T_THREE + 0.14, 540, TVY, 0.95, enter="snap", exit="pop", z=3, sfx="pop"))
-    it.append(It(MORPH(t_blur), T_HORROR + 0.15, T_THREE + 0.14, 540, TVY + 27, 0.78, enter="pop", exit="pop", z=4,
+    it.append(It(MORPH(t_blur), T_TWO + 0.3, T_THREE + 0.14, 540, TVY + 27, 0.78, enter="pop", exit="pop", z=4,
                  sfx="pop2",
                  path=lambda t: {"s": 0.78 * (1 + 0.045 * math.sin(t * 9) * (t < t_just)),
                                  "sx": 1.0 + 0.25 * math.sin(math.pi * prog(t, t_blur - 0.12, t_blur + 0.12))}))
@@ -384,7 +386,7 @@ def build_items():
     pile(it, BOLT, t_best + 0.05, [(150, 1010, -0.2), (950, 800, 0.25)], T_SOMEONE + 0.05, s=0.6, dt=0.08)
     it[-2].sfx = "sparkle"
     # 6+7 ONE shot: the waver, big; glasses off and HE goes blurry in front of us -> NOT GUILTY stamp on him
-    words(it, [(t_some, "DON'T WANNA|TALK..."), (t_wave, "WAVING?!")], T_LEGAL + 0.03, size=240, exit="pop")
+    words(it, [(t_some, "DON'T WANNA|TALK..."), (t_wave, "WAVING?!")], T_LEGAL - 0.1, size=240, exit="pop")
     t_leg, t_didnt = le("Legally"), le("didnt")
     words(it, [(T_LEGAL + 0.03, "TAKE THEM|OFF."), (t_leg, "LEGALLY..."), (t_didnt, "YOU DIDN'T|SEE THEM.")],
           T_END + 0.03, size=210, exit="pop")
@@ -405,7 +407,7 @@ def build_items():
     t_ign, t_now2 = en("ignored"), en("now")
     words(it, [(en("So"), "YOUR FRIEND|WITH GLASSES..."), (t_ign, "IGNORED|YOU?"), (t_now2, "NOW YOU|KNOW WHY!")],
           DUR + 1, size=240, exit="none")
-    it.append(It(KID("smile", "idle"), T_END + 0.05, t_ign, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
+    it.append(It(KID("smile", "idle"), T_END - 0.1, t_ign, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
                  sfx="pop"))
     sharp(it)
     it.append(It(KID("sly", "hold", False), t_ign, t_now2, 460, MID + 110, 1.45, enter="snap", exit="none", z=3,
@@ -446,7 +448,7 @@ def build_items():
             nxt = shots[k + 1]
             if nxt - 0.5 <= i.t1 <= nxt + 0.6 and not getattr(i, "pop_out", False):
                 i.t1, i.exit = nxt - PAN_LEAD + PAN + 0.05, "none"
-        if i.z == 3 and k > 0 and abs(i.t0 - shots[k]) < 0.06 and i.t0 < T_END - 0.2:
+        if i.z == 3 and k > 0 and abs(i.t0 - shots[k]) < 0.06:
             i.t0, i.enter = i.t0 - PAN_LEAD + 0.06, "pop"
     it.sort(key=lambda i: i.z)
     return it

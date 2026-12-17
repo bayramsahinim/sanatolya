@@ -187,8 +187,8 @@ def _align(a, sr):
 
 
 FULL_TAKE = os.path.join(TAKES, os.environ.get("GL_TAKE", "full_fenrir_v2.wav"))  # v2: louder panic on "NO idea"
-FULL_TEMPO_MAX = 1.15  # as in the monkey video
-FULL_WPS = 3.8
+FULL_TEMPO_MAX = 1.24  # v3: 1.15 felt a bit slow (user, Dec 17)
+FULL_WPS = 4.3
 
 
 def build_full():
@@ -203,6 +203,7 @@ def build_full():
     hyp = [_norm(x[0]) for x in ww]
     k = max(i for i in range(len(hyp) - 2) if hyp[i:i + 3] == ["if", "you", "wear"])
     a = a[max(0, int((ww[k][1] - 0.04) * sr)):]
+    a = _tighten(a, sr, 0.2)  # v3: shorter gaps between the phrases
     os.makedirs(BUILD, exist_ok=True)
     raw, sped = os.path.join(BUILD, "voice_tight.wav"), os.path.join(BUILD, "voice_sped.wav")
     tts.write_wav(raw, a.astype(np.float32))
