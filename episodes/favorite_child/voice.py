@@ -29,7 +29,7 @@ MAX_PAUSE = 0.22
 TARGET_WPS = 3.7
 MAX_TEMPO = 1.18  # 1.12 gave 3.0 words/s (style guide: 3.3-4.7); Astra at 1.25 felt rushed
 TAIL = 0.05
-NUM = {"3": "three", "1": "one", "2": "two", "wanna": "wanna", "want": "wanna", "glass": "glasses"}
+NUM = {"3": "three", "1": "one", "2": "two", "200": "two hundred", "wanna": "wanna", "want": "wanna", "glass": "glasses"}
 
 
 def _whisper(a):
@@ -173,6 +173,30 @@ def _align(a, sr):
                 f = (k - lo) / (hi - lo)
                 x = t_of[lo][1] + f * (t_of[hi][0] - t_of[lo][1])
                 t_of[k] = (x, x)
+    # whisper smears words over the inserted silences: the paused words start at the first sound after their
+    # silence (known exactly), and no word starts in silence
+    hop = int(0.01 * sr)
+    db = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) for i in range(len(a) // hop)])
+    loud = 20 * np.log10(db + 1e-9) > 20 * np.log10(db.max()) - 45
+    k0 = 0
+    for l, t in LINES:
+        ws = t.replace("...", " ").split()
+        for q, w in enumerate(ws):
+            k = k0 + q
+            if (l, _norm(w)) in ANCHORS and k in t_of:
+                i = int(ANCHORS[(l, _norm(w))] * 100)
+                while i < len(loud) - 1 and not loud[i]:
+                    i += 1
+                print(f"  anchor {w!r}: {t_of[k][0]:.2f} -> {i / 100:.2f}")
+                t_of[k] = (i / 100, max(t_of[k][1], i / 100))
+            elif k in t_of:
+                s0, e0 = t_of[k]
+                i = int(s0 * 100)
+                while i < min(int(e0 * 100), len(loud) - 1) and not loud[i]:
+                    i += 1
+                if i / 100 - s0 > 0.015:
+                    t_of[k] = (i / 100, max(e0, i / 100))
+        k0 += len(ws)
     timing, k = {}, 0
     for l, t in LINES:
         n = len(t.replace("...", " ").split())
@@ -212,15 +236,82 @@ def build_full():
     print(f"tightened {len(a) / sr:.2f}s -> tempo {tempo:.3f}")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped], check=True)
     a = tts.read_wav(sped)
+    a = _splice_josh(a, sr, tempo)
     a = _comic_pauses(a, sr)
+    for key in ANCHORS:
+        ANCHORS[key] += LEAD_IN
     a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32), a, np.zeros(int(TAIL * sr), np.float32)])
     a = a / (np.abs(a).max() + 1e-9) * 0.7
     _align(a, sr)
 
 
+# "Your sibling? Just... Josh." in its own take: totally flat, low and bored (in the full take "Josh" came out
+# higher than "My Baby": 215 vs 138 Hz). No quote of the line in the direction (the model reads quotes aloud).
+JOSH_TAKE = os.path.join(TAKES, "josh_v1.wav")
+JOSH_DIRECTION = ("Same young YouTuber voice, full voice, never whispering. Say the next words completely flat, low, "
+                  "slow and bored, a dry deadpan monotone with zero excitement, dropping the pitch at the end, with a "
+                  "long pause before the last word:")
+
+
+def _splice_josh(a, sr, tempo):
+    from episodes.punch_tribute import voice as PV
+    text = dict(LINES)["josh"]
+    j = PV._take(JOSH_TAKE, text, JOSH_DIRECTION, ["your", "sibling"], last="josh")
+    raw, sped = os.path.join(BUILD, "josh_tight.wav"), os.path.join(BUILD, "josh_sped.wav")
+    tts.write_wav(raw, j.astype(np.float32))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped],
+                   check=True)
+    j = _drop_breaths(tts.read_wav(sped), sr)
+    ww, m, ref, owner = _match(a)
+    idx = [i for i in range(len(ref)) if owner[i] == "josh" and i in m]
+    k0, k1 = m[idx[0]], m[idx[-1]]
+    s0, s1 = int((ww[k0][1] - 0.03) * sr), int((ww[k1][2] + 0.06) * sr)
+    old = a[s0:s1]
+    j = j * (np.sqrt(np.mean(old ** 2)) / (np.sqrt(np.mean(j ** 2)) + 1e-9))
+    print(f"  josh line spliced: {len(old) / sr:.2f}s -> {len(j) / sr:.2f}s")
+    return np.concatenate([a[:s0], j.astype(np.float32), a[s1:]])
+
+
+def _drop_breaths(a, sr, below=12.0):
+    """Mute quiet islands (breaths, clicks) that sit alone between words: a run of sound walled in by
+    silence whose loudest 20 ms is far below the speech peaks."""
+    hop = int(0.02 * sr)
+    n = len(a) // hop
+    db = np.array([20 * np.log10(np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) + 1e-9) for i in range(n)])
+    peak, on = db.max(), db > db.max() - 40
+    i = 0
+    while i < n:
+        if not on[i]:
+            i += 1
+            continue
+        k = i
+        while k < n and on[k]:
+            k += 1
+        if db[i:k].max() < peak - below and i > 1 and k < n - 1:
+            a[i * hop:k * hop] = 0
+            print(f"  breath muted {i * 0.02:.2f}-{k * 0.02:.2f}s ({db[i:k].max() - peak:.0f} dB)")
+        i = k
+    return a
+
+
+def _match(a):
+    ww = _whisper(a)
+    hyp = [_norm(x[0]) for x in ww]
+    ref, owner = [], []
+    for l, t in LINES:
+        for w in t.split():
+            ref.append(_norm(w))
+            owner.append(l)
+    m = {}
+    for blk in difflib.SequenceMatcher(None, ref, hyp, autojunk=False).get_matching_blocks():
+        for jj in range(blk.size):
+            m[blk.a + jj] = blk.b + jj
+    return ww, m, ref, owner
+
+
 # the deadpan beats need their pause (the comedy is in the timing): silence (s) wanted before these words
 # (line, word, n-th occurrence of the word in that line)
-COMIC_PAUSES = [("josh", "just", 0.28), ("josh", "josh", 0.55), ("blink", "three", 0.3), ("blink", "hes", 0.45),
+COMIC_PAUSES = [("josh", "just", 0.28), ("josh", "josh", 0.5), ("three", "and", 0.85), ("blink", "three", 0.3), ("blink", "hes", 0.45),
                 ("end", "not", 0.3)]
 
 
@@ -245,15 +336,24 @@ def _comic_pauses(a, sr):
         k = m[idx]
         gap = ww[k][1] - ww[k - 1][2]
         if gap < want:
-            at = max(ww[k - 1][2] + 0.02, ww[k][1] - 0.04)
-            cuts.append((int(at * sr), int((want - max(gap, 0)) * sr)))
+            # whisper's word ends are early (it cut "Jus|t"): put the silence in the quietest 20 ms between them
+            lo, hi = int((ww[k - 1][2] - 0.05) * sr), int(max(ww[k][1] + 0.08, ww[k][2] - 0.15) * sr)
+            hop = int(0.02 * sr)
+            en = [np.mean(a[i:i + hop] ** 2) for i in range(lo, max(lo + hop, hi - hop), hop // 2)]
+            at = (lo + int(np.argmin(en)) * (hop // 2) + hop // 2) / sr
+            cuts.append((int(at * sr), int((want - max(gap, 0)) * sr), (l, w)))
             print(f"  pause before {w!r}: {gap:.2f} -> {want:.2f}s")
-    out, prev = [], 0
-    for at, n in sorted(cuts):
+    out, prev, shift = [], 0, 0
+    ANCHORS.clear()
+    for at, n, key in sorted(cuts):
         out += [a[prev:at], np.zeros(n, np.float32)]
-        prev = at
+        prev, shift = at, shift + n
+        ANCHORS[key] = (at + shift) / sr  # the paused word starts at the first sound after this point
     out.append(a[prev:])
     return np.concatenate(out)
+
+
+ANCHORS = {}  # (line, word) -> time (s, before the lead-in) where its inserted silence ends
 
 
 def fake():

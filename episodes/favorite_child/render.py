@@ -232,6 +232,34 @@ def PHONE_SWAP(t0):
     return get
 
 
+def PHONE_LIST(off):
+    off = round(off / 6) * 6  # quantized: a few dozen cached frames for the whole scroll
+    return AS(("phone_list", off), 460, 800, lambda c: G.draw_phone_list(c, off))
+
+
+def PHONE_SCROLL(t_list, t0, t1):
+    """'My Baby' card -> (flip) the contact list, which flicks down, down, down... and lands on grey Josh."""
+    end = G.phone_list_end()
+
+    def get(t):
+        if t < t_list:
+            return PHONE("baby")
+        u = prog(t, t0, t1)
+        # a fast flick that keeps going, then a soft landing with a tiny bounce
+        f = 1 - (1 - u) ** 1.7 + 0.025 * math.sin(math.pi * prog(t, t1 - 0.1, t1 + 0.14)) * (t > t1 - 0.1)
+        return PHONE_LIST(end * min(f, 1.03))
+    return get
+
+
+def SIB_TWITCH(t0):
+    """Josh, close up, deadpan... then one eye starts twitching."""
+    def get(t):
+        d = t - t0
+        tw = d > 0.3 and int((d - 0.3) / 0.09) % 3 != 2
+        return SIB("twitch" if tw else "deadpan")
+    return get
+
+
 def ALBUM(who):
     return AS(("album", who), 880, 640, lambda c: G.draw_album(c, "sib" if who == "empty" else who,
                                                                  0 if who == "empty" else 3))
@@ -404,17 +432,25 @@ def build_items():
     badge(2, T_TWO + 0.1, T_THREE + 0.05)
     words(it, [(T_TWO + 0.08, "NUMBER|TWO!"), (tw("Check"), "CHECK MOM'S|PHONE..."), (T_SAVED, "SAVED AS|MY BABY!")],
           jo("Your"), size=250)
-    words(it, [(jo("Your") + 0.03, "YOUR SIBLING?"), (T_JUST, "JUST..."), (T_JOSH - 0.03, "JOSH.")], T_THREE + 0.03,
-          size=260, exit="pop", color="#FFFFFF", ink="#3C4250")
-    it.append(It(PHONE_SWAP(T_JUST + 0.1), T_TWO + 0.1, T_THREE + 0.14, 470, MID + 30, 1.32, enter="snap",
-                 exit="pop", z=3, sfx="pop",
-                 path=lambda t: {"sx": 1 - 0.85 * math.sin(math.pi * prog(t, T_JUST - 0.02, T_JUST + 0.22))}))
+    words(it, [(jo("Your") + 0.03, "YOUR SIBLING?"), (T_JUST, "JUST...")], T_JOSH - 0.02,
+          size=260, exit="none", color="#FFFFFF", ink="#3C4250")
+    words(it, [(T_JOSH - 0.02, "JOSH.")], T_THREE + 0.03, size=170, exit="pop", color="#A3A8B4", ink="#5A606A")
+    t_list, t_scroll = T_JUST + 0.1, T_JUST + 0.16
+    it.append(It(PHONE_SCROLL(t_list, t_scroll, T_JOSH - 0.12), T_TWO + 0.1, T_THREE + 0.14, 470, MID + 30, 1.32,
+                 enter="snap", exit="pop", z=3, sfx="pop",
+                 path=lambda t: {"sx": 1 - 0.85 * math.sin(math.pi * prog(t, T_JUST - 0.02, T_JUST + 0.22)),
+                                 "a": 0.0 if t >= T_JOSH - 0.02 else 1.0}))
+    for q in range(9):  # the flick: fast ticks that slow down as the list lands
+        EXTRA_SFX.append(("tick", t_scroll + (T_JOSH - 0.12 - t_scroll) * (q / 9) ** 1.8))
+    # "Josh." hard cut to his face, close: deadpan, a slow push in, one eye twitching... crickets
+    it.append(It(SIB_TWITCH(T_JOSH), T_JOSH - 0.02, T_THREE + 0.14, 540, MID + 200, 2.0, enter="none", exit="pop",
+                 z=4, bob=0.0, path=lambda t: {"s": 2.0 + 0.35 * smooth(prog(t, T_JOSH, T_THREE + 0.1))}))
+    EXTRA_SFX.append(("crickets", T_JOSH + 0.3))
     hs = [tw("three"), tw("hearts"), tw("hearts") + 0.16]
     for k, (x, y, r) in enumerate([(890, 760, 0.25), (930, 1010, -0.1), (900, 1250, 0.2)]):
         it.append(It(HEART, hs[k], T_JUST, x, y, 0.45, r, enter="pop", exit="pop", z=5, sfx=f"pop{k + 1}"))
     it.append(It(KID("proud", crown=True), T_SAVED + 0.1, T_JUST, KX + 20, KY, KS, enter="pop", exit="none", z=6,
                  sfx="sparkle"))
-    it.append(It(SIB("deadpan"), T_JUST, T_THREE + 0.1, KX + 20, KY, KS, enter="snap", exit="pop", z=6, sfx="pop2"))
     # 5 #3: the family album: 200 photos of you (hype orange, the counter runs) -> his page: three. one blinking.
     badge(3, T_THREE + 0.1, T_END + 0.05)
     words(it, [(T_THREE + 0.08, "NUMBER|THREE!"), (T_ALB, "THE FAMILY|ALBUM..."), (T_TWOH, "200 PHOTOS|OF YOU!")],
@@ -577,7 +613,7 @@ CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 an
 # soft zoom punches on the stressed words, light shakes on the panic / fear beats
 PUNCHES = [(0.12, 0.08), (_W("hook", "favorite"), 0.1), (_W("hook", "knows"), 0.06), (T_VASE, 0.12),
            (_W("one", "Aww"), 0.06), (_W("spoon", "spoon"), 0.05), (T_WHO + 0.06, 0.2), (T_SAVED + 0.05, 0.08),
-           (T_JOSH, 0.1), (T_TWOH, 0.1), (T_THREE_N, 0.08), (T_HES + 0.06, 0.14), (_W("end", "Not"), 0.1)]
+           (T_TWOH, 0.1), (T_THREE_N, 0.08), (T_HES + 0.06, 0.14), (_W("end", "Not"), 0.1)]
 SHAKES = [(T_VASE, 0.3, 10), (T_WHO + 0.04, 0.55, 18), (T_THREE_N, 0.3, 9)]
 EXTRA_SFX.append(("shatter", T_VASE))  # the vase breaks (light ceramic shatter, no thud)
 

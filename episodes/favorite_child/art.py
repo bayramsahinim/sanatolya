@@ -848,6 +848,35 @@ def draw_sib_head(c, mood="annoyed", look=(0.0, 0.0)):
             ellipse(c, sx * 112, 60, 26, 14)
             src(c, BLUSH)
             c.fill()
+    if mood == "twitch":  # deadpan, the right eye twitching half shut, its brow pulled down
+        _sib_eyes(c, "deadpan", look)
+        c.save()
+        ellipse(c, 70, -36, 30, 32)
+        c.clip()
+        c.rectangle(36, -72, 70, 44)
+        src(c, hexc("#F6C79D"))
+        c.fill()
+        c.restore()
+        c.move_to(40, -28)
+        c.line_to(100, -26)
+        src(c, INK)
+        c.set_line_width(8)
+        c.stroke()
+        for dx, dy, ex, ey in ((118, -62, 146, -76), (124, -34, 156, -34), (118, -6, 146, 8)):  # twitch marks
+            line(c, [(dx, dy), (ex, ey)], INK, 7)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for (x0, y0), (x1, y1) in (((-28, -100), (-106, -100)), ((28, -86), (106, -80))):
+            c.move_to(x0, y0)
+            c.line_to(x1, y1)
+            src(c, SIB_HAIR)
+            c.set_line_width(15)
+            c.stroke()
+        c.move_to(-40, 82)
+        c.line_to(40, 76)
+        src(c, INK)
+        c.set_line_width(10)
+        c.stroke()
+        return
     _sib_eyes(c, mood, look)
     _sib_brows(c, mood)
     _sib_mouth(c, mood)
@@ -1119,6 +1148,85 @@ def draw_phone(c, who="baby"):
         rrect(c, -150, y, 300, 22, 11)
         src(c, hexc("#E2E5EB"))
         c.fill()
+
+
+CONTACTS = [("My Baby", "#FF8FB0", "heart"), ("Grandma", "#B9A6E8", "G"), ("Dentist", "#8FD3FF", "D"),
+            ("Pizza Place", "#FFB347", "P"), ("Plumber", "#7FD6A8", "P"), ("Hair Salon", "#F7A8D8", "H"),
+            ("Neighbor's Dog", "#C9A27A", "N"), ("Car Wash", "#8FD3FF", "C"), ("Wrong Number", "#FF9A8A", "?"),
+            ("Pizza Place 2", "#FFB347", "P"), ("Unknown", "#C8CDD6", "?"), ("Spam Likely", "#C8CDD6", "!"),
+            ("Josh", None, None)]
+ROW = 112
+
+
+def draw_phone_list(c, off=0.0):
+    """Mom's contacts, scrolled down by off px: 'My Baby' (pink, hearts) on top ... grey, photo-less 'Josh' last."""
+    rrect(c, -210, -380, 420, 760, 60)
+    fs(c, hexc("#22222C"), INK, 12)
+    rrect(c, -184, -340, 368, 680, 36)
+    fs(c, WHITE, None, 0)
+    c.save()
+    rrect(c, -184, -340, 368, 680, 36)
+    c.clip()
+    y0 = -230 - off
+    for k, (name, col, ic) in enumerate(CONTACTS):
+        y = y0 + k * ROW
+        if y < -340 - ROW or y > 340:
+            continue
+        fav, josh = k == 0, name == "Josh"
+        if fav:
+            c.rectangle(-184, y, 368, ROW)
+            src(c, hexc("#FFE3EC"))
+            c.fill()
+        line(c, [(-150, y + ROW), (160, y + ROW)], hexc("#E6E8EE"), 3)
+        circle(c, -112, y + ROW / 2, 38)
+        if josh:  # no photo: the default grey silhouette
+            fs(c, hexc("#D5D8DF"), hexc("#B8BDC8"), 4)
+            circle(c, -112, y + ROW / 2 - 10, 13)
+            fs(c, WHITE, None, 0)
+            ellipse(c, -112, y + ROW / 2 + 18, 22, 12)
+            fs(c, WHITE, None, 0)
+        else:
+            fs(c, hexc(col), INK, 5)
+            if ic == "heart":
+                c.save()
+                c.translate(-112, y + ROW / 2 + 2)
+                draw_heart(c, 20)
+                c.restore()
+            else:
+                _font(c, 40)
+                e = c.text_extents(ic)
+                c.move_to(-112 - e.x_advance / 2, y + ROW / 2 + 14)
+                src(c, WHITE)
+                c.show_text(ic)
+        _font(c, 46 if fav else 40)
+        wmax = 230
+        if c.text_extents(name).x_advance > wmax:
+            _font(c, 40 * wmax / c.text_extents(name).x_advance)
+        src(c, hexc("#E8265B") if fav else hexc("#A3A8B4") if josh else hexc("#2A2A36"))
+        c.move_to(-60, y + ROW / 2 + 14 - (10 if fav else 0))
+        c.show_text(name)
+        if fav:
+            for q in range(3):
+                c.save()
+                c.translate(-44 + q * 40, y + ROW / 2 + 30)
+                draw_heart(c, 14)
+                c.restore()
+    c.restore()
+    rrect(c, -184, -340, 368, 104, 0)
+    fs(c, WHITE, None, 0)
+    line(c, [(-184, -236), (184, -236)], hexc("#E6E8EE"), 3)
+    rrect(c, -50, -366, 100, 16, 8)
+    src(c, hexc("#55556A"))
+    c.fill()
+    _font(c, 44)
+    src(c, hexc("#8A8FA0"))
+    c.move_to(-150, -270)
+    c.show_text("Contacts")
+
+
+def phone_list_end():
+    """Scroll offset that brings Josh, the last contact, to the middle of the screen."""
+    return (len(CONTACTS) - 1) * ROW + ROW / 2 - 230 - 50
 
 
 def draw_mini(c, who="you", blink=False):

@@ -331,6 +331,17 @@ def sfx_shatter():
 
 
 LOCAL["shatter"] = sfx_shatter
+
+
+def sfx_crickets_short():
+    """The awkward-silence crickets, cut to the pause after "Josh." (1 s, soft fade out)."""
+    x = au.get_sfx("crickets")[: int(1.0 * au.SR)].copy()
+    k = int(0.35 * au.SR)
+    x[-k:] *= np.linspace(1, 0, k) ** 2
+    return x
+
+
+LOCAL["crickets"] = sfx_crickets_short
 SFX_GAIN["shatter"] = 0.6
 
 for _k in range(1, 8):  # seven pops climbing a major scale for the seven Earths
@@ -500,7 +511,7 @@ def story_music(timing, n, ref_db):
     sp = pad(n / SR, root=45)[:n]
     sp *= 10 ** ((ref_db - 11.0 - rms_db(sp[int(a * SR):int(b * SR)])) / 20)
     x = x * (1 - w) + sp * w
-    g = 1 - 0.75 * _xf(t, wt("josh", "Just") - 0.05, wt("josh", "Josh") + 0.35, 0.15)
+    g = 1 - 0.75 * _xf(t, wt("josh", "Just") - 0.05, L["three"]["start"] - 0.05, 0.15)  # through the crickets
     g *= 1 - 0.5 * _xf(t, wt("blink", "hes") - 0.1, L["blink"]["end"] + 0.1, 0.12)
     x = x * g
     fo = int(0.04 * SR)
