@@ -29,6 +29,8 @@ W, H, FPS = 1080, 1920, 30
 TM = json.load(open(os.path.join(BUILD, "timing.json")))
 HOLD = 0.25  # no outro: a beat after "why." and the loop starts again
 DUR = TM["duration"] + HOLD
+T_LAST = (math.ceil(DUR * FPS) - 1) / FPS  # time of the very last frame
+LOOP_X = 0.2  # the last 0.2 s melt into frame 0
 LN = TM["lines"]
 
 
@@ -286,6 +288,7 @@ COLOR_SEGS = [(0.0, T_ONE, (0.35, 0.58, 1.0), (0.14, 0.2, 0.62)),           # HO
               (T_POT, T_THREE, (0.62, 0.92, 0.62), (0.22, 0.66, 0.42)),      # relief + laughing: fresh green
               (T_SOMEONE, T_LEGAL, (1.0, 0.72, 0.82), (0.9, 0.4, 0.62)),     # cringe: awkward pink
               (T_LEGAL, T_END, (0.45, 0.86, 0.86), (0.1, 0.5, 0.6))]         # sly, cool: teal
+COLOR_SEGS.append((_W("end", "now") - 0.05, DUR + 2, (0.35, 0.58, 1.0), (0.14, 0.2, 0.62)))  # loop: as frame 0
 BLUR_SEGS = [(_W("wipe", "take"), _W("wipe", "Three") - 0.1, 9.0),
              (_W("potato", "take"), E("potato") + 0.1, 16.0),
              (_W("legal", "Take"), E("legal") + 0.05, 16.0)]
@@ -406,18 +409,27 @@ def build_items():
     # 8 END (grid again): wink, glasses on -> "now you know why" (no outro: the loop goes straight back to the hook)
     t_ign, t_now2 = en("ignored"), en("now")
     words(it, [(en("So"), "YOUR FRIEND|WITH GLASSES..."), (t_ign, "IGNORED|YOU?"), (t_now2, "NOW YOU|KNOW WHY!")],
-          DUR + 1, size=240, exit="none")
+          T_LAST - 0.12, size=240, exit="pop")
     it.append(It(KID("smile", "idle"), T_END - 0.1, t_ign, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
                  sfx="pop"))
     sharp(it)
     it.append(It(KID("sly", "hold", False), t_ign, t_now2, 460, MID + 110, 1.45, enter="snap", exit="none", z=3,
                  sfx="pop"))
     sharp(it)
-    it.append(It(KID("wink", "cool"), t_now2, DUR + 1, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
-                 sfx="pop"))
+    # the LAST frame = the FIRST frame (seamless loop): electric blue, the glowing kid at the same spot, same bolts
+    t_know = en("know")
+
+    def end_kid(t):
+        if t_know <= t < t_know + 0.35:
+            return KID("wink", "idle", glow=True)
+        return KID("smile", look=(0.0, -0.2), glow=True)
+    it.append(It(end_kid, t_now2, DUR + 1, 540, MID + 110, 1.5, enter="snap", exit="none", z=3, bob=0.0,
+                 sfx="sparkle"))
     sharp(it)
-    it.append(It(GLASSES, t_now2 + 0.05, DUR + 1, 880, 820, 0.8, 0.2, enter="pop", exit="none", z=6, sfx="sparkle"))
-    sharp(it)
+    for bx, by, br, ph in ((150, 900, -0.2, 0.0), (930, 880, 0.2, 1.7)):
+        it.append(It(BOLT, t_now2 + 0.08, DUR + 1, bx, by, 0.7, br, enter="pop", exit="none", z=5, bob=0.0,
+                     path=lambda t, br=br, ph=ph: {"rot": br + 0.12 * math.sin((t - T_LAST) * 13 + ph),
+                                                   "s": 0.7 + 0.03 * math.sin((t - T_LAST) * 21 + ph)}))
 
     # no empty frames between main pictures: the old one holds until the new one has popped in
     mains = sorted([i for i in it if i.z == 3], key=lambda i: i.t0)
@@ -681,7 +693,22 @@ def frame(t):
     else:
         _draw_items(cx, t, None)
     s.flush()
+    if t > T_LAST - LOOP_X and t > 1.0:
+        u = smooth(prog(t, T_LAST - LOOP_X, T_LAST))
+        cx = cairo.Context(s)
+        cx.set_source_surface(_first_frame(), 0, 0)
+        cx.paint_with_alpha(u)
+        s.flush()
     return s
+
+
+_FIRST = []
+
+
+def _first_frame():
+    if not _FIRST:
+        _FIRST.append(frame(0.0))
+    return _FIRST[0]
 
 
 def _draw_items(cx, t, want_sharp=None):
