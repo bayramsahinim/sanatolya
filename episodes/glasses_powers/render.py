@@ -398,14 +398,20 @@ def build_items():
                  enter="snap", exit="pop", z=3, sfx="pop"))
     sharp(it)
     it.append(It(WAVER(T_LEGAL), T_LEGAL + 0.05, T_END + 0.1, 660, 930, 0.5, enter="pop", exit="pop", z=2))
-    it.append(It(STAMP, t_didnt + 0.15, T_END + 0.1, 560, 1130, 0.85, -0.08, enter="pop", exit="pop", z=7,
+    it.append(It(STAMP, t_didnt - 0.05, T_END + 0.1, 560, 1130, 0.85, -0.08, enter="pop", exit="pop", z=7,
                  sfx="ding"))
     sharp(it)
     # 8 END (grid again): wink, glasses on -> "now you know why" (no outro: the loop goes straight back to the hook)
     t_ign, t_now2 = en("ignored"), en("now")
     words(it, [(en("So"), "YOUR FRIEND|WITH GLASSES..."), (t_ign, "IGNORED|YOU?"), (t_now2, "NOW YOU|KNOW WHY!")],
           DUR + 1, size=240, exit="none")
-    it.append(It(KID("wink", "cool"), T_END + 0.05, DUR + 1, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
+    it.append(It(KID("smile", "idle"), T_END + 0.05, t_ign, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
+                 sfx="pop"))
+    sharp(it)
+    it.append(It(KID("sly", "hold", False), t_ign, t_now2, 460, MID + 110, 1.45, enter="snap", exit="none", z=3,
+                 sfx="pop"))
+    sharp(it)
+    it.append(It(KID("wink", "cool"), t_now2, DUR + 1, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
                  sfx="pop"))
     sharp(it)
     it.append(It(GLASSES, t_now2 + 0.05, DUR + 1, 880, 820, 0.8, 0.2, enter="pop", exit="none", z=6, sfx="sparkle"))

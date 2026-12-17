@@ -186,7 +186,7 @@ def _align(a, sr):
 
 
 
-FULL_TAKE = os.path.join(TAKES, "full_fenrir_v1.wav")
+FULL_TAKE = os.path.join(TAKES, os.environ.get("GL_TAKE", "full_fenrir_v2.wav"))  # v2: louder panic on "NO idea"
 FULL_TEMPO_MAX = 1.15  # as in the monkey video
 FULL_WPS = 3.8
 
@@ -197,6 +197,12 @@ def build_full():
     from episodes.glasses_powers.script import DIRECTION
     sr = tts.SR
     a = PV._take(FULL_TAKE, " ".join(t for _, t in LINES), DIRECTION, ["if", "you"], last="why")
+    # the model read the direction aloud first, and the direction quotes "If you wear glasses...": start at the LAST
+    # "if you wear" (the real script)
+    ww = _whisper(a)
+    hyp = [_norm(x[0]) for x in ww]
+    k = max(i for i in range(len(hyp) - 2) if hyp[i:i + 3] == ["if", "you", "wear"])
+    a = a[max(0, int((ww[k][1] - 0.04) * sr)):]
     os.makedirs(BUILD, exist_ok=True)
     raw, sped = os.path.join(BUILD, "voice_tight.wav"), os.path.join(BUILD, "voice_sped.wav")
     tts.write_wav(raw, a.astype(np.float32))

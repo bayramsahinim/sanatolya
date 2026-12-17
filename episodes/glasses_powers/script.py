@@ -45,7 +45,7 @@ SCRIPT = " ".join(t for _, t in LINES)
 DIRECTION = ("Read this like a young YouTuber in a funny, relatable Short, full voice the whole time, never whispering, "
              "with BIG, clear emotion changes from beat to beat, like acting out every scene: start mysterious and "
              "intriguing on 'If you wear glasses...', then excited and proud on 'three superpowers'. Upbeat on "
-             "'Number one', then sudden total PANIC on 'and you have NO idea'. Then slow, calm and super smug on 'So "
+             "'Number one', then sudden total PANIC, LOUDER and higher, almost shouting, on 'and you have NO idea!'. Then slow, calm and super smug on 'So "
              "you slowly take off your glasses... and clean them', and cocky and proud on 'Three free seconds to "
              "think.' Upbeat on 'Number two', then genuinely scared, voice shaking a little, on 'A horror movie is way "
              "too scary?'. Then relieved and casual on 'Just take them off', and laughing on 'Now the monster is a "
