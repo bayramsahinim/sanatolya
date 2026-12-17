@@ -34,18 +34,49 @@ def _eyes(c, mood, glasses_on, look):
     lx, ly = look
     for sx in (-1, 1):
         x, y = sx * EYE_X, EYE_Y
-        if not glasses_on:  # no glasses: tiny squinting eyes (he can't see a thing)
-            c.move_to(x - 22, y - 6)
-            c.line_to(x + 22, y + 2 * sx * 0)
+        if not glasses_on:  # no glasses: he can't see a thing, but every mood keeps its own face
             src(c, INK)
-            c.set_line_width(9)
             c.set_line_cap(cairo.LINE_CAP_ROUND)
-            c.stroke()
-            for k in (-1, 1):  # squint creases
-                c.move_to(x + sx * 30, y + k * 4)
-                c.line_to(x + sx * 44, y + k * 14)
-                c.set_line_width(5)
+            if mood in ("relief", "laugh", "proud"):  # eyes shut tight with joy: thick arcs + crow's feet
+                c.new_path()
+                c.arc(x, y + 16, 26, math.pi * 1.12, math.pi * 1.88)
+                c.set_line_width(11)
                 c.stroke()
+                for k in (-1, 1):
+                    c.move_to(x + sx * 34, y + k * 6)
+                    c.line_to(x + sx * 48, y + k * 16)
+                    c.set_line_width(5)
+                    c.stroke()
+            elif mood == "smug":  # heavy half-closed lids, one eye a bit lower: "I'm so smart"
+                ellipse(c, x, y + 4, 26, 16)
+                fs(c, WHITE, INK, 5)
+                circle(c, x + 8, y + 10, 9)
+                fs(c, INK, None, 0)
+                c.move_to(x - 30, y - 2 + (8 if sx == -1 else 0))
+                c.line_to(x + 30, y - 2 + (6 if sx == -1 else -4))
+                src(c, INK)
+                c.set_line_width(11)
+                c.stroke()
+            elif mood == "sly":  # narrow slits glancing to the side
+                ellipse(c, x, y + 2, 28, 9)
+                fs(c, WHITE, INK, 5)
+                circle(c, x + 16, y + 2, 7)
+                fs(c, INK, None, 0)
+                c.move_to(x - 32, y - 10)
+                c.line_to(x + 32, y - 6 - sx * 4)
+                src(c, INK)
+                c.set_line_width(10)
+                c.stroke()
+            else:  # blind squint
+                c.move_to(x - 22, y - 6)
+                c.line_to(x + 22, y)
+                c.set_line_width(9)
+                c.stroke()
+                for k in (-1, 1):
+                    c.move_to(x + sx * 30, y + k * 4)
+                    c.line_to(x + sx * 44, y + k * 14)
+                    c.set_line_width(5)
+                    c.stroke()
             continue
         if mood in ("proud", "laugh", "relief"):  # closed happy arcs ^ ^
             c.new_path()
@@ -122,7 +153,7 @@ def _mouth0(c, mood):
     src(c, INK)
     c.set_line_cap(cairo.LINE_CAP_ROUND)
     c.set_line_join(cairo.LINE_JOIN_ROUND)
-    if mood in ("smile", "relief", "wink"):
+    if mood in ("smile", "wink"):
         c.arc(0, y - 18, 38, math.pi * 0.2, math.pi * 0.8)
         c.set_line_width(10)
         c.stroke()
@@ -161,23 +192,50 @@ def _mouth0(c, mood):
         c.set_line_width(4)
         src(c, INK)
         c.stroke()
-    elif mood in ("smug", "sly"):  # lopsided smirk
-        c.move_to(-34, y + 2)
-        c.curve_to(-10, y + 14, 20, y + 8, 40, y - 14)
-        c.set_line_width(10)
+    elif mood in ("smug", "sly"):  # big lopsided smirk
+        c.move_to(-40, y)
+        c.curve_to(-10, y + 18, 26, y + 12, 46, y - 20)
+        c.set_line_width(11)
         c.stroke()
+        c.move_to(40, y - 26)
+        c.line_to(50, y - 14)
+        c.set_line_width(7)
+        c.stroke()
+    elif mood == "relief":
+        ellipse(c, 0, y + 4, 22, 16)
+        fs(c, hexc("#7A1E2B"), INK, 7)
     else:
         c.arc(0, y - 18, 34, math.pi * 0.25, math.pi * 0.75)
         c.set_line_width(10)
         c.stroke()
 
 
-def draw_glasses(c, x=0.0, y=0.0, s=1.0, rot=0.0, glint=True):
-    """Round black glasses (also used on their own, held in his hand)."""
+def draw_glasses(c, x=0.0, y=0.0, s=1.0, rot=0.0, glint=True, glow=False):
+    """Round black glasses (also used on their own, held in his hand). glow: superpower beams around the lenses."""
     c.save()
     c.translate(x, y)
     c.rotate(rot)
     c.scale(s, s)
+    if glow:
+        for sx in (-1, 1):
+            g = cairo.RadialGradient(sx * EYE_X, 0, LENS_R, sx * EYE_X, 0, LENS_R * 2.1)
+            g.add_color_stop_rgba(0, 1.0, 0.92, 0.3, 0.9)
+            g.add_color_stop_rgba(1, 1.0, 0.85, 0.2, 0.0)
+            c.save()
+            c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+            circle(c, sx * EYE_X, 0, LENS_R * 2.1)
+            circle(c, sx * EYE_X, 0, LENS_R)  # the eye inside the lens stays clear
+            c.set_source(g)
+            c.fill()
+            c.restore()
+            for k in range(10):
+                a = k / 10 * 2 * math.pi + 0.2
+                c.move_to(sx * EYE_X + LENS_R * 1.15 * math.cos(a), LENS_R * 1.15 * math.sin(a))
+                c.line_to(sx * EYE_X + LENS_R * 1.75 * math.cos(a), LENS_R * 1.75 * math.sin(a))
+                src(c, hexc("#FFD23F"))
+                c.set_line_width(9)
+                c.set_line_cap(cairo.LINE_CAP_ROUND)
+                c.stroke()
     for sx in (-1, 1):
         circle(c, sx * EYE_X, 0, LENS_R)
         src(c, LENS)
@@ -215,7 +273,7 @@ def _tear(c, x, y):
     fs(c, SWEAT, INK, 4)
 
 
-def draw_head(c, mood="smile", glasses_on=True, look=(0.0, 0.0)):
+def draw_head(c, mood="smile", glasses_on=True, look=(0.0, 0.0), glow=False):
     """Head (centre 0, 0; radius ~170) with hair, ears, glasses and the mood's face."""
     for sx in (-1, 1):  # ears
         ellipse(c, sx * 168, 10, 30, 42)
@@ -246,7 +304,7 @@ def draw_head(c, mood="smile", glasses_on=True, look=(0.0, 0.0)):
     _eyes(c, mood, glasses_on, look)
     _brows(c, mood, glasses_on)
     if glasses_on:
-        draw_glasses(c, 0, EYE_Y)
+        draw_glasses(c, 0, EYE_Y, glow=glow)
         for sx in (-1, 1):  # temples to the ears
             c.move_to(sx * (EYE_X + LENS_R), EYE_Y - 4)
             c.line_to(sx * 160, EYE_Y + 6)
@@ -266,6 +324,10 @@ def draw_head(c, mood="smile", glasses_on=True, look=(0.0, 0.0)):
     if mood == "laugh":
         for sx in (-1, 1):
             _tear(c, sx * 120, -8)
+    if mood == "relief":  # "phew": a little breath cloud
+        for k, (px, py, r) in enumerate(((95, 120, 16), (128, 140, 22), (170, 150, 28))):
+            circle(c, px, py, r)
+            fs(c, WHITE, INK, 5)
 
 
 # ------------------------------------------------------------------ the kid ("you")
@@ -279,7 +341,7 @@ def _hand(c, x, y, r=34):
     fs(c, SKIN, INK, 8)
 
 
-def draw_kid(c, mood="smile", pose="idle", glasses_on=True, look=(0.0, 0.0), shake=0.0, cloth=0.0):
+def draw_kid(c, mood="smile", pose="idle", glasses_on=True, look=(0.0, 0.0), shake=0.0, cloth=0.0, glow=False):
     """The kid with glasses, bust + hoodie. pose: idle, point (finger up, 'number one'), wipe (cleaning the glasses at
     his chest), hold (holding the glasses out to the side), cover (hands up, scared), cool (arms crossed)."""
     c.save()
@@ -316,7 +378,7 @@ def draw_kid(c, mood="smile", pose="idle", glasses_on=True, look=(0.0, 0.0), sha
     rrect(c, -50, 110, 100, 90, 20)  # neck
     fs(c, SKIN, INK, 9)
     c.translate(0, -20)
-    draw_head(c, mood, glasses_on and pose not in ("wipe", "hold"), look)
+    draw_head(c, mood, glasses_on and pose not in ("wipe", "hold"), look, glow)
     c.translate(0, 20)
     if pose == "wipe":  # both hands at the chest, rubbing the glasses with a cloth
         rub = 18 * math.sin(cloth)

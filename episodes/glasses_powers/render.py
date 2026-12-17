@@ -175,9 +175,9 @@ def AS(key, w_, h_, fn):
     return A.sticker(("gl",) + (key if isinstance(key, tuple) else (key,)), w_, h_, fn)
 
 
-def KID(mood="smile", pose="idle", glasses=True, look=(0.0, 0.0), cloth=0.0, shake=0.0):
-    return AS(("kid", mood, pose, glasses, look, round(cloth, 1), round(shake, 2)), 760, 760,
-              lambda c: (c.translate(0, -40), G.draw_kid(c, mood, pose, glasses, look, shake, cloth)))
+def KID(mood="smile", pose="idle", glasses=True, look=(0.0, 0.0), cloth=0.0, shake=0.0, glow=False):
+    return AS(("kid", mood, pose, glasses, look, round(cloth, 1), round(shake, 2), glow), 760, 760,
+              lambda c: (c.translate(0, -40), G.draw_kid(c, mood, pose, glasses, look, shake, cloth, glow)))
 
 
 def KID_WIPE(t0, t_off, mood="smug"):
@@ -279,9 +279,10 @@ T_THREE, T_LEGAL, T_END = S("three") - 0.1, S("legal") - 0.1, S("end") - 0.1
 T_NO = _W("one", "and") - 0.05
 T_HORROR = _W("two", "A") - 0.05
 T_SOMEONE = _W("three", "Someone") - 0.05
-COLOR_SEGS = [(T_NO, T_WIPE, (1.0, 0.42, 0.38), (0.78, 0.1, 0.14)),          # PANIC: red alarm
+COLOR_SEGS = [(0.0, T_ONE, (0.35, 0.58, 1.0), (0.14, 0.2, 0.62)),           # HOOK: electric blue, from frame 0
+              (T_NO, T_WIPE, (1.0, 0.42, 0.38), (0.78, 0.1, 0.14)),          # PANIC: red alarm
               (T_WIPE, T_TWO, (1.0, 0.86, 0.42), (0.96, 0.62, 0.16)),        # smug + proud: gold
-              (T_HORROR, T_POT, (0.32, 0.2, 0.5), (0.1, 0.05, 0.2)),        # SCARED: dark night purple
+              (T_TWO, T_POT, (0.32, 0.2, 0.5), (0.1, 0.05, 0.2)),        # SCARED: dark night purple
               (T_POT, T_THREE, (0.62, 0.92, 0.62), (0.22, 0.66, 0.42)),      # relief + laughing: fresh green
               (T_SOMEONE, T_LEGAL, (1.0, 0.72, 0.82), (0.9, 0.4, 0.62)),     # cringe: awkward pink
               (T_LEGAL, T_END, (0.45, 0.86, 0.86), (0.1, 0.5, 0.6))]         # sly, cool: teal
@@ -305,34 +306,39 @@ def build_items():
     it = []
     h, o, wi, tw, po, th, le, en = [(lambda wd, n=0, l=l: WD(l, wd, n)) for l in
                                     ("hook", "one", "wipe", "two", "potato", "three", "legal", "end")]
-    # 1 HOOK: the kid pops in, titles word by word; "three superpowers": proud, bolts fly in
-    T_IN = 0.1
+    # 1 HOOK: from frame 0 the glasses GLOW, bolts crackle, electric blue; titles word by word
     t_sec, t_three = h("secretly"), h("three")
     words(it, [(0.03, "IF YOU"), (h("wear"), "WEAR"), (h("glasses"), "GLASSES..."), (t_sec, "SECRETLY...")],
           t_three, size=280)
     words(it, [(t_three, "3 SUPER|POWERS!")], T_ONE + 0.03, size=260, exit="pop")
-    it.append(It(KID("smile", look=(0.0, -0.2)), 0.0, t_sec, 540, MID + 110, 1.5, enter="none", exit="none", z=3))
+    it.append(It(KID("smile", look=(0.0, -0.2), glow=True), 0.0, t_sec, 540, MID + 110, 1.5, enter="none",
+                 exit="none", z=3))
     sharp(it)
-    it.append(It(KID("wink", "cool"), t_sec, T_ONE + 0.14, 540, MID + 110, 1.5, enter="snap", exit="pop", z=3,
-                 sfx="pop"))
+    it.append(It(KID("wink", "cool", glow=True), t_sec, T_ONE + 0.14, 540, MID + 110, 1.5, enter="snap", exit="pop",
+                 z=3, sfx="sparkle"))
     sharp(it)
-    pile(it, BOLT, t_three + 0.1, [(150, 900, -0.2), (930, 880, 0.2)], T_ONE + 0.1, s=0.7,
-         dt=0.09)
-    it[-2].sfx = "sparkle"
-    # 2 #1: badge -> the teacher asks (?) -> NO IDEA! (panic, red, shake)
+    for bx, by, br, ph in ((150, 900, -0.2, 0.0), (930, 880, 0.2, 1.7)):
+        it.append(It(BOLT, 0.0, T_ONE + 0.1, bx, by, 0.7, br, enter="none", exit="pop", z=5,
+                     path=lambda t, br=br, ph=ph: {"rot": br + 0.12 * math.sin(t * 13 + ph),
+                                                   "s": 0.7 * (1 + 0.25 * math.exp(-max(0.0, t - t_three) * 6)
+                                                               * (t >= t_three)) + 0.03 * math.sin(t * 21 + ph)}))
+    # power badge: pinned in the top-left corner for the whole power (no separate badge shots = no dead air)
+    def badge(n, t0, t1):
+        it.append(It(BADGE(n), t0, t1, 112, 790, 0.5, -0.08, enter="pop", exit="pop", z=8, bob=0.0, sfx="ding",
+                     path=lambda t: {"rot": -0.08 + 0.04 * math.sin(t * 3)}))
+        it[-1].noshot = True
+        sharp(it)
+    # 2 #1: the teacher asks (?) -> NO IDEA! (panic, red, shake)
     t_teach, t_q, t_no = o("teacher"), o("question"), o("and")
-    it.append(It(KID("proud", "point"), T_ONE + 0.1 + 0.12, t_teach, 820, 1590, 0.55, enter="pop", exit="pop", z=5,
-                 sfx="pop2"))
-    sharp(it)
-    it.append(It(BADGE(1), T_ONE + 0.1, t_teach, 540, MID - 40, 1.6, enter="pop", exit="none", z=3, sfx="ding"))
-    words(it, [(t_teach, "TEACHER...")], t_no, size=250)
-    it.append(It(TEACHER, t_teach, t_no, 470, MID + 260, 1.0, 0.02, enter="snap", exit="none", z=3, sfx="pop"))
+    badge(1, T_ONE + 0.1, T_TWO + 0.05)
+    words(it, [(T_ONE + 0.08, "NUMBER|ONE!"), (t_teach, "TEACHER...")], t_no, size=250)
+    it.append(It(TEACHER, T_ONE + 0.1, t_no, 470, MID + 260, 1.0, 0.02, enter="snap", exit="none", z=3, sfx="pop"))
     it.append(It(QBUB, t_q, t_no, 800, 700, 0.8, 0.12, enter="pop", exit="pop", z=5, sfx="pop3"))
     words(it, [(t_no + 0.05, "NO IDEA!!")], T_WIPE + 0.03, size=280, exit="pop")
     it.append(It(KID_SHAKE("panic", "idle"), t_no, T_WIPE + 0.14, 540, MID + 110, 1.5, enter="snap", exit="pop", z=3,
                  sfx="pop"))
     sharp(it)
-    pile(it, QBUB, o("NO") + 0.05, [(150, 820, -0.25), (940, 860, 0.2)], T_WIPE + 0.05, s=0.5, dt=0.08)
+    pile(it, QBUB, o("NO") + 0.05, [(150, 1080, -0.25), (940, 860, 0.2)], T_WIPE + 0.05, s=0.5, dt=0.08)
     # 3 the wipe: slow + smug, the world goes soft (glasses off) -> stopwatch 3-2-1, proud
     t_slow, t_clean, t_3 = wi("slowly"), wi("clean"), wi("Three")
     words(it, [(t_slow, "SLOWLY..."), (t_clean, "CLEAN|THEM...")], t_3, size=250)
@@ -340,65 +346,59 @@ def build_items():
     it.append(It(KID_WIPE(T_WIPE, wi("take")), T_WIPE + 0.1, t_3, 540, MID + 110, 1.5, enter="snap", exit="none", z=3,
                  sfx="pop"))
     sharp(it)
-    it.append(It(WATCH(t_3, T_TWO - t_3), t_3, T_TWO + 0.14, 540, MID - 20, 1.2, enter="snap", exit="pop", z=3,
+    it.append(It(WATCH(t_3, T_TWO - t_3), t_3, T_TWO + 0.14, 470, MID - 20, 1.15, enter="snap", exit="pop", z=3,
                  sfx="tick"))
-    it.append(It(KID("proud", "cool"), t_3 + 0.2, T_TWO + 0.1, 840, 1560, 0.55, enter="pop", exit="pop", z=5,
+    it.append(It(KID("proud", "cool"), t_3 + 0.2, T_TWO + 0.1, 850, 1650, 0.72, enter="pop", exit="pop", z=5,
                  sfx="pop2"))
-    # 4 #2: badge -> the horror movie (night purple, the kid shakes behind his hands)
+    sharp(it)
+    # 4+5 #2: ONE shot: the horror movie on the TV; glasses off and we SEE the monster go blurry -> a potato
     t_hor, t_way = tw("horror"), tw("way")
-    it.append(It(KID("proud", "point"), T_TWO + 0.1 + 0.12, T_HORROR + 0.05, 820, 1590, 0.55, enter="pop", exit="pop", z=5,
-                 sfx="pop2"))
-    sharp(it)
-    it.append(It(BADGE(2), T_TWO + 0.1, T_HORROR + 0.05, 540, MID - 40, 1.6, enter="pop", exit="none", z=3,
-                 sfx="ding"))
-    words(it, [(t_hor, "HORROR|MOVIE..."), (t_way, "TOO|SCARY?!")], T_POT + 0.03, size=240, exit="pop",
-          color="#FFFFFF", ink="#2A0E3A")
-    it.append(It(TV, T_HORROR + 0.05, T_POT + 0.14, 540, MID - 40, 1.0, enter="snap", exit="none", z=3, sfx="pop"))
-    it.append(It(MONSTER, T_HORROR + 0.15, T_POT + 0.14, 540, MID - 12, 0.82, enter="pop", exit="none", z=4,
-                 sfx="pop2", path=lambda t: {"s": 0.82 + 0.035 * math.sin(t * 9)}))
-    it.append(It(KID_SHAKE("scared", "cover"), t_way, T_POT + 0.1, 850, 1660, 0.5, enter="pop", exit="pop", z=6,
-                 sfx="pop3"))
-    sharp(it)
-    it.append(It(POPCORN, t_way + 0.1, T_POT + 0.1, 200, 1640, 0.65, -0.15, enter="pop", exit="pop", z=6,
-                 path=lambda t: {"rot": -0.15 + 0.05 * math.sin(t * 40)}))
-    # 5 take them off: relief -> the monster is a blurry potato (world blurry, he laughs)
     t_just, t_now, t_blur = po("Just"), po("Now"), po("blurry")
-    words(it, [(t_just, "TAKE THEM|OFF!")], t_now, size=250)
-    words(it, [(t_now, "THE MONSTER..."), (t_blur, "BLURRY|POTATO!")], T_THREE + 0.03, size=250, exit="pop")
-    it.append(It(KID("relief", "hold"), t_just, t_now, 470, MID + 110, 1.45, enter="snap", exit="none", z=3,
-                 sfx="pop"))
+    badge(2, T_TWO + 0.1, T_THREE + 0.05)
+    words(it, [(T_TWO + 0.08, "NUMBER|TWO!"), (t_hor, "HORROR|MOVIE..."), (t_way, "TOO|SCARY?!")], T_POT + 0.03,
+          size=240, exit="pop", color="#FFFFFF", ink="#2A0E3A")
+    words(it, [(t_just, "TAKE THEM|OFF!"), (t_now, "THE MONSTER..."), (t_blur, "BLURRY|POTATO!")], T_THREE + 0.03,
+          size=250, exit="pop")
+    TVY = MID - 70
+    it.append(It(TV, T_TWO + 0.1, T_THREE + 0.14, 540, TVY, 0.95, enter="snap", exit="pop", z=3, sfx="pop"))
+    it.append(It(MORPH(t_blur), T_HORROR + 0.15, T_THREE + 0.14, 540, TVY + 27, 0.78, enter="pop", exit="pop", z=4,
+                 sfx="pop2",
+                 path=lambda t: {"s": 0.78 * (1 + 0.045 * math.sin(t * 9) * (t < t_just)),
+                                 "sx": 1.0 + 0.25 * math.sin(math.pi * prog(t, t_blur - 0.12, t_blur + 0.12))}))
+    KX, KY, KS = 790, 1655, 0.72
+    it.append(It(KID_SHAKE("scared", "cover"), t_way, T_POT, KX, KY, KS, enter="pop", exit="none", z=6, sfx="pop3"))
     sharp(it)
-    it.append(It(TV, t_now, T_THREE + 0.14, 540, MID - 40, 1.0, enter="snap", exit="pop", z=3, sfx="pop"))
-    it.append(It(MORPH(t_blur), t_now, T_THREE + 0.14, 540, MID - 12, 0.82, enter="none", exit="pop", z=4,
-                 sfx=None, path=lambda t: {"sx": 1.0 + 0.25 * math.sin(math.pi * prog(t, t_blur - 0.12, t_blur + 0.12))}))
-    it.append(It(KID("laugh", "hold"), t_blur + 0.1, T_THREE + 0.1, 850, 1660, 0.5, enter="pop", exit="pop", z=6,
-                 sfx="pop3"))
+    it.append(It(KID("relief", "hold"), T_POT, t_blur, KX, KY, KS, enter="snap", exit="none", z=6, sfx="pop"))
     sharp(it)
-    # 6 #3: the best one (hype) -> someone waves at you (pink, cringe)
+    it.append(It(KID("laugh", "hold"), t_blur, T_THREE + 0.1, KX, KY, KS, enter="snap", exit="pop", z=6, sfx="pop3"))
+    sharp(it)
+    it.append(It(POPCORN, t_way + 0.1, T_THREE + 0.1, 200, 1660, 0.62, -0.15, enter="pop", exit="pop", z=6,
+                 path=lambda t: {"rot": -0.15 + 0.05 * math.sin(t * 40) * (t < T_POT)}))
+    # 6 #3: the best one (hype, proud kid) -> someone waves at you (pink, cringe)
     t_best, t_some, t_wave = th("best"), th("Someone"), th("waving")
-    it.append(It(KID("proud", "point"), T_THREE + 0.1 + 0.12, T_SOMEONE + 0.05, 820, 1590, 0.55, enter="pop", exit="pop", z=5,
-                 sfx="pop2"))
+    badge(3, T_THREE + 0.1, T_END + 0.05)
+    words(it, [(T_THREE + 0.08, "NUMBER|THREE..."), (t_best, "THE BEST|ONE!")], T_SOMEONE + 0.03, size=260)
+    it.append(It(KID("proud", "point"), T_THREE + 0.1, T_SOMEONE + 0.14, 540, MID + 110, 1.5, enter="snap",
+                 exit="pop", z=3, sfx="pop"))
     sharp(it)
-    it.append(It(BADGE(3), T_THREE + 0.1, T_SOMEONE + 0.05, 540, MID + 20, 1.6, enter="pop", exit="none", z=3,
-                 sfx="ding"))
-    words(it, [(t_best, "THE BEST|ONE!")], T_SOMEONE + 0.03, size=260)
-    pile(it, BOLT, t_best + 0.05, [(170, 820, -0.2), (910, 820, 0.2)], T_SOMEONE + 0.05, s=0.6, dt=0.08)
+    pile(it, BOLT, t_best + 0.05, [(150, 1010, -0.2), (950, 800, 0.25)], T_SOMEONE + 0.05, s=0.6, dt=0.08)
     it[-2].sfx = "sparkle"
+    # 6+7 ONE shot: the waver, big; glasses off and HE goes blurry in front of us -> NOT GUILTY stamp on him
     words(it, [(t_some, "DON'T WANNA|TALK..."), (t_wave, "WAVING?!")], T_LEGAL + 0.03, size=240, exit="pop")
-    it.append(It(WAVER(t_some), T_SOMEONE + 0.05, T_LEGAL + 0.14, 600, MID - 20, 1.1, enter="snap", exit="none",
-                 z=3, sfx="pop"))
-    it.append(It(HEYBUB, t_wave, T_LEGAL + 0.1, 250, 800, 0.7, -0.1, enter="pop", exit="pop", z=5, sfx="pop3"))
-    it.append(It(KID("cringe", "idle", look=(-0.3, -0.2)), th("talk"), T_LEGAL + 0.1, 190, 1640, 0.5,
-                 enter="pop", exit="pop", z=6, sfx="pop2"))
-    sharp(it)
-    # 7 take them off: sly, legally... you didn't see them (the waver is a blur) -> NOT GUILTY
     t_leg, t_didnt = le("Legally"), le("didnt")
-    words(it, [(t_leg, "LEGALLY..."), (t_didnt, "YOU DIDN'T|SEE THEM.")], T_END + 0.03, size=210, exit="pop")
-    it.append(It(KID("sly", "hold", look=(0.6, 0.0)), T_LEGAL + 0.05, T_END + 0.14, 430, MID + 380, 1.1,
-                 enter="snap", exit="pop", z=3, sfx="pop"))
+    words(it, [(T_LEGAL + 0.03, "TAKE THEM|OFF."), (t_leg, "LEGALLY..."), (t_didnt, "YOU DIDN'T|SEE THEM.")],
+          T_END + 0.03, size=210, exit="pop")
+    WX, WY = 620, MID - 90
+    it.append(It(WAVER(t_some), T_SOMEONE + 0.05, T_END + 0.14, WX, WY, 1.0, enter="snap", exit="pop", z=3,
+                 sfx="pop"))
+    it.append(It(HEYBUB, t_wave, T_LEGAL + 0.1, 225, 1190, 0.62, -0.1, enter="pop", exit="pop", z=5, sfx="pop3"))
+    it.append(It(KID("cringe", "idle", look=(-0.3, -0.2)), th("talk"), T_LEGAL, 250, 1655, 0.72,
+                 enter="pop", exit="none", z=6, sfx="pop2"))
     sharp(it)
-    it.append(It(WAVER(T_LEGAL), T_LEGAL + 0.05, T_END + 0.1, 660, 930, 0.5, enter="pop", exit="pop", z=2))
-    it.append(It(STAMP, t_didnt - 0.05, T_END + 0.1, 560, 1130, 0.85, -0.08, enter="pop", exit="pop", z=7,
+    it.append(It(KID("sly", "hold", look=(0.6, 0.0)), T_LEGAL, T_END + 0.1, 250, 1655, 0.72,
+                 enter="snap", exit="pop", z=6, sfx="pop"))
+    sharp(it)
+    it.append(It(STAMP, t_leg + 0.15, T_END + 0.1, WX - 20, WY + 120, 0.85, -0.08, enter="pop", exit="pop", z=7,
                  sfx="ding"))
     sharp(it)
     # 8 END (grid again): wink, glasses on -> "now you know why" (no outro: the loop goes straight back to the hook)
@@ -438,7 +438,7 @@ def build_items():
     shots.append(T_END - 0.1)
     SHOT_T[:] = shots
     for i in it:
-        if i.z == 9:
+        if i.z == 9 or getattr(i, "noshot", False):
             continue
         k = max(0, sum(1 for st in shots if st <= i.t0 + 0.05) - 1)
         i.shot = k

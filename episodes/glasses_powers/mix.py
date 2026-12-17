@@ -466,6 +466,13 @@ def story_music(timing, n, ref_db):
     x = playful_bed(n / SR + 1, bpm=118)[:n]
     x = np.pad(x, (0, n - len(x)))
     x *= 10 ** ((ref_db - 13.0 - rms_db(x[x != 0] if (x != 0).any() else x)) / 20)
+    # #2 (horror movie): the bouncy bed crossfades into a dark minor pad, then back for the blurry potato (no stops)
+    t = np.arange(n) / SR
+    a, b = timing["lines"]["two"]["start"] - 0.1, timing["lines"]["potato"]["start"] - 0.15
+    w = _xf(t, a, b, 0.3)
+    sp = pad(n / SR, root=45)[:n]
+    sp *= 10 ** ((ref_db - 14.0 - rms_db(sp[int(a * SR):int(b * SR)])) / 20)
+    x = x * (1 - w) + sp * w
     fo = int(0.04 * SR)
     x[-fo:] *= np.linspace(1, 0, fo)
     return x
