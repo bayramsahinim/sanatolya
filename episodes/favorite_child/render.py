@@ -233,22 +233,30 @@ def PHONE_SWAP(t0):
 
 
 def ALBUM(who):
-    return AS(("album", who), 880, 640, lambda c: G.draw_album(c, who, 3))
+    return AS(("album", who), 880, 640, lambda c: G.draw_album(c, "sib" if who == "empty" else who,
+                                                                 0 if who == "empty" else 3))
 
 
-def ALBUM_SWAP(t0):
+ALBUM_COVER = AS("album_cover", 700, 640, G.draw_album_cover)
+PAGE = AS("page", 420, 580, G.draw_page)
+MINI_YOU = AS("mini_you", 260, 300, lambda c: G.draw_mini(c, "you"))
+MINI_SIB = AS("mini_sib", 260, 300, lambda c: G.draw_mini(c, "sib"))
+
+
+def ALBUM_STAGES(t_open, t_empty):
+    """Closed cover -> opens on "album" -> your pages; from t_empty his (empty) pages."""
     def get(t):
-        return ALBUM("sib" if t >= t0 else "you")
+        if t < t_open:
+            return ALBUM_COVER
+        return ALBUM("empty" if t >= t_empty else "you")
     return get
 
 
 def COUNTER(t0, t1, n1=200, t_three=None):
     def get(t):
-        if t_three is not None and t >= t_three:
-            n = 3
-        else:
-            n = max(1, int(round(n1 * smooth(prog(t, t0, t1)))))
-        return AS(("counter", n), 480, 280, lambda c: G.draw_counter(c, n))
+        sad = t_three is not None and t >= t_three
+        n = 3 if sad else max(1, int(round(n1 * smooth(prog(t, t0, t1)))))
+        return AS(("counter", n, sad), 480, 280, lambda c: G.draw_counter(c, n, sad))
     return get
 
 
@@ -323,6 +331,8 @@ def blur_r(t):
     return 0.0
 
 
+FLASHES = []
+EXTRA_SFX = []
 MID = 1150
 KX, KY, KS = 830, 1665, 0.72  # the small reaction face (bottom right)
 HEARTS0 = ((165, 880, -0.25, 0.0), (915, 860, 0.25, 1.7))  # the two hearts of frame 0 (and of the last frame)
@@ -411,13 +421,54 @@ def build_items():
           T_BLINK, size=250)
     words(it, [(T_BLINK + 0.03, "YOUR SIBLING?"), (T_THREE_N, "THREE."), (bl("And"), "AND IN ONE..."),
                (T_HES + 0.03, "HE'S|BLINKING.")], T_END + 0.03, size=250, exit="pop", color="#FFFFFF", ink="#2E3A5C")
-    flip = lambda t: {"sx": 1 - 0.7 * abs(math.sin(math.pi * (t - T_TWOH) / 0.2)) * (T_TWOH <= t < E("three"))}
-    it.append(It(ALBUM_SWAP(T_BLINK + 0.1), T_THREE + 0.1, T_HES + 0.14, 540, MID + 60, 1.12, enter="snap", exit="pop",
-                 z=3, sfx="pop",
-                 path=lambda t: dict(flip(t), sx=flip(t)["sx"] * (1 - 0.85 * math.sin(math.pi * prog(
-                     t, T_BLINK, T_BLINK + 0.24))))))
-    it.append(It(COUNTER(T_TWOH, E("three"), 200, T_THREE_N), T_TWOH, T_HES + 0.1, 540, 1670, 0.8, -0.04,
+    AX, AY, AS_ = 540, MID + 60, 1.12  # the album
+    t_open = th("album") - 0.02
+    e3 = E("three")
+
+    def album_path(t):
+        sx = 1.0
+        if t_open <= t < t_open + 0.3:  # the cover swings open
+            sx = 0.25 + 0.75 * back_out(prog(t, t_open, t_open + 0.3), 1.6)
+        if T_BLINK <= t < T_BLINK + 0.26:  # flip over to his pages
+            sx = 1 - 0.85 * math.sin(math.pi * prog(t, T_BLINK, T_BLINK + 0.26))
+        s_ = AS_ * (0.92 if t < t_open else 1.0)
+        return {"sx": sx, "s": s_, "rot": 0.03 * math.sin(t * 6) * (t < t_open)}
+    it.append(It(ALBUM_STAGES(t_open, T_BLINK + 0.13), T_THREE + 0.1, T_HES + 0.14, AX, AY, AS_, enter="snap",
+                 exit="pop", z=3, sfx="sparkle", path=album_path))
+    EXTRA_SFX.append(("pop2", t_open))  # the cover opens
+    # pages flip like crazy while "two hundred photos" is said
+    FLIP = 0.2
+    PX = 228 * AS_ / 1.12
+
+    def page_path(t):
+        u = math.cos(math.pi * (((t - T_TWOH) % FLIP) / FLIP))
+        return {"x": AX + PX * u, "sx": u if abs(u) > 0.02 else 0.02, "s": AS_ * 0.96}
+    it.append(It(PAGE, T_TWOH, e3 - 0.02, AX + PX, AY, AS_ * 0.96, enter="none", exit="none", z=4, bob=0.0,
+                 path=page_path))
+    EXTRA_SFX.extend(("tick", T_TWOH + k * FLIP) for k in range(int((e3 - T_TWOH) / FLIP)))
+    # ...and your photos burst out of the album and pile up all around it
+    spots = [(150, 1000, -0.4), (935, 980, 0.35), (175, 1290, 0.25), (910, 1270, -0.3), (140, 1580, -0.15),
+             (945, 1560, 0.3), (250, 1820, 0.2), (830, 1830, -0.25), (330, 720, -0.3), (750, 720, 0.28),
+             (900, 760, -0.15)]
+    n_ph = len(spots)
+    for k, (tx, ty, tr) in enumerate(spots):
+        st = T_TWOH + 0.05 + k * (e3 - T_TWOH - 0.05) / n_ph
+
+        def ph_path(t, st=st, tx=tx, ty=ty, tr=tr):
+            p = smooth(prog(t, st, st + 0.38))
+            return {"x": lerp(AX, tx, p), "y": lerp(AY - 60, ty, p) - 330 * math.sin(math.pi * p),
+                    "rot": tr + (1 - p) * 5.0 * (1 if k % 2 else -1), "s": 0.12 + 0.48 * p}
+        it.append(It(MINI_YOU, st, T_BLINK + 0.25 + 0.025 * k, tx, ty, 0.6, tr, enter="none", exit="fall", z=5,
+                     path=ph_path, sfx=f"pop{1 + k % 7}", eout=0.45))
+    it.append(It(COUNTER(T_TWOH, e3, 200, T_THREE_N), T_TWOH, T_HES + 0.1, 540, 1670, 0.8, -0.04,
                  enter="pop", exit="pop", z=6, sfx="ding"))
+    # his page: empty... then THREE photos drop in, one by one
+    for k, (x, y) in enumerate([(-200, 0), (110, -140), (300, 140)]):
+        it.append(It(MINI_BLINK if k == 2 else MINI_SIB, T_THREE_N + 0.02 + 0.12 * k, T_HES + 0.1,
+                     AX + x * AS_, AY + y * AS_, 0.78 * AS_, (k - 1) * 0.06, enter="drop", exit="pop", z=5,
+                     sfx=f"pop{3 - k}", ein=0.3))
+    FLASHES.append(T_HES + 0.02)  # camera flash: the blinking photo
+    EXTRA_SFX.append(("click", T_HES + 0.02))
     it.append(It(MINI_BLINK, T_HES, T_END + 0.14, 540, MID + 60, 2.3, -0.06, enter="snap", exit="pop", z=3,
                  sfx="pop"))
     it.append(It(KID("laugh", crown=True), T_HES + 0.12, T_END + 0.1, KX + 20, KY, KS, enter="pop", exit="pop", z=6,
@@ -527,8 +578,8 @@ CUTS = sorted({S(l) for l in LN} | {round(i.t0, 2) for i in ITEMS if i.z == 3 an
 PUNCHES = [(0.12, 0.08), (_W("hook", "favorite"), 0.1), (_W("hook", "knows"), 0.06), (T_VASE, 0.12),
            (_W("one", "Aww"), 0.06), (_W("spoon", "spoon"), 0.05), (T_WHO + 0.06, 0.2), (T_SAVED + 0.05, 0.08),
            (T_JOSH, 0.1), (T_TWOH, 0.1), (T_THREE_N, 0.08), (T_HES + 0.06, 0.14), (_W("end", "Not"), 0.1)]
-SHAKES = [(T_VASE, 0.3, 10), (T_WHO + 0.04, 0.55, 18)]
-EXTRA_SFX = [("tick", T_TWOH + k * 0.25) for k in range(1, 4)]  # the counter runs
+SHAKES = [(T_VASE, 0.3, 10), (T_WHO + 0.04, 0.55, 18), (T_THREE_N, 0.3, 9)]
+EXTRA_SFX.append(("shatter", T_VASE))  # the vase breaks (light ceramic shatter, no thud)
 
 
 _GRID = None
@@ -701,6 +752,12 @@ def frame(t):
     else:
         _draw_items(cx, t, None)
     s.flush()
+    for tf in FLASHES:  # camera flash: white burst, fast fade
+        if tf <= t < tf + 0.3:
+            cx = cairo.Context(s)
+            cx.set_source_rgba(1, 1, 1, 0.85 * (1 - prog(t, tf, tf + 0.3)) ** 2)
+            cx.paint()
+            s.flush()
     if t > T_LAST - LOOP_X and t > 1.0:
         u = smooth(prog(t, T_LAST - LOOP_X, T_LAST))
         cx = cairo.Context(s)

@@ -310,6 +310,29 @@ SFX_GAIN.update({"slice": 0.7, "crawl": 0.25, "rumble": 0.7, "chirp": 0.45, "coi
                  "boom": 0.9, "crack": 0.7, "key": 0.28, "yeartick": 0.22, "riser": 0.45, "impact": 1.0})
 
 
+def sfx_shatter():
+    """A ceramic vase breaking, light and bright (user: no thud/boom): a short crisp crack, then a cascade of small
+    tinkling shards that fall and settle (~0.9 s). Everything below ~700 Hz is cut."""
+    d = 0.95
+    t = au.t_arr(d)
+    rng = np.random.default_rng(7)
+    x = au.bp(au.noise(d, 501), 2500, 9000) * np.exp(-t * 9) * 0.5          # the spray of pieces
+    crack = au.bp(au.noise(0.05, 502), 1800, 8000) * np.exp(-au.t_arr(0.05) * 70)
+    au.add(x, crack * 1.6, 0.0)
+    for k in range(26):  # tinkles: denser and louder first, then single shards settling
+        st = (rng.random() ** 1.8) * 0.8
+        f = 2400 + rng.random() * 5200
+        dd = 0.12
+        tt = au.t_arr(dd)
+        ping = (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 1.51 * tt)) * np.exp(-tt * 38)
+        au.add(x, ping * (0.5 * (1 - st)) * (0.6 + 0.4 * rng.random()), st)
+    x = au.hp(x, 700) if hasattr(au, "hp") else x
+    return au.norm(x, 0.8)
+
+
+LOCAL["shatter"] = sfx_shatter
+SFX_GAIN["shatter"] = 0.6
+
 for _k in range(1, 8):  # seven pops climbing a major scale for the seven Earths
     LOCAL[f"pop{_k}"] = (lambda k: (lambda: _pitch(au.get_sfx("pop"), 2 ** ([0, 2, 4, 5, 7, 9, 11][k - 1] / 12))))(_k)
 

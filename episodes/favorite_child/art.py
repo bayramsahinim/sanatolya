@@ -1154,7 +1154,7 @@ def draw_album(c, who="you", n=6):
             c.scale(0.78, 0.78)
             draw_mini(c, "you")
             c.restore()
-    else:  # three lonely photos, one of them blinking
+    elif n:  # three lonely photos, one of them blinking
         for k, (x, y) in enumerate([(-200, 0), (110, -140), (300, 140)][:n]):
             c.save()
             c.translate(x, y)
@@ -1164,13 +1164,51 @@ def draw_album(c, who="you", n=6):
             c.restore()
 
 
-def draw_counter(c, n=200):
+def draw_counter(c, n=200, sad=False):
     txt = str(n)
     _font(c, 170)
     e = c.text_extents(txt)
     w = max(260, e.x_advance + 90)
     rrect(c, -w / 2, -120, w, 240, 60)
-    fs(c, GOLD, INK, 11)
+    fs(c, hexc("#8FA0BC") if sad else GOLD, INK, 11)
     c.move_to(-e.x_advance / 2, e.height / 2 - 6)
-    src(c, INK)
+    src(c, WHITE if sad else INK)
     c.show_text(txt)
+
+
+def draw_album_cover(c):
+    """The closed family album: leather brown, gold corners, a heart and FAMILY."""
+    rrect(c, -330, -300, 660, 600, 34)
+    fs(c, hexc("#B5562B"), INK, 12)
+    rrect(c, -300, -270, 600, 540, 24)
+    src(c, hexc("#C96A3A"))
+    c.fill()
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c.move_to(sx * 330, sy * 300)
+            c.line_to(sx * 230, sy * 300)
+            c.line_to(sx * 330, sy * 200)
+            c.close_path()
+            fs(c, GOLD, INK, 7)
+    c.save()
+    c.translate(0, -50)
+    draw_heart(c, 110)
+    c.restore()
+    _font(c, 96)
+    e = c.text_extents("FAMILY")
+    c.move_to(-e.x_advance / 2, 190)
+    src(c, GOLD)
+    c.show_text("FAMILY")
+
+
+def draw_page(c):
+    """One album page full of your photos (for the page flips)."""
+    rrect(c, -196, -276, 392, 552, 16)
+    fs(c, hexc("#FFF6E3"), INK, 6)
+    for k, (x, y) in enumerate(((-95, -140), (95, -140), (-95, 140), (95, 140))):
+        c.save()
+        c.translate(x, y)
+        c.rotate(((k * 37) % 7 - 3) * 0.03)
+        c.scale(0.74, 0.74)
+        draw_mini(c, "you")
+        c.restore()
