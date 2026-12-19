@@ -1,4 +1,5 @@
-"""Kimse Bilmeyecek ep. 1 renderer: shot list on the voice timeline -> frames -> mp4 (video only; mix.py adds audio).
+"""Kimse Bilmeyecek ep. 1 renderer: the illustrated panels (panels.py) cut to the voice timeline, with camera moves,
+light effects, subtitles and title/end cards -> build/kimse_bilmeyecek/video.mp4 (silent; mix.py adds the audio).
 
 usage:
   python -m episodes.kimse_bilmeyecek.render still 12.3 40.5   -> build/kimse_bilmeyecek/still_*.png
@@ -9,17 +10,18 @@ import functools
 import json
 import math
 import os
+import random
 import re
 import subprocess
 import sys
 
 import cairo
+import cv2
 import numpy as np
 from PIL import Image
 
-from cinecode import tts
-from episodes.kimse_bilmeyecek import chars as C
-from episodes.kimse_bilmeyecek import sets as S
+from episodes.kimse_bilmeyecek.panels import panel
+from episodes.kimse_bilmeyecek.script import LINES
 from episodes.kimse_bilmeyecek.style_test import H, W, fill, font, hexc, new, pil, stroke
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,402 +29,374 @@ BUILD = os.path.join(ROOT, "build", "kimse_bilmeyecek")
 FPS = 30
 TL = json.load(open(os.path.join(BUILD, "timeline.json")))
 LN = {e["id"]: e for e in TL["lines"]}
-END_CARD = 2.8
-DUR = TL["duration"] + 0.5 + END_CARD
+SCRIPT = {l[0]: l[2] for l in LINES}
+END_CARD = 3.0
 
 
-def L(i):
-    return LN[i]
+def S(i):
+    return LN[i]["start"]
 
 
-def norm(w):
-    w = w.replace("İ", "i").replace("I", "ı").lower()
-    return re.sub(r"[^a-zçğıöşü0-9]", "", w)
+def E(i):
+    return LN[i]["end"]
 
 
-def WT(line, word, end=False):
-    """Time of a word in a line (Whisper on the finished line)."""
-    ws = TL["words"][line]
-    for w, s, e in ws:
-        if norm(w).startswith(norm(word)):
-            return e if end else s
-    raise KeyError((line, word, [w for w, _, _ in ws]))
+def WI(line, k):
+    """Start of the k-th word Whisper found in a line (by index: Whisper misspells some names)."""
+    return TL["words"][line][k][1]
 
 
-SPEAKER = {"ZEHRA": "zehra", "ZEHRA_IC": None, "NERMIN": "nermin", "KENAN": "kenan", "KAAN": "kaan",
-           "SELIN": "selin", "FIKRIYE": "fikriye"}
-NAME = {"ZEHRA": ("ZEHRA", "#9FB7D0"), "NERMIN": ("NERMİN HANIM", "#E88A96"), "KENAN": ("KENAN BEY", "#D8C090"),
-        "KAAN": ("KAAN", "#9FD0B0"), "SELIN": ("SELİN", "#F0A8C8"), "FIKRIYE": ("FİKRİYE ABLA", "#E0B878")}
-
-WARM = (1, 0.42, "#FFE2B8")
-WARM_R = (-1, 0.42, "#FFE2B8")
-COLD_R = (-1, 0.45, "#C8DCF8")
-KITCH = (1, 0.38, "#F2F8E0")
-GRADES = {"warm": ((0.03, 0.015, 0.0), (1.05, 0.98, 0.9)), "cold": ((0.0, 0.01, 0.035), (0.92, 0.98, 1.08)),
-          "kitchen": ((0.01, 0.02, 0.0), (1.0, 1.02, 0.94)), "dark": ((0.0, 0.0, 0.01), (0.9, 0.9, 0.95)),
-          "none": ((0, 0, 0), (1, 1, 1))}
+NAME = {"ZEHRA": ("ZEHRA", "#A9C4E0"), "NERMIN": ("NERMİN HANIM", "#F08A98"), "KENAN": ("KENAN BEY", "#E2C890"),
+        "KAAN": ("KAAN", "#9FD8B4"), "SELIN": ("SELİN", "#F6AECF"), "FIKRIYE": ("FİKRİYE ABLA", "#EBC27E")}
 
 
 # ------------------------------------------------------------------ shot list
-def char(t0, t1, who, mood, bg, light=WARM, speak=None, z=(1.0, 1.06), x=0, y=860, sc=1.62, grade="warm",
-         moods=None, sepia=False):
-    return dict(kind="char", t0=t0, t1=t1, who=who, mood=mood, bg=bg, light=light, speak=speak, z=z, x=x, y=y,
-                sc=sc, grade=grade, moods=moods or [], sepia=sepia)
-
-
-def ins(t0, t1, fn, z=(1.0, 1.05), grade="none", **kw):
-    return dict(kind="ins", t0=t0, t1=t1, fn=fn, z=z, grade=grade, kw=kw)
+def shot(t0, t1, p, a, b, **fx):
+    """a, b: camera at the start / end of the shot: (cx, cy, zoom) in panel coordinates (0..1); zoom 1 = full width.
+    fx: keys=[(t, (cx, cy, z)), ...] extra camera keyframes; dust, rain, sepia, flash, shake, xin (dissolve-in s)."""
+    return dict(t0=t0, t1=t1, p=p, a=a, b=b, **fx)
 
 
 def shots():
     s = []
-    a = L("acik")["start"] - 0.08
-    s.append(char(0.0, a, "zehra", "sad", "salon_L", z=(1.0, 1.08)))
-    b = L("acik")["end"] + 0.12
-    s.append(char(a, b, "kenan", "smile", "salon_R", WARM_R, speak="acik", x=-20))
-    c_ = L("anne")["start"] + 1.5
-    s.append(ins(b, c_, "tea", z=(1.0, 1.08), grade="warm"))
-    d = L("anne")["end"] + 0.15
-    s.append(char(c_, d, "zehra", "soft", "salon_L", z=(1.02, 1.1)))
-    e = L("gecmis")["start"] - 0.05
-    s.append(dict(kind="card", t0=d, t1=e, card="title"))
-    f = WT("gecmis", "ertesi") - 0.1
-    s.append(char(e, f, "nazli", "sad", "sepia_room", WARM, z=(1.0, 1.1), sepia=True,
-                  moods=[(WT("gecmis", "hamile") - 0.1, "longing")]))
-    g = L("gecmis")["end"] + 0.25
-    s.append(ins(f, g, "door", z=(1.0, 1.0)))
-    h = WT("kapi", "şimdi") - 0.08
-    s.append(ins(g, h, "door_close", z=(1.0, 1.04)))
-    i = L("kapi")["end"] + 0.25
-    s.append(char(h, i, "nermin", "smirk", "salon_N", COLD_R, z=(1.0, 1.07), x=10))
-    j = WT("bilezik", "bilezik", end=True) + 0.05
-    s.append(char(i, j, "nermin", "angry", "salon_N", COLD_R, speak="bilezik", z=(1.04, 1.08)))
-    k = WT("bilezik", "kimden") - 0.05
-    s.append(ins(j, k, "wrist", z=(1.0, 1.08), grade="warm"))
-    l_ = L("bilezik")["end"] + 0.12
-    s.append(char(k, l_, "nermin", "angry", "salon_N", COLD_R, speak="bilezik", z=(1.1, 1.16)))
-    m = L("klasik")["end"] + 0.15
-    s.append(char(l_, m, "selin", "smirk", "salon_S", WARM_R, speak="klasik", z=(1.0, 1.05)))
-    n = L("gurur")["end"] + 0.2
-    s.append(char(m, n, "zehra", "proud", "salon_L", speak="gurur", z=(1.0, 1.12)))
-    o = L("kural")["end"] + 0.1
-    s.append(ins(n, o, "pull", z=(1.0, 1.04), grade="warm"))
-    p = L("yeter")["end"] + 0.1
-    s.append(char(o, p, "kaan", "angry", "salon_R", WARM_R, speak="yeter", z=(1.06, 1.12), x=-10))
-    q = L("askim")["end"] + 0.1
-    s.append(char(p, q, "selin", "hurt", "salon_S", WARM_R, speak="askim", z=(1.0, 1.06)))
-    r = L("yaklas")["start"] - 0.05
-    s.append(ins(q, r, "glass", z=(1.0, 1.0), grade="warm"))
-    t = L("yaklas")["start"] + 1.6
-    s.append(ins(r, t, "hands", z=(1.0, 1.06), grade="warm"))
-    u = L("yaklas")["end"] + 0.3
-    s.append(char(t, u, "zehra", "longing", "salon_L", z=(1.02, 1.1)))
-    v = L("benzer")["end"] + 0.2
-    s.append(char(u, v, "fikriye", "sad", "kitchen", KITCH, speak="benzer", z=(1.0, 1.08), grade="kitchen"))
-    w = L("yasiyor")["end"] + 0.35
-    s.append(char(v, w, "zehra", "shock", "kitchen", KITCH, z=(1.0, 1.16), grade="kitchen"))
-    x = L("nereden")["start"] + 0.25
-    s.append(ins(w, x, "drop", z=(1.0, 1.05), grade="warm"))
-    y = L("nereden")["end"] + 0.12
-    s.append(char(x, y, "kenan", "shock", "salon_R", WARM_R, speak="nereden", z=(1.0, 1.08), x=-20))
-    z_ = L("kolundan")["end"] + 0.12
-    s.append(char(y, z_, "nermin", "cold", "salon_N", COLD_R, speak="kolundan", z=(1.0, 1.05), x=10))
-    aa = L("adi")["end"] + 0.25
-    s.append(char(z_, aa, "kenan", "hurt", "salon_R", WARM_R, speak="adi", z=(1.06, 1.12), x=-20))
-    bb = L("ayse")["end"] + 0.35
-    s.append(char(aa, bb, "zehra", "lie", "salon_L", speak="ayse", z=(1.06, 1.14)))
-    cc = WT("korku", "karısına") - 0.05
-    s.append(char(bb, cc, "kenan", "side", "salon_R", WARM_R, z=(1.0, 1.06), x=-20))
-    dd = L("korku")["end"] + 0.4
-    s.append(char(cc, dd, "nermin", "cold", "salon_N", COLD_R, z=(1.0, 1.1), x=10))
-    ee = WT("koridor", "nazlı") - 0.08
-    s.append(char(dd, ee, "nermin", "menace", "corridor", COLD_R, speak="koridor", z=(1.0, 1.12), grade="cold"))
-    ff = L("koridor")["end"] + 0.25
-    s.append(char(ee, ff, "nermin", "menace", "corridor", COLD_R, speak="koridor", z=(1.0, 1.04), y=1010,
-                  sc=2.7, grade="cold"))
-    gg = L("final")["end"] + 0.7
-    s.append(char(ff, gg, "zehra", "fear", "corridor", COLD_R, z=(1.0, 1.14), grade="cold"))
-    s.append(dict(kind="card", t0=gg, t1=DUR, card="end"))
-    for k in range(len(s) - 1):
-        assert abs(s[k]["t1"] - s[k + 1]["t0"]) < 1e-6 and s[k]["t1"] > s[k]["t0"], (k, s[k]["t0"], s[k]["t1"])
+    c = [0.0]
+
+    def add(t1, p, a, b, **fx):
+        s.append(shot(c[0], t1, p, a, b, **fx))
+        c[0] = t1
+
+    W_ = dict(dust=True)
+    add(WI("hook", 3) - 0.1, "1a", (0.5, 0.42, 1.0), (0.47, 0.33, 1.14), **W_)        # Babam beni tanımıyor.
+    add(S("acik") - 0.1, "1c", (0.45, 0.55, 1.02), (0.42, 0.6, 1.2), **W_)             # Ben ona her sabah çay...
+    add(E("acik") + 0.15, "1b", (0.46, 0.36, 1.06), (0.45, 0.3, 1.2), **W_)            # Zehra kızım, açık olsun.
+    add(E("anne") + 0.12, "1d", (0.5, 0.45, 1.0), (0.5, 0.36, 1.16), **W_)             # Biliyorum...
+    add(S("gecmis") - 0.06, "8b", (0.62, 0.5, 1.0), (0.66, 0.5, 1.08), card="title", xin=0.3)
+    add(WI("gecmis", 11) - 0.08, "2a", (0.5, 0.36, 1.06), (0.5, 0.3, 1.14), sepia=True, xin=0.35,
+        keys=[(WI("gecmis", 8) - 0.15, (0.5, 0.3, 1.14)), (WI("gecmis", 8) + 0.7, (0.47, 0.56, 1.38))])
+    add(S("kapi") - 0.05, "2b", (0.55, 0.5, 1.0), (0.6, 0.45, 1.18), sepia=True, rain=True)
+    add(WI("kapi", 4) - 0.06, "2c", (0.45, 0.5, 1.0), (0.42, 0.45, 1.12), sepia=True, rain=True)
+    add(S("bilezik") - 0.15, "2d", (0.55, 0.36, 1.05), (0.53, 0.3, 1.18), flash=True)    # şimdi karşımda oturuyor
+    add(WI("bilezik", 4) - 0.05, "3a", (0.5, 0.42, 1.0), (0.52, 0.36, 1.1))             # Hizmetçi kısmının...
+    add(WI("bilezik", 7) - 0.06, "3b", (0.5, 0.5, 1.0), (0.44, 0.58, 1.18), **W_)       # bilezik
+    add(S("klasik") - 0.12, "3a", (0.48, 0.3, 1.35), (0.48, 0.27, 1.45))                # Kimden çaldın bunu?
+    add(S("gurur") - 0.15, "3c", (0.48, 0.36, 1.02), (0.46, 0.3, 1.14))                 # Selin
+    add(S("kural") - 0.1, "3d", (0.5, 0.45, 1.0), (0.5, 0.3, 1.25), **W_)               # Ben fakirim...
+    add(S("yeter") - 0.06, "4a", (0.55, 0.45, 1.0), (0.55, 0.42, 1.14), shake=10)       # Bu evde benim kurallarım
+    add(S("askim") - 0.08, "4b", (0.5, 0.3, 1.1), (0.52, 0.22, 1.3), shake=8)           # Anne, yeter!
+    add(E("askim") + 0.12, "4c", (0.45, 0.4, 1.02), (0.45, 0.32, 1.15))                 # Aşkım?
+    add(S("yaklas") - 0.05, "4d", (0.48, 0.6, 1.25), (0.5, 0.58, 1.02), flash=True, shake=22)   # glass breaks
+    add(WI("yaklas", 2) - 0.06, "5a", (0.5, 0.45, 1.0), (0.5, 0.42, 1.16))              # Ona yaklaşmamalıyım.
+    add(S("benzer") - 0.25, "5b", (0.42, 0.4, 1.05), (0.4, 0.32, 1.22))                 # Çünkü nişanlı...
+    add(S("yasiyor") - 0.25, "5c", (0.5, 0.55, 1.0), (0.52, 0.38, 1.4), **W_,
+        keys=[(WI("benzer", 2) - 0.1, (0.5, 0.5, 1.08)), (WI("benzer", 2) + 1.0, (0.5, 0.4, 1.3))])
+    add(S("nereden") - 0.2, "5d", (0.5, 0.45, 1.0), (0.5, 0.32, 1.32))                  # Rahmetli...
+    add(WI("nereden", 2) - 0.08, "6a", (0.4, 0.62, 1.0), (0.38, 0.62, 1.16), **W_)      # Bu bilezik.
+    add(S("kolundan") - 0.12, "6b", (0.5, 0.36, 1.05), (0.5, 0.26, 1.22))               # Bu nereden çıktı?
+    add(S("adi") - 0.12, "6c", (0.45, 0.4, 1.0), (0.45, 0.32, 1.14))                    # Hizmetçinin kolundan.
+    add(S("ayse") - 0.25, "6d", (0.5, 0.35, 1.1), (0.5, 0.27, 1.28))                    # Kızım, annenin adı ne?
+    add(S("korku") - 0.08, "7a", (0.47, 0.3, 1.15), (0.47, 0.25, 1.3))                  # Ayşe.
+    add(WI("korku", 3) - 0.06, "7b", (0.47, 0.32, 1.1), (0.45, 0.28, 1.22))             # Babam bana bakmadı.
+    add(S("koridor") - 0.2, "6c", (0.46, 0.3, 1.4), (0.46, 0.28, 1.6))                  # Karısına baktı. Korkuyla.
+    add(WI("koridor", 5) - 0.08, "7c", (0.5, 0.5, 1.0), (0.5, 0.36, 1.45), xin=0.25)    # Annen de bu koridorda...
+    add(WI("koridor", 11) - 0.1, "8a", (0.4, 0.4, 1.05), (0.36, 0.28, 1.28))            # Aynı bilezikle...
+    add(S("final") - 0.1, "7d", (0.5, 0.45, 1.0), (0.5, 0.42, 1.14))                    # Nazlı'nın kızı.
+    add(E("final") + 0.5, "8a", (0.37, 0.27, 1.4), (0.36, 0.24, 1.7))                   # Kimse bilmeyecek...
+    add(c[0] + END_CARD, "8d", (0.5, 0.5, 1.0), (0.5, 0.5, 1.06), card="end", xin=0.5)
     return s
 
 
 SHOTS = shots()
+DUR = SHOTS[-1]["t1"]
 
 
-# ------------------------------------------------------------------ lip sync
-@functools.lru_cache(None)
-def env(line):
-    x = tts.read_wav(os.path.join(BUILD, "lines", f"{line}.wav"))
-    hop = tts.SR // FPS
-    n = len(x) // hop
-    r = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1))
-    r = r / (np.percentile(r, 90) + 1e-9)
-    o = np.clip((r - 0.12) / 0.75, 0, 1)
-    sm = np.convolve(o, [0.25, 0.5, 0.25], mode="same")
-    return sm
-
-
-def mouth_at(line, t):
-    e = L(line)
-    if t < e["start"] or t > e["end"]:
-        return 0.0
-    a = env(line)
-    i = int((t - e["start"]) * FPS)
-    v = a[min(i, len(a) - 1)]
-    return round(v * 3) / 3
-
-
-def blink_at(t, seed):
-    ph = (t * 0.29 + seed * 0.37) % 1
-    return ph < 0.032
-
-
-# ------------------------------------------------------------------ sprites
-@functools.lru_cache(maxsize=90)
-def sprite(who, mood, mo, bl, light, x, y, sc):
-    s, c = new()
-    c.translate(W / 2 + x, y)
-    c.scale(sc, sc)
-    C.draw_char(c, who, mood, mo, bl, light)
-    im = pil(s)
-    box = im.getbbox()
-    return im.crop(box), box[:2]
-
-
-def mood_at(sh, t):
-    m = sh["mood"]
-    for tt, mm in sh["moods"]:
-        if t >= tt:
-            m = mm
-    return m
-
-
-def ease(u):
+# ------------------------------------------------------------------ camera
+def smooth(u):
+    u = min(1.0, max(0.0, u))
     return u * u * (3 - 2 * u)
 
 
-def zoom(im, z, cx=W / 2, cy=H * 0.45, dx=0.0, dy=0.0):
-    if abs(z - 1) < 1e-4 and dx == 0 and dy == 0:
-        return im
-    return im.transform(im.size, Image.AFFINE, (1 / z, 0, cx - cx / z - dx / z, 0, 1 / z, cy - cy / z - dy / z),
-                        resample=Image.BILINEAR)
+def cam_at(sh, t):
+    keys = [(sh["t0"], sh["a"])] + sorted(sh.get("keys", [])) + [(sh["t1"], sh["b"])]
+    for (ta, ca), (tb, cb) in zip(keys, keys[1:]):
+        if t <= tb:
+            u = smooth((t - ta) / max(1e-6, tb - ta))
+            return tuple(x + (y - x) * u for x, y in zip(ca, cb))
+    return keys[-1][1]
 
 
-# ------------------------------------------------------------------ post
-_VIG = None
+def view(img, cx, cy, z, dx=0.0, dy=0.0):
+    ph, pw = img.shape[:2]
+    z = max(z, pw * H / W / ph * 1.001)  # never show past the panel's top/bottom
+    vw = pw / z
+    vh = vw * H / W
+    x0 = min(max(cx * pw - vw / 2, 0), pw - vw)
+    y0 = min(max(cy * ph - vh / 2, 0), ph - vh)
+    s = W / vw
+    M = np.float32([[s, 0, -s * x0 + dx], [0, s, -s * y0 + dy]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
 
-def vignette():
-    global _VIG
-    if _VIG is None:
-        yy, xx = np.mgrid[0:H, 0:W]
-        d = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H * 0.46) / (H * 0.62)) ** 2)
-        _VIG = (1 - 0.55 * np.clip(d - 0.35, 0, 1) ** 1.6)[..., None].astype(np.float32)
-    return _VIG
+@functools.lru_cache(maxsize=8)
+def panel_np(key):
+    return np.asarray(panel(key))
 
 
-_GRAIN = [np.random.default_rng(k).normal(0, 7 / 255, (H, W, 1)).astype(np.float32) for k in range(6)]
+# ------------------------------------------------------------------ effects
+_YY, _XX = np.mgrid[0:H, 0:W]
+_D = np.sqrt(((_XX - W / 2) / (W * 0.62)) ** 2 + ((_YY - H * 0.46) / (H * 0.62)) ** 2)
+VIG = (1 - 0.42 * np.clip(_D - 0.4, 0, 1) ** 1.5)[..., None].astype(np.float32)
+VIG_SEP = (1 - 0.8 * np.clip(_D - 0.3, 0, 1) ** 1.4)[..., None].astype(np.float32)
+GRAIN = [np.random.default_rng(k).normal(0, 1, (H // 2, W // 2)).astype(np.float32) for k in range(8)]
+del _YY, _XX, _D
 
 
-def post(im, grade, fi):
-    lift, gain = GRADES[grade]
-    a = np.asarray(im.convert("RGB")).astype(np.float32) / 255
-    a = a * np.array(gain, np.float32) + np.array(lift, np.float32)
-    a *= vignette()
-    a += _GRAIN[fi % 6]
-    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+def grain(fi, amt):
+    return cv2.resize(GRAIN[fi % 8], (W, H), interpolation=cv2.INTER_LINEAR)[..., None] * amt
+
+
+def sepia(a, fi):
+    l = a @ np.float32([0.3, 0.59, 0.11])
+    l = 0.1 + 0.82 * l
+    out = np.stack([l * 1.02 + 0.03, l * 0.88 + 0.02, l * 0.68], -1)
+    flick = 1 + 0.03 * math.sin(fi * 2.7) + 0.02 * math.sin(fi * 7.1)
+    return out * flick * VIG_SEP + grain(fi, 0.045)
+
+
+def dust_layer(t, seed=3):
+    s, c = new()
+    rnd = random.Random(seed)
+    for k in range(26):
+        x0, y0 = rnd.random() * W, rnd.random() * H
+        sp = 12 + rnd.random() * 22
+        r = 3 + rnd.random() * 7
+        x = (x0 + math.sin(t * 0.4 + k) * 40) % W
+        y = (y0 - t * sp) % H
+        a = 0.16 + 0.14 * math.sin(t * 1.3 + k * 1.7) ** 2
+        g = cairo.RadialGradient(x, y, 0, x, y, r)
+        g.add_color_stop_rgba(0, 1, 0.93, 0.78, a)
+        g.add_color_stop_rgba(1, 1, 0.93, 0.78, 0)
+        c.arc(x, y, r, 0, 2 * math.pi)
+        c.set_source(g)
+        c.fill()
+    return pil(s)
+
+
+def rain_layer(fi):
+    s, c = new()
+    rnd = random.Random(fi * 7919)
+    for _ in range(140):
+        x, y = rnd.random() * W, rnd.random() * H
+        ln = 40 + rnd.random() * 50
+        c.move_to(x, y)
+        c.line_to(x - ln * 0.18, y + ln)
+        stroke(c, (0.95, 0.92, 0.85, 0.10 + rnd.random() * 0.12), 1.6)
+    return pil(s)
+
+
+@functools.lru_cache(None)
+def label_layer():
+    s, c = new()
+    c.save()
+    c.translate(W / 2, 150)
+    c.rotate(-0.02)
+    c.rectangle(-210, -50, 420, 88)
+    fill(c, hexc("#EDE4CC", 0.92))
+    font(c, "Special Elite", 52)
+    e = c.text_extents("22 YIL ÖNCE")
+    c.move_to(-e.x_advance / 2, 14)
+    c.text_path("22 YIL ÖNCE")
+    fill(c, hexc("#2A2118"))
+    c.restore()
+    return pil(s)
+
+
+def _gold_text(c, t, x, y, size, family="Playfair Display", bold=True):
+    font(c, family, size, bold)
+    e = c.text_extents(t)
+    x = x - e.x_advance / 2
+    g = cairo.LinearGradient(0, y - size, 0, y)
+    g.add_color_stop_rgb(0, *hexc("#F8E6B0")[:3])
+    g.add_color_stop_rgb(1, *hexc("#B8873A")[:3])
+    c.move_to(x, y)
+    c.text_path(t)
+    stroke(c, (0, 0, 0, 0.55), 8, keep=True)
+    c.set_source(g)
+    c.fill()
+
+
+@functools.lru_cache(None)
+def card_layer(kind):
+    s, c = new()
+    if kind == "title":
+        g = cairo.LinearGradient(0, 1260, 0, 1820)
+        g.add_color_stop_rgba(0, 0, 0, 0, 0)
+        g.add_color_stop_rgba(0.5, 0, 0, 0, 0.45)
+        g.add_color_stop_rgba(1, 0, 0, 0, 0)
+        c.rectangle(0, 1260, W, 560)
+        c.set_source(g)
+        c.fill()
+        font(c, "Special Elite", 40)
+        t = "1 .  B Ö L Ü M"
+        e = c.text_extents(t)
+        c.move_to(W / 2 - e.x_advance / 2, 1430)
+        c.text_path(t)
+        fill(c, hexc("#E8D49A"))
+        _gold_text(c, "KİMSE", W / 2, 1550, 112)
+        _gold_text(c, "BİLMEYECEK", W / 2, 1670, 112)
+    else:
+        c.rectangle(0, 0, W, H)
+        c.set_source_rgba(0.02, 0.025, 0.04, 0.72)
+        c.fill()
+        _gold_text(c, "KİMSE", W / 2, 820, 104)
+        _gold_text(c, "BİLMEYECEK", W / 2, 935, 104)
+        c.move_to(W / 2 - 130, 995)
+        c.line_to(W / 2 + 130, 995)
+        stroke(c, hexc("#C9A45A", 0.75), 2)
+        font(c, "Special Elite", 62)
+        t = "2. BÖLÜM YARIN"
+        e = c.text_extents(t)
+        c.move_to(W / 2 - e.x_advance / 2, 1100)
+        c.text_path(t)
+        fill(c, hexc("#EEDDB0"))
+        font(c, "Inter", 42, True)
+        t = "Takip et, kaçırma."
+        e = c.text_extents(t)
+        c.move_to(W / 2 - e.x_advance / 2, 1200)
+        c.text_path(t)
+        fill(c, hexc("#B8B8C4"))
+    return pil(s)
 
 
 # ------------------------------------------------------------------ subtitles
-def chunks(line):
-    """Split a line into sentence chunks timed by its words."""
-    e = L(line)
+def sentences(line):
+    """Script sentences of a line timed by Whisper's words (mapped by position: Whisper spells some words its way)."""
+    text = SCRIPT[line]
+    parts = [p for p in re.split(r"(?<=[.?!:])\s+", text) if p]
     ws = TL["words"][line]
-    out, cur, t0 = [], [], None
-    for w, s, en in ws:
-        if t0 is None:
-            t0 = s
-        cur.append(w)
-        if re.search(r"[.?!]$", w) and len(" ".join(cur)) > 14:
-            out.append((" ".join(cur), t0, en))
-            cur, t0 = [], None
-    if cur:
-        out.append((" ".join(cur), t0, ws[-1][2]))
-    # display the script's spelling (Whisper writes "22", "Aişe"...): map by chunk count
-    script = re.split(r"(?<=[.?!])\s+", e["text"])
-    if len(script) >= len(out):
-        merged, k = [], 0
-        for i, (txt, s, en) in enumerate(out):
-            n = len(txt.split())
-            take = []
-            while k < len(script) and (len(" ".join(take).split()) < n - 1 or not take):
-                take.append(script[k])
-                k += 1
-            if i == len(out) - 1:
-                take += script[k:]
-            merged.append((" ".join(take), s, en))
-        out = merged
-    return out
+    n_script = sum(len(p.split()) for p in parts)
+    out, k = [], 0
+    for p in parts:
+        i0 = min(len(ws) - 1, round(k / n_script * len(ws)))
+        k += len(p.split())
+        i1 = max(i0 + 1, round(k / n_script * len(ws)))
+        out.append((p, ws[i0][1], ws[i1 - 1][2]))
+    merged = []  # very short pieces join the next one ("Anne, yeter!" stays one card)
+    for p, a, b in out:
+        if merged and len(merged[-1][0]) < 12 and len(p) < 30:
+            q, a0, _ = merged.pop()
+            merged.append((q + " " + p, a0, b))
+        else:
+            merged.append((p, a, b))
+    return merged
+
+
+SUBS = [(p, a, b, e["speaker"]) for e in TL["lines"] for p, a, b in sentences(e["id"])]
 
 
 @functools.lru_cache(None)
 def sub_layer(text, speaker):
     s, c = new()
     inner = speaker == "ZEHRA_IC"
-    size = 50
-    c.select_font_face("Inter", cairo.FONT_SLANT_ITALIC if inner else cairo.FONT_SLANT_NORMAL,
-                       cairo.FONT_WEIGHT_BOLD)
-    c.set_font_size(size)
-    words, lines, cur = text.split(), [], ""
-    for w in words:
+    slant = cairo.FONT_SLANT_ITALIC if inner else cairo.FONT_SLANT_NORMAL
+    c.select_font_face("Inter", slant, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(54)
+    lines, cur = [], ""
+    for w in text.split():
         trial = (cur + " " + w).strip()
-        if c.text_extents(trial).x_advance > 900 and cur:
+        if c.text_extents(trial).x_advance > 920 and cur:
             lines.append(cur)
             cur = w
         else:
             cur = trial
     lines.append(cur)
-    y0 = 1500 - (len(lines) - 1) * 32
-    g = cairo.LinearGradient(0, y0 - 300, 0, H)
+    y0 = 1540 - (len(lines) - 1) * 34
+    g = cairo.LinearGradient(0, y0 - 330, 0, H)
     g.add_color_stop_rgba(0, 0, 0, 0, 0)
-    g.add_color_stop_rgba(0.45, 0, 0, 0, 0.45)
-    g.add_color_stop_rgba(1, 0, 0, 0, 0.55)
-    c.rectangle(0, y0 - 300, W, H)
+    g.add_color_stop_rgba(0.4, 0, 0, 0, 0.5)
+    g.add_color_stop_rgba(1, 0, 0, 0, 0.72)
+    c.rectangle(0, y0 - 330, W, H)
     c.set_source(g)
     c.fill()
     if not inner:
         nm, col = NAME[speaker]
-        font(c, "Inter", 30, True)
+        font(c, "Inter", 32, True)
         e = c.text_extents(nm)
-        c.move_to(W / 2 - e.x_advance / 2, y0 - 66)
+        c.move_to(W / 2 - e.x_advance / 2, y0 - 70)
         c.text_path(nm)
-        stroke(c, (0, 0, 0, 0.55), 6, keep=True)
+        stroke(c, (0, 0, 0, 0.6), 6, keep=True)
         fill(c, hexc(col))
-    c.select_font_face("Inter", cairo.FONT_SLANT_ITALIC if inner else cairo.FONT_SLANT_NORMAL,
-                       cairo.FONT_WEIGHT_BOLD)
-    c.set_font_size(size)
+    c.select_font_face("Inter", slant, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(54)
     for k, ln in enumerate(lines):
         e = c.text_extents(ln)
-        x, y = W / 2 - e.x_advance / 2, y0 + k * 64
-        for r in range(6, 0, -1):
-            c.move_to(x, y + 3)
-            c.text_path(ln)
-            stroke(c, (0, 0, 0, 0.09), r * 3)
+        x, y = W / 2 - e.x_advance / 2, y0 + k * 68
         c.move_to(x, y)
         c.text_path(ln)
-        fill(c, hexc("#F2F0EC" if not inner else "#E6ECF4"))
+        stroke(c, (0, 0, 0, 0.75), 7, keep=True)
+        fill(c, hexc("#FFFFFF" if not inner else "#E4ECF8"))
     return pil(s)
 
 
-SUBS = [(txt, s, en, e["speaker"]) for e in TL["lines"] for txt, s, en in chunks(e["id"])]
-
-
 def sub_at(t):
-    for k, (txt, s, en, spk) in enumerate(SUBS):
-        nxt = SUBS[k + 1][1] if k + 1 < len(SUBS) else en + 0.6
-        if s - 0.05 <= t < min(en + 0.45, nxt - 0.02):
+    for k, (txt, a, b, spk) in enumerate(SUBS):
+        nxt = SUBS[k + 1][1] if k + 1 < len(SUBS) else b + 1
+        cut = min([sh["t0"] for sh in SHOTS if sh["t0"] >= b - 0.02] + [b + 0.4])  # never past the next cut
+        if a - 0.06 <= t < min(b + 0.4, nxt - 0.03, cut):
             return sub_layer(txt, spk)
     return None
 
 
-@functools.lru_cache(None)
-def cover_title():
-    s, c = new()
-    g = cairo.LinearGradient(0, 0, 0, 520)
-    g.add_color_stop_rgba(0, 0, 0, 0, 0.55)
-    g.add_color_stop_rgba(1, 0, 0, 0, 0)
-    c.rectangle(0, 0, W, 520)
-    c.set_source(g)
-    c.fill()
-    font(c, "Special Elite", 38)
-    t = "1 .  B Ö L Ü M"
-    e = c.text_extents(t)
-    c.move_to(W / 2 - e.x_advance / 2, 200)
-    c.text_path(t)
-    fill(c, hexc("#E0C070"))
-    font(c, "Playfair Display", 104, True)
-    t = "KİMSE BİLMEYECEK"
-    e = c.text_extents(t)
-    sc = min(1.0, 980 / e.x_advance)
-    c.set_font_size(104 * sc)
-    e = c.text_extents(t)
-    y = 320
-    gg = cairo.LinearGradient(0, y - 100, 0, y)
-    gg.add_color_stop_rgb(0, *hexc("#F6E2A8")[:3])
-    gg.add_color_stop_rgb(1, *hexc("#C99A40")[:3])
-    c.move_to(W / 2 - e.x_advance / 2, y)
-    c.text_path(t)
-    stroke(c, (0, 0, 0, 0.5), 8, keep=True)
-    c.set_source(gg)
-    c.fill()
-    return pil(s)
-
-
 # ------------------------------------------------------------------ frames
 def render_shot(sh, t, fi):
-    u = (t - sh["t0"]) / max(1e-6, sh["t1"] - sh["t0"])
-    z = sh.get("z", (1, 1))
-    zz = z[0] + (z[1] - z[0]) * ease(min(1, max(0, u)))
-    if sh["kind"] == "card":
-        if sh["card"] == "title":
-            im = S.title_card(u)
-            a = min(1, u / 0.25, (1 - u) / 0.2)
-            return Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), im, max(0, a)), "none"
-        im = S.end_card()
-        a = min(1, u * (sh["t1"] - sh["t0"]) / 0.5)
-        return Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), im, max(0, a)), "none"
-    if sh["kind"] == "ins":
-        fn = sh["fn"]
-        if fn == "tea":
-            im = S.insert_tea(u)
-        elif fn == "wrist":
-            im = S.insert_wrist(u)
-        elif fn == "pull":
-            k = min(1, u / 0.35)
-            im = S.insert_wrist(u, pull=max(0, (u - 0.35) / 0.65), nermin_hand=1 - (1 - k) ** 2)
-        elif fn == "glass":
-            im = S.insert_glass(u)
-        elif fn == "hands":
-            im = S.insert_hands(u)
-        elif fn == "drop":
-            im = S.insert_bracelet_drop(u)
-        elif fn == "door":
-            im = S.insert_door(u)
-        elif fn == "door_close":
-            im = S.insert_door(u, closing=True)
-        return zoom(im, zz), sh["grade"]
-    # character shot
-    who = sh["who"]
-    mood = mood_at(sh, t)
-    mo = mouth_at(sh["speak"], t) if sh["speak"] else 0.0
-    bl = blink_at(t, hash(who) % 7)
-    spr, (bx, by) = sprite(who, mood, mo, bl, sh["light"], sh["x"], sh["y"], sh["sc"])
-    im = S.bg(sh["bg"]).copy()
-    breath = math.sin(2 * math.pi * t / 4.2) * 4
-    im.alpha_composite(spr, (bx, int(by + breath)))
-    drift = (math.sin(t * 0.7) * 4, math.cos(t * 0.53) * 3)
-    im = zoom(im, zz, cy=H * 0.42, dx=drift[0], dy=drift[1])
+    u = t - sh["t0"]
+    cx, cy, z = cam_at(sh, t)
+    dx = math.sin(t * 0.9) * 3 + math.sin(t * 2.3) * 1.5
+    dy = math.cos(t * 0.7) * 3
+    if sh.get("shake") and u < 0.45:
+        amp = sh["shake"] * (1 - u / 0.45) ** 2
+        dx += amp * math.sin(fi * 2.9)
+        dy += amp * math.cos(fi * 3.7)
+    a = view(panel_np(sh["p"]), cx, cy, z, dx, dy).astype(np.float32) / 255
     if sh.get("sepia"):
-        return S.sepia(im, seed=fi), "none"
-    return im, sh["grade"]
+        a = sepia(a, fi)
+    else:
+        a = a * VIG + grain(fi, 0.022)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    if sh.get("dust"):
+        im.alpha_composite(dust_layer(t))
+    if sh.get("rain"):
+        im.alpha_composite(rain_layer(fi))
+    if sh.get("sepia"):
+        im.alpha_composite(label_layer())
+    if sh.get("card"):
+        L = card_layer(sh["card"])
+        k = min(1.0, u / 0.35)
+        if k < 1:
+            L = L.copy()
+            L.putalpha(L.getchannel("A").point(lambda v: int(v * k)))
+        im.alpha_composite(L)
+    if sh.get("flash") and u < 0.2:
+        im = Image.blend(im, Image.new("RGBA", (W, H), (255, 250, 240, 255)), 0.85 * (1 - u / 0.2))
+    return im
 
 
-def shot_at(t):
-    for sh in SHOTS:
+def shot_index(t):
+    for i, sh in enumerate(SHOTS):
         if sh["t0"] <= t < sh["t1"]:
-            return sh
-    return SHOTS[-1]
+            return i
+    return len(SHOTS) - 1
 
 
 def frame(t, fi=0):
-    sh = shot_at(t)
-    im, grade = render_shot(sh, t, fi)
-    im = post(im, grade, fi)
-    if t < L("acik")["start"] - 0.08:  # cover: title on the first shot
-        im.alpha_composite(cover_title())
-    if sh["kind"] != "card":
+    i = shot_index(t)
+    sh = SHOTS[i]
+    im = render_shot(sh, t, fi)
+    if sh.get("xin") and i > 0 and t - sh["t0"] < sh["xin"]:
+        prev = render_shot(SHOTS[i - 1], t, fi)
+        im = Image.blend(prev, im, smooth((t - sh["t0"]) / sh["xin"]))
+    if t >= DUR - 0.25:  # the last frames ease to black
+        im = Image.blend(im, Image.new("RGBA", (W, H), (0, 0, 0, 255)), min(1, (t - (DUR - 0.25)) / 0.25))
+    if not sh.get("card"):
         sl = sub_at(t)
         if sl is not None:
             im.alpha_composite(sl)
@@ -435,10 +409,12 @@ def main():
     if cmd == "still":
         for a in sys.argv[2:]:
             t = float(a)
-            frame(t, int(t * FPS)).save(os.path.join(BUILD, f"still_{t:06.2f}.png"))
-            print(os.path.join(BUILD, f"still_{t:06.2f}.png"))
+            p = os.path.join(BUILD, f"still_{t:06.2f}.png")
+            frame(t, int(t * FPS)).save(p)
+            print(p)
     elif cmd == "sheet":
-        ims = [frame((sh["t0"] + sh["t1"]) / 2, k) for k, sh in enumerate(SHOTS)]
+        ts = [(sh["t0"] + sh["t1"]) / 2 for sh in SHOTS]
+        ims = [frame(t, int(t * FPS)) for t in ts]
         cols = 9
         rows = (len(ims) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * 216, rows * 384))
@@ -446,17 +422,16 @@ def main():
             sheet.paste(im.resize((216, 384)), ((k % cols) * 216, (k // cols) * 384))
         sheet.save(os.path.join(BUILD, "sheet.jpg"), quality=88)
         for k, sh in enumerate(SHOTS):
-            print(k, f"{sh['t0']:6.2f}-{sh['t1']:6.2f}", sh["kind"], sh.get("who") or sh.get("fn") or sh.get("card"),
-                  sh.get("mood", ""))
+            print(k, f"{sh['t0']:6.2f}-{sh['t1']:6.2f}", sh["p"], sh.get("card", ""))
     elif cmd == "video":
-        n = int(DUR * FPS)
+        n = int(round(DUR * FPS))
         out = os.path.join(BUILD, "video.mp4")
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                              "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                              "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
                               "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
         for fi in range(n):
             p.stdin.write(frame(fi / FPS, fi).tobytes())
-            if fi % 150 == 0:
+            if fi % 300 == 0:
                 print(f"  {fi}/{n}", flush=True)
         p.stdin.close()
         p.wait()
