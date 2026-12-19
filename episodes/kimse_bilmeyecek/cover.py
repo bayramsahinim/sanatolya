@@ -1,7 +1,6 @@
 """Reel / Shorts cover for Kimse Bilmeyecek ep1, laid out like a series poster: Nermin's face looms huge in the
-dark behind, Zehra (cut out of her panel) stands in front, the title in tracked Cinzel gold below, the hook in
-small italic above. One colour grade, rim light, grain and vignette tie the layers together. Everything that
-matters sits inside the centre 3:4 band (y 240-1680), which is what the Instagram profile grid shows.
+dark behind, Zehra (cut out of her panel) stands in front, the title in tracked Cinzel gold below.
+One colour grade, rim light, grain and vignette tie the layers together. Everything that matters sits inside the centre 3:4 band (y 240-1680), which is what the Instagram profile grid shows.
 
 usage: python -m episodes.kimse_bilmeyecek.cover   -> output/Kimse_Bilmeyecek_1_Bolum_kapak.jpg
 """
@@ -95,12 +94,6 @@ def text_layer():
         c.fill()
         return total
 
-    # hook, top: quiet italic, like a poster tagline
-    tracked("“Babam beni tanımıyor.", "Cormorant Garamond", 60, 318, (1, 1, 1, 0.95), 1.0,
-            cairo.FONT_WEIGHT_BOLD, cairo.FONT_SLANT_ITALIC, shadow=0.55)
-    tracked("Ona her sabah çay taşıyorum.”", "Cormorant Garamond", 60, 388, (0.95, 0.88, 0.72, 0.95), 1.0,
-            cairo.FONT_WEIGHT_BOLD, cairo.FONT_SLANT_ITALIC, shadow=0.55)
-
     # title block, bottom
     w = tracked("1. BÖLÜM", "Cinzel", 34, 1452, (0.93, 0.83, 0.58, 1), 12)
     for x0, x1 in ((W / 2 - w / 2 - 150, W / 2 - w / 2 - 28), (W / 2 + w / 2 + 28, W / 2 + w / 2 + 150)):
@@ -132,11 +125,10 @@ def main():
     img = bg * (1 - alpha) + z * alpha
     img += rim * np.array([120, 150, 200], np.float32) * 0.28
 
-    # dark floor for the title, darker top for the hook
+    # dark floor for the title
     y = np.arange(H, dtype=np.float32)[:, None, None]
     floor = np.clip((y - 1250) / 300, 0, 1) * 0.86
     img = img * (1 - floor) + NAVY * 0.6 * floor
-    img = img * (1 - np.clip((470 - y) / 300, 0, 1) * 0.55)
 
     # grade: teal shadows, warm highlights
     lum = img.mean(axis=2, keepdims=True) / 255
