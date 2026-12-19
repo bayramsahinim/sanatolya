@@ -236,6 +236,22 @@ def calm_start(i, d, hop=1.0):
     return k * hop
 
 
+def onsets(i, win=0.28):
+    """The separate little hits in a recording of handled cutlery/plates/glasses, as short clips."""
+    x = rec(i)
+    h = int(0.01 * SR)
+    e = np.array([np.abs(x[k:k + h]).max() for k in range(0, len(x) - h, h)])
+    thr = np.percentile(e, 97) * 0.35
+    out, last = [], -1e9
+    for k in np.where(e > thr)[0]:
+        if k - last > win * 100:
+            c = x[max(0, k * h - int(0.005 * SR)): k * h + int(win * SR)]
+            if len(c) > win * SR * 0.9:
+                out.append(c)
+            last = k
+    return out
+
+
 def effects(n, vdb, vpk):
     """Every effect is a real recording now (v2's noise-synth rain/pour read as fake). Beds are set by RMS
     against the voice, one-shots by peak against the voice peaks."""
@@ -250,10 +266,50 @@ def effects(n, vdb, vpk):
         x = fades(x, 0.004, fo)
         au.add(fx, x * 10 ** ((vpk + db - 20 * np.log10(np.abs(x).max() + 1e-9)) / 20), t)
 
-    # morning: a quiet Bosphorus morning under the opening (port soundscape, no voices in it), fades at the title
-    t_title = SH("8b", card="title")["t0"]
+    # v6 (user: "something is missing in the background, not the music"): every scene gets its own air now,
+    # a room never goes dead: the Bosphorus through the windows, the breakfast table, the kitchen, the night.
+    t_title, title = SH("8b", card="title")["t0"], SH("8b", card="title")
+    T_FB, T_NOW = SH("2a")["t0"], SH("2d")["t0"]
+    T_KIT, T_BACK = SH("13c")["t0"], SH("13d", 2)["t0"]
+    T_NIGHT, T_BLACK = SH("13a")["t0"], SH("12d", card="black")["t0"]
+
+    def through_window(t0, t1, db):  # the sea outside, heard through glass: low and soft
+        d = t1 - t0
+        bed(rec("1448", calm_start("1448", d), d, hp=60, lp=900), t0, db, fi=0.5, fo=0.5)
+
+    def table(t0, t1, db, seed):  # cutlery and porcelain now and then, never on top of each other
+        rng = np.random.default_rng(seed)
+        bits = onsets("1174") + onsets("1184") + onsets("1201")
+        t = t0 + rng.uniform(0.2, 0.8)
+        while t < t1 - 0.4:
+            hit(bits[rng.integers(len(bits))], t, db + rng.uniform(-3, 1), fo=0.08)
+            t += rng.uniform(1.1, 2.4)
+
+    # morning, inside the yalı: the water behind the windows, the port far off, the breakfast table
+    through_window(0.0, t_title + 0.5, -26)
     d = t_title + 0.6
-    bed(rec("2571", calm_start("2571", d), d, hp=120), 0.0, -27, fi=1.0, fo=1.2)
+    bed(rec("2571", calm_start("2571", d), d, hp=150, lp=2500), 0.0, -30, fi=1.0, fo=1.2)
+    table(1.0, t_title - 0.3, -20, 1)
+    # the title: outside, by the water: small waves close, a ferry horn far across the Bosphorus
+    d = title["t1"] - title["t0"] + 0.6
+    bed(rec("1448", calm_start("1448", d), d, hp=80), title["t0"] - 0.3, -14, fi=0.6, fo=0.7)
+    horn = rec("0262", 0.0, 4.0, lp=1100)
+    horn = np.concatenate([horn, np.zeros(int(2.5 * SR))])
+    horn = horn + 0.35 * np.roll(horn, int(0.23 * SR)) + 0.2 * np.roll(horn, int(0.51 * SR))  # distance, water echo
+    bed(horn, title["t0"] + 0.5, -18, fi=0.4, fo=1.5)
+    # back to the present breakfast: the table is alive until Nermin sees the bracelet, then it goes quiet
+    through_window(T_NOW, T_KIT, -27)
+    table(T_NOW + 0.2, R.S("bilezik") - 0.3, -21, 2)
+    # the kitchen: something frying on the stove, a little water
+    d = T_BACK - T_KIT + 0.3
+    bed(rec("2508", calm_start("2508", d), d, lp=5000), T_KIT - 0.15, -23, fi=0.3, fo=0.4)
+    # back at the table, then the night: crickets and the sea outside; the corridor hears them through the walls
+    through_window(T_BACK, T_NIGHT + 0.3, -27)
+    d = SH("13b")["t0"] - T_NIGHT + 0.6
+    bed(rec("1470", calm_start("1470", d), d), T_NIGHT - 0.1, -20, fi=0.4, fo=0.6)
+    bed(rec("1448", calm_start("1448", d), d, lp=3000), T_NIGHT - 0.1, -23, fi=0.4, fo=0.6)
+    d = T_BLACK - SH("13b")["t0"] + 0.1
+    bed(rec("1470", calm_start("1470", d), d, lp=1200), SH("13b")["t0"] - 0.3, -32, fi=0.5, fo=0.05)
     tea = SH("1c")
     d = tea["t1"] - tea["t0"] - 0.05
     bed(rec("1155", 1.6, d, hp=180), tea["t0"] + 0.05, -14, fi=0.08, fo=0.35)          # tea pouring into the glass

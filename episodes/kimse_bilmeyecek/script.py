@@ -15,7 +15,7 @@ LINES = [
     ("acik",    "KENAN",    "Zehra kızım, açık olsun.", 0.3),
     ("anne",    "ZEHRA_IC", "Biliyorum. Annem hep söylerdi: baban çayı açık içer.", 0.4),
     ("neden",   "ZEHRA_IC", "Bu eve tek bir şeyi öğrenmek için girdim. Babam, anneme yapılanları biliyor muydu?",
-     1.3),   # title card
+     4.4),   # title sequence: the camera comes off the water onto the yalı, the title fades in
     ("gecmis",  "ZEHRA_IC", "Yirmi iki yıl önce annem de bu evde hizmetçiydi. Hamile olduğunu söyledi. "
                             "Ertesi sabah, bavuluyla kapının önündeydi.", 0.35),
     ("kapi",    "ZEHRA_IC", "Kapıyı arkasından kapatan kadın, şimdi karşımda oturuyor.", 0.6),
@@ -45,7 +45,7 @@ LINES = [
 ]
 
 # Gemini TTS voices (one take per speaker group). Multi-speaker takes carry two speakers.
-VOICES = {"ZEHRA": "Kore", "NERMIN": "Gacrux", "KENAN": "Charon", "KAAN": "Achird", "SELIN": "Laomedeia",
+VOICES = {"ZEHRA": "Kore", "NERMIN": "Gacrux", "KENAN": "Algenib", "KAAN": "Achird", "SELIN": "Laomedeia",
           "FIKRIYE": "Sulafat", "NAZLI": "Vindemiatrix"}
 
 # per take: the speakers in it and how to read them (never whisper: the user's rule; quiet = low energy + pauses)

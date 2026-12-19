@@ -78,7 +78,9 @@ def shots():
     add(E("anne") + 0.1, "13d", (0.42, 0.55, 1.12), (0.5, 0.55, 1.12), **D)            # Baban çayı açık içer. (wide)
     add(WI("neden", 8) - 0.1, "8c", (0.4, 0.55, 1.08), (0.55, 0.55, 1.08), **D)        # Bu eve tek bir şeyi...
     add(E("neden") + 0.12, "1b", (0.5, 0.55, 1.0), (0.48, 0.5, 1.05), **D)             # Babam, anneme yapılanları...
-    add(S("gecmis") - 0.06, "8b", (0.62, 0.5, 1.0), (0.66, 0.5, 1.06), card="title", xin=0.3)
+    # v6 (user: "more cinematic, show the yalı longer, like a series opening"): one continuous move from the
+    # water and the ferry across to the yalı and back out to the full view; the title fades in once it is revealed
+    add(S("gecmis") - 0.06, "8b", (0.3, 0.64, 2.1), (0.6, 0.52, 1.02), card="title", card_in=(0.5, 0.8), xin=0.6)
     # -- 22 years ago
     add(WI("gecmis", 8) - 0.1, "2a", (0.5, 0.34, 1.06), (0.5, 0.3, 1.12), xin=0.35, **SEP)
     add(WI("gecmis", 11) - 0.1, "10a", (0.5, 0.55, 1.04), (0.48, 0.6, 1.12), **SEP)    # hamile + the bracelet
@@ -118,7 +120,8 @@ def shots():
     add(S("kolundan") - 0.12, "9b", (0.5, 0.45, 1.0), (0.5, 0.42, 1.05))               # Bu bilezik. Bu nereden çıktı?
     add(S("adi") - 0.12, "9c", (0.5, 0.45, 1.0), (0.5, 0.42, 1.05))                    # Hizmetçinin kolundan...
     add(S("nazli") - 0.15, "9d", (0.5, 0.42, 1.0), (0.5, 0.38, 1.06))                  # Kızım, annenin adı ne?
-    add(S("ayse") - 0.3, "11d", (0.5, 0.45, 1.04), (0.48, 0.4, 1.12), xin=0.3, **SEP)   # the mother's warning
+    # v6 (user: the mother's warning is not 22 years ago): Zehra is a girl in this picture, so "years ago"
+    add(S("ayse") - 0.3, "11d", (0.5, 0.45, 1.04), (0.48, 0.4, 1.12), xin=0.3, label="YILLAR ÖNCE", **SEP)
     add(S("korku") - 0.08, "11c", (0.5, 0.36, 1.1), (0.5, 0.33, 1.18))                 # Ayşe.
     add(WI("korku", 3) - 0.06, "7b", (0.47, 0.32, 1.1), (0.45, 0.29, 1.16))            # Babam bana bakmadı.
     add(E("korku") + 0.15, "9c", (0.5, 0.4, 1.06), (0.5, 0.4, 1.1))                    # Karısına baktı. Korkuyla.
@@ -230,17 +233,18 @@ def rain_layer(fi):
 
 
 @functools.lru_cache(None)
-def label_layer():
+def label_layer(text="22 YIL ÖNCE"):
     s, c = new()
     c.save()
     c.translate(W / 2, 150)
     c.rotate(-0.02)
-    c.rectangle(-210, -50, 420, 88)
+    font(c, "Special Elite", 52)
+    e = c.text_extents(text)
+    c.rectangle(-e.x_advance / 2 - 40, -50, e.x_advance + 80, 88)
     fill(c, hexc("#EDE4CC", 0.92))
     font(c, "Special Elite", 52)
-    e = c.text_extents("22 YIL ÖNCE")
     c.move_to(-e.x_advance / 2, 14)
-    c.text_path("22 YIL ÖNCE")
+    c.text_path(text)
     fill(c, hexc("#2A2118"))
     c.restore()
     return pil(s)
@@ -404,12 +408,13 @@ def render_shot(sh, t, fi):
     if sh.get("rain"):
         im.alpha_composite(rain_layer(fi))
     if sh.get("sepia"):
-        im.alpha_composite(label_layer())
+        im.alpha_composite(label_layer(sh.get("label", "22 YIL ÖNCE")))
     if sh.get("card") == "black":
         return Image.new("RGBA", (W, H), (0, 0, 0, 255))
     if sh.get("card"):
         L = card_layer(sh["card"])
-        k = min(1.0, u / 0.35)
+        a0, a1 = sh.get("card_in", (0.0, 0.35))
+        k = float(np.clip((u - a0) / (a1 - a0), 0, 1))
         if k < 1:
             L = L.copy()
             L.putalpha(L.getchannel("A").point(lambda v: int(v * k)))

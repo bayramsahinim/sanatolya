@@ -28,7 +28,7 @@ TEMPO = {k: 1.08 for k in ("ZEHRA_IC", "ZEHRA", "NERMIN", "KENAN", "FIKRIYE", "K
 HOOK_TEMPO = 1.12
 MAX_PAUSE = 0.2  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
 LEAD_IN = 0.25
-TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4", "zehra": "v5", "selin": "v5"}
+TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4", "zehra": "v5", "selin": "v5", "kenan": "v6"}  # v6: Kenan via AI Studio (Algenib)
 # v5 (user: Zehra too whiny, story jumps): Zehra recast (Kore, proud), Selin gets a line; the only model left today
 TAKE_MODEL = {"zehra": "gemini-3.1-flash-tts-preview", "selin": "gemini-3.1-flash-tts-preview"}
 HOOK_FILE = "hook_whisper_v2.wav"  # v3: acted takes with per-line cues (v2: revised script)

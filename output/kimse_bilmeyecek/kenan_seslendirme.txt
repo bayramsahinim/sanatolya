@@ -1,0 +1,9 @@
+KENAN SESLENDİRME (AI Studio, Generate speech): ses = Algenib
+
+--- YÖNERGE ---
+Bu bir Türk dizisi. Kenan Bey altmışlarında, zengin, yorgun, tok ve derin sesli bir adam. Robot gibi değil, gerçek bir Türk dizisi oyuncusu gibi oyna: doğal İstanbul Türkçesi, nefes alarak, duygulu. İlk cümlede sıcak, babacan, sabah keyfinde. Sonra masada eski bir bileziği görüp donakalıyor: sesi şaşkın, titrek ve korkmuş; her kelimeyi sonuna kadar net söylüyor. Köşeli parantez içindekiler sahne yönergesidir, onları sesli okuma.
+
+--- METİN ---
+[sıcak, babacan, gülümseyerek] Zehra kızım, açık olsun.
+[donakalmış, sesi titreyerek] Bu bilezik... [korkuyla, kelimeleri sonuna kadar net söyleyerek] Bu nereden çıktı?
+[yavaş, yutkunarak, umutla ve korkuyla] Kızım, annenin adı ne?
