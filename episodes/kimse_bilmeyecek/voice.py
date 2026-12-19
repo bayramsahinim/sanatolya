@@ -21,11 +21,11 @@ BUILD = os.path.join(ROOT, "build", "kimse_bilmeyecek")
 MODEL = "gemini-3.8-flash-tts"
 SR = tts.SR
 NAMES = {"ZEHRA": "Zehra", "NERMIN": "Nermin", "KENAN": "Kenan", "FIKRIYE": "Fikriye", "KAAN": "Kaan",
-         "SELIN": "Selin"}
-TEMPO = {"ZEHRA_IC": 1.04, "ZEHRA": 1.02, "NERMIN": 1.0, "KENAN": 1.0, "FIKRIYE": 1.03, "KAAN": 1.0, "SELIN": 1.03}
+         "SELIN": "Selin", "NAZLI": "Nazlı"}
+TEMPO = {k: 1.0 for k in ("ZEHRA_IC", "ZEHRA", "NERMIN", "KENAN", "FIKRIYE", "KAAN", "SELIN", "NAZLI")}  # no speed-ups
 MAX_PAUSE = 0.32  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
 LEAD_IN = 0.25
-TAKE_VER = {}
+TAKE_VER = {"zehra": "v2", "nermin": "v2", "selin": "v2", "fikriye": "v2"}  # v2: revised script (Dec 19)
 
 
 def norm(w):
@@ -157,7 +157,7 @@ def split_take(name):
             if quiet >= 4:
                 break
             i += 1
-        x = a[int(max(0, t0 - 0.12) * SR): i * hop]
+        x = a[int(max(0, t0 - 0.05) * SR): i * hop]  # 0.12 let the end of the previous line in ("a", "la")
         if li == len(lines) - 1:  # the burst only comes at the end of a take
             x = cut_burst(x)
         x = onset_trim(tighten(x, MAX_PAUSE))

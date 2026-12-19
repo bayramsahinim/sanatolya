@@ -13,32 +13,37 @@ TITLE = "Kimse Bilmeyecek · 1. Bölüm"
 LINES = [
     ("hook",    "ZEHRA_IC", "Babam beni tanımıyor. Ben ona her sabah çay taşıyorum.", 0.35),
     ("acik",    "KENAN",    "Zehra kızım, açık olsun.", 0.3),
-    ("anne",    "ZEHRA_IC", "Biliyorum. Annem hep söylerdi: baban çayı açık içer.", 1.2),   # title card
+    ("anne",    "ZEHRA_IC", "Biliyorum. Annem hep söylerdi: baban çayı açık içer.", 0.4),
+    ("neden",   "ZEHRA_IC", "Bu eve tek bir şeyi öğrenmek için girdim. Babam, anneme yapılanları biliyor muydu?",
+     1.3),   # title card
     ("gecmis",  "ZEHRA_IC", "Yirmi iki yıl önce annem de bu evde hizmetçiydi. Hamile olduğunu söyledi. "
                             "Ertesi sabah, bavuluyla kapının önündeydi.", 0.35),
-    ("kapi",    "ZEHRA_IC", "Kapıyı arkasından kapatan kadın, şimdi karşımda oturuyor.", 0.45),
-    ("bilezik", "NERMIN",   "Hizmetçi kısmının kolunda altın bilezik ne arıyor? Kimden çaldın bunu?", 0.3),
-    ("klasik",  "SELIN",    "Hırsız hizmetçi. Ne kadar klasik.", 0.5),
-    ("gurur",   "ZEHRA",    "Ben fakirim hanımefendi. Ama hırsız değilim. Bu bilezik annemden kaldı.", 0.45),
-    ("kural",   "NERMIN",   "Bu evde benim kurallarım geçer.", 0.2),
-    ("yeter",   "KAAN",     "Anne, yeter!", 0.2),
-    ("askim",   "SELIN",    "Aşkım? Hizmetçiyi mi savunuyorsun şimdi?", 1.1),            # glass breaks
-    ("yaklas",  "ZEHRA_IC", "Ona yaklaşmamalıyım. Çünkü nişanlı. Ve abim olabilir.", 0.6),
+    ("kapi",    "ZEHRA_IC", "Kapıyı arkasından kapatan kadın, şimdi karşımda oturuyor.", 0.6),
+    ("bilezik", "NERMIN",   "Senin kolunda bu bileziğin ne işi var? Kimden çaldın bunu?", 0.35),
+    ("klasik",  "SELIN",    "Anneciğim, bir de buna güvenip eve aldınız.", 0.5),
+    ("gurur",   "ZEHRA",    "Ben kimseden bir şey çalmadım, hanımefendi. Bu bileziği bana annem verdi.", 0.45),
+    ("kural",   "NERMIN",   "Çıkar şunu. Hemen!", 0.25),
+    ("yeter",   "KAAN",     "Anne, yeter!", 0.25),
+    ("askim",   "SELIN",    "Aşkım? Hizmetçiyi mi savunuyorsun şimdi?", 1.2),            # glass breaks
+    ("yaklas",  "ZEHRA_IC", "Bana ilk kez biri sahip çıkmıştı. Üstelik o kişi, ağabeyim olabilirdi.", 0.7),
     ("benzer",  "FIKRIYE",  "Ağlama kuzum. Sen birine öyle benziyorsun ki. Nazlı'ya. Allah rahmet eylesin.", 0.5),
-    ("yasiyor", "ZEHRA_IC", "Rahmetli. Annem yaşıyor. Ama bu evde herkes onu ölü sanıyor.", 0.7),
+    ("yasiyor", "ZEHRA_IC", "Rahmetli mi? Ama annem yaşıyor. Bu evde herkes onu ölü sanıyor.", 0.8),
     ("nereden", "KENAN",    "Bu bilezik. Bu nereden çıktı?", 0.3),
-    ("kolundan", "NERMIN",  "Hizmetçinin kolundan. Annesinden kalmış.", 0.35),
-    ("adi",     "KENAN",    "Kızım, annenin adı ne?", 0.8),
+    ("kolundan", "NERMIN",  "Hizmetçinin kolundan. Annesi vermiş.", 0.4),
+    ("adi",     "KENAN",    "Kızım, annenin adı ne?", 0.7),
+    ("nazli",   "NAZLI",    "Ne olursa olsun, o evde benim adımı söyleme.", 0.6),      # the mother's voice, memory
     ("ayse",    "ZEHRA",    "Ayşe.", 0.6),
-    ("korku",   "ZEHRA_IC", "Babam bana bakmadı. Karısına baktı. Korkuyla.", 0.9),
-    ("koridor", "NERMIN",   "Annen de bu koridorda durmuştu. Aynı bilezikle. Sonunu biliyorsun, değil mi? "
-                            "Nazlı'nın kızı.", 0.7),
-    ("final",   "ZEHRA_IC", "Kimse bilmeyecek sanıyordum. Meğer ilk günden biliyormuş.", 0.0),
+    ("korku",   "ZEHRA_IC", "Babam bana bakmadı. Karısına baktı. Korkuyla.", 1.0),
+    ("burada",  "NERMIN",   "Annen de yıllar önce tam burada durmuştu.", 0.45),
+    ("tanima",  "ZEHRA",    "Siz... annemi nereden tanıyorsunuz?", 1.3),               # music cuts, silence
+    ("kandir",  "NERMIN",   "Beni kandırabileceğini mi sandın?", 0.6),
+    ("tanidim", "NERMIN",   "Seni bu eve adım attığın gün tanıdım.", 0.7),
+    ("kizi",    "NERMIN",   "Nazlı'nın kızı.", 0.0),
 ]
 
 # Gemini TTS voices (one take per speaker group). Multi-speaker takes carry two speakers.
 VOICES = {"ZEHRA": "Leda", "NERMIN": "Gacrux", "KENAN": "Charon", "KAAN": "Achird", "SELIN": "Laomedeia",
-          "FIKRIYE": "Sulafat"}
+          "FIKRIYE": "Sulafat", "NAZLI": "Vindemiatrix"}
 
 # per take: the speakers in it and how to read them (never whisper: the user's rule; quiet = low energy + pauses)
 TAKES = {
@@ -46,18 +51,21 @@ TAKES = {
         "speakers": ["ZEHRA", "ZEHRA_IC"],
         "direction": (
             "Bu bir Türk dizisi. Genç bir kadın, Zehra, kendi iç sesiyle anlatıyor ve bazen yüksek sesle konuşuyor. "
-            "Doğal İstanbul Türkçesiyle, duygulu, sinematik bir dizi oyunculuğuyla oku. Asla fısıldama, ses hep "
-            "tam ve net olsun; sakin yerlerde yavaşla ve duraklamalar yap. İlk cümle gizemli ve kırgın. Annesini "
-            "anlatırken hüzünlü ve özlemli. Ev sahibesine cevap verirken titrek ama gururlu, başı dik. Annesinin "
-            "adını sorduklarında kısa ve yalan söyler gibi tereddütlü. Son cümlelerde şok ve korku."),
+            "Doğal İstanbul Türkçesiyle, profesyonel bir dizi oyuncusu gibi, duygulu ve sinematik oku. Asla "
+            "fısıldama, ses hep tam ve net olsun; acele etme, cümleler arasında nefes al ve duraklamalar yap. İç "
+            "sesi yakın ve samimi, sanki kulağa anlatır gibi. İlk cümle gizemli ve kırgın. Annesini anlatırken "
+            "hüzünlü ve özlemli. Neden bu eve girdiğini söylerken kararlı. Ev sahibesine cevap verirken titrek ama "
+            "başı dik ve onurlu. Annesinin adını sorduklarında uzun bir tereddütle, yalan söyler gibi. Koridorda "
+            "korkmuş, nefesi kesik, soru sorar gibi."),
     },
     "nermin": {
         "speakers": ["NERMIN"],
         "direction": (
             "Bu bir Türk dizisi. Nermin Hanım, zengin, kibirli, şirret, soğuk bir yalı hanımefendisi. Doğal İstanbul "
             "Türkçesiyle, ağır, tepeden bakan, alaycı ve zehirli bir sesle oku. Asla fısıldama. Hizmetçiyi "
-            "aşağılarken sert ve yüksek sesle; kocasına cevap verirken buz gibi sakin; son repliği yavaş, tehditkâr "
-            "ve tadını çıkararak, her cümlede kısa duraklamalarla."),
+            "aşağılarken sert ve yüksek sesle, emrederken keskin; kocasına cevap verirken buz gibi sakin. Koridordaki "
+            "son repliklerde alçak, yavaş, sakin ama ürkütücü, hafif gülümseyerek ve tadını çıkararak; her cümleden "
+            "sonra uzun duraklama."),
     },
     "kenan": {
         "speakers": ["KENAN"],
@@ -70,8 +78,8 @@ TAKES = {
         "speakers": ["FIKRIYE"],
         "direction": (
             "Bu bir Türk dizisi. Fikriye abla altmışlarında, sıcak, şefkatli, anaç bir aşçı. Doğal İstanbul "
-            "Türkçesiyle, yumuşak ama net sesle oku, asla fısıldama. Genç bir kızı teselli ediyor, sonra eski birini "
-            "hatırlayıp duygulanıyor, sesi hafif titriyor."),
+            "Türkçesiyle, yumuşak ama net sesle oku, asla fısıldama. Kelimeleri doğru ve açık telaffuz et. Genç bir "
+            "kızı teselli ediyor, sonra eski birini hatırlayıp duygulanıyor, sesi hafif titriyor."),
     },
     "kaan": {
         "speakers": ["KAAN"],
@@ -83,7 +91,13 @@ TAKES = {
         "speakers": ["SELIN"],
         "direction": (
             "Bu bir Türk dizisi. Selin zengin, şımarık, burnu havada genç bir kadın. Doğal İstanbul Türkçesiyle, "
-            "alaycı, küçümseyen, tatlı-zehirli bir tonla oku, asla fısıldama. İkinci cümlede nişanlısına şaşırmış "
-            "ve kırılmış gibi, sitemkâr."),
+            "alaycı, küçümseyen, tatlı-zehirli bir tonla oku, asla fısıldama. İlk cümlede kayınvalidesine "
+            "yaranmaya çalışan, iğneleyici. İkinci cümlede nişanlısına şaşırmış, kıskanç ve sitemkâr."),
+    },
+    "nazli": {
+        "speakers": ["NAZLI"],
+        "direction": (
+            "Bu bir Türk dizisi. Nazlı kırklarında bir anne, kızına yıllar önce verdiği bir öğüdü söylüyor. Doğal "
+            "İstanbul Türkçesiyle, sıcak ama ciddi ve endişeli, yavaş ve net. Asla fısıldama."),
     },
 }
