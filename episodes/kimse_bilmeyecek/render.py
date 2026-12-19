@@ -80,7 +80,7 @@ def shots():
     add(E("neden") + 0.12, "1b", (0.5, 0.55, 1.0), (0.48, 0.5, 1.05), **D)             # Babam, anneme yapılanları...
     # v6 (user: "more cinematic, show the yalı longer, like a series opening"): one continuous move from the
     # water and the ferry across to the yalı and back out to the full view; the title fades in once it is revealed
-    add(S("gecmis") - 0.06, "8b", (0.3, 0.64, 2.1), (0.6, 0.52, 1.02), card="title", card_in=(0.5, 0.8), xin=0.6)
+    add(S("gecmis") - 0.06, "8b", (0.24, 0.62, 2.1), (0.6, 0.52, 1.02), card="title", card_in=(2.0, 3.2), xin=0.6)
     # -- 22 years ago
     add(WI("gecmis", 8) - 0.1, "2a", (0.5, 0.34, 1.06), (0.5, 0.3, 1.12), xin=0.35, **SEP)
     add(WI("gecmis", 11) - 0.1, "10a", (0.5, 0.55, 1.04), (0.48, 0.6, 1.12), **SEP)    # hamile + the bracelet
@@ -413,7 +413,7 @@ def render_shot(sh, t, fi):
         return Image.new("RGBA", (W, H), (0, 0, 0, 255))
     if sh.get("card"):
         L = card_layer(sh["card"])
-        a0, a1 = sh.get("card_in", (0.0, 0.35))
+        a0, a1 = sh.get("card_in", (0.0, 0.35))  # seconds into the shot
         k = float(np.clip((u - a0) / (a1 - a0), 0, 1))
         if k < 1:
             L = L.copy()
