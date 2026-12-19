@@ -51,8 +51,8 @@ TAKES = {
         "speakers": ["ZEHRA", "ZEHRA_IC"],
         "direction": (
             "Bu bir Türk dizisi. Genç bir kadın, Zehra, kendi iç sesiyle anlatıyor ve bazen yüksek sesle konuşuyor. "
-            "Doğal İstanbul Türkçesiyle, profesyonel bir dizi oyuncusu gibi, duygulu ve sinematik oku. Asla "
-            "fısıldama, ses hep tam ve net olsun; acele etme, cümleler arasında nefes al ve duraklamalar yap. İç "
+            "Doğal İstanbul Türkçesiyle, profesyonel bir dizi oyuncusu gibi, duygulu ve sinematik oku. Açılış "
+            "cümlelerini fısıldayarak söyle; diğerlerinde ses net olsun; acele etme, cümleler arasında nefes al ve duraklamalar yap. İç "
             "sesi yakın ve samimi, sanki kulağa anlatır gibi. İlk cümle gizemli ve kırgın. Annesini anlatırken "
             "hüzünlü ve özlemli. Neden bu eve girdiğini söylerken kararlı. Ev sahibesine cevap verirken titrek ama "
             "başı dik ve onurlu. Annesinin adını sorduklarında uzun bir tereddütle, yalan söyler gibi. Koridorda "
@@ -100,4 +100,47 @@ TAKES = {
             "Bu bir Türk dizisi. Nazlı kırklarında bir anne, kızına yıllar önce verdiği bir öğüdü söylüyor. Doğal "
             "İstanbul Türkçesiyle, sıcak ama ciddi ve endişeli, yavaş ve net. Asla fısıldama."),
     },
+}
+
+# Per-line acting cues (v3). Bracketed text is a stage direction for the TTS, it is not read aloud (checked with
+# Whisper). The plain LINES text above stays the reference for alignment and subtitles.
+ACTING = ("Robot gibi değil, gerçek bir Türk dizisi oyuncusu gibi oyna: duygu güçlü olsun, ses titresin, nefes alsın, "
+          "yutkunsun, gerektiğinde bağırsın, gerektiğinde kısılsın. Cümleler arasında gerçek duraklamalar olsun. "
+          "Köşeli parantez içindekiler sahne yönergesidir, onları sesli okuma.")
+EMO = {
+    "hook":    "[fısıldayarak, gözleri dolu, sır verir gibi] Babam beni tanımıyor... "
+               "[titrek bir nefes, yine fısıltıyla] Ben ona her sabah çay taşıyorum.",
+    "acik":    "[sıcak, babacan, gülümseyerek] Zehra kızım, açık olsun.",
+    "anne":    "[acı bir gülümsemeyle] Biliyorum. [özlemle, yumuşacık] Annem hep söylerdi: baban çayı açık içer.",
+    "neden":   "[alçak, kararlı ve sert] Bu eve tek bir şeyi öğrenmek için girdim. "
+               "[sesi titreyerek, öfke ve acıyla] Babam, anneme yapılanları biliyor muydu?",
+    "gecmis":  "[hüzünlü, yavaş, uzaktan hatırlar gibi] Yirmi iki yıl önce annem de bu evde hizmetçiydi. "
+               "[boğazı düğümlenerek] Hamile olduğunu söyledi. "
+               "[ağlamaklı, sesi kırılarak] Ertesi sabah, bavuluyla kapının önündeydi.",
+    "kapi":    "[dişlerini sıkarak, nefretle, alçak sesle] Kapıyı arkasından kapatan kadın, şimdi karşımda oturuyor.",
+    "bilezik": "[sert, yüksek sesle, aşağılayarak] Senin kolunda bu bileziğin ne işi var? "
+               "[bağırarak, öfkeyle] Kimden çaldın bunu?",
+    "klasik":  "[tatlı-zehirli, alaycı, iğneleyerek] Anneciğim, bir de buna güvenip eve aldınız.",
+    "gurur":   "[sesi titrek ama onurlu, gözleri dolu] Ben kimseden bir şey çalmadım, hanımefendi. "
+               "[sesi yükselerek, kararlı] Bu bileziği bana annem verdi.",
+    "kural":   "[buz gibi, emrederek] Çıkar şunu. [bağırarak] Hemen!",
+    "yeter":   "[öfkeyle, yüksek sesle bağırarak, iki kelimeyi ayrı ayrı vurgulayarak] Anne! Yeter!",
+    "askim":   "[şaşkın, kıskanç] Aşkım? [sitemle, sesi yükselerek] Hizmetçiyi mi savunuyorsun şimdi?",
+    "yaklas":  "[şaşkın, duygulanmış, yumuşak] Bana ilk kez biri sahip çıkmıştı. "
+               "[korkuyla, yutkunarak] Üstelik o kişi, ağabeyim olabilirdi.",
+    "benzer":  "[şefkatle, teselli ederek, her harfi net söyleyerek] Ağlama, kuzum... [dalgın, hatırlayarak] Sen birine öyle benziyorsun ki. "
+               "[sesi titreyerek, duygulanmış] Nazlı'ya. [iç çekerek] Allah rahmet eylesin.",
+    "yasiyor": "[şok olmuş, nefesi kesilerek] Rahmetli mi? [alçak sesle, inanamayarak] Ama annem yaşıyor. "
+               "[ürpererek] Bu evde herkes onu ölü sanıyor.",
+    "nereden": "[donakalmış, sesi titreyerek] Bu bilezik. [korkuyla] Bu nereden çıktı?",
+    "kolundan": "[soğuk, umursamaz, küçümseyerek] Hizmetçinin kolundan. Annesi vermiş.",
+    "adi":     "[yavaş, yutkunarak, umutla ve korkuyla] Kızım, annenin adı ne?",
+    "nazli":   "[sıcak ama endişeli, yalvarır gibi] Ne olursa olsun, o evde benim adımı söyleme.",
+    "ayse":    "[uzun bir tereddütle, yalan söylerken sesi titreyerek] Ayşe.",
+    "korku":   "[nefesi kesik, korkmuş] Babam bana bakmadı. [yavaşça, dehşetle] Karısına baktı. [alçak sesle] Korkuyla.",
+    "burada":  "[alçak, yavaş, sinsi bir gülümsemeyle] Annen de yıllar önce tam burada durmuştu.",
+    "tanima":  "[ürkek, nefes nefese, sesi titreyerek] Siz... annemi nereden tanıyorsunuz?",
+    "kandir":  "[sakin, alaycı, tehditkâr] Beni kandırabileceğini mi sandın?",
+    "tanidim": "[yavaşça, her kelimenin tadını çıkararak] Seni bu eve adım attığın gün tanıdım.",
+    "kizi":    "[çok alçak, ürkütücü, zafer kazanmış gibi] Nazlı'nın kızı.",
 }

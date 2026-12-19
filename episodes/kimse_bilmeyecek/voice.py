@@ -13,20 +13,20 @@ import subprocess
 import numpy as np
 
 from cinecode import tts
-from episodes.kimse_bilmeyecek.script import LINES, TAKES, VOICES
+from episodes.kimse_bilmeyecek.script import ACTING, EMO, LINES, TAKES, VOICES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TAKE_DIR = os.path.join(ROOT, "assets", "audio", "tts_kimse")
 BUILD = os.path.join(ROOT, "build", "kimse_bilmeyecek")
-MODEL = "gemini-3.8-flash-tts"
-FALLBACK = ("gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts")
+MODEL = "gemini-2.5-flash-preview-tts"  # v3: every character on one model, with per-line acting cues
+FALLBACK = ()
 SR = tts.SR
 NAMES = {"ZEHRA": "Zehra", "NERMIN": "Nermin", "KENAN": "Kenan", "FIKRIYE": "Fikriye", "KAAN": "Kaan",
          "SELIN": "Selin", "NAZLI": "Nazlı"}
 TEMPO = {k: 1.0 for k in ("ZEHRA_IC", "ZEHRA", "NERMIN", "KENAN", "FIKRIYE", "KAAN", "SELIN", "NAZLI")}  # no speed-ups
 MAX_PAUSE = 0.32  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
 LEAD_IN = 0.25
-TAKE_VER = {"zehra": "v2", "nermin": "v2", "selin": "v2", "fikriye": "v2"}  # v2: revised script (Dec 19)
+TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4"}  # v3: acted takes with per-line cues (v2: revised script)
 
 
 def norm(w):
@@ -43,8 +43,8 @@ def take_of(spk):
 def take_text(name):
     spk = TAKES[name]["speakers"]
     lines = [(l, s, t) for l, s, t, _ in LINES if take_of(s) == name]
-    body = "\n".join(t for _, _, t in lines)
-    return TAKES[name]["direction"] + "\n\n" + body, None
+    body = "\n".join(EMO.get(l, t) for l, _, t in lines)
+    return TAKES[name]["direction"] + " " + ACTING + "\n\n" + body, None
 
 
 def synth_take(name):
@@ -179,12 +179,32 @@ def split_take(name):
     return out
 
 
+# mix intent on top of the acting: the shouts a bit up, the low menacing lines a bit down (never inaudible)
+LEVEL = {"bilezik": 2.0, "kural": 3.0, "yeter": 3.0, "askim": 1.5, "gurur": 1.0,
+         "korku": -1.5, "burada": -1.5, "tanima": -1.5, "kandir": -1.0, "tanidim": -1.5, "kizi": -2.0}
+WHISPER_DB = -3.0  # the whispered hook sits a little under normal speech, still clearly audible
+
+
+def level_db(x):
+    hop = int(0.02 * SR)
+    r = np.sqrt((x[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1))
+    return 20 * np.log10(np.percentile(r, 90) + 1e-9)
+
+
 def build():
     os.makedirs(os.path.join(BUILD, "lines"), exist_ok=True)
-    clips = {}
+    clips, take_db = {}, {}
     for name in TAKES:
         print(name)
-        clips.update(split_take(name))
+        got = split_take(name)
+        clips.update(got)
+        lv = [level_db(x) for x in got.values()]
+        for l in got:
+            take_db[l] = float(np.median(lv))
+    # the hook: a separate whispered take (same model and voice; in the long take it came out half-voiced)
+    hw = tts.read_wav(os.path.join(TAKE_DIR, "hook_whisper_v1.wav"))
+    clips["hook"] = onset_trim(tighten(cut_burst(hw), MAX_PAUSE))
+    print(f"  hook      whisper take  {len(clips['hook']) / SR:4.2f}s")
     t = LEAD_IN
     timeline = []
     for l, s, txt, gap in LINES:
@@ -194,10 +214,12 @@ def build():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={TEMPO[s]}", "-ar", str(SR), sped],
                        check=True)
         x = tts.read_wav(sped)
-        # one speech level for every line (the drama's loud/quiet comes from the acting, not from gain)
-        hop = int(0.02 * SR)
-        r = np.sqrt((x[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1))
-        x = x / (np.percentile(r, 90) + 1e-9) * 0.12
+        # v3: keep half of each line's natural loudness difference from the rest of its take (a shout stays
+        # louder, a whisper quieter), capped at +-5 dB; v2 levelled every line, which flattened the acting
+        rel = WHISPER_DB if l == "hook" else float(np.clip(0.5 * (level_db(clips[l]) - take_db[l]), -5, 5))
+        rel += LEVEL.get(l, 0.0)
+        x = x / 10 ** (level_db(x) / 20) * 0.12 * 10 ** (rel / 20)
+        print(f"  level {l:9s} {rel:+.1f} dB")
         tts.write_wav(sped, np.clip(x, -1, 1))
         d = len(x) / SR
         timeline.append({"id": l, "speaker": s, "text": txt, "start": round(t, 3), "end": round(t + d, 3)})

@@ -1,10 +1,12 @@
 """Kimse Bilmeyecek ep. 1 audio: the voice lines on the timeline, a synthesized drama underscore (piano, strings,
-music box in the flashback), light SFX (tea pour, rain, door latch, glass shatter, bracelet clink, clock) -> -14 LUFS.
+music box in the flashback), real recorded SFX (BigSoundBank, CC0: tea pour, rain, door, glass, bracelet, steps, clock) -> -14 LUFS.
 
 User rules kept: the voice is never turned down and never pitch-shifted; no boom/thud/whoosh/rip.
 v2 (Dec 19, GPT review the user forwarded): pour and rain -12 dB, no high pings/squeaks, softer bracelet metal,
 no high tension strings, the glass on the cut, inner voice and the mother's memory with a little room, and one
 deliberate music cut + silence before Nermin's reveal (the user's brief asked for it this time).
+v3 (Dec 19, user: "rain/tea/flashback sounds are bad"): every effect is a real recording, nothing at the jump to
+22 years ago, the rain only on the night exterior.
 
 usage: python -m episodes.kimse_bilmeyecek.mix         -> build/kimse_bilmeyecek/mix.wav + output mp4
 """
@@ -18,7 +20,6 @@ from scipy import signal
 
 from cinecode import audio as au
 from cinecode import tts
-from episodes.favorite_child.mix import sfx_shatter
 from episodes.kimse_bilmeyecek import render as R
 
 ROOT = R.ROOT
@@ -132,7 +133,8 @@ def score(n):
     chord_bed(0.0, t_title, [AM, F, C, E_], 2.4, 0.25)
     arps(0.0, t_title, [AM, F, C, E_], 0.6, 0.30)
     au.add(x, strings([45, 52, 57, 64], 2.2, 0.4, att=0.6, rel=1.2), t_title - 0.3)
-    au.add(x, summ(piano(33, 4.0, 0.6), piano(45, 4.0, 0.45), piano(76, 3.0, 0.25)) * 0.7, t_title + 0.05)
+    # v3: no low piano hit into the flashback (it read as a "güm"); a soft A-minor chord carries the title
+    au.add(x, summ(piano(57, 3.5, 0.3), piano(64, 3.5, 0.25), piano(69, 3.0, 0.2)) * 0.6, t_title + 0.05)
     # B: 22 years ago: a soft music box, one octave lower than v1 (no high pings), over a low bed
     t_fb, t_now = SH("2a")["t0"], SH("2d")["t0"]
     chord_bed(t_fb, t_now, [AM, DM, AM, E_], 2.2, 0.18, -12, 1.4)
@@ -203,107 +205,78 @@ def score(n):
 
 
 # ------------------------------------------------------------------ sfx
-def sfx_pour(d=1.9):
-    t = au.t_arr(d)
-    rng = np.random.default_rng(5)
-    am = np.interp(t, np.linspace(0, d, int(d * 40)), rng.random(int(d * 40)))
-    x = au.bp(au.noise(d, 61), 400, 2200) * (0.55 + 0.45 * am)
-    e = np.minimum(np.clip(t / 0.12, 0, 1), np.clip((d - t) / 0.35, 0, 1))
-    return x * e
+SFX_DIR = os.path.join(ROOT, "assets", "audio", "sfx_kimse")  # real recordings, BigSoundBank (CC0), see README
 
 
-def sfx_rain(d):
-    """Soft steady rain, nothing above ~4.5 kHz and no droplet pings (v1's pings read as a squeak)."""
-    t = au.t_arr(d)
-    x = au.bp(au.noise(d, 71), 500, 4500) * 0.5 + au.lp(au.noise(d, 72), 400) * 0.4
-    e = np.minimum(np.clip(t / 0.6, 0, 1), np.clip((d - t) / 0.4, 0, 1))
-    return x * e
-
-
-def sfx_latch():
-    d = 0.2
-    t = au.t_arr(d)
-    x = au.bp(au.noise(d, 81), 1500, 5000) * np.exp(-t * 120)
-    x += (np.sin(2 * np.pi * 1400 * t) + 0.5 * np.sin(2 * np.pi * 2150 * t)) * np.exp(-t * 45) * 0.2
-    au.add(x, au.bp(au.noise(0.03, 82), 1500, 4500) * 0.5, 0.07)
-    return au.hp(x, 400)
-
-
-def sfx_metal(seed=0, d=0.45):
-    """A small gold bangle touching wood/cloth: short, low-ish partials, quickly damped (v1 rang like a bell)."""
-    t = au.t_arr(d)
-    rng = np.random.default_rng(seed)
-    x = np.zeros_like(t)
-    for f, a in ((1320, 1.0), (2090, 0.6), (3170, 0.35)):
-        f *= 1 + 0.03 * rng.standard_normal()
-        x += a * np.sin(2 * np.pi * f * t) * np.exp(-t * (14 + f / 300))
-    tick = au.bp(au.noise(0.02, 90 + seed), 1500, 4000) * np.exp(-au.t_arr(0.02) * 200) * 0.3
-    x[: len(tick)] += tick
-    return x * 0.3
-
-
-def sfx_slide():
-    d = 0.3
-    t = au.t_arr(d)
-    return au.bp(au.noise(d, 93), 1200, 3500) * np.sin(np.pi * t / d) * 0.25
-
-
-def sfx_porcelain(seed=0):
-    d = 0.3
-    t = au.t_arr(d)
-    f = 2400 + 300 * seed
-    return (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.3 * t)) * np.exp(-t * 30) * 0.2
-
-
-def sfx_step(seed=0, heel=False):
-    d = 0.12
-    t = au.t_arr(d)
-    if heel:
-        x = au.bp(au.noise(d, 100 + seed), 900, 3500) * np.exp(-t * 70) + np.sin(2 * np.pi * 420 * t) * np.exp(-t * 60) * 0.3
-    else:
-        x = au.bp(au.noise(d, 120 + seed), 250, 1500) * np.exp(-t * 45)
+def rec(i, start=0.0, dur=None, hp=None, lp=None):
+    """A real recording, mono at SR, cut to [start, start+dur]."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(SFX_DIR, f"{i}.mp3"), "-ac", "1", "-ar", str(SR),
+                        "-f", "f32le", "-"], capture_output=True, check=True)
+    x = np.frombuffer(r.stdout, np.float32).astype(float)
+    x = x[int(start * SR): int((start + dur) * SR) if dur else None]
+    if hp:
+        x = au.hp(x, hp)
+    if lp:
+        x = au.lp(x, lp)
     return x
 
 
-def sfx_tick():
-    d = 0.04
-    t = au.t_arr(d)
-    return au.bp(au.noise(d, 91), 1500, 4000) * np.exp(-t * 220) * 0.6
+def fades(x, fi=0.01, fo=0.05):
+    t = np.arange(len(x)) / SR
+    return x * np.minimum(np.clip(t / max(fi, 1e-3), 0, 1), np.clip((len(x) / SR - t) / max(fo, 1e-3), 0, 1))
 
 
-def effects(n):
+def calm_start(i, d, hop=1.0):
+    """Start of the steadiest d-second stretch of a long ambience (no gust, thunder or passing boat)."""
+    x = rec(i)
+    h = int(hop * SR)
+    e = np.array([20 * np.log10(np.sqrt(np.mean(x[k:k + h] ** 2)) + 1e-9) for k in range(0, len(x) - h, h)])
+    w = int(np.ceil(d / hop))
+    k = min(range(1, len(e) - w), key=lambda k: e[k:k + w].max() - e[k:k + w].min())
+    return k * hop
+
+
+def effects(n, vdb, vpk):
+    """Every effect is a real recording now (v2's noise-synth rain/pour read as fake). Beds are set by RMS
+    against the voice, one-shots by peak against the voice peaks."""
     fx = np.zeros(n)
+
+    def bed(x, t, db, fi=0.4, fo=0.6):
+        x = fades(x, fi, fo)
+        act = np.abs(x) > 1e-4
+        au.add(fx, x * 10 ** ((vdb + db - rms_db(x[act])) / 20), t)
+
+    def hit(x, t, db, fo=0.08):
+        x = fades(x, 0.004, fo)
+        au.add(fx, x * 10 ** ((vpk + db - 20 * np.log10(np.abs(x).max() + 1e-9)) / 20), t)
+
+    # morning: a quiet Bosphorus morning under the opening (port soundscape, no voices in it), fades at the title
+    t_title = SH("8b", card="title")["t0"]
+    d = t_title + 0.6
+    bed(rec("2571", calm_start("2571", d), d, hp=120), 0.0, -27, fi=1.0, fo=1.2)
     tea = SH("1c")
-    au.add(fx, sfx_pour(tea["t1"] - tea["t0"] - 0.1) * 0.04, tea["t0"] + 0.05)        # v1 0.16: -12 dB
-    wide = SH("13d")["t0"]
-    for k, dt in enumerate((0.3, 1.1)):
-        au.add(fx, sfx_porcelain(k) * 0.08, wide + dt)
-    t0, t1 = SH("2a")["t0"], SH("2d")["t0"]
-    au.add(fx, sfx_rain(t1 - t0 + 0.3) * 0.025, t0)                                  # v1 0.1: -12 dB
-    au.add(fx, sfx_rain(t1 - SH("2b")["t0"]) * 0.02, SH("2b")["t0"])
-    au.add(fx, sfx_latch() * 0.3, SH("2c")["t1"] - 0.35)
-    au.add(fx, sfx_metal(1) * 0.12, SH("3b")["t0"] + 0.15)                            # the bangle on the tray
+    d = tea["t1"] - tea["t0"] - 0.05
+    bed(rec("1155", 1.6, d, hp=180), tea["t0"] + 0.05, -14, fi=0.08, fo=0.35)          # tea pouring into the glass
+    # 22 years ago: no transition sound at all; the rain only comes in with the night exterior
+    t0, t1 = SH("2b")["t0"], SH("2d")["t0"]
+    d = t1 - t0 + 0.4
+    bed(rec("1019", calm_start("1019", d), d, lp=7000), t0, -15, fi=0.8, fo=0.5)
+    hit(rec("2421", 1.45, 1.4), SH("2c")["t1"] - 0.45, -9, fo=0.3)                       # the door shuts on her
+    # the bracelet: a small chain moving when it comes off, a light metal drop on the table, picked up again
     pull = SH("10b")["t0"]
-    au.add(fx, sfx_slide(), pull + 0.05)
-    au.add(fx, sfx_metal(2) * 0.12, pull + 0.3)
-    au.add(fx, sfx_shatter() * 0.5, SH("4d")["t0"])                                  # exactly on the cut
-    drop = SH("10c")["t0"]
-    for k, (dt, g) in enumerate(((0.12, 0.2), (0.26, 0.1), (0.36, 0.05))):            # dropped on the cloth
-        au.add(fx, sfx_metal(3 + k) * g, drop + dt)
-    au.add(fx, sfx_metal(7) * 0.08, SH("10d")["t0"] + 0.35)                           # she takes it back
+    hit(rec("0357", 0.05, 0.75), pull + 0.1, -16, fo=0.2)
+    hit(rec("1122", 0.0, 1.3), SH("4d")["t0"] - 0.02, -3, fo=0.5)                         # the tea glass breaks
+    hit(rec("1355", 0.0, 0.85, lp=6000), SH("10c")["t0"] + 0.1, -12, fo=0.2)
+    hit(rec("0355", 0.1, 0.6), SH("10d")["t0"] + 0.3, -18, fo=0.2)
+    # night: Zehra's steps in the corridor, then Nermin's heels, a slow clock under it all
     w = SH("13b")
-    t = w["t0"] + 0.15
-    while t < w["t1"]:
-        au.add(fx, sfx_step(int(t * 10) % 5) * 0.12, t)
-        t += 0.62
+    bed(rec("1517", 0.35, w["t1"] - w["t0"]), w["t0"], -18, fi=0.05, fo=0.3)
     w = SH("12a")
-    t = w["t0"] + 0.1
-    while t < w["t1"]:
-        au.add(fx, sfx_step(int(t * 10) % 5, heel=True) * 0.16, t)
-        t += 0.58
-    t = SH("13b")["t0"]
+    hit(rec("0166", 0.35, w["t1"] - w["t0"] + 0.3), w["t0"], -10, fo=0.3)
+    t, tick = SH("13b")["t0"], rec("1372", 0.0, 0.25)
+    tick = tick[int(np.argmax(np.abs(tick)) - 0.01 * SR):][: int(0.12 * SR)]
     while t < SH("12d", card="black")["t0"] - 0.1:
-        au.add(fx, sfx_tick() * 0.1, t)
+        hit(tick, t, -24, fo=0.05)
         t += 1.0
     return fx
 
@@ -360,8 +333,7 @@ def build():
     tg = SH("4d")["t0"]
     dip = 1 - 0.55 * np.clip(np.minimum((t - tg) / 0.05 + 1, (tg + 0.9 - t) / 0.4 + 1), 0, 1)
     fade = np.clip((R.DUR - t) / 1.0, 0, 1)
-    fx = effects(n)
-    fx *= 10 ** ((vdb - 12.0 - rms_db(fx[np.abs(fx) > 1e-4])) / 20)
+    fx = effects(n, vdb, 20 * np.log10(np.percentile(np.abs(v[act]), 99.9)))
     mus = m * duck * dip * fade
     mix = v + mus + fx * fade
     raw = os.path.join(BUILD, "mix_raw.wav")
@@ -388,7 +360,7 @@ def final():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(BUILD, "video.mp4"),
                     "-i", os.path.join(BUILD, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
-                    "-preset", "slow", "-crf", "24", "-tune", "film", "-pix_fmt", "yuv420p",
+                    "-preset", "slow", "-crf", "26", "-tune", "film", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", "-shortest", OUT],
                    check=True)
     print(OUT)
