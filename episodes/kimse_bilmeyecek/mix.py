@@ -340,17 +340,16 @@ def effects(n, vdb, vpk):
     table(1.0, t_title - 0.3, -20, 1)
     # the title: outside, by the water: small waves close, a ferry horn far across the Bosphorus
     d = title["t1"] - title["t0"] + 0.6
-    bed(rec("1448", calm_start("1448", d), d, hp=80), title["t0"] - 0.3, -14, fi=0.6, fo=0.7)
+    bed(rec("1448", calm_start("1448", d), d, hp=80), title["t0"] - 0.3, -23, fi=0.8, fo=0.7)
     horn = rec("0262", 0.0, 4.0, lp=1100)
     horn = np.concatenate([horn, np.zeros(int(2.5 * SR))])
     horn = horn + 0.35 * np.roll(horn, int(0.23 * SR)) + 0.2 * np.roll(horn, int(0.51 * SR))  # distance, water echo
-    bed(horn, title["t0"] + 0.5, -18, fi=0.4, fo=1.5)
+    bed(horn, title["t0"] + 0.5, -26, fi=0.4, fo=1.5)
     # back to the present breakfast: the table is alive until Nermin sees the bracelet, then it goes quiet
     through_window(T_NOW, T_KIT, -27)
     table(T_NOW + 0.2, R.S("bilezik") - 0.3, -21, 2)
-    # the kitchen: something frying on the stove, a little water
-    d = T_BACK - T_KIT + 0.3
-    bed(rec("2508", calm_start("2508", d), d, lp=5000), T_KIT - 0.15, -23, fi=0.3, fo=0.4)
+    # the kitchen: v6b (user: "water sound at 57-66 s, remove it"): the frying bath read as running water; the kitchen
+    # keeps only its quiet room
     # back at the table, then the night: crickets and the sea outside; the corridor hears them through the walls
     through_window(T_BACK, T_NIGHT + 0.3, -27)
     d = SH("13b")["t0"] - T_NIGHT + 0.6
