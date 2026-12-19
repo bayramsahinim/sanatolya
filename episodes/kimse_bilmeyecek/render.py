@@ -87,7 +87,7 @@ def shots():
     # -- the breakfast
     add(E("kapi") + 0.2, "2d", (0.55, 0.34, 1.08), (0.53, 0.3, 1.14), xin=0.45)         # şimdi karşımda oturuyor
     # v5 (user: "when did she serve, when did Nermin see it?"): Zehra serves Nermin, Nermin's eye goes to the wrist
-    add(WI("servis", 3) - 0.08, "13d", (0.44, 0.5, 1.55), (0.43, 0.49, 1.68), **D)      # Çayını önüne koydum.
+    add(WI("servis", 3) - 0.08, "13d", (0.56, 0.48, 1.8), (0.57, 0.47, 1.9), **D)      # Çayını önüne koydum.
     add(E("servis") + 0.1, "3b", (0.44, 0.52, 1.1), (0.4, 0.56, 1.45), **D)            # Gözü, bileğime takıldı.
     add(WI("bilezik", 7) - 0.06, "3a", (0.5, 0.42, 1.0), (0.5, 0.4, 1.06))             # Senin kolunda... ne işi var?
     add(S("klasik") - 0.1, "3a", (0.48, 0.3, 1.35), (0.48, 0.28, 1.42))                 # Kimden çaldın bunu?
