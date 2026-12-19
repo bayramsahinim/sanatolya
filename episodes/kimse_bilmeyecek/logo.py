@@ -1,7 +1,7 @@
-"""Channel logo for "Çizgi Dizi": the cover's look (deep navy, tracked Cinzel gold) with a tapered pen stroke
-between the two words, the "çizgi" itself. Two files:
-  output/cizgi_dizi_logo_profil.png   1080x1080 profile picture, everything inside the circle crop
-  output/cizgi_dizi_logo_yazi.png     transparent wordmark for watermarks / end cards
+"""Channel logo for "Yalı Hikayesi": the cover's look (deep navy, tracked Cinzel gold) with a tapered pen stroke
+between the two words. Two files:
+  output/yali_hikayesi_logo_profil.png   1080x1080 profile picture, everything inside the circle crop
+  output/yali_hikayesi_logo_yazi.png     transparent wordmark for watermarks / end cards
 
 usage: python -m episodes.kimse_bilmeyecek.logo
 """
@@ -69,14 +69,23 @@ def width_of(c, t, size, track):
     return sum(c.text_extents(ch).x_advance for ch in t) + track * (len(t) - 1)
 
 
+TOP, BOTTOM = "YALI", "HİKAYESİ"
+SLUG = "yali_hikayesi"
+
+
+def fit(c, t, width, track):
+    """Font size at which `t` with `track` spacing is `width` wide."""
+    return 100 * (width - track * (len(t) - 1)) / width_of(c, t, 100, 0)
+
+
 def wordmark(c, cx, cy, scale=1.0):
-    """ÇİZGİ over DİZİ, both set to the same width, the pen stroke between them as wide as the words."""
-    size, track = 205 * scale, 12 * scale
-    w = width_of(c, "ÇİZGİ", size, track)
-    w4 = width_of(c, "DİZİ", size, 0)
-    tracked(c, "ÇİZGİ", size, cx, cy - 55 * scale, track)
-    pen_stroke(c, cx - w / 2, cx + w / 2 - 22 * scale, cy + 28 * scale, 10 * scale, 24 * scale)
-    tracked(c, "DİZİ", size, cx, cy + 262 * scale, (w - w4) / 3)
+    """TOP over BOTTOM, both set to the same width, the pen stroke between them as wide as the words."""
+    w = 700 * scale
+    t1, t2 = 34 * scale, 10 * scale
+    s1, s2 = fit(c, TOP, w, t1), fit(c, BOTTOM, w, t2)
+    tracked(c, TOP, s1, cx, cy - 50 * scale, t1)
+    pen_stroke(c, cx - w / 2, cx + w / 2 - 22 * scale, cy + 30 * scale, 10 * scale, 24 * scale)
+    tracked(c, BOTTOM, s2, cx, cy + 75 * scale + s2 * 0.72, t2)
 
 
 def profile():
@@ -94,8 +103,8 @@ def profile():
         c.set_source_rgba(0.85, 0.70, 0.40, a)
         c.set_line_width(w)
         c.stroke()
-    wordmark(c, S / 2, S / 2 - 55)
-    p = os.path.join(OUT_DIR, "cizgi_dizi_logo_profil.png")
+    wordmark(c, S / 2, S / 2 + 32)
+    p = os.path.join(OUT_DIR, f"{SLUG}_logo_profil.png")
     a = np.ndarray((S, S, 4), np.uint8, s.get_data())
     Image.fromarray(a[..., [2, 1, 0]].copy()).save(p)
     return p
@@ -105,12 +114,12 @@ def text_only():
     Wd, Hd = 1000, 700
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, Wd, Hd)
     c = cairo.Context(s)
-    wordmark(c, Wd / 2, Hd / 2 - 60)
+    wordmark(c, Wd / 2, Hd / 2 + 17)
     a = np.ndarray((Hd, Wd, 4), np.uint8, s.get_data()).astype(np.float32)
     al = a[..., 3:] / 255
     rgb = np.where(al > 0, a[..., :3] / np.maximum(al, 1e-6), 0)            # un-premultiply
     out = np.concatenate([rgb[..., [2, 1, 0]], a[..., 3:]], axis=2)
-    p = os.path.join(OUT_DIR, "cizgi_dizi_logo_yazi.png")
+    p = os.path.join(OUT_DIR, f"{SLUG}_logo_yazi.png")
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA").save(p)
     return p
 
