@@ -23,10 +23,15 @@ FALLBACK = ()
 SR = tts.SR
 NAMES = {"ZEHRA": "Zehra", "NERMIN": "Nermin", "KENAN": "Kenan", "FIKRIYE": "Fikriye", "KAAN": "Kaan",
          "SELIN": "Selin", "NAZLI": "Nazlı"}
-TEMPO = {k: 1.0 for k in ("ZEHRA_IC", "ZEHRA", "NERMIN", "KENAN", "FIKRIYE", "KAAN", "SELIN", "NAZLI")}  # no speed-ups
-MAX_PAUSE = 0.32  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
+# v3b (user: "dialogues too slow"): a light 8% tempo-up (atempo keeps the pitch), hook 12%
+TEMPO = {k: 1.08 for k in ("ZEHRA_IC", "ZEHRA", "NERMIN", "KENAN", "FIKRIYE", "KAAN", "SELIN", "NAZLI")}
+HOOK_TEMPO = 1.12
+MAX_PAUSE = 0.2  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
 LEAD_IN = 0.25
-TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4"}  # v3: acted takes with per-line cues (v2: revised script)
+TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4", "zehra": "v5", "selin": "v5"}
+# v5 (user: Zehra too whiny, story jumps): Zehra recast (Kore, proud), Selin gets a line; the only model left today
+TAKE_MODEL = {"zehra": "gemini-3.1-flash-tts-preview", "selin": "gemini-3.1-flash-tts-preview"}
+HOOK_FILE = "hook_whisper_v2.wav"  # v3: acted takes with per-line cues (v2: revised script)
 
 
 def norm(w):
@@ -51,7 +56,7 @@ def synth_take(name):
     path = os.path.join(TAKE_DIR, f"{name}_{TAKE_VER.get(name, 'v1')}.wav")
     text, speakers = take_text(name)
     if not os.path.exists(path):
-        for model in (MODEL,) + FALLBACK:  # free-tier quotas are per model: a whole take stays on one model
+        for model in ((TAKE_MODEL[name],) if name in TAKE_MODEL else (MODEL,) + FALLBACK):  # free-tier quotas are per model: a whole take stays on one model
             print(f"  synth {name} ({model}) ...")
             try:
                 tts.synth(text, path, model, voice=VOICES[TAKES[name]["speakers"][0]])
@@ -182,7 +187,7 @@ def split_take(name):
 # mix intent on top of the acting: the shouts a bit up, the low menacing lines a bit down (never inaudible)
 LEVEL = {"bilezik": 2.0, "kural": 3.0, "yeter": 3.0, "askim": 1.5, "gurur": 1.0,
          "korku": -1.5, "burada": -1.5, "tanima": -1.5, "kandir": -1.0, "tanidim": -1.5, "kizi": -2.0}
-WHISPER_DB = -3.0  # the whispered hook sits a little under normal speech, still clearly audible
+WHISPER_DB = 2.0  # v3b: the whisper was too quiet; a whisper has to sit a bit ABOVE speech level to read as loud
 
 
 def level_db(x):
@@ -202,7 +207,7 @@ def build():
         for l in got:
             take_db[l] = float(np.median(lv))
     # the hook: a separate whispered take (same model and voice; in the long take it came out half-voiced)
-    hw = tts.read_wav(os.path.join(TAKE_DIR, "hook_whisper_v1.wav"))
+    hw = tts.read_wav(os.path.join(TAKE_DIR, HOOK_FILE))
     clips["hook"] = onset_trim(tighten(cut_burst(hw), MAX_PAUSE))
     print(f"  hook      whisper take  {len(clips['hook']) / SR:4.2f}s")
     t = LEAD_IN
@@ -211,7 +216,7 @@ def build():
         x = clips[l]
         raw, sped = os.path.join(BUILD, "lines", f"{l}_raw.wav"), os.path.join(BUILD, "lines", f"{l}.wav")
         tts.write_wav(raw, x)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={TEMPO[s]}", "-ar", str(SR), sped],
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={HOOK_TEMPO if l == 'hook' else TEMPO[s]}", "-ar", str(SR), sped],
                        check=True)
         x = tts.read_wav(sped)
         # v3: keep half of each line's natural loudness difference from the rest of its take (a shout stays
@@ -223,7 +228,7 @@ def build():
         tts.write_wav(sped, np.clip(x, -1, 1))
         d = len(x) / SR
         timeline.append({"id": l, "speaker": s, "text": txt, "start": round(t, 3), "end": round(t + d, 3)})
-        t += d + gap
+        t += d + (gap if gap >= 1.0 else gap * 0.55)  # v3b: tighter cues, the story beats (>=1 s) stay
     dur = round(t + 0.2, 3)
     words = word_times(timeline)
     json.dump({"duration": dur, "lines": timeline, "words": words},

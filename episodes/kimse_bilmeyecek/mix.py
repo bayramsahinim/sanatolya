@@ -258,9 +258,10 @@ def effects(n, vdb, vpk):
     d = tea["t1"] - tea["t0"] - 0.05
     bed(rec("1155", 1.6, d, hp=180), tea["t0"] + 0.05, -14, fi=0.08, fo=0.35)          # tea pouring into the glass
     # 22 years ago: no transition sound at all; the rain only comes in with the night exterior
-    t0, t1 = SH("2b")["t0"], SH("2d")["t0"]
-    d = t1 - t0 + 0.4
-    bed(rec("1019", calm_start("1019", d), d, lp=7000), t0, -15, fi=0.8, fo=0.5)
+    # v3b (user: rain too loud and too long): only the exterior shot, 6 dB lower, gone before the door
+    t0, t1 = SH("2b")["t0"], SH("2c")["t0"] + 0.6
+    d = t1 - t0
+    bed(rec("1019", calm_start("1019", d), d, lp=6000), t0, -21, fi=0.5, fo=0.6)
     hit(rec("2421", 1.45, 1.4), SH("2c")["t1"] - 0.45, -9, fo=0.3)                       # the door shuts on her
     # the bracelet: a small chain moving when it comes off, a light metal drop on the table, picked up again
     pull = SH("10b")["t0"]

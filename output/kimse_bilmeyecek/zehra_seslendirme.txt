@@ -1,0 +1,23 @@
+ZEHRA SESLENDİRME (AI Studio, Generate speech)
+
+1) aistudio.google.com adresinde "Generate speech" bölümünü aç.
+2) Single-speaker seç, ses (voice): Kore.
+3) Aşağıdaki YÖNERGE kısmını "Style instructions" kutusuna, METİN kısmını metin kutusuna yapıştır.
+4) Run, sonra sesi indir (wav) ve bana yükle.
+
+--- YÖNERGE ---
+Bu bir Türk dizisi. Zehra 22 yaşında, fakir ama gururlu, güçlü ve zeki bir genç kadın. Kendi iç sesiyle anlatıyor, bazen yüksek sesle konuşuyor. Asla mızmızlanmaz, sızlanmaz, ağlamaz: acısını içine atar, sesi dik, net ve kararlı. Doğal İstanbul Türkçesiyle, profesyonel bir dizi oyuncusu gibi, normal konuşma hızında ve akıcı oku, ağırdan alma. İç sesi yakın ve samimi ama güçlü. Robot gibi değil, gerçek bir Türk dizisi oyuncusu gibi oyna: duygu güçlü olsun, gerektiğinde bağırsın, gerektiğinde alçalsın. Normal konuşma hızında, akıcı oku, ağırdan alma. Köşeli parantez içindekiler sahne yönergesidir, onları sesli okuma.
+
+--- METİN ---
+[çok alçak, nefesli, sır verir gibi] Babam beni tanımıyor. [kararlı] Ben ona her sabah çay taşıyorum.
+[hafif buruk bir gülümsemeyle] Biliyorum. [sakin] Annem hep söylerdi: baban çayı açık içer.
+[kararlı, sert] Bu eve tek bir şeyi öğrenmek için girdim. [öfkesini bastırarak, net] Babam, anneme yapılanları biliyor muydu?
+[sakin, ciddi, öfkesini bastırarak] Yirmi iki yıl önce annem de bu evde hizmetçiydi. [soğuk] Hamile olduğunu söyledi. [sert, acı] Ertesi sabah, bavuluyla kapının önündeydi.
+[nefretle, alçak ve sert] Kapıyı arkasından kapatan kadın, şimdi karşımda oturuyor.
+[sakin, dikkatli] Çayını önüne koydum. [gerilerek, yavaşça] Gözü, bileğime takıldı.
+[başı dik, sakin ama keskin, gururla] Ben kimseden bir şey çalmadım, hanımefendi. [güçlü, net, meydan okur gibi] Bu bileziği bana annem verdi.
+[şaşırmış, sıcak] Bana ilk kez biri sahip çıkmıştı. [ciddi, endişeyle] Üstelik o kişi, ağabeyim olabilirdi.
+[şaşkın, sert bir nefesle] Rahmetli mi? [kararlı] Ama annem yaşıyor. [ciddi, alçak] Bu evde herkes onu ölü sanıyor.
+[kısa bir duraklamadan sonra, kendinden emin görünmeye çalışarak] Ayşe.
+[gergin, dikkatli] Babam bana bakmadı. [yavaşça] Karısına baktı. [ciddi] Korkuyla.
+[gergin ama dik, sert] Siz... annemi nereden tanıyorsunuz?

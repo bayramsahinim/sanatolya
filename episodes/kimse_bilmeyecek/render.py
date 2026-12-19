@@ -85,9 +85,11 @@ def shots():
     add(S("kapi") - 0.05, "2b", (0.52, 0.5, 1.0), (0.58, 0.46, 1.1), rain=True, **SEP)
     add(WI("kapi", 4) - 0.06, "2c", (0.45, 0.5, 1.0), (0.43, 0.47, 1.06), rain=True, **SEP)
     # -- the breakfast
-    add(E("kapi") + 0.2, "2d", (0.55, 0.34, 1.08), (0.53, 0.3, 1.14), flash=True)       # şimdi karşımda oturuyor
-    add(WI("bilezik", 3) - 0.05, "3a", (0.5, 0.42, 1.0), (0.5, 0.4, 1.05))              # Senin kolunda...
-    add(WI("bilezik", 7) - 0.06, "3b", (0.48, 0.52, 1.04), (0.44, 0.56, 1.14), **D)     # bu bileziğin ne işi var?
+    add(E("kapi") + 0.2, "2d", (0.55, 0.34, 1.08), (0.53, 0.3, 1.14), xin=0.45)         # şimdi karşımda oturuyor
+    # v5 (user: "when did she serve, when did Nermin see it?"): Zehra serves Nermin, Nermin's eye goes to the wrist
+    add(WI("servis", 3) - 0.08, "13d", (0.44, 0.5, 1.55), (0.43, 0.49, 1.68), **D)      # Çayını önüne koydum.
+    add(E("servis") + 0.1, "3b", (0.44, 0.52, 1.1), (0.4, 0.56, 1.45), **D)            # Gözü, bileğime takıldı.
+    add(WI("bilezik", 7) - 0.06, "3a", (0.5, 0.42, 1.0), (0.5, 0.4, 1.06))             # Senin kolunda... ne işi var?
     add(S("klasik") - 0.1, "3a", (0.48, 0.3, 1.35), (0.48, 0.28, 1.42))                 # Kimden çaldın bunu?
     add(E("klasik") + 0.15, "3c", (0.46, 0.34, 1.04), (0.46, 0.31, 1.1))                # Anneciğim, bir de...
     add(WI("gurur", 6) - 0.08, "3d", (0.5, 0.42, 1.0), (0.5, 0.36, 1.1), **D)           # Ben kimseden...
@@ -96,10 +98,13 @@ def shots():
     add(S("yeter") - 0.06, "10b", (0.55, 0.45, 1.05), (0.55, 0.45, 1.12), shake=8)     # Hemen! (pulled off)
     add(S("askim") - 0.08, "4b", (0.5, 0.28, 1.12), (0.52, 0.24, 1.22), shake=7)       # Anne, yeter!
     add(WI("askim", 1) - 0.08, "4c", (0.45, 0.38, 1.04), (0.45, 0.35, 1.1))            # Aşkım?
-    add(E("askim") + 0.1, "11b", (0.5, 0.38, 1.04), (0.5, 0.35, 1.1))                  # Hizmetçiyi mi savunuyorsun?
-    add(S("yaklas") - 0.05, "4d", (0.48, 0.6, 1.2), (0.5, 0.58, 1.02), flash=True, shake=20)   # the glass breaks
-    add(WI("yaklas", 3) - 0.08, "5a", (0.5, 0.45, 1.0), (0.5, 0.43, 1.08))             # Bana ilk kez biri...
-    add(WI("yaklas", 6) - 0.08, "11a", (0.52, 0.45, 1.55), (0.53, 0.45, 1.6))            # eyes meet (wrist kept out)
+    # v5 (user: the glass came from nowhere): Selin, glass in hand, lets it fall on purpose and orders Zehra to
+    # pick it up; Kaan kneels to help her. No flash, a small shake only.
+    add(E("askim") + 0.12, "3c", (0.5, 0.42, 1.1), (0.52, 0.46, 1.2))                  # Hizmetçiyi mi savunuyorsun?
+    add(S("dusur") - 0.1, "4d", (0.48, 0.58, 1.12), (0.5, 0.58, 1.02), shake=5)        # the glass breaks
+    add(E("dusur") + 0.15, "11b", (0.5, 0.4, 1.04), (0.5, 0.42, 1.12))                 # Ay, elimden kaydı. Toplasana.
+    add(WI("yaklas", 3) - 0.08, "11a", (0.5, 0.55, 1.0), (0.5, 0.5, 1.12))             # Bana ilk kez biri... (both kneel)
+    add(WI("yaklas", 6) - 0.08, "5a", (0.5, 0.45, 1.0), (0.5, 0.43, 1.08))             # hands on the glass
     add(E("yaklas") + 0.25, "5b", (0.42, 0.38, 1.06), (0.4, 0.33, 1.16))               # ...ağabeyim olabilirdi.
     # -- kitchen
     add(WI("benzer", 2) - 0.1, "13c", (0.45, 0.5, 1.0), (0.5, 0.48, 1.06), **D)        # Ağlama kuzum.
