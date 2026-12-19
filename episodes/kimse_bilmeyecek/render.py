@@ -47,7 +47,8 @@ def WI(line, k):
 
 
 NAME = {"ZEHRA": ("ZEHRA", "#A9C4E0"), "NERMIN": ("NERMİN HANIM", "#F08A98"), "KENAN": ("KENAN BEY", "#E2C890"),
-        "KAAN": ("KAAN", "#9FD8B4"), "SELIN": ("SELİN", "#F6AECF"), "FIKRIYE": ("FİKRİYE ABLA", "#EBC27E")}
+        "KAAN": ("KAAN", "#9FD8B4"), "SELIN": ("SELİN", "#F6AECF"), "FIKRIYE": ("FİKRİYE ABLA", "#EBC27E"),
+        "NAZLI": ("ANNESİ NAZLI", "#E6D2A8")}
 
 
 # ------------------------------------------------------------------ shot list
@@ -58,6 +59,8 @@ def shot(t0, t1, p, a, b, **fx):
 
 
 def shots():
+    """Shot list v2 (Dec 19, after the GPT review): reaction shots, bridge shots between rooms, the bracelet's path
+    (her wrist -> pulled off -> dropped on the table -> taken back), day -> night before the corridor, gentler moves."""
     s = []
     c = [0.0]
 
@@ -65,43 +68,70 @@ def shots():
         s.append(shot(c[0], t1, p, a, b, **fx))
         c[0] = t1
 
-    W_ = dict(dust=True)
-    add(WI("hook", 3) - 0.1, "1a", (0.5, 0.42, 1.0), (0.47, 0.33, 1.14), **W_)        # Babam beni tanımıyor.
-    add(S("acik") - 0.1, "1c", (0.45, 0.55, 1.02), (0.42, 0.6, 1.2), **W_)             # Ben ona her sabah çay...
-    add(E("acik") + 0.15, "1b", (0.46, 0.36, 1.06), (0.45, 0.3, 1.2), **W_)            # Zehra kızım, açık olsun.
-    add(E("anne") + 0.12, "1d", (0.5, 0.45, 1.0), (0.5, 0.36, 1.16), **W_)             # Biliyorum...
-    add(S("gecmis") - 0.06, "8b", (0.62, 0.5, 1.0), (0.66, 0.5, 1.08), card="title", xin=0.3)
-    add(WI("gecmis", 11) - 0.08, "2a", (0.5, 0.36, 1.06), (0.5, 0.3, 1.14), sepia=True, xin=0.35,
-        keys=[(WI("gecmis", 8) - 0.15, (0.5, 0.3, 1.14)), (WI("gecmis", 8) + 0.7, (0.47, 0.56, 1.38))])
-    add(S("kapi") - 0.05, "2b", (0.55, 0.5, 1.0), (0.6, 0.45, 1.18), sepia=True, rain=True)
-    add(WI("kapi", 4) - 0.06, "2c", (0.45, 0.5, 1.0), (0.42, 0.45, 1.12), sepia=True, rain=True)
-    add(S("bilezik") - 0.15, "2d", (0.55, 0.36, 1.05), (0.53, 0.3, 1.18), flash=True)    # şimdi karşımda oturuyor
-    add(WI("bilezik", 4) - 0.05, "3a", (0.5, 0.42, 1.0), (0.52, 0.36, 1.1))             # Hizmetçi kısmının...
-    add(WI("bilezik", 7) - 0.06, "3b", (0.5, 0.5, 1.0), (0.44, 0.58, 1.18), **W_)       # bilezik
-    add(S("klasik") - 0.12, "3a", (0.48, 0.3, 1.35), (0.48, 0.27, 1.45))                # Kimden çaldın bunu?
-    add(S("gurur") - 0.15, "3c", (0.48, 0.36, 1.02), (0.46, 0.3, 1.14))                 # Selin
-    add(S("kural") - 0.1, "3d", (0.5, 0.45, 1.0), (0.5, 0.3, 1.25), **W_)               # Ben fakirim...
-    add(S("yeter") - 0.06, "4a", (0.55, 0.45, 1.0), (0.55, 0.42, 1.14), shake=10)       # Bu evde benim kurallarım
-    add(S("askim") - 0.08, "4b", (0.5, 0.3, 1.1), (0.52, 0.22, 1.3), shake=8)           # Anne, yeter!
-    add(E("askim") + 0.12, "4c", (0.45, 0.4, 1.02), (0.45, 0.32, 1.15))                 # Aşkım?
-    add(S("yaklas") - 0.05, "4d", (0.48, 0.6, 1.25), (0.5, 0.58, 1.02), flash=True, shake=22)   # glass breaks
-    add(WI("yaklas", 2) - 0.06, "5a", (0.5, 0.45, 1.0), (0.5, 0.42, 1.16))              # Ona yaklaşmamalıyım.
-    add(S("benzer") - 0.25, "5b", (0.42, 0.4, 1.05), (0.4, 0.32, 1.22))                 # Çünkü nişanlı...
-    add(S("yasiyor") - 0.25, "5c", (0.5, 0.55, 1.0), (0.52, 0.38, 1.4), **W_,
-        keys=[(WI("benzer", 2) - 0.1, (0.5, 0.5, 1.08)), (WI("benzer", 2) + 1.0, (0.5, 0.4, 1.3))])
-    add(S("nereden") - 0.2, "5d", (0.5, 0.45, 1.0), (0.5, 0.32, 1.32))                  # Rahmetli...
-    add(WI("nereden", 2) - 0.08, "6a", (0.4, 0.62, 1.0), (0.38, 0.62, 1.16), **W_)      # Bu bilezik.
-    add(S("kolundan") - 0.12, "6b", (0.5, 0.36, 1.05), (0.5, 0.26, 1.22))               # Bu nereden çıktı?
-    add(S("adi") - 0.12, "6c", (0.45, 0.4, 1.0), (0.45, 0.32, 1.14))                    # Hizmetçinin kolundan.
-    add(S("ayse") - 0.25, "6d", (0.5, 0.35, 1.1), (0.5, 0.27, 1.28))                    # Kızım, annenin adı ne?
-    add(S("korku") - 0.08, "7a", (0.47, 0.3, 1.15), (0.47, 0.25, 1.3))                  # Ayşe.
-    add(WI("korku", 3) - 0.06, "7b", (0.47, 0.32, 1.1), (0.45, 0.28, 1.22))             # Babam bana bakmadı.
-    add(S("koridor") - 0.2, "6c", (0.46, 0.3, 1.4), (0.46, 0.28, 1.6))                  # Karısına baktı. Korkuyla.
-    add(WI("koridor", 5) - 0.08, "7c", (0.5, 0.5, 1.0), (0.5, 0.36, 1.45), xin=0.25)    # Annen de bu koridorda...
-    add(WI("koridor", 11) - 0.1, "8a", (0.4, 0.4, 1.05), (0.36, 0.28, 1.28))            # Aynı bilezikle...
-    add(S("final") - 0.1, "7d", (0.5, 0.45, 1.0), (0.5, 0.42, 1.14))                    # Nazlı'nın kızı.
-    add(E("final") + 0.5, "8a", (0.37, 0.27, 1.4), (0.36, 0.24, 1.7))                   # Kimse bilmeyecek...
-    add(c[0] + END_CARD, "8d", (0.5, 0.5, 1.0), (0.5, 0.5, 1.06), card="end", xin=0.5)
+    D = dict(dust=True)
+    SEP = dict(sepia=True)
+    # -- morning: tea
+    add(WI("hook", 3) - 0.1, "1a", (0.5, 0.4, 1.0), (0.48, 0.34, 1.08), **D)          # Babam beni tanımıyor.
+    add(S("acik") - 0.1, "1c", (0.45, 0.56, 1.04), (0.43, 0.6, 1.14), **D)             # Ben ona her sabah çay...
+    add(E("acik") + 0.12, "1b", (0.46, 0.34, 1.12), (0.46, 0.31, 1.18), **D)           # Zehra kızım, açık olsun.
+    add(WI("anne", 4) - 0.1, "1d", (0.5, 0.42, 1.0), (0.5, 0.38, 1.07), **D)           # Biliyorum. Annem hep...
+    add(E("anne") + 0.1, "13d", (0.42, 0.55, 1.12), (0.5, 0.55, 1.12), **D)            # Baban çayı açık içer. (wide)
+    add(WI("neden", 8) - 0.1, "8c", (0.4, 0.55, 1.08), (0.55, 0.55, 1.08), **D)        # Bu eve tek bir şeyi...
+    add(E("neden") + 0.12, "1b", (0.5, 0.55, 1.0), (0.48, 0.5, 1.05), **D)             # Babam, anneme yapılanları...
+    add(S("gecmis") - 0.06, "8b", (0.62, 0.5, 1.0), (0.66, 0.5, 1.06), card="title", xin=0.3)
+    # -- 22 years ago
+    add(WI("gecmis", 8) - 0.1, "2a", (0.5, 0.34, 1.06), (0.5, 0.3, 1.12), xin=0.35, **SEP)
+    add(WI("gecmis", 11) - 0.1, "10a", (0.5, 0.55, 1.04), (0.48, 0.6, 1.12), **SEP)    # hamile + the bracelet
+    add(S("kapi") - 0.05, "2b", (0.52, 0.5, 1.0), (0.58, 0.46, 1.1), rain=True, **SEP)
+    add(WI("kapi", 4) - 0.06, "2c", (0.45, 0.5, 1.0), (0.43, 0.47, 1.06), rain=True, **SEP)
+    # -- the breakfast
+    add(E("kapi") + 0.2, "2d", (0.55, 0.34, 1.08), (0.53, 0.3, 1.14), flash=True)       # şimdi karşımda oturuyor
+    add(WI("bilezik", 3) - 0.05, "3a", (0.5, 0.42, 1.0), (0.5, 0.4, 1.05))              # Senin kolunda...
+    add(WI("bilezik", 7) - 0.06, "3b", (0.48, 0.52, 1.04), (0.44, 0.56, 1.14), **D)     # bu bileziğin ne işi var?
+    add(S("klasik") - 0.1, "3a", (0.48, 0.3, 1.35), (0.48, 0.28, 1.42))                 # Kimden çaldın bunu?
+    add(E("klasik") + 0.15, "3c", (0.46, 0.34, 1.04), (0.46, 0.31, 1.1))                # Anneciğim, bir de...
+    add(WI("gurur", 6) - 0.08, "3d", (0.5, 0.42, 1.0), (0.5, 0.36, 1.1), **D)           # Ben kimseden...
+    add(S("kural") - 0.1, "3b", (0.42, 0.56, 1.35), (0.42, 0.57, 1.45), **D)            # Bu bileziği bana annem verdi.
+    add(WI("kural", 2) - 0.05, "3a", (0.5, 0.3, 1.5), (0.5, 0.29, 1.58), shake=6)      # Çıkar şunu.
+    add(S("yeter") - 0.06, "10b", (0.55, 0.45, 1.05), (0.55, 0.45, 1.12), shake=8)     # Hemen! (pulled off)
+    add(S("askim") - 0.08, "4b", (0.5, 0.28, 1.12), (0.52, 0.24, 1.22), shake=7)       # Anne, yeter!
+    add(WI("askim", 1) - 0.08, "4c", (0.45, 0.38, 1.04), (0.45, 0.35, 1.1))            # Aşkım?
+    add(E("askim") + 0.1, "11b", (0.5, 0.38, 1.04), (0.5, 0.35, 1.1))                  # Hizmetçiyi mi savunuyorsun?
+    add(S("yaklas") - 0.05, "4d", (0.48, 0.6, 1.2), (0.5, 0.58, 1.02), flash=True, shake=20)   # the glass breaks
+    add(WI("yaklas", 3) - 0.08, "5a", (0.5, 0.45, 1.0), (0.5, 0.43, 1.08))             # Bana ilk kez biri...
+    add(WI("yaklas", 6) - 0.08, "11a", (0.52, 0.45, 1.55), (0.53, 0.45, 1.6))            # eyes meet (wrist kept out)
+    add(E("yaklas") + 0.25, "5b", (0.42, 0.38, 1.06), (0.4, 0.33, 1.16))               # ...ağabeyim olabilirdi.
+    # -- kitchen
+    add(WI("benzer", 2) - 0.1, "13c", (0.45, 0.5, 1.0), (0.5, 0.48, 1.06), **D)        # Ağlama kuzum.
+    add(WI("benzer", 7) - 0.1, "5c", (0.5, 0.52, 1.0), (0.5, 0.48, 1.08), **D)         # Sen birine öyle...
+    add(E("benzer") + 0.2, "5c", (0.56, 0.4, 1.4), (0.58, 0.39, 1.48), **D)            # Nazlı'ya. Allah rahmet...
+    add(WI("yasiyor", 5) - 0.1, "5d", (0.5, 0.42, 1.0), (0.5, 0.38, 1.1))              # Rahmetli mi? ...
+    add(S("nereden") - 0.2, "5d", (0.5, 0.3, 1.55), (0.5, 0.29, 1.65))                 # Bu evde herkes...
+    # -- back at the table: the bracelet in front of Kenan
+    add(WI("nereden", 2) - 0.08, "10c", (0.47, 0.88, 1.72), (0.46, 0.88, 1.8), **D)      # Bu bilezik,
+    add(S("kolundan") - 0.12, "9b", (0.5, 0.45, 1.0), (0.5, 0.42, 1.05))               # bu nereden çıktı?
+    add(S("adi") - 0.12, "9c", (0.5, 0.45, 1.0), (0.5, 0.42, 1.05))                    # Hizmetçinin kolundan...
+    add(S("nazli") - 0.15, "9d", (0.5, 0.42, 1.0), (0.5, 0.38, 1.06))                  # Kızım, annenin adı ne?
+    add(S("ayse") - 0.3, "11d", (0.5, 0.45, 1.04), (0.48, 0.4, 1.12), xin=0.3, **SEP)   # the mother's warning
+    add(S("korku") - 0.08, "11c", (0.5, 0.36, 1.1), (0.5, 0.33, 1.18))                 # Ayşe.
+    add(WI("korku", 3) - 0.06, "7b", (0.47, 0.32, 1.1), (0.45, 0.29, 1.16))            # Babam bana bakmadı.
+    add(E("korku") + 0.15, "9c", (0.5, 0.4, 1.06), (0.5, 0.4, 1.1))                    # Karısına baktı. Korkuyla.
+    # -- bridge: she takes the bracelet back, night falls, the corridor
+    t_b = E("korku") + 0.15
+    gap = S("burada") - 0.1 - t_b
+    add(t_b + gap * 0.33, "10d", (0.5, 0.55, 1.0), (0.5, 0.52, 1.06))
+    add(t_b + gap * 0.66, "13a", (0.5, 0.5, 1.0), (0.5, 0.5, 1.05), xin=0.3)
+    add(S("burada") - 0.1, "13b", (0.55, 0.5, 1.0), (0.55, 0.48, 1.06), xin=0.25)
+    add(S("tanima") - 0.1, "12a", (0.5, 0.45, 1.0), (0.5, 0.38, 1.2))                  # Annen de yıllar önce...
+    add(E("tanima") + 0.3, "12b", (0.48, 0.38, 1.06), (0.47, 0.33, 1.16))              # Siz... annemi nereden...
+    add(S("tanidim") - 0.15, "12c", (0.5, 0.42, 1.02), (0.5, 0.36, 1.18))              # (silence) Beni kandırabileceğini
+    add(S("kizi") - 0.1, "7d", (0.5, 0.45, 1.0), (0.5, 0.43, 1.08))                    # Seni bu eve adım attığın gün...
+    add(E("kizi") + 0.15, "7d", (0.5, 0.47, 1.9), (0.5, 0.47, 2.0))                    # Nazlı'nın kızı. (her eyes)
+    add(c[0] + 1.7, "12d", (0.5, 0.42, 1.08), (0.5, 0.36, 1.28))                       # Zehra: eyes wide
+    add(c[0] + 0.7, "12d", (0.5, 0.36, 1.28), (0.5, 0.36, 1.28), card="black")
+    add(c[0] + END_CARD, "8d", (0.5, 0.5, 1.0), (0.5, 0.5, 1.05), card="end", xin=0.4)
+    for k in range(len(s)):
+        assert s[k]["t1"] > s[k]["t0"] + 0.25, (k, s[k]["p"], s[k]["t0"], s[k]["t1"])
     return s
 
 
@@ -294,22 +324,22 @@ SUBS = [(p, a, b, e["speaker"]) for e in TL["lines"] for p, a, b in sentences(e[
 
 
 @functools.lru_cache(None)
-def sub_layer(text, speaker):
+def sub_layer(text, speaker, show_name=True):
     s, c = new()
     inner = speaker == "ZEHRA_IC"
-    slant = cairo.FONT_SLANT_ITALIC if inner else cairo.FONT_SLANT_NORMAL
+    slant = cairo.FONT_SLANT_ITALIC if inner or speaker == "NAZLI" else cairo.FONT_SLANT_NORMAL
     c.select_font_face("Inter", slant, cairo.FONT_WEIGHT_BOLD)
     c.set_font_size(54)
     lines, cur = [], ""
     for w in text.split():
         trial = (cur + " " + w).strip()
-        if c.text_extents(trial).x_advance > 920 and cur:
+        if c.text_extents(trial).x_advance > 880 and cur:
             lines.append(cur)
             cur = w
         else:
             cur = trial
     lines.append(cur)
-    y0 = 1540 - (len(lines) - 1) * 34
+    y0 = 1420 - (len(lines) - 1) * 34
     g = cairo.LinearGradient(0, y0 - 330, 0, H)
     g.add_color_stop_rgba(0, 0, 0, 0, 0)
     g.add_color_stop_rgba(0.4, 0, 0, 0, 0.5)
@@ -317,13 +347,13 @@ def sub_layer(text, speaker):
     c.rectangle(0, y0 - 330, W, H)
     c.set_source(g)
     c.fill()
-    if not inner:
+    if not inner and show_name:
         nm, col = NAME[speaker]
-        font(c, "Inter", 32, True)
+        font(c, "Inter", 38, True)
         e = c.text_extents(nm)
-        c.move_to(W / 2 - e.x_advance / 2, y0 - 70)
+        c.move_to(W / 2 - e.x_advance / 2, y0 - 76)
         c.text_path(nm)
-        stroke(c, (0, 0, 0, 0.6), 6, keep=True)
+        stroke(c, (0, 0, 0, 0.8), 8, keep=True)
         fill(c, hexc(col))
     c.select_font_face("Inter", slant, cairo.FONT_WEIGHT_BOLD)
     c.set_font_size(54)
@@ -342,7 +372,8 @@ def sub_at(t):
         nxt = SUBS[k + 1][1] if k + 1 < len(SUBS) else b + 1
         cut = min([sh["t0"] for sh in SHOTS if sh["t0"] >= b - 0.02] + [b + 0.4])  # never past the next cut
         if a - 0.06 <= t < min(b + 0.4, nxt - 0.03, cut):
-            return sub_layer(txt, spk)
+            prev = SUBS[k - 1][3] if k > 0 else None
+            return sub_layer(txt, spk, spk != prev)
     return None
 
 
@@ -368,6 +399,8 @@ def render_shot(sh, t, fi):
         im.alpha_composite(rain_layer(fi))
     if sh.get("sepia"):
         im.alpha_composite(label_layer())
+    if sh.get("card") == "black":
+        return Image.new("RGBA", (W, H), (0, 0, 0, 255))
     if sh.get("card"):
         L = card_layer(sh["card"])
         k = min(1.0, u / 0.35)

@@ -33,7 +33,7 @@ LINES = [
     ("adi",     "KENAN",    "Kızım, annenin adı ne?", 0.7),
     ("nazli",   "NAZLI",    "Ne olursa olsun, o evde benim adımı söyleme.", 0.6),      # the mother's voice, memory
     ("ayse",    "ZEHRA",    "Ayşe.", 0.6),
-    ("korku",   "ZEHRA_IC", "Babam bana bakmadı. Karısına baktı. Korkuyla.", 1.0),
+    ("korku",   "ZEHRA_IC", "Babam bana bakmadı. Karısına baktı. Korkuyla.", 3.1),   # bracelet back, night, corridor
     ("burada",  "NERMIN",   "Annen de yıllar önce tam burada durmuştu.", 0.45),
     ("tanima",  "ZEHRA",    "Siz... annemi nereden tanıyorsunuz?", 1.3),               # music cuts, silence
     ("kandir",  "NERMIN",   "Beni kandırabileceğini mi sandın?", 0.6),

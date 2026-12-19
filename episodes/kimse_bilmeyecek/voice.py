@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TAKE_DIR = os.path.join(ROOT, "assets", "audio", "tts_kimse")
 BUILD = os.path.join(ROOT, "build", "kimse_bilmeyecek")
 MODEL = "gemini-3.8-flash-tts"
+FALLBACK = ("gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts")
 SR = tts.SR
 NAMES = {"ZEHRA": "Zehra", "NERMIN": "Nermin", "KENAN": "Kenan", "FIKRIYE": "Fikriye", "KAAN": "Kaan",
          "SELIN": "Selin", "NAZLI": "Nazlı"}
@@ -50,8 +51,17 @@ def synth_take(name):
     path = os.path.join(TAKE_DIR, f"{name}_{TAKE_VER.get(name, 'v1')}.wav")
     text, speakers = take_text(name)
     if not os.path.exists(path):
-        print(f"  synth {name} ...")
-        tts.synth(text, path, MODEL, voice=VOICES[TAKES[name]["speakers"][0]])
+        for model in (MODEL,) + FALLBACK:  # free-tier quotas are per model: a whole take stays on one model
+            print(f"  synth {name} ({model}) ...")
+            try:
+                tts.synth(text, path, model, voice=VOICES[TAKES[name]["speakers"][0]])
+                break
+            except RuntimeError as e:
+                if "quota" not in str(e):
+                    raise
+                print("   ", str(e)[:80])
+        else:
+            raise RuntimeError(f"no TTS quota left for {name}")
     return path
 
 
@@ -136,17 +146,20 @@ def split_take(name):
         h = hits[li]
         n_ref = sum(1 for r in ref if r[1] == li)
         t0, t1 = h[0][1], h[-1][2]
-        # unmatched words at the edges: widen to the neighbouring hypothesis words
+        # unmatched words at the edges (Whisper splits "Nazlı'nın" -> "Nazlı" + "'nın", "Kapıyı" -> "Kapı" + ...):
+        # take every hypothesis word between the previous line's last match and the next line's first match
         first_ref = next(r for r in ref if r[1] == li)[0]
         if h[0][0] != first_ref:
-            j = next(k for k, x in enumerate(hyp) if x[1] == h[0][1])
-            if j > 0:
-                t0 = hyp[j - 1][1]
+            prev_end = hits[li - 1][-1][2] if li > 0 and li - 1 in hits else -1.0
+            cand = [x for x in hyp if prev_end - 0.01 <= x[1] < h[0][1]]
+            if cand:
+                t0 = cand[0][1]
         last_ref = [r for r in ref if r[1] == li][-1][0]
         if h[-1][0] != last_ref:
-            j = next(k for k, x in enumerate(hyp) if x[1] == h[-1][1])
-            if j + 1 < len(hyp):
-                t1 = hyp[j + 1][2]
+            next_start = hits[li + 1][0][1] if li + 1 in hits else 1e9
+            cand = [x for x in hyp if h[-1][2] - 0.01 <= x[1] and x[2] <= next_start + 0.01]
+            if cand:
+                t1 = cand[-1][2]
         # end at the first real silence after the last word (Gemini can add a loud noise burst after the take)
         hop = int(0.01 * SR)
         ref_db = 20 * np.log10(np.abs(a).max() + 1e-9)
