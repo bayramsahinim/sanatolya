@@ -105,7 +105,55 @@ def cut_time():
     return R.E("tanima") + 0.05
 
 
+MUSIC_DIR = os.path.join(ROOT, "assets", "audio", "music_kimse")  # Kevin MacLeod (incompetech.com), CC BY 4.0
+
+
+def track(name, start, dur):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i",
+                        os.path.join(MUSIC_DIR, f"{name}.mp3"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                       capture_output=True, check=True)
+    x = np.frombuffer(r.stdout, np.float32).astype(float)
+    return np.pad(x, (0, max(0, int(dur * SR) - len(x))))[: int(dur * SR)]
+
+
 def score(n):
+    """v6 (user: "find real royalty-free drama music"): real recorded score, one cue per story beat, each cut from
+    a Kevin MacLeod piece (CC BY 4.0, credit in the caption) and levelled against the others; the hard music cut
+    before Nermin's reveal stays."""
+    x = np.zeros(n)
+    S, E = R.S, R.E
+    title = SH("8b", card="title")
+    t_fb, t_now = SH("2a")["t0"], SH("2d")["t0"]
+    t_glass = SH("4d")["t0"]
+    t_back = SH("13d", 2)["t0"]
+    t_cut = cut_time()
+    t_black, t_end = SH("12d", card="black")["t0"], SH("8d", card="end")["t0"]
+
+    def cue(name, src, t0, t1, db=0.0, fi=0.8, fo=1.2, hard_end=False):
+        d = t1 - t0 + (0.0 if hard_end else fo)
+        y = track(name, src, d)
+        act = np.abs(y) > 1e-3
+        y = y / (np.sqrt(np.mean(y[act] ** 2)) + 1e-9) * 0.1 * 10 ** (db / 20)
+        t = np.arange(len(y)) / SR
+        fade_out = 0.03 if hard_end else fo
+        env = np.minimum(np.clip(t / max(fi, 1e-3), 0, 1), np.clip((len(y) / SR - t) / fade_out, 0, 1))
+        au.add(x, y * env, t0)
+
+    cue("Immersed", 0.0, 0.0, title["t1"] - 0.4, db=-1, fi=0.6, fo=1.0)          # morning, the yalı, the title
+    cue("Wounded", 0.0, t_fb - 0.5, t_now + 0.6, db=-1, fi=1.2, fo=1.0)          # 22 years ago, the rain
+    cue("Immersed", 60.0, t_now + 0.2, S("bilezik") - 0.2, db=-5, fi=1.0, fo=0.6)   # the breakfast again, quietly
+    cue("Satiate Strings", 0.0, S("bilezik") - 0.4, t_glass, db=0, fi=0.6, hard_end=True)  # the accusation
+    cue("Heartbreaking", 0.0, t_glass + 0.9, t_back + 0.2, db=-4, fi=1.2, fo=1.0)   # Kaan kneels, the kitchen
+    cue("Lost Time", 0.0, t_back - 0.3, S("korku") + 0.5, db=-2, fi=1.0, fo=1.2)   # the bracelet, the name, the lie
+    cue("Long Note Three", 3.0, S("korku") - 0.2, t_cut, db=-1, fi=1.2, hard_end=True)  # night, corridor -> cut
+    cue("Dark Times", 3.0, S("kandir") - 0.25, t_black + 0.1, db=-4, fi=1.0, fo=0.3)  # under the reveal
+    cue("Long Note Three", 154.15, t_black - 0.02, t_end + 0.4, db=4, fi=0.01, fo=0.6)   # the hit on the black
+    cue("Sad Trio", 0.0, t_end, R.DUR, db=1, fi=0.3, fo=0.8)                        # end card
+    return x
+
+
+def score_synth(n):
+    """v1-v5 synthesized underscore (kept for reference; v6 uses real recorded music, score())."""
     x = np.zeros(n)
     S, E = R.S, R.E
 
