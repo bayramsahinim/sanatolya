@@ -15,7 +15,7 @@ LINES = [
     ("acik",    "KENAN",    "Zehra kızım, açık olsun.", 0.3),
     ("anne",    "ZEHRA_IC", "Biliyorum. Annem hep söylerdi: baban çayı açık içer.", 0.4),
     ("neden",   "ZEHRA_IC", "Bu eve tek bir şeyi öğrenmek için girdim. Babam, anneme yapılanları biliyor muydu?",
-     4.4),   # title sequence: the camera comes off the water onto the yalı, the title fades in
+     6.0),   # title sequence: the Veo clip of the yalı (user-made), the title fades in
     ("gecmis",  "ZEHRA_IC", "Yirmi iki yıl önce annem de bu evde hizmetçiydi. Hamile olduğunu söyledi. "
                             "Ertesi sabah, bavuluyla kapının önündeydi.", 0.35),
     ("kapi",    "ZEHRA_IC", "Kapıyı arkasından kapatan kadın, şimdi karşımda oturuyor.", 0.6),

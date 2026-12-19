@@ -80,7 +80,9 @@ def shots():
     add(E("neden") + 0.12, "1b", (0.5, 0.55, 1.0), (0.48, 0.5, 1.05), **D)             # Babam, anneme yapılanları...
     # v6 (user: "more cinematic, show the yalı longer, like a series opening"): one continuous move from the
     # water and the ferry across to the yalı and back out to the full view; the title fades in once it is revealed
-    add(S("gecmis") - 0.06, "8b", (0.24, 0.62, 2.1), (0.6, 0.52, 1.02), card="title", card_in=(2.0, 3.2), xin=0.6)
+    # v7: the user's Veo clip of the yalı (made from panel 8b): real motion, mist, ferries, gulls; its own sound unused
+    add(S("gecmis") - 0.06, "8b", (0.5, 0.5, 1.0), (0.5, 0.5, 1.04), card="title", card_in=(2.6, 3.8), xin=0.6,
+        clip="yali_veo.mp4", clip_t0=2.0)
     # -- 22 years ago
     add(WI("gecmis", 8) - 0.1, "2a", (0.5, 0.34, 1.06), (0.5, 0.3, 1.12), xin=0.35, **SEP)
     add(WI("gecmis", 11) - 0.1, "10a", (0.5, 0.55, 1.04), (0.48, 0.6, 1.12), **SEP)    # hamile + the bracelet
@@ -388,6 +390,28 @@ def sub_at(t):
 
 
 # ------------------------------------------------------------------ frames
+CLIP_DIR = os.path.join(ROOT, "assets", "video", "kimse")
+
+
+@functools.lru_cache(maxsize=4)
+def _clip_frames(name):
+    """A video clip as 30 fps frames at 1080x1920 (extracted once into build/)."""
+    out = os.path.join(BUILD, "clips", os.path.splitext(name)[0])
+    if not os.path.exists(os.path.join(out, "done")):
+        os.makedirs(out, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(CLIP_DIR, name), "-vf",
+                        f"fps=30,scale={W}:{H}:flags=lanczos", "-q:v", "2", os.path.join(out, "%04d.jpg")], check=True)
+        open(os.path.join(out, "done"), "w").close()
+    return sorted(f for f in os.listdir(out) if f.endswith(".jpg")), out
+
+
+@functools.lru_cache(maxsize=8)
+def clip_np(name, t):
+    files, out = _clip_frames(name)
+    i = min(len(files) - 1, max(0, int(round(t * 30))))
+    return np.asarray(Image.open(os.path.join(out, files[i])).convert("RGB"))
+
+
 def render_shot(sh, t, fi):
     u = t - sh["t0"]
     cx, cy, z = cam_at(sh, t)
@@ -397,7 +421,8 @@ def render_shot(sh, t, fi):
         amp = sh["shake"] * (1 - u / 0.45) ** 2
         dx += amp * math.sin(fi * 2.9)
         dy += amp * math.cos(fi * 3.7)
-    a = view(panel_np(sh["p"]), cx, cy, z, dx, dy).astype(np.float32) / 255
+    src = clip_np(sh["clip"], sh.get("clip_t0", 0.0) + u) if sh.get("clip") else panel_np(sh["p"])
+    a = view(src, cx, cy, z, dx, dy).astype(np.float32) / 255
     if sh.get("sepia"):
         a = sepia(a, fi)
     else:
