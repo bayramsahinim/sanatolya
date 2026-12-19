@@ -45,7 +45,7 @@ LINES = [
 ]
 
 # Gemini TTS voices (one take per speaker group). Multi-speaker takes carry two speakers.
-VOICES = {"ZEHRA": "Kore", "NERMIN": "Gacrux", "KENAN": "Algenib", "KAAN": "Achird", "SELIN": "Laomedeia",
+VOICES = {"ZEHRA": "Kore", "NERMIN": "Gacrux", "KENAN": "Charon", "KAAN": "Achird", "SELIN": "Laomedeia",
           "FIKRIYE": "Sulafat", "NAZLI": "Vindemiatrix"}
 
 # per take: the speakers in it and how to read them (never whisper: the user's rule; quiet = low energy + pauses)

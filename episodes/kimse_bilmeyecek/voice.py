@@ -26,9 +26,10 @@ NAMES = {"ZEHRA": "Zehra", "NERMIN": "Nermin", "KENAN": "Kenan", "FIKRIYE": "Fik
 # v3b (user: "dialogues too slow"): a light 8% tempo-up (atempo keeps the pitch), hook 12%
 TEMPO = {k: 1.08 for k in ("ZEHRA_IC", "ZEHRA", "NERMIN", "KENAN", "FIKRIYE", "KAAN", "SELIN", "NAZLI")}
 HOOK_TEMPO = 1.12
-MAX_PAUSE = 0.2  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
+MAX_PAUSE = 0.2
+PAUSE_KEEP = {"kenan": 0.55}  # his shocked "Bu bilezik... bu nereden çıktı?" needs its breath  # longest pause kept inside a line (drama breathes; the beats between lines are set in the script)
 LEAD_IN = 0.25
-TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4", "zehra": "v5", "selin": "v5", "kenan": "v6"}  # v6: Kenan via AI Studio (Algenib)
+TAKE_VER = {**{k: "v3" for k in TAKES}, "fikriye": "v4", "kaan": "v4", "zehra": "v5", "selin": "v5", "kenan": "v6"}  # v6: Kenan via AI Studio (Charon, acted)
 # v5 (user: Zehra too whiny, story jumps): Zehra recast (Kore, proud), Selin gets a line; the only model left today
 TAKE_MODEL = {"zehra": "gemini-3.1-flash-tts-preview", "selin": "gemini-3.1-flash-tts-preview"}
 HOOK_FILE = "hook_whisper_v2.wav"  # v3: acted takes with per-line cues (v2: revised script)
@@ -168,17 +169,30 @@ def split_take(name):
         # end at the first real silence after the last word (Gemini can add a loud noise burst after the take)
         hop = int(0.01 * SR)
         ref_db = 20 * np.log10(np.abs(a).max() + 1e-9)
+        # v6: Whisper can place a line's first word late (Kenan's "Kızım" lost its start): step back to where the
+        # sound really begins, never into the previous line
+        prev_end = hits[li - 1][-1][2] + 0.1 if li > 0 and li - 1 in hits else 0.0
+        k, gap, first = int(t0 * 100), 0, None
+        while k > max(prev_end * 100, t0 * 100 - 80) and gap < 25:
+            fr = a[(k - 1) * hop:k * hop]
+            loud = len(fr) > 0 and 20 * np.log10(np.sqrt((fr ** 2).mean()) + 1e-9) >= ref_db - 42
+            gap = 0 if loud else gap + 1
+            if loud:
+                first = k - 1
+            k -= 1
+        if first is not None and first / 100 < t0:
+            t0 = first / 100
         i, quiet = int(max(0, t1 - 0.05) * 100), 0
         while i < len(a) // hop and i < int((t1 + 0.35) * 100):
             fr = a[i * hop:(i + 1) * hop]
             quiet = quiet + 1 if 20 * np.log10(np.sqrt((fr ** 2).mean()) + 1e-9) < ref_db - 42 else 0
-            if quiet >= 4:
+            if quiet >= 12:  # 120 ms: a stop consonant's closure ("çıktı", "baktı") is not the end of the line
                 break
             i += 1
         x = a[int(max(0, t0 - 0.05) * SR): i * hop]  # 0.12 let the end of the previous line in ("a", "la")
         if li == len(lines) - 1:  # the burst only comes at the end of a take
             x = cut_burst(x)
-        x = onset_trim(tighten(x, MAX_PAUSE))
+        x = onset_trim(tighten(x, PAUSE_KEEP.get(name, MAX_PAUSE)))
         print(f"  {l:9s} {len(h)}/{n_ref} words  {t0:6.2f}-{t1:6.2f}  {len(x) / SR:4.2f}s")
         out[l] = x
     return out
