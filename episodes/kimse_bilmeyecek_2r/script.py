@@ -20,38 +20,43 @@ TITLE = "Kimse Bilmeyecek · 2. Bölüm"
 EPISODE = 2
 
 LINES = [
-    ("hook",      "ZEHRA_IC", "Âşık olduğum adam… öz ağabeyim olabilir.", 1.0),
+    ("hook",      "ZEHRA_IC", "Âşık olduğum adam… öz ağabeyim olabilir.", 1.2),
     # -- corridor, the same night (ep. 1's last scene)
-    ("kovmam",    "NERMIN",   "Seni kovmayacağım. Kovarsam Kenan soru sorar.", 0.35),
-    ("gozumun",   "NERMIN",   "Burada kalacaksın. Gözümün önünde.", 0.6),
-    ("soylersem", "ZEHRA",    "Ya babama gerçeği söylersem?", 0.5),
-    ("foto",      "NERMIN",   "Bu fotoğraf dün çekildi. Balat, mavi kapılı ev.", 0.7),
+    ("kopru1",    "ZEHRA_IC", "Bunu bilen tek kadın, o gece beni koridorda durdurdu.", 0.8),
+    ("kovmam",    "NERMIN",   "Seni kovmayacağım. Kovarsam Kenan soru sorar.", 0.6),
+    ("gozumun",   "NERMIN",   "Burada kalacaksın. Gözümün önünde.", 0.7),
+    ("soylersem", "ZEHRA",    "Ya babama gerçeği söylersem?", 0.7),
+    ("foto",      "NERMIN",   "Bu fotoğraf dün çekildi. Balat, mavi kapılı ev.", 1.2),
     ("tehdit",    "NERMIN",   "Yirmi iki yıl önce annene de aynısını söyledim: Kenan'a bir daha görünürsen, "
-                              "yaşamazsın.", 1.0),
-    ("sustu",     "NERMIN",   "Sustu. O yüzden hâlâ yaşıyor.", 1.4),         # the shock: tears, the photo
-    ("saklanmis", "ZEHRA_IC", "Annem ölmemişti, saklanmıştı.", 0.6),
-    ("sebep",     "ZEHRA_IC", "O evde adımı söyleme demesinin sebebi buymuş.", 0.35),
+                              "yaşamazsın.", 1.2),
+    ("sustu",     "NERMIN",   "Sustu. O yüzden hâlâ yaşıyor.", 1.8),         # the shock: tears, the photo
+    ("saklanmis", "ZEHRA_IC", "Annem ölmemişti, saklanmıştı.", 0.8),
+    ("sebep",     "ZEHRA_IC", "O evde adımı söyleme demesinin sebebi buymuş.", 2.2),
     # -- the title over the yalı at night, then the kitchen at midnight
-    ("kesik",     "ZEHRA_IC", "Sabah kırıkları toplarken elimi kesmiştim. Kimse fark etmemişti. Biri hariç.", 0.35),
-    ("kaniyor",   "KAAN",     "Elin kanıyor. Neden kimseye söylemedin?", 0.35),
-    ("sormaz",    "ZEHRA",    "Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.", 0.35),
-    ("soruyorum", "KAAN",     "Ben soruyorum.", 2.4),                       # the bandage, silence and a heartbeat
-    ("elimi",     "ZEHRA_IC", "Elimi çekmeliydim… Çekemedim.", 1.6),         # Selin at the door, the shutter
-    ("demek",     "SELIN",    "Demek öyle.", 2.4),                          # dawn on the jetty, no words
-    # -- the jetty at dawn (the old "Ertesi sabah babam beni iskelede buldu" line is cut: the pictures say it)
-    ("yaptirdim", "KENAN",    "O bileziği yirmi iki yıl önce ben yaptırmıştım. Sevdiğim bir kadına.", 0.35),
-    ("neoldu",    "ZEHRA",    "Ne oldu ona, efendim?", 0.4),
-    ("oldu",      "KENAN",    "Öldü dediler.", 0.6),
-    ("olmediyse", "ZEHRA",    "Ya ölmediyse, efendim?", 0.5),
-    ("nedemek",   "KENAN",    "Ne demek istiyorsun sen?", 0.4),
-    ("okadin",    "ZEHRA",    "O kadın benim…", 1.6),                       # she looks up: Nermin, the photo
-    ("ozur",      "ZEHRA",    "Özür dilerim, efendim. Ben yanlış anladım.", 0.5),
-    ("nereden",   "KENAN",    "Zehra… Sen onu nereden tanıyorsun?", 1.0),
+    ("kesik",     "ZEHRA_IC", "Sabah kırıkları toplarken elimi kesmiştim. Kimse fark etmemişti. Biri hariç.", 0.6),
+    ("kaniyor",   "KAAN",     "Elin kanıyor. Neden kimseye söylemedin?", 0.6),
+    ("sormaz",    "ZEHRA",    "Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.", 0.7),
+    ("soruyorum", "KAAN",     "Ben soruyorum.", 2.6),                       # the bandage, silence and a heartbeat
+    ("elimi",     "ZEHRA_IC", "Elimi çekmeliydim… Çekemedim.", 1.2),         # Selin at the door, the shutter
+    ("kopru2",    "ZEHRA_IC", "Ama o gece, bizi gören biri daha vardı.", 1.2),
+    ("demek",     "SELIN",    "Demek öyle.", 2.0),                          # dawn on the jetty, no words
+    # -- the jetty at dawn (bridge lines carry the viewer from scene to scene)
+    ("iskele",    "ZEHRA_IC", "Ertesi sabah babam beni iskelede buldu. İlk kez yalnızdık.", 0.8),
+    ("yaptirdim", "KENAN",    "O bileziği yirmi iki yıl önce ben yaptırmıştım. Sevdiğim bir kadına.", 0.7),
+    ("neoldu",    "ZEHRA",    "Ne oldu ona, efendim?", 0.6),
+    ("oldu",      "KENAN",    "Öldü dediler.", 0.9),
+    ("olmediyse", "ZEHRA",    "Ya ölmediyse, efendim?", 0.8),
+    ("nedemek",   "KENAN",    "Ne demek istiyorsun sen?", 0.7),
+    ("okadin",    "ZEHRA",    "O kadın benim…", 2.0),                       # she looks up: Nermin, the photo
+    ("ozur",      "ZEHRA",    "Özür dilerim, efendim. Ben yanlış anladım.", 0.8),
+    ("nereden",   "KENAN",    "Zehra… Sen onu nereden tanıyorsun?", 1.2),
     # -- the dining room, morning (final)
-    ("bak",       "SELIN",    "Anneciğim, şuna bak! Nişanlım, gece yarısı hizmetçiyle!", 0.35),
-    ("asik",      "SELIN",    "Onlar birbirine âşık oluyor.", 0.5),
-    ("biliyorum", "NERMIN",   "Biliyorum.", 0.6),
-    ("neden",     "SELIN",    "O zaman neden hiçbir şey yapmıyorsun?", 1.0),  # Nermin's slow smile
+    ("pencere",   "ZEHRA_IC", "Gerçeği söyleyemedim. Annemin hayatı, o pencereden bakan kadının elindeydi.", 1.0),
+    ("kopru3",    "ZEHRA_IC", "Aynı sabah kahvaltıda, Selin o fotoğrafı Nermin Hanım'a gösterdi.", 0.6),
+    ("bak",       "SELIN",    "Anneciğim, şuna bak! Nişanlım, gece yarısı hizmetçiyle!", 0.6),
+    ("asik",      "SELIN",    "Onlar birbirine âşık oluyor.", 0.7),
+    ("biliyorum", "NERMIN",   "Biliyorum.", 0.9),
+    ("neden",     "SELIN",    "O zaman neden hiçbir şey yapmıyorsun?", 1.2),  # Nermin's slow smile
     ("gec",       "NERMIN",   "Çünkü Kenan gerçeği öğrendiğinde… çok geç olacak.", 0.0),
 ]
 
@@ -71,6 +76,13 @@ TAKES = {
     "kenan": {"speakers": ["KENAN"], "direction": ""},
     "kaan": {"speakers": ["KAAN"], "direction": ""},
     "selin": {"speakers": ["SELIN"], "direction": ""},
+    "zehra2": {"speakers": ["ZEHRA", "ZEHRA_IC"], "direction": _ZEHRA},   # the published ep. 2 pick-up (pencere)
+    "zehra_b": {
+        "speakers": ["ZEHRA", "ZEHRA_IC"],
+        "direction": _ZEHRA + (
+            " Bunlar bölümün köprü cümleleri: Zehra'nın iç sesi, izleyiciye hikâyeyi anlatıyor ve bir sonraki "
+            "sahneye taşıyor. Sakin, net, merak uyandıran; fısıltı değil. Her cümle ayrı bir an."),
+    },
     "zehra_r": {
         "speakers": ["ZEHRA", "ZEHRA_IC"],
         "direction": _ZEHRA + (

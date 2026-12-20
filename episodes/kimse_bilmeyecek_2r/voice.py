@@ -15,18 +15,21 @@ MODEL = "gemini-3.1-flash-tts-preview"
 # each pick-up on the model of the character's published take, except Zehra: her 3.1 pick-up left seconds of silence
 # and whispered (zehra2_v1), the 2.5 one was clean (zehra2_v2)
 TAKE_MODEL = {"nermin": "gemini-2.5-flash-preview-tts", "nermin_r": "gemini-2.5-flash-preview-tts",
-              "zehra_r": "gemini-2.5-flash-preview-tts"}
-TAKE_VER = {"nermin": "v2"}
-TEMPO = 1.08
+              "zehra_r": "gemini-2.5-flash-preview-tts",
+              "zehra2": "gemini-2.5-flash-preview-tts", "zehra_b": "gemini-2.5-flash-preview-tts"}
+TAKE_VER = {"nermin": "v2", "zehra2": "v2"}
+TEMPO = 1.0           # the user: too fast, the story gets lost -> natural pace, full pauses
+GAP_SCALE = 1.0
 HOOK_TEMPO = 1.0      # the opening line keeps its own pace (the pause in the middle is the point)
-MAX_PAUSE = 0.2
+MAX_PAUSE = 0.3
 # lines whose own pause (the "..." beat) must survive the pause tightening
 PAUSE_KEEP = {"kenan": 0.45, "zehra_r": 0.6, "nermin_r": 0.5, "kenan_r": 0.5}
 LEAD_IN = 0.15
 LEVEL = {"hook": 0.5, "bak": 2.0, "neden": 1.0, "tehdit": -1.0, "sustu": -1.0, "demek": -1.5, "gec": -0.5,
          "elimi": -1.0}
 EXTERNAL = {}
-LINE_TAKE = {"hook": "zehra_r", "elimi": "zehra_r", "olmediyse": "zehra_r", "okadin": "zehra_r", "ozur": "zehra_r",
+LINE_TAKE = {"pencere": "zehra2", "kopru1": "zehra_b", "kopru2": "zehra_b", "kopru3": "zehra_b",
+             "hook": "zehra_r", "elimi": "zehra_r", "olmediyse": "zehra_r", "okadin": "zehra_r", "ozur": "zehra_r",
              "nedemek": "kenan_r", "nereden": "kenan_r", "asik": "selin_r", "neden": "selin_r",
              "biliyorum": "nermin_r", "gec": "nermin_r"}
 

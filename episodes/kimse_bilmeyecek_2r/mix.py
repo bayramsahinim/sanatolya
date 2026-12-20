@@ -33,7 +33,7 @@ T_TITLE = SH("13a", card="title")
 T_SELIN = SH("24d")["t0"]           # Selin at the door
 T_SHUTTER = SH("N19")["t0"]      # the photo (the flash frame)
 T_JETTY = SH("25a")["t0"]
-T_WINDOW = SH("26c")["t0"]          # Nermin at the window with the photo
+T_WINDOW = SH("N28")["t0"]          # Nermin at the window with the photo
 T_SLAM = SH("27a")["t0"]
 T_BLACK, T_END = SH("28c", card="black")["t0"], SH("13a", card="end")["t0"]
 

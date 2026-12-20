@@ -179,7 +179,7 @@ def build(cfg):
         tts.write_wav(sped, np.clip(x, -1, 1))
         d = len(x) / SR
         timeline.append({"id": l, "speaker": s, "text": txt, "start": round(t, 3), "end": round(t + d, 3)})
-        t += d + (gap if gap >= 1.0 else gap * 0.55)  # tight cues; story beats (>= 1 s) stay
+        t += d + (gap if gap >= 1.0 else gap * getattr(cfg, "GAP_SCALE", 0.55))  # tight cues; story beats (>= 1 s) stay
     dur = round(t + 0.2, 3)
     words = {}
     for e in timeline:
