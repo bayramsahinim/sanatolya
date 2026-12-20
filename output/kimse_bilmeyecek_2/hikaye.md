@@ -5,8 +5,10 @@
 ## Kaldığımız yer
 Gece, karanlık koridor. Nermin Hanım: "Seni bu eve adım attığın gün tanıdım. Nazlı'nın kızı."
 
-## Hook (fısıltıyla)
-ZEHRA (iç ses): Nermin Hanım beni kovmadı. Keşke kovsaydı.
+## Hook (fısıltı yok: dik, net, çarpıcı)
+ZEHRA (iç ses): Âşık olduğum adam ağabeyim olabilir. Ve bunu bilen tek kadın, bizi bilerek birbirimize itiyor.
+(Alternatifler: "Babamın karısı, annemin fotoğrafını yirmi iki yıldır cebinde taşıyor." /
+"Annemi bu evde ölü gösteren kadın, onun adresini ezbere biliyor.")
 
 ## 1. Koridor, aynı gece
 NERMİN: Seni kovmayacağım. Kovarsam Kenan merak eder.
