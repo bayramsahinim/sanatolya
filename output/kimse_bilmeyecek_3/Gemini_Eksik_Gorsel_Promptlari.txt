@@ -1,0 +1,212 @@
+KİMSE BİLMEYECEK – 3. BÖLÜM – EKSİK GÖRSELLER İÇİN PROMPTLAR
+============================================================
+
+ELİMDE OLANLAR (10): P01, P02, P03, P07, P08, P09, P10, P14, P16, P17
+
+EKSİKLER (12):
+  ★ Kritik, final bunlarsız kurulmaz:  P15, P19, P21, P22
+    İsteğe bağlı, kurguyu güzelleştirir: P04, P05, P06, P11, P12, P13, P18, P20
+
+DÜZELTME (2, isteğe bağlı): P08 ve P10 (en altta)
+
+NASIL ÜRETİLİR
+- "YÜKLE" satırındaki görselleri Gemini'ye ekle, sonra promptu aynen yapıştır.
+  KS = 1. bölümün karakter sayfası. N.. = 2. bölüm görsellerin. P.. = 3. bölüm için yeni ürettiğin görseller.
+  Yeni ürettiğin P karelerini referans vermek önemli: mekân, ışık ve kıyafetler onlarla aynı olsun.
+- Kaydederken dosya adını aynen kullan (P15_bos_toprak.png gibi).
+- Kenan finalde de çalışma odasındaki gibi açık mavi gömlek + bej hırka giyiyor (P08 ile aynı).
+- Zehra'nın bileziği HEP SOL BİLEKTE; sol avucunda küçük ten rengi yara bandı.
+
+######################################################################
+SAHNE 1 – HİZMETÇİ ODASI, GECE (00:04–00:20)
+######################################################################
+
+P04_oda_hat_kapandi.png
+Kullanım: "Annemin evinde bir yabancı vardı. Ve artık benim sesimi biliyordu."
+YÜKLE: KS + P02 + P01 (yeni ürettiğin)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same attic servant's room, same
+moonlight. CLOSE-UP of ZEHRA lowering the phone from her ear and staring at its dark screen (the call has ended);
+her face frozen in fear, one tear on her cheek, lips pressed together. Head and shoulders. ZEHRA: 22, dark brown
+hair in a low bun with loose strands, black maid dress with white round collar (thin antique gold bangle with an
+engraved vine pattern and one small red stone on her LEFT wrist, a small skin-coloured plaster on her LEFT palm).
+Preserve the exact character identity from the references: same faces, hairstyles, hair colors and outfits. Not
+looking into the camera. 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo, no
+watermark.
+
+P05_yali_tek_pencere.png
+Kullanım: "O gece uyumayan tek kişi ben değildim."
+YÜKLE: KS + 13a (gece yalı) + P02 (çatı katı)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. The white wooden Ottoman yalı on the
+Bosphorus at night, seen from the water. The whole house is dark except ONE warm lit window on the first floor (the
+master's study), where a man's silhouette stands. Black water with soft reflections, a few distant lights on the
+opposite shore. Wide shot, the yalı in the middle of the frame. No people in close-up. Preserve the exact character
+identity from the references: same faces, hairstyles, hair colors and outfits. Not looking into the camera. 9:16
+vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+######################################################################
+SAHNE 2 – KENAN'IN ÇALIŞMA ODASI, AYNI GECE (00:20–00:38)
+######################################################################
+
+P06_cekmece.png
+Kullanım: (Kenan kilitli çekmeceyi açar)
+YÜKLE: KS + P08 (Kenan çalışma odası)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. A dark wood-panelled study at night,
+green banker's lamp, books. CLOSE-UP of KENAN's hand turning a small brass key in the lock of an old desk drawer;
+his face is half visible above, lit by the lamp, tense. KENAN wears a light blue shirt and a beige cardigan, a
+wedding ring on his right hand. KENAN: about 60, grey temples, grey moustache, tired dignified face. Preserve the exact character
+identity from the references: same faces, hairstyles, hair colors and outfits. Not looking into the camera. 9:16
+vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+######################################################################
+SAHNE 3 – MUTFAK, SABAH (00:38–00:56)
+######################################################################
+
+P11_telefon_nazli_pencere.png
+Kullanım: (telefonda bu sabahki fotoğraf: Nazlı penceresinde)
+YÜKLE: P10 (mutfak) + N28 (Balat fotoğrafı) + N05 (mavi kapı)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. INSERT CLOSE-UP of a modern smartphone
+held in a woman's hand with burgundy nail polish and a gold ring. On the screen: a long-lens photo, taken secretly
+this morning, of NAZLI (about 45, dark hair with grey strands, navy cardigan) watering flowers at the window of a
+small old house with a BLUE door in Balat. The kitchen is a soft blur behind. No text or interface elements on the
+screen. Preserve the exact character identity from the references: same faces, hairstyles, hair colors and outfits.
+Not looking into the camera. 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo,
+no watermark.
+
+P12_zehra_anladi.png
+Kullanım: "Bu akşam Kaan'ın çayını sen götüreceksin. Ve kapıyı kapatacaksın." / "Neden?"
+YÜKLE: KS + P10 (mutfak) + P01 (Zehra yakın)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same morning kitchen. CLOSE-UP of
+ZEHRA, cornered against the counter, NERMIN's shoulder a dark blur in the foreground. Her eyes move from the phone
+to NERMIN's face: fear turning into understanding and anger, jaw tight, she does not cry. Soft daylight. ZEHRA: 22,
+dark brown hair in a low bun with loose strands, black maid dress with white round collar, white apron. Preserve the
+exact character identity from the references: same faces, hairstyles, hair colors and outfits. Not looking into the
+camera. 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+P13_nermin_kapat.png
+Kullanım: "Gerisini düşünme. Sadece kapıyı kapat."
+YÜKLE: KS + P10 (mutfak) + P09 (Nermin yakın)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same morning kitchen. CLOSE-UP of
+NERMIN, calm again, a tiny cold smile at the corner of her mouth, looking down at ZEHRA (out of frame). Daylight on
+her face, the blue tiles soft behind her. Navy silk blouse, pearl necklace. NERMIN: about 55, auburn hair in a high
+elegant updo, pearl earrings, cold blue eyes. Preserve the exact character identity from the references: same faces,
+hairstyles, hair colors and outfits. Not looking into the camera. 9:16 vertical composition, high resolution. No
+text, no letters, no subtitles, no logo, no watermark.
+
+######################################################################
+SAHNE 4 – MEZARLIK, ÖĞLEN (00:56–01:08)
+######################################################################
+
+P15_bos_toprak.png   ★
+Kullanım: "Burada kimse yatmıyor… değil mi Rıza?"
+YÜKLE: KS + P14 (mezarlık yürüyüş) + P16 (Kenan yakın)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same cemetery. KENAN stands at the
+edge of a bare, unmarked patch of earth between two old graves: no headstone, no name, only grass and a small broken
+stone. He looks down at it. Behind him RIZA stands with his cap in his hands, eyes on the ground, silent.
+Medium-wide shot, both figures, grey sky. KENAN: about 60, grey temples, grey moustache, tired dignified face, dark wool overcoat.
+RIZA (new character): a thin man of about 70, white moustache, grey flat cap, old grey wool coat, shoulders bowed, a
+former family driver. Preserve the exact character identity from the references: same faces, hairstyles, hair colors
+and outfits. Not looking into the camera. 9:16 vertical composition, high resolution. No text, no letters, no
+subtitles, no logo, no watermark.
+
+######################################################################
+SAHNE 5 – KAAN'IN ODASI, GECE (01:08–01:30)
+######################################################################
+
+P18_kaan_pencere.png
+Kullanım: "Selin'le konuştum. Nişanı bozacağım."
+YÜKLE: KS + N13 (Kaan) + P17 (Kaan'ın odası)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same bedroom at night. KAAN stands at
+a tall window, the dark Bosphorus and distant lights behind him, turning toward the door (toward ZEHRA, out of
+frame) with a determined, tender look. Lamp light on one side of his face. Medium shot. KAAN: black wavy hair, light
+stubble, white open-collar shirt with rolled sleeves, navy trousers. Preserve the exact character identity from the
+references: same faces, hairstyles, hair colors and outfits. Not looking into the camera. 9:16 vertical composition,
+high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+P19_kaan_yaklasir.png   ★
+Kullanım: "Yapmayın, Kaan Bey. Bu yanlış." / "Neden yanlış olsun?"
+YÜKLE: KS + N01 (alınlar) + N13 (Kaan) + P17 (Kaan'ın odası)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same bedroom at night. Two-shot in
+profile: KAAN has stepped very close to ZEHRA, who still holds the tray between them like a shield; the tea glass
+trembles. He looks at her, she looks down and away. Warm lamp light, deep shadows, the closed door behind her. Waist
+up. KAAN: black wavy hair, light stubble, white open-collar shirt with rolled sleeves, navy trousers. ZEHRA: 22,
+dark brown hair in a low bun with loose strands, black maid dress with white round collar. Preserve the exact
+character identity from the references: same faces, hairstyles, hair colors and outfits. Not looking into the
+camera. 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+P20_zehra_agabey.png
+Kullanım: "Çünkü belki de ağabeyimsin."
+YÜKLE: KS + P17 (Kaan'ın odası) + P01 (Zehra yakın)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same bedroom at night. CLOSE-UP of
+ZEHRA, eyes closed, a single tear, lips pressed together, holding back what she cannot say. Warm lamp light on her
+face, KAAN's shoulder a dark blur at the edge of the frame. ZEHRA: 22, dark brown hair in a low bun with loose
+strands, black maid dress with white round collar. Preserve the exact character identity from the references: same
+faces, hairstyles, hair colors and outfits. Not looking into the camera. 9:16 vertical composition, high resolution.
+No text, no letters, no subtitles, no logo, no watermark.
+
+P21_kapi_acilir.png   ★
+Kullanım: (kapı açılır: Kenan eşikte, arkasında Nermin gülümser)
+YÜKLE: KS + P17 (Kaan'ın odası) + P08 (Kenan) + P10 (Nermin lacivert bluz) + P07 (eski fotoğraf)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. The bedroom door has swung open. Shot
+from inside the room: KENAN stands in the doorway, frozen, holding the old faded photograph in one hand. Behind him,
+half hidden in the dark corridor, NERMIN watches with a slow, satisfied smile. In the foreground, blurred and out of
+focus, ZEHRA and KAAN standing too close. Warm room light on KENAN, cold darkness behind him. KENAN: about 60, grey
+temples, tired dignified face, light blue shirt, beige cardigan (as in the study reference). NERMIN: about 55,
+auburn hair in a high elegant updo, pearl earrings, cold blue eyes, navy silk blouse, pearls. The photograph is the
+same faded colour photo of the young woman in the blue floral dress. Preserve the exact character identity from the
+references: same faces, hairstyles, hair colors and outfits. Not looking into the camera. 9:16 vertical composition,
+high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+P22_kenan_nazli_mi.png   ★
+Kullanım: "Zehra… Annenin adı Nazlı mı?"
+YÜKLE: KS + P16 (Kenan yakın) + P08 (Kenan kıyafet) + P07 (eski fotoğraf)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. CLOSE-UP of KENAN in the doorway: his
+voice is about to break; eyes wet and searching, fixed on ZEHRA (out of frame), the old photograph raised slightly
+in his trembling hand at the bottom of the frame. Warm light on his face, black corridor behind him. KENAN: about
+60, grey temples, grey moustache, tired dignified face, light blue shirt, beige cardigan (as in the study reference). The photograph
+is the same faded colour photo of the young woman in the blue floral dress. Preserve the exact character identity
+from the references: same faces, hairstyles, hair colors and outfits. Not looking into the camera. 9:16 vertical
+composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+
+######################################################################
+DÜZELTMELER (isteğe bağlı, aynı Gemini sohbetinde)
+######################################################################
+
+P08_kenan_telefon.png  (masadaki fotoğraf farklı bir kadın)
+YÜKLE: P08 + P07
+--------------------------------------------------------------------
+Same image, change only one thing: the photo lying on the desk must be exactly the same faded colour photograph
+as the attached reference: the young woman with long dark hair in the blue floral dress on the jetty, with the
+thin gold bangle on her left wrist. Keep everything else identical: KENAN, the phone, the green lamp, the books.
+No text, no letters, no logo, no watermark.
+
+P10_mutfak_sikistirma.png  (Zehra'nın bileziği yok)
+YÜKLE: P10 + P01
+--------------------------------------------------------------------
+Same image, change only one thing: ZEHRA wears the thin antique gold bangle with an engraved vine pattern and
+one small red stone on her LEFT wrist (the hand resting on the counter), exactly as in the attached reference.
+Keep everything else identical. No text, no letters, no logo, no watermark.
