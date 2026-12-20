@@ -29,7 +29,7 @@ T_BLACK, T_END = SH("28c", card="black")["t0"], SH("13a", card="end")["t0"]
 def score(n, cue):
     """One cue per story beat, all Kevin MacLeod (the same pieces as ep. 1, so the series sounds like itself)."""
     cue("Dark Times", 3.0, 0.0, S("onceki") - 0.1, db=-1, fi=0.05, hard_end=True)       # hook
-    cue("Long Note Three", 154.15, S("onceki") - 0.08, S("kovmam") + 0.3, db=3, fi=0.01, fo=0.8)  # recap: ep.1's hit
+    cue("Long Note Three", 154.15, S("onceki") - 0.08, S("kovmam") + 0.3, db=-1, fi=0.01, fo=0.8)  # recap: ep.1's hit
     cue("Long Note Three", 3.0, S("kovmam") - 0.2, S("sustu"), db=-2, fi=1.0, fo=0.8)    # the threat in the corridor
     cue("Wounded", 0.0, S("sustu") - 0.2, S("kaniyor") - 0.3, db=-2, fi=0.8, fo=1.0)    # she is alive, hiding; the title
     cue("Heartbreaking", 0.0, S("kaniyor") - 0.5, S("demek") - 0.1, db=-4, fi=1.2, hard_end=True)  # the bandage
