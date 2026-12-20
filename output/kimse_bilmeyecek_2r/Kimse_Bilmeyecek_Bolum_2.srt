@@ -1,168 +1,208 @@
 1
-00:00:00,090 --> 00:00:01,470
+00:00:00,090 --> 00:00:01,480
 Âşık olduğum adam…
 
 2
-00:00:01,471 --> 00:00:03,210
+00:00:01,481 --> 00:00:03,210
 öz ağabeyim olabilir.
 
 3
-00:00:04,083 --> 00:00:05,443
-Seni kovmayacağım.
+00:00:04,283 --> 00:00:05,931
+Bunu bilen tek kadın,
 
 4
-00:00:05,444 --> 00:00:07,462
-Kovarsam Kenan soru sorar.
+00:00:05,932 --> 00:00:08,383
+o gece beni koridorda durdurdu.
 
 5
-00:00:07,494 --> 00:00:08,754
-Burada kalacaksın.
+00:00:08,840 --> 00:00:10,390
+Seni kovmayacağım.
 
 6
-00:00:08,755 --> 00:00:10,126
-Gözümün önünde.
+00:00:10,391 --> 00:00:12,720
+Kovarsam Kenan soru sorar.
 
 7
-00:00:10,246 --> 00:00:12,140
-Ya babama gerçeği söylersem?
+00:00:13,006 --> 00:00:14,476
+Burada kalacaksın.
 
 8
-00:00:12,235 --> 00:00:13,915
-Bu fotoğraf dün çekildi.
+00:00:14,477 --> 00:00:16,006
+Gözümün önünde.
 
 9
-00:00:13,916 --> 00:00:15,681
-Balat, mavi kapılı ev.
+00:00:16,408 --> 00:00:18,548
+Ya babama gerçeği söylersem?
 
 10
-00:00:15,956 --> 00:00:18,566
-Yirmi iki yıl önce annene de aynısını söyledim:
+00:00:18,957 --> 00:00:20,757
+Bu fotoğraf dün çekildi.
 
 11
-00:00:18,567 --> 00:00:21,572
-Kenan'a bir daha görünürsen, yaşamazsın.
+00:00:20,758 --> 00:00:22,902
+Balat, mavi kapılı ev.
 
 12
-00:00:22,412 --> 00:00:24,876
-Sustu. O yüzden hâlâ yaşıyor.
+00:00:23,942 --> 00:00:26,972
+Yirmi iki yıl önce annene de aynısını söyledim:
 
 13
-00:00:26,116 --> 00:00:29,076
-Annem ölmemişti, saklanmıştı.
+00:00:26,973 --> 00:00:30,362
+Kenan'a bir daha görünürsen, yaşamazsın.
 
 14
-00:00:29,288 --> 00:00:30,792
-O evde adımı söyleme
+00:00:31,233 --> 00:00:33,993
+Sustu. O yüzden hâlâ yaşıyor.
 
 15
-00:00:30,793 --> 00:00:32,290
-demesinin sebebi buymuş.
+00:00:35,602 --> 00:00:38,862
+Annem ölmemişti, saklanmıştı.
 
 16
-00:00:32,322 --> 00:00:35,042
-Sabah kırıkları toplarken elimi kesmiştim.
+00:00:39,555 --> 00:00:41,162
+O evde adımı söyleme
 
 17
-00:00:35,043 --> 00:00:36,662
-Kimse fark etmemişti.
+00:00:41,163 --> 00:00:42,775
+demesinin sebebi buymuş.
 
 18
-00:00:36,742 --> 00:00:37,803
-Biri hariç.
+00:00:44,805 --> 00:00:47,785
+Sabah kırıkları toplarken elimi kesmiştim.
 
 19
-00:00:37,804 --> 00:00:38,773
-Elin kanıyor.
+00:00:47,845 --> 00:00:49,525
+Kimse fark etmemişti.
 
 20
-00:00:38,774 --> 00:00:40,270
-Neden kimseye söylemedin?
+00:00:49,885 --> 00:00:51,145
+Biri hariç.
 
 21
-00:00:40,303 --> 00:00:43,229
-Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
+00:00:51,390 --> 00:00:52,520
+Elin kanıyor.
 
 22
-00:00:43,372 --> 00:00:44,586
-Ben soruyorum.
+00:00:52,521 --> 00:00:54,310
+Neden kimseye söylemedin?
 
 23
-00:00:46,776 --> 00:00:48,096
-Elimi çekmeliydim…
+00:00:54,588 --> 00:00:57,828
+Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
 
 24
-00:00:48,097 --> 00:00:49,490
-Çekemedim.
+00:00:58,439 --> 00:00:59,859
+Ben soruyorum.
 
 25
-00:00:50,780 --> 00:00:52,640
-Demek öyle.
+00:01:02,149 --> 00:01:03,599
+Elimi çekmeliydim…
 
 26
-00:00:54,697 --> 00:00:58,197
-O bileziği yirmi iki yıl önce ben yaptırmıştım.
+00:01:03,600 --> 00:01:05,049
+Çekemedim.
 
 27
-00:00:58,777 --> 00:01:00,099
-Sevdiğim bir kadına.
+00:01:05,936 --> 00:01:09,076
+Ama o gece, bizi gören biri daha vardı.
 
 28
-00:01:00,131 --> 00:01:01,234
-Ne oldu ona, efendim?
+00:01:10,019 --> 00:01:11,979
+Demek öyle.
 
 29
-00:01:01,294 --> 00:01:02,399
-Öldü dediler.
+00:01:13,646 --> 00:01:16,046
+Ertesi sabah babam beni iskelede buldu.
 
 30
-00:01:02,519 --> 00:01:04,059
-Ya ölmediyse, efendim?
+00:01:16,047 --> 00:01:17,426
+İlk kez yalnızdık.
 
 31
-00:01:04,196 --> 00:01:05,715
-Ne demek istiyorsun sen?
+00:01:17,930 --> 00:01:21,650
+O bileziği yirmi iki yıl önce ben yaptırmıştım.
 
 32
-00:01:05,775 --> 00:01:06,895
-O kadın benim…
+00:01:22,370 --> 00:01:23,910
+Sevdiğim bir kadına.
 
 33
-00:01:08,283 --> 00:01:09,413
-Özür dilerim, efendim.
+00:01:24,272 --> 00:01:25,452
+Ne oldu ona, efendim?
 
 34
-00:01:09,414 --> 00:01:10,402
-Ben yanlış anladım.
+00:01:25,879 --> 00:01:27,079
+Öldü dediler.
 
 35
-00:01:10,517 --> 00:01:14,317
-Zehra… Sen onu nereden tanıyorsun?
+00:01:27,728 --> 00:01:29,328
+Ya ölmediyse, efendim?
 
 36
-00:01:15,049 --> 00:01:16,609
-Anneciğim, şuna bak!
+00:01:30,021 --> 00:01:31,821
+Ne demek istiyorsun sen?
 
 37
-00:01:16,610 --> 00:01:18,891
-Nişanlım, gece yarısı hizmetçiyle!
+00:01:32,172 --> 00:01:33,352
+O kadın benim…
 
 38
-00:01:18,924 --> 00:01:21,097
-Onlar birbirine âşık oluyor.
+00:01:35,146 --> 00:01:36,356
+Özür dilerim, efendim.
 
 39
-00:01:21,212 --> 00:01:22,051
-Biliyorum.
+00:01:36,357 --> 00:01:37,566
+Ben yanlış anladım.
 
 40
-00:01:22,121 --> 00:01:24,362
-O zaman neden hiçbir şey yapmıyorsun?
+00:01:38,045 --> 00:01:42,105
+Zehra… Sen onu nereden tanıyorsun?
 
 41
-00:01:25,152 --> 00:01:27,182
-Çünkü Kenan gerçeği öğrendiğinde…
+00:01:43,044 --> 00:01:44,624
+Gerçeği söyleyemedim.
 
 42
-00:01:27,183 --> 00:01:28,772
+00:01:44,625 --> 00:01:45,557
+Annemin hayatı,
+
+43
+00:01:45,558 --> 00:01:48,244
+o pencereden bakan kadının elindeydi.
+
+44
+00:01:48,882 --> 00:01:50,345
+Aynı sabah kahvaltıda,
+
+45
+00:01:50,346 --> 00:01:53,637
+Selin o fotoğrafı Nermin Hanım'a gösterdi.
+
+46
+00:01:53,877 --> 00:01:55,617
+Anneciğim, şuna bak!
+
+47
+00:01:55,618 --> 00:01:58,097
+Nişanlım, gece yarısı hizmetçiyle!
+
+48
+00:01:58,532 --> 00:02:00,852
+Onlar birbirine âşık oluyor.
+
+49
+00:02:01,397 --> 00:02:02,317
+Biliyorum.
+
+50
+00:02:02,917 --> 00:02:05,337
+O zaman neden hiçbir şey yapmıyorsun?
+
+51
+00:02:06,302 --> 00:02:08,472
+Çünkü Kenan gerçeği öğrendiğinde…
+
+52
+00:02:08,473 --> 00:02:10,142
 çok geç olacak.
 

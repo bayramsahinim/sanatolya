@@ -1,72 +1,83 @@
-KİMSE BİLMEYECEK – 2. BÖLÜM – REVİZE SENARYO (REVİZYON 2)
-=========================================================
-Süre: 91,6 sn (88,9 sn hikâye + 0,8 sn siyah + 1,5 sn kapanış kartı)
+KİMSE BİLMEYECEK – 2. BÖLÜM – REVİZE SENARYO (REVİZYON 2, SAKİN KURGU)
+=====================================================================
+Süre: 133,0 sn (130,7 sn hikâye + 0,8 sn siyah + 1,5 sn kapanış kartı)
 Parantez içindekiler görüntü ve ses. "(iç ses)" = Zehra'nın iç sesi, altyazıda italik.
+[KÖPRÜ] = sahneler arasında izleyiciyi bir sonraki sahneye taşıyan iç ses cümlesi.
+
+Bu sürümde değişenler (izleyici geri bildirimi: "çok hızlı, geçişler hızlı, izleyen hikâyeden kopuyor"):
+  - Sahneler arasına 5 köprü cümlesi eklendi (Zehra'nın iç sesi).
+  - Seslendirme hızlandırılmıyor (önceki sürüm %8 hızlıydı); replikler arası duraklamalar tam bırakıldı.
+  - Görsel sayısı azaltıldı: her cümleye tek görsel, 50 çekim (önceki 62); en kısa çekim 1,2 sn.
+  - Kamera hareketleri yavaş (%4–8'lik hafif yaklaşma); görseller arasında yumuşak geçiş (0,4 sn),
+    sahne değişimlerinde daha uzun geçiş (0,9 sn).
 
 AÇILIŞ (00:00–00:04)
-  (Gece mutfak. Zehra ile Kaan yüz yüze, çok yakın. Kalp atışı. Kamera yavaşça yaklaşıyor.)
-  ZEHRA (iç ses): Âşık olduğum adam…
-  (Duraksama. Kaan'ın yüzü.)
-  ZEHRA (iç ses): öz ağabeyim olabilir.
-  ("Ve bunu bilen tek kadın…" cümlesi çıkarıldı: Nermin'in niyeti finale kadar saklı.)
-  (Selin'li soğuk açılış da çıkarıldı. Finaldeki yeni diyalogda Selin'in o cümleleri artık yok; açılışta
-  gösterilseydi hiç yaşanmayacak bir anı göstermiş olurduk.)
+  (Gece mutfak. Zehra ile Kaan yüz yüze, çok yakın. Kalp atışı.)
+  ZEHRA (iç ses): Âşık olduğum adam… öz ağabeyim olabilir.
 
-KORİDOR, AYNI GECE (00:04–00:32)
-  (Karanlıktan açılış. Topuk sesleri. Nermin koridorda yürüyor. Saat tıkırtısı, cırcır böcekleri.)
+[KÖPRÜ 1] (00:04–00:08)
+  (Karanlık koridor, topuk sesleri; Nermin yürüyerek geliyor.)
+  ZEHRA (iç ses): Bunu bilen tek kadın, o gece beni koridorda durdurdu.
+
+KORİDOR, AYNI GECE (00:08–00:43)
   NERMİN: Seni kovmayacağım. Kovarsam Kenan soru sorar.
-  NERMİN: Burada kalacaksın. (Gözlerine yakın plan.) Gözümün önünde.
+  NERMİN: Burada kalacaksın. Gözümün önünde.
   ZEHRA: Ya babama gerçeği söylersem?
-  NERMİN: Bu fotoğraf dün çekildi. (Fotoğrafa, sonra mavi kapıya yaklaşma.) Balat, mavi kapılı ev.
+  NERMİN: Bu fotoğraf dün çekildi. Balat, mavi kapılı ev.
+  (Zehra fotoğrafa bakıyor. Sessizlik.)
   (22 YIL ÖNCE – soluk, sıcak tonlar, yağmur.)
-  NERMİN: Yirmi iki yıl önce annene de aynısını söyledim:
-  (Bugün, soğuk ton. Nermin yakın.) Kenan'a bir daha görünürsen, yaşamazsın.
-  (Sessizlik. Zehra'nın yüzü.)
-  NERMİN: Sustu. O yüzden hâlâ yaşıyor. (Nazlı, bugün, odasında.)
-  (Sessizlik, müzik çekiliyor. Zehra elini ağzına kapatıyor, gözleri doluyor. Sonra yine fotoğraf.)
+  NERMİN: Yirmi iki yıl önce annene de aynısını söyledim: Kenan'a bir daha görünürsen, yaşamazsın.
+  NERMİN: Sustu. O yüzden hâlâ yaşıyor. (Nazlı, bugün.)
+  (Sessizlik. Zehra elini ağzına kapatıyor.)
   ZEHRA (iç ses): Annem ölmemişti, saklanmıştı.
   (YILLAR ÖNCE – annesiyle.)
   ZEHRA (iç ses): O evde adımı söyleme demesinin sebebi buymuş.
 
-BAŞLIK (00:32–00:34) – gece yalı, "2. BÖLÜM – KİMSE BİLMEYECEK", hikâye altında sürüyor.
+BAŞLIK (00:43–00:45) – gece yalı, "2. BÖLÜM – KİMSE BİLMEYECEK".
 
-MUTFAK, GECE YARISI (00:34–00:53)
-  (Küçük bir cam kırılma sesi köprü oluyor.)
-  ZEHRA (iç ses): Sabah kırıkları toplarken elimi kesmiştim. (Kanayan el, lavabo.)
-  Kimse fark etmemişti. (Zehra tek başına.) Biri hariç. (Kaan kapıda; odak ona kayıyor.)
-  KAAN: Elin kanıyor. (Zehra elini saklıyor.) Neden kimseye söylemedin?
+MUTFAK (00:45–01:05)
+  (Küçük bir cam sesi. Yerde kırık bardak.)
+  ZEHRA (iç ses): Sabah kırıkları toplarken elimi kesmiştim. Kimse fark etmemişti. Biri hariç.
+  KAAN: Elin kanıyor. Neden kimseye söylemedin?
   ZEHRA: Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
   KAAN: Ben soruyorum.
-  (Sessizlik, kalp atışı, kumaş sesi. Bandaj. Parmaklar. Zehra'nın gözleri.)
-  ZEHRA (iç ses): Elimi çekmeliydim…
-  (İkisi aynı kadrajda.)
-  ZEHRA (iç ses): Çekemedim.
-  (Kapı aralığında Selin, telefonu kaldırıyor. Deklanşör, beyaz flaş: çekilen kare, kahvaltıdaki telefonda
-  görünen fotoğrafın aynısı.)
+  (Sessizlik, kalp atışı. Elini tutuyor, sarıyor.)
+  ZEHRA (iç ses): Elimi çekmeliydim… Çekemedim.
+
+[KÖPRÜ 2] (01:05–01:09)
+  (Kapı aralığında Selin, telefonu kaldırmış.)
+  ZEHRA (iç ses): Ama o gece, bizi gören biri daha vardı.
+  (Deklanşör, beyaz flaş: telefon ekranında ikisi.)
   SELİN: Demek öyle.
 
-İSKELE, ŞAFAK (00:53–01:15)
-  (Sözsüz açılış: iskele, çay masası, Zehra. Dalga, rüzgâr, uzakta martılar ve vapur düdüğü.
-  "Ertesi sabah babam beni iskelede buldu" iç sesi çıkarıldı: görüntü bunu zaten anlatıyor.)
-  (Kenan yürüyerek geliyor.)
-  KENAN: (Bilezik yakın plan, fark ettiği an) O bileziği yirmi iki yıl önce ben yaptırmıştım.
-  Sevdiğim bir kadına.
+[KÖPRÜ 3] (01:12–01:16)
+  (Şafak. İskele, yalı. Zehra çay hazırlıyor; Kenan'ın gölgesi düşüyor.)
+  ZEHRA (iç ses): Ertesi sabah babam beni iskelede buldu. İlk kez yalnızdık.
+
+İSKELE, ŞAFAK (01:16–01:42)
+  KENAN: O bileziği yirmi iki yıl önce ben yaptırmıştım. Sevdiğim bir kadına.
   ZEHRA: Ne oldu ona, efendim?
   KENAN: Öldü dediler.
   ZEHRA: Ya ölmediyse, efendim?
   KENAN: Ne demek istiyorsun sen?
   ZEHRA: O kadın benim…
-  (Zehra başını kaldırıyor: pencerede Nermin, Balat fotoğrafını cama tutmuş. Hızlı yaklaşma, müzik kesilip
-  tek bir vurguya dönüyor. Fotoğraf. Zehra'nın yüzü değişiyor.)
+  (Pencerede Nermin, Balat fotoğrafını cama tutmuş. Müzik tek bir vurguya dönüyor.)
   ZEHRA: Özür dilerim, efendim. Ben yanlış anladım.
   KENAN: Zehra… Sen onu nereden tanıyorsun?
-  (Cevap yok. Zehra'nın yüzü ve bileklikteki bilezik.)
 
-KAHVALTI, SABAH – FİNAL (01:15–01:29)
-  (Selin telefonu masaya vuruyor. Bardaklar tıkırdıyor.)
-  SELİN: Anneciğim, şuna bak! (Telefon ekranı: geceki fotoğraf.) Nişanlım, gece yarısı hizmetçiyle!
+[KÖPRÜ 4] (01:42–01:48)
+  (Zehra arkasını dönmüş, yalıya bakıyor; penceredeki Nermin.)
+  ZEHRA (iç ses): Gerçeği söyleyemedim. Annemin hayatı, o pencereden bakan kadının elindeydi.
+
+[KÖPRÜ 5] (01:48–01:53)
+  (Kahvaltı masası, Selin.)
+  ZEHRA (iç ses): Aynı sabah kahvaltıda, Selin o fotoğrafı Nermin Hanım'a gösterdi.
+
+KAHVALTI – FİNAL (01:53–02:10)
+  (Selin telefonu masaya vuruyor.)
+  SELİN: Anneciğim, şuna bak! Nişanlım, gece yarısı hizmetçiyle!
   SELİN: Onlar birbirine âşık oluyor.
-  NERMİN: (Çayını yudumlayarak) Biliyorum.
+  NERMİN: Biliyorum.
   SELİN: O zaman neden hiçbir şey yapmıyorsun?
   (Nermin'in yavaş gülümsemesi. Işık kararıyor.)
   NERMİN: Çünkü Kenan gerçeği öğrendiğinde… çok geç olacak.
