@@ -38,8 +38,9 @@ def boxes(g):
 
 
 def single(key):
-    """A single 9:16 image (assets/images/kimse/N/<key>.jpg), its thin white frame (if any) trimmed off."""
-    im = Image.open(os.path.join(SRC, "N", f"{key}.jpg")).convert("RGB")
+    """A single 9:16 image (assets/images/kimse/<N|P>/<key>.jpg: ep. 2 "N", ep. 3 "P"), its thin white frame (if
+    any) trimmed off."""
+    im = Image.open(os.path.join(SRC, key[0], f"{key}.jpg")).convert("RGB")
     a = np.asarray(im.convert("L")).astype(float)
     H, W = a.shape
     col, row = (a > 228).mean(0), (a > 228).mean(1)
@@ -56,7 +57,7 @@ def panel(key):
     os.makedirs(CACHE, exist_ok=True)
     p = os.path.join(CACHE, f"{key}.png")
     if not os.path.exists(p):
-        if key.startswith("N"):
+        if key[0] in "NP":
             c = single(key)
         else:
             im, bx = boxes(int(key[:-1]))
