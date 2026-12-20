@@ -1,0 +1,571 @@
+KİMSE BİLMEYECEK – 2. BÖLÜM (REVİZYON 2) – YENİ GÖRSEL PROMPTLARI (N01–N33)
+==========================================================================
+
+HEDEF: 65 özgün kare = 32 mevcut kare + 33 yeni kare. Hiçbir görsel iki farklı çekim gibi kullanılmayacak
+(aynı kareyi yakınlaştırıp başka bir an gibi göstermek yok). Kare kare plan: Kurgu_Plani.txt.
+
+GEMİNİ'DE NASIL ÜRETİLİR
+1. Her prompt TEK bir dikey görsel üretir (2x2 ızgara değil), böylece her kare tam çözünürlükte gelir.
+2. Her promptun başındaki "YÜKLE" satırındaki görselleri Gemini'ye ekle, sonra promptu aynen yapıştır.
+   Kısaltmalar:
+     KS     = 1. bölümün karakter sayfası (ilk yüklediğin karakter tasarım görseli; yüz/kıyafet kilidi)
+     2B-1 … 2B-8 = 2. bölüm için yüklediğin 8 görsel:
+              2B-1 koridor (Nermin, Zehra, fotoğrafı tutan el, Balat fotoğrafı)
+              2B-2 geçmiş (Nermin yakın, 22 yıl önce yağmur, Zehra eli ağzında, bugünkü Nazlı)
+              2B-3 mutfak-1 (Zehra lavaboda, kanayan el, Kaan kapıda, Zehra elini saklıyor)
+              2B-4 mutfak-2 (Kaan, bandaj, ikisi yakın, Selin kapıda)
+              2B-5 iskele-1 (Zehra çay tepsisi, Kenan yürüyor, Kenan yakın, Zehra bilezik)
+              2B-6 iskele-2 (Kenan, Zehra, pencerede Nermin, Zehra ağlıyor)
+              2B-7 kahvaltı-1 (Selin telefonu vuruyor, telefon ekranı, Selin bağırıyor, Nermin çay)
+              2B-8 kahvaltı-2 (Selin çay, Nermin telefon, Nermin gülümseme, Zehra)
+   "(… kare)" yazan yerde Gemini'ye o görselin hangi karesini kastettiğini ayrıca söyleyebilirsin.
+3. Kaydet: dosya adını aynen kullan (N01_....png). En yüksek çözünürlüğü seç.
+4. Bir karede yüz, kıyafet veya bilezik referanstan saparsa aynı sohbette şunu yaz ve tekrar üret:
+   "Same image, but make [character]'s face, hair and outfit exactly match the character sheet."
+
+KİLİTLİ DETAYLAR (her karede geçerli)
+- Zehra'nın bileziği: ince, eski altın bilezik, oyma sarmaşık deseni, ortasında tek küçük kırmızı taş,
+  HEP SOL BİLEKTE. Kesik de SOL avucunda. Mutfaktaki bandajdan sonra (N15'ten itibaren, iskele dahil) sol
+  avucunda temiz beyaz bandaj var.
+- Nermin gece (koridor): bordo ceketli takım. Sabah (kahvaltı): bordo ipek bluz. Her zaman inci kolye ve küpe.
+- Selin gece: krem ipek sabahlık, altında pembe saten gecelik. Sabah: pembe saten askılı elbise. Pırlanta
+  nişan yüzüğü.
+- Kenan şafakta: koyu yün palto, bej hırka, açık mavi gömlek.
+- Kaan gece: beyaz gömlek (yakası açık, kolları kıvrık), lacivert pantolon.
+
+SAYI: 33 prompt. Önce ★ işaretli 14'ünü üret; hikâyenin anlaşılması için en kritik olanlar bunlar.
+★ N01, N04, N06, N09, N10, N15, N17, N19, N22, N24, N27, N28, N29, N32
+
+
+######################################################################
+SAHNE 1 – AÇILIŞ (00:00–00:04)
+######################################################################
+
+N01_acilis_alinlar.png   ★
+Kullanım: 00:00,0–00:01,5 | "Âşık olduğum adam…"
+YÜKLE: KS + 2B-4 (ikisi yakın kare)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Midnight, the mansion kitchen,
+one warm lamp, everything else in deep shadow. EXTREME CLOSE two-shot in profile: ZEHRA (left) and KAAN (right),
+their foreheads almost touching, a finger's width apart. Her eyes are lowered, his eyes are closed, both breathing
+in the same breath; forbidden, tender, they do not kiss. Warm amber rim light outlines both profiles against a
+dark background with soft out-of-focus blue Iznik tiles. Framing: from their hairlines to their chins, faces fill
+the upper two thirds of the frame. Continuity: this is the opening image of the episode and a flash-forward of the
+kitchen scene; next image is ZEHRA pulling back in fear.
+Preserve the exact character identity from the references: same face, hairstyle, hair color, outfit. ZEHRA:
+dark brown hair in a low bun with loose strands, black maid dress, white round collar. KAAN: black wavy hair, light
+stubble, white open-collar shirt. Not looking into the camera. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+N02_acilis_zehra_korku.png
+Kullanım: 00:01,5–00:04,0 | "…öz ağabeyim olabilir."
+YÜKLE: KS + 2B-4 (ikisi yakın kare)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Midnight kitchen, one warm lamp.
+CLOSE-UP of ZEHRA, her face pulling back a few centimeters from KAAN, whose shoulder and jaw are a soft dark blur in
+the right foreground. Her eyes are open now, wide and wet, fixed on him: love turning into fear and guilt in the
+same second, lips parted. Warm light on the right side of her face, cold blue shadow on the left. Framing: head and
+shoulders, her eyes on the upper third line. Continuity: previous image is the two of them with foreheads almost
+touching; next scene is the dark corridor.
+Preserve the exact character identity from the references: same face, dark brown hair in a low bun, black maid
+dress with white round collar. Not looking into the camera. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+
+######################################################################
+SAHNE 2 – KORİDOR, AYNI GECE (00:04–00:32)
+######################################################################
+
+N03_nermin_topuklar.png
+Kullanım: 00:04,0–00:04,8 | (topuk sesleri, söz yok)
+YÜKLE: KS + 2B-1 (Nermin'in tam boy göründüğü kare)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, the long dark mansion
+corridor from the reference, herringbone parquet floor, cold blue moonlight falling across the floor in long
+window shapes. LOW ANGLE close-up at floor level: NERMİN's feet in black pointed high heels stepping toward the
+camera through a stripe of moonlight, the hem of her burgundy suit skirt just visible at the top of the frame, the
+corridor vanishing into darkness behind. Moody, threatening, silent. Continuity: next image is NERMİN walking
+toward the camera, full body.
+Preserve the exact outfit colors from the references (burgundy suit, black heels). 9:16 vertical composition, high
+resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N04_nermin_yuruyor.png   ★
+Kullanım: 00:04,8–00:05,4 | "Seni kovmayacağım."
+YÜKLE: KS + 2B-1 (Nermin'in bordo ceketli kare)
+Neden: Şu an 1. bölümün yürüyüş karesi kullanılıyor; orada Nermin bluz ve siyah etek giyiyor, 2. bölümde bordo
+ceketli takım. Aynı gece olduğu için kıyafet tutmuyor.
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, the same long dark mansion
+corridor: tall windows on the left with cold blue moonlight, dark wooden doors, herringbone parquet. NERMİN walking
+slowly toward the camera down the middle of the corridor, mid-stride, black heels, hands relaxed at her sides. Full
+body, camera at chest height, slight low angle; she is medium-small in the frame with the corridor stretching
+behind her. Her eyes look just past the camera, calm, cold, in control, the faint start of a cruel smile. Moonlight
+from the left draws a hard rim light along her right side; the rest of her is in blue shadow. Continuity: next
+image is her standing still, medium close (reference panel 1).
+Preserve the exact character identity from the references: NERMİN, auburn hair in a high tight chignon, dark red
+lipstick, pearl necklace and pearl earrings, red nails, EXACTLY the burgundy jacket suit from the reference. Not
+looking into the camera. 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo,
+no watermark.
+
+N05_mavi_kapi_detay.png
+Kullanım: 00:14,0–00:16,0 | "…mavi kapılı ev."
+YÜKLE: 2B-1 (Balat fotoğrafının tam göründüğü kare)
+--------------------------------------------------------------------
+Use the attached reference image. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same illustrated style. MACRO close-up of a detail of the printed photograph from the reference, as if
+the camera moved into the photo: the old faded sky-blue wooden door of the small Balat house, peeling paint, a small
+brass door number plate without any readable digits, a pot of red geraniums on the step, and at the right edge of
+the frame the blurred shoulder and hand of the woman hanging laundry. A thin white photo border visible along one
+edge, slight print grain. Continuity: previous image is the whole photograph; this is the house where ZEHRA's mother
+hides.
+Same illustrated style as the reference. 9:16 vertical composition, high resolution. No text, no letters, no
+numbers, no subtitles, no logo, no watermark.
+
+N06_zehra_fotoya_bakiyor.png   ★
+Kullanım: 00:16,0–00:16,8 | (Nermin'in tehdidinden önceki sessizlik)
+YÜKLE: KS + 2B-1 (Zehra'nın koridordaki karesi + fotoğrafı tutan el karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, the dark corridor, cold
+blue moonlight. Over-the-shoulder close-up from behind NERMİN's hand: in the soft foreground NERMİN's hand with red
+nails and a gold ring holds the small photograph (the Balat photo with the blue door, seen from behind, white back
+of the print); in sharp focus behind it, ZEHRA staring at the photo, her defiance gone, eyes wide, the first
+realisation that her mother is in danger. Moonlight on her face. Continuity: previous image is the photograph's
+blue door detail; next image is 22 years ago in the rain.
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun, black maid dress,
+white round collar; NERMİN's red nails and gold ring. Not looking into the camera. 9:16 vertical composition, high
+resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N07_gecmis_kulak.png
+Kullanım: 00:18,6–00:21,6 | "Kenan'a bir daha görünürsen, yaşamazsın." (22 yıl önce söylenen cümle)
+YÜKLE: KS + 2B-2 (22 yıl önce yağmurlu kapı karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated style as the references, as a FLASHBACK 22 years ago: faded warm colors,
+soft sepia tint, light film grain. Rainy night at the mansion's wooden front door. EXTREME CLOSE-UP: young NAZLI's
+terrified eyes (22, she looks exactly like ZEHRA) fill the right half of the frame, a raindrop on her cheek; at the
+left edge, YOUNG NERMİN's dark red lips and the line of her jaw, very close to NAZLI's ear, whispering the threat.
+YOUNG NERMİN's gloved hand grips NAZLI's arm at the bottom edge. Rain streaks in the dark doorway behind.
+Continuity: same moment as the reference's rainy-doorway panel, closer.
+Preserve the exact character identity from the references: young NAZLI = ZEHRA's face, maid dress and apron, dark
+hair; YOUNG NERMİN = NERMİN 22 years younger, auburn chignon, dark red lipstick, burgundy dress. Not looking into the
+camera. 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N08_zehra_onluk_yumruk.png
+Kullanım: 00:21,6–00:22,4 | (tehditten sonraki sessizlik)
+YÜKLE: KS + 2B-1 (Zehra'nın koridordaki karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, dark corridor, blue
+moonlight. CLOSE-UP detail of ZEHRA's hands at her side: her right hand clenching a fistful of her white apron,
+knuckles white; her LEFT hand hangs beside it with the thin old gold bangle (engraved ivy pattern, one small red
+stone) on the LEFT wrist, fingers trembling. The black sleeves and white cuffs of her maid dress. Background a
+dark blur of parquet. Natural hand anatomy, five fingers each, no nail polish. Continuity: tension right after
+NERMİN's threat; next image is her mother today.
+Preserve the exact outfit and bangle from the references. 9:16 vertical composition, high resolution. No text, no
+letters, no subtitles, no logo, no watermark.
+
+N09_zehra_gozler_yas.png   ★
+Kullanım: 00:26,5–00:27,8 | (annesinin yaşadığını anladığı şok, söz yok)
+YÜKLE: KS + 2B-2 (Zehra eli ağzında karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, the dark corridor, cold blue
+moonlight from a window on her left. EXTREME CLOSE-UP of ZEHRA's face from her eyebrows to her chin: eyes filling
+with tears that have not fallen yet, a single tear forming at the lower lid of her left eye, lips parted, breath
+held; shock turning into the realisation that her mother is alive. Her eyes look down and slightly left, at a
+photograph below the frame. A small catchlight in each eye, one side of the face lit by moonlight, the other in
+shadow. Continuity: previous image is her hand over her mouth (reference panel); next image is the photograph in
+her trembling hands.
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun, white round collar
+just visible at the bottom edge. Not looking into the camera. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+N10_foto_zehranin_elinde.png   ★
+Kullanım: 00:27,8–00:29,4 | "Annem ölmemişti, saklanmıştı."
+YÜKLE: KS + 2B-1 (Balat fotoğrafı karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, dark corridor, blue
+moonlight. CLOSE-UP, top-down: the Balat photograph from the reference (her mother hanging laundry in front of the
+blue door) now in ZEHRA's own two trembling hands; her right thumb gently touches her mother's face in the photo;
+one tear has fallen onto the white border of the print. The thin old gold bangle (engraved ivy pattern, one small
+red stone) on her LEFT wrist; black sleeves, white cuffs. Natural hand anatomy, no nail polish. Continuity: NERMİN
+has let her keep the photo as a warning; next image is a memory of her mother.
+Preserve the exact photograph content and the exact outfit and bangle from the references. 9:16 vertical
+composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N11_nermin_uzaklasiyor.png
+Kullanım: 00:30,8–00:32,3 | "…demesinin sebebi buymuş."
+YÜKLE: KS + 2B-1 (koridor, Nermin ve Zehra kareleri)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, the long dark corridor,
+blue moonlight. Deep composition: in the left foreground, out of focus, ZEHRA's shoulder and the side of her head
+(dark bun), still, alone; in the background, sharp, NERMİN walking away down the corridor with her back to the
+camera, unhurried, her long shadow stretching back toward ZEHRA across the moonlit parquet. The corridor feels
+endless and cold. Continuity: end of the corridor scene; next image is the title over the yalı at night.
+Preserve the exact character identity from the references: NERMİN in the burgundy jacket suit, auburn chignon;
+ZEHRA's dark bun and black maid dress. 9:16 vertical composition, high resolution. No text, no letters, no
+subtitles, no logo, no watermark.
+
+
+######################################################################
+SAHNE 3 – MUTFAK, GECE YARISI (00:34–00:53)
+######################################################################
+
+N12_kirik_bardak_kan.png
+Kullanım: 00:33,8–00:34,4 | "Sabah kırıkları toplarken…" (cam sesiyle köprü)
+YÜKLE: 2B-3 (mutfak) + 2B-7 (çay bardakları)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same illustrated style as the references. Morning light. CLOSE-UP on the kitchen floor (the same
+patterned tiles and wooden cabinets as the kitchen reference): the shards of a broken Turkish tea glass (thin
+tulip-shaped glass with a gold rim, like the ones on the breakfast table) scattered on the floor, a small saucer
+beside them, and one single small drop of blood on the edge of the biggest shard catching the light. No people.
+Continuity: the glass she broke in episode 1; next image is her bleeding hand at the sink.
+Same illustrated style as the references. 9:16 vertical composition, high resolution. No text, no letters, no
+subtitles, no logo, no watermark.
+
+N13_kaan_yaklasiyor.png
+Kullanım: 00:38,8–00:40,3 | "Neden kimseye söylemedin?"
+YÜKLE: KS + 2B-3 (Kaan kapıda karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Midnight, the same kitchen: Iznik
+blue tiles, copper pots, dark wooden cabinets, one warm lamp. Over-the-shoulder shot from behind ZEHRA's left
+shoulder (her back and dark bun soft and out of focus in the left foreground): KAAN walking toward her across the
+kitchen, two steps away, holding the small white first-aid box with a red cross, worried and gentle, his eyes on
+her face. Medium shot, eye level. Warm lamp light on his face, the doorway behind him dark blue. Continuity:
+previous image is KAAN in the doorway with the box; next image is ZEHRA answering proudly.
+Preserve the exact character identity from the references: KAAN, black wavy hair, light stubble, white open-collar
+shirt with rolled sleeves, navy trousers; ZEHRA's dark bun and black dress. Not looking into the camera. 9:16
+vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N14_zehra_gurur.png
+Kullanım: 00:40,3–00:43,2 | "Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey."
+YÜKLE: KS + 2B-3 (Zehra elini saklıyor karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Midnight kitchen, one warm lamp.
+CLOSE-UP of ZEHRA facing KAAN (who is just off-camera right): chin raised, proud, a bitter half smile, eyes shining
+but refusing to cry; her LEFT hand still hidden behind her back. Warm lamp light from the right, cool dark blue from
+the window on the left, blue tiles soft behind her. Head and shoulders framing. Continuity: next image is KAAN
+saying "I am asking."
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun with a few loose
+strands, black maid dress, white round collar, white apron straps. Not looking into the camera. 9:16 vertical
+composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N15_kaan_eli_tutuyor.png   ★
+Kullanım: 00:44,6–00:45,4 | (sessizlik, kalp atışı)
+YÜKLE: KS + 2B-3 (kanayan el karesi) + 2B-4 (bandaj karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Midnight kitchen, one warm lamp.
+CLOSE-UP of hands at waist height: KAAN's right hand gently taking ZEHRA's LEFT hand by the fingers and turning it
+palm up; a kitchen towel with a small red blood stain slides off her palm, revealing a shallow cut across it; the
+thin old gold bangle (engraved ivy pattern, one small red stone) on her LEFT wrist; his white shirt cuff, her black
+sleeve and white cuff. Her fingers are slightly curled, hesitant, not pulling away. Warm light from the upper left,
+background a soft dark blur of tiles and copper. Natural anatomy, five fingers on each hand, no nail polish on her
+hand. Continuity: next image is KAAN wrapping the white bandage around the same palm.
+Preserve the exact outfits and the bangle from the references. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+N16_parmaklar.png
+Kullanım: 00:45,9–00:46,8 | (sessizlik, kalp atışı)
+YÜKLE: KS + 2B-4 (bandaj karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. MACRO close-up: the bandage on
+ZEHRA's LEFT palm is finished; KAAN's fingertips rest on the back of her fingers a second too long, their fingertips
+just touching, still, tender. The gold bangle (engraved ivy pattern, one small red stone) catches the warm lamp
+light on her LEFT wrist. Shallow depth of field: fingertips sharp, everything else soft. Warm amber light, deep dark
+background. Natural anatomy, no extra fingers, no nail polish on her hand. Continuity: previous image is the
+bandaging; next image is her eyes looking up at him.
+Preserve the exact outfits and the bangle from the references. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+N17_zehra_bakis.png   ★
+Kullanım: 00:46,8–00:48,1 | "Elimi çekmeliydim…"
+YÜKLE: KS + 2B-4 (ikisi yakın kare)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Midnight kitchen, warm lamp.
+CLOSE-UP of ZEHRA looking UP at KAAN, who is very close just out of frame on the right. Her eyes are wet but she is
+not crying, lips slightly parted, breath held: the struggle between pulling her hand back and not doing it. Warm
+lamp light on the right side of her face, soft shadow on the left, blue tiles soft behind. Continuity: next image is
+the two of them in profile, faces close (reference panel).
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun, a few loose
+strands, black maid dress, white round collar. Not looking into the camera. 9:16 vertical composition, high
+resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N18_koridordan_mutfak.png
+Kullanım: 00:49,3–00:49,9 | (Selin'in izlediği an kurulur)
+YÜKLE: KS + 2B-4 (ikisi yakın kare + Selin kapıda karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night. Wide shot from the DARK
+HALLWAY outside the kitchen: a heavy wooden door ajar fills most of the frame in deep shadow; through the narrow gap,
+the warm lit kitchen far away with ZEHRA and KAAN standing close together, small figures, exactly the poses of the
+reference two-shot. In the right foreground, out of focus and almost black, the edge of SELİN's shoulder and blonde
+hair, and the cream silk of her robe catching a little light. Voyeuristic, tense. Continuity: next image is SELİN
+raising her phone (reference panel).
+Preserve the exact character identity and outfits from the references. 9:16 vertical composition, high resolution.
+No text, no letters, no subtitles, no logo, no watermark.
+
+N19_selin_telefon_ekrani.png   ★
+Kullanım: 00:50,2–00:50,8 | (deklanşör)
+YÜKLE: KS + 2B-4 (ikisi yakın kare + Selin kapıda karesi) + 2B-7 (telefon ekranı karesi)
+Neden: Selin'in fotoğraf çektiği açıkça görünsün ve bu fotoğraf kahvaltıda masaya konan telefondakiyle aynı olsun.
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night. Point-of-view shot from
+behind SELİN's shoulder in the dark doorway of the kitchen: in the foreground, slightly out of focus, the edge of
+the dark wooden door frame and SELİN's hand (French manicure, a diamond engagement ring) holding up a modern black
+smartphone vertically. The phone screen, sharp and bright, shows the camera view of the kitchen: ZEHRA and KAAN
+standing close in profile, faces close, looking into each other's eyes, exactly the same composition, poses,
+clothes and lamp light as the reference two-shot and as the photo on the phone on the breakfast table. Behind the
+phone, through the door gap, the real kitchen far away, warm and soft, the two small figures matching the screen.
+Only a round white shutter button on the screen, no letters or numbers. Cold screen glow on her fingers.
+Continuity: previous image is SELİN raising the phone; next image is her face after taking the photo.
+Preserve the exact character identity and outfits from the references. 9:16 vertical composition, high resolution.
+No text, no letters, no numbers, no subtitles, no logo, no watermark.
+
+N20_selin_ofke.png
+Kullanım: 00:50,8–00:53,0 | "Demek öyle."
+YÜKLE: KS + 2B-4 (Selin kapıda karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Night, the dark doorway of the
+kitchen. CLOSE-UP of SELİN lowering her smartphone to her chest, jaw clenched, eyes narrowed and fixed on the couple
+off-screen to the right, jealousy turning into cold anger, a small bitter half smile. Only the cold blue glow of the
+phone screen lights her face from below; the warm kitchen light catches one side of her hair. Continuity: next scene
+is the jetty at dawn; this face must match SELİN's furious face at breakfast the next morning.
+Preserve the exact character identity from the references: SELİN, long wavy blonde hair, green eyes, cream silk
+robe over a pink satin nightdress, small pearl earrings. Not looking into the camera. 9:16 vertical composition,
+high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+
+######################################################################
+SAHNE 4 – İSKELE, ŞAFAK (00:53–01:15)
+######################################################################
+
+N21_safak_yali_deniz.png
+Kullanım: 00:52,8–00:53,8 | (sözsüz açılış: dalga, martı, vapur düdüğü)
+YÜKLE: 2B-5 (iskele geniş kare) + 2B-6 (yalı pencere karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated style as the references. Dawn on the Bosphorus. Establishing shot from
+the water: the same white wooden yalı with its private wooden jetty, mist lying on the water, soft pink and pale
+blue sky, the hills of the Asian shore faint in the haze, a single gull in flight, a far ferry silhouette in the
+mist. On the jetty, a tiny figure in a black dress and white apron setting a small table. Calm, beautiful,
+melancholic. Continuity: next image is ZEHRA on the jetty with the tea tray (reference panel).
+Same illustrated style and the same yalı architecture as the references. 9:16 vertical composition, high
+resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N22_bilezik_cay.png   ★
+Kullanım: 00:55,0–00:55,6 | "O bileziği…" (Kenan bileziği fark eder)
+YÜKLE: KS + 2B-5 (çay tepsisi karesi + bilezik karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn on the jetty, soft pink light.
+CLOSE-UP of ZEHRA's hands pouring tea into a Turkish tea glass on the small iron jetty table: her LEFT palm wrapped
+in a clean white bandage from last night, the thin old gold bangle (engraved ivy pattern, one small red stone) on
+the LEFT wrist catching the first sunlight; steam rising from the glass. A man's long shadow (KENAN's) falls across
+the table and her hands from the right, as he stops to look. Natural hand anatomy, no nail polish. Continuity:
+previous image is KENAN walking onto the jetty; next image is KENAN's face.
+Preserve the exact outfit and bangle from the references (black sleeves, white cuffs). 9:16 vertical composition,
+high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N23_genc_nazli_iskele.png
+Kullanım: 00:58,8–01:00,1 | "Sevdiğim bir kadına." (Kenan'ın hatırası)
+YÜKLE: KS + 2B-2 (22 yıl önce karesi: genç Nazlı) + 2B-5 (iskele)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated style as the references, as a MEMORY 22 years ago: faded warm colors,
+soft sepia tint, gentle glow, light film grain. The same wooden jetty at sunset. Young NAZLI (22, she looks exactly
+like ZEHRA; dark hair loose this time, a simple cream dress with small flowers) laughing, turning back toward the
+camera as if someone she loves called her name, one hand holding her hair in the wind; the same thin old gold
+bangle (engraved ivy pattern, one small red stone) on her LEFT wrist. The water glitters behind her. Tender, happy,
+lost. Continuity: KENAN's memory of the woman he loved; next image is ZEHRA listening, the same bangle on her wrist.
+Preserve the exact identity: young NAZLI must have ZEHRA's face. Not looking directly into the lens (just past
+it). 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N24_iskele_sargili_el.png   ★
+Kullanım: 01:00,1–01:01,2 | "Ne oldu ona, efendim?"
+YÜKLE: KS + 2B-5 (Zehra bilezik karesi)
+Neden: DEVAMLILIK HATASI. Zehra'nın eli bir gece önce sarıldı, ama mevcut iskele karelerinde sargı yok.
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn on the jetty, mist on the
+water, soft pink and pale blue sky. Medium close-up of ZEHRA from the chest up: her LEFT palm wrapped in a clean
+white bandage, the thin old gold bangle (engraved ivy pattern, one small red stone) on the same LEFT wrist just above
+the bandage; her right hand moves to cover the bangle, protective, nervous. She looks slightly off-camera right
+toward KENAN who is speaking to her, shaken and hopeful, holding her breath. Soft dawn light from the right.
+Natural hand anatomy. Continuity: same framing family as the reference bangle panel so it replaces it; previous
+image is the memory of young NAZLI.
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun, black maid dress,
+white apron, white round collar. Not looking into the camera. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+N25_zehra_temkinli.png
+Kullanım: 01:02,4–01:04,0 | "Ya ölmediyse, efendim?"
+YÜKLE: KS + 2B-6 (Zehra karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn on the jetty. CLOSE-UP of
+ZEHRA in three-quarter view, turned slightly away from KENAN but looking at him sideways (he is off-camera left),
+careful, testing him, voice low; her chin down, eyes up, a strand of hair moving in the breeze. The misty Bosphorus
+soft behind her. Continuity: previous image is KENAN saying "They said she died"; next image is KENAN turning to her
+sharply.
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun, black maid dress,
+white round collar. Not looking into the camera. 9:16 vertical composition, high resolution. No text, no letters,
+no subtitles, no logo, no watermark.
+
+N26_iskele_iki_kisi.png
+Kullanım: 01:04,0–01:05,7 | "Ne demek istiyorsun sen?"
+YÜKLE: KS + 2B-5 (Kenan kareleri) + 2B-6
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn on the wooden jetty, mist.
+Over-the-shoulder two-shot from behind KENAN's right shoulder (his grey hair and dark wool coat soft in the right
+foreground; he has just turned toward her sharply): ZEHRA facing him two steps away, small against the misty
+Bosphorus and the white yalı behind her, holding herself very still, bandaged LEFT hand with the gold bangle at her
+side. She looks at him, about to answer. Soft dawn light, pink and pale blue. Continuity: next image is ZEHRA
+starting "That woman is my…".
+Preserve the exact character identity from the references: KENAN (grey hair, dark wool coat), ZEHRA (dark bun,
+black maid dress, white apron). Not looking into the camera. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+N27_zehra_pencereye_bakiyor.png   ★
+Kullanım: 01:06,0–01:06,4 | ("O kadın benim…" – tam söyleyecekken başını kaldırır)
+YÜKLE: KS + 2B-6 (Zehra kararlı karesi + pencere karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn on the jetty. CLOSE-UP of
+ZEHRA in three-quarter view: she has just lifted her head mid-sentence and looks UP and to the LEFT, past the
+camera, toward an upper window of the white yalı (the house is out of frame); lips still parted on an unfinished
+word, eyes widening, color draining from her face, fear replacing determination. Her bandaged LEFT hand with the
+gold bangle is just visible at the bottom edge, frozen. Soft pink dawn light, the misty Bosphorus behind her out of
+focus. Continuity: previous image is her determined face starting to speak; next image is the low-angle view of
+NERMİN at the window holding up the photograph.
+Preserve the exact character identity from the references: ZEHRA, dark brown hair in a low bun, black maid dress,
+white round collar. Not looking into the camera. 9:16 vertical composition, high resolution. No text, no letters,
+no subtitles, no logo, no watermark.
+
+N28_cam_fotograf.png   ★
+Kullanım: 01:07,3–01:07,8 | (pencerede fotoğraf, yakın)
+YÜKLE: KS + 2B-6 (pencere karesi) + 2B-1 (Balat fotoğrafı)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn. CLOSE-UP from outside, on a
+window pane of the white yalı: NERMİN's hand with red nails and a gold ring pressing the small Balat photograph (the
+woman hanging laundry in front of the faded blue door, exactly as in the reference photo) flat against the glass;
+behind the glass, out of focus, NERMİN's burgundy silk blouse and the cold, still line of her mouth. The glass
+reflects the pink dawn sky and a faint line of the Bosphorus. Continuity: previous image is NERMİN at the window,
+wide; next image is ZEHRA's face changing.
+Preserve the exact photograph content and NERMİN's outfit and nails from the references. 9:16 vertical
+composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N29_kenan_soru.png   ★
+Kullanım: 01:10,4–01:12,0 | "Zehra… Sen onu nereden tanıyorsun?"
+YÜKLE: KS + 2B-5 (Kenan yakın karesi) + 2B-6 (Kenan karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn on the jetty, mist.
+CLOSE-UP of KENAN stepping one step closer, head slightly tilted, brows knitted, eyes narrowed, searching her face:
+suspicion and a dawning, painful hope, holding his emotions back. He looks just off-camera left at ZEHRA. Soft dawn
+light from the left, misty Bosphorus behind him out of focus. Continuity: next image is ZEHRA walking away without
+answering.
+Preserve the exact character identity from the references: KENAN, grey hair, grey moustache, tired eyes, dark wool
+coat over a beige cardigan and light blue shirt. Not looking into the camera. 9:16 vertical composition, high
+resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N30_zehra_gidiyor.png
+Kullanım: 01:12,0–01:14,7 | (cevap yok)
+YÜKLE: KS + 2B-5 (iskele geniş kare + Kenan yürüyor karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Dawn, the wooden jetty, mist.
+Wide shot from behind KENAN (his back, grey hair and dark coat in the left foreground, standing still): ZEHRA
+walking quickly away from him along the jetty toward the white yalı, carrying the silver tea tray, head down, not
+looking back. The yalı rises above her; one upper window is dark. Long, lonely composition. Continuity: the question
+stays unanswered; next scene is the breakfast table.
+Preserve the exact character identity from the references: KENAN (grey hair, dark wool coat), ZEHRA (black maid
+dress, white apron, dark bun). 9:16 vertical composition, high resolution. No text, no letters, no subtitles, no
+logo, no watermark.
+
+
+######################################################################
+SAHNE 5 – KAHVALTI, FİNAL (01:15–01:29) + KAPANIŞ
+######################################################################
+
+N31_selin_neden.png
+Kullanım: 01:22,1–01:24,4 | "O zaman neden hiçbir şey yapmıyorsun?"
+YÜKLE: KS + 2B-7 (Selin bağırıyor karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Morning, the same yalı dining room:
+tall window with the Bosphorus, cream curtains, gilded frames, white tablecloth with Turkish tea glasses. CLOSE-UP
+of SELİN, exasperated and confused, both palms open in front of her at the table, eyebrows raised, mouth open on
+"why", looking at NERMİN off-camera left; her anger cracking into disbelief. Soft morning light from the window
+behind her. Continuity: previous image is NERMİN calmly sipping tea; next image is NERMİN's slow smile.
+Preserve the exact character identity from the references: SELİN, long wavy blonde hair, green eyes, pink satin
+slip dress, diamond engagement ring, small pearl earrings. Not looking into the camera. 9:16 vertical composition,
+high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N32_nermin_bardak_isik.png   ★
+Kullanım: 01:25,2–01:26,6 | "Çünkü Kenan gerçeği öğrendiğinde…"
+YÜKLE: KS + 2B-8 (Nermin telefon karesi + Nermin gülümseme karesi)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution,
+in exactly the same cinematic illustrated Turkish drama style as the references. Morning dining room, but the
+light is changing: a cloud has covered the sun, the window light from the left is dimmer and colder. MEDIUM
+CLOSE-UP of NERMİN slowly setting her tea glass down on its saucer, eyes lifted toward SELİN just off-camera right,
+a slow knowing smile beginning at one corner of her mouth; half of her face in soft shadow. Continuity: next image
+is the extreme close-up of her smile for the last words (reference panel), then black.
+Preserve the exact character identity from the references: NERMİN, auburn hair in a high tight chignon, dark red
+lipstick, pearl necklace and pearl earrings, burgundy silk blouse, red nails. Not looking into the camera. 9:16
+vertical composition, high resolution. No text, no letters, no subtitles, no logo, no watermark.
+
+N33_kapanis_yali_gece.png
+Kullanım: 01:30,1–01:31,6 | kapanış kartının arka planı ("3. BÖLÜM YARIN")
+YÜKLE: 2B-6 (yalı/pencere karesi)
+Neden: Kapanış kartı şu an başlıktaki yalı görselini tekrar kullanıyor.
+--------------------------------------------------------------------
+Use the attached reference image. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated style. Night on the Bosphorus, seen from the water: the same white wooden
+yalı, completely dark except ONE upper window lit warm, with a woman's silhouette standing behind the curtain,
+watching. Deep blue night, the lit window reflected as a long trembling line on the black water. The upper half of
+the image is calm dark sky (space for the title card). Ominous, quiet. No people other than the silhouette.
+Same yalı architecture and illustrated style as the reference. 9:16 vertical composition, high resolution. No text,
+no letters, no subtitles, no logo, no watermark.
+
+
+######################################################################
+GÖRSELDEN VİDEOYA (VEO) – İSTEĞE BAĞLI
+######################################################################
+Yüzleri kodla esnetmiyorum. Gerçek hareket istersen şu karelerden 4–6 sn'lik Veo klipleri üretebilirsin.
+Görseli başlangıç karesi olarak yükle; 9:16, sessiz. Dosya adı: VEO_xx.mp4. Hepsinin sonuna şunu ekle:
+"Keep the face, hair, outfit and the illustration style exactly as in the image, no morphing, no new objects,
+no text."
+VEO_01 (2B-7, Selin telefonu vuruyor): She slams the smartphone onto the table; the tea glasses tremble, the tea
+  ripples; her hair swings forward; static camera with a tiny jolt on impact. 5 s.
+VEO_02 (N04): She walks slowly toward the camera down the corridor, moonlight sliding across her; the camera
+  slowly dollies back. 5 s.
+VEO_03 (2B-3, kanayan el): Water keeps running; the blood stain spreads slightly on the towel; the hand tightens;
+  slow push-in. 4 s.
+VEO_04 (2B-4, bandaj): His hands wrap the white bandage one more turn around her palm; her fingers relax; static
+  camera; hands stay anatomically correct. 5 s.
+VEO_05 (N01): Their foreheads drift a few millimetres closer, slow breathing, her eyelids lower; the lamp light
+  flickers very slightly; they do not kiss; very slow push-in. 5 s.
+VEO_06 (N19): The screen flashes white once as the photo is taken; her fingers tighten on the phone; slight
+  handheld feel. 4 s.
+VEO_07 (N27): She stops speaking and slowly lifts her eyes toward the house; her breath catches; a strand of hair
+  moves in the breeze; mist drifts behind her; slow push-in. 4 s.
+VEO_08 (2B-8, Nermin yakın gülümseme): A slow cold smile spreads; her eyes stay still; the light on her face dims a
+  little as if a cloud passed; very slow push-in. 5 s.

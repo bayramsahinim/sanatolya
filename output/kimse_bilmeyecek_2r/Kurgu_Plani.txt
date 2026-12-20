@@ -1,0 +1,89 @@
+KİMSE BİLMEYECEK – 2. BÖLÜM (REVİZYON 2) – KARE KARE KURGU PLANI
+================================================================
+65 çekim, 65 özgün kare: 32 mevcut + 33 yeni (N01–N33, Gemini_Gorsel_Promptlari.txt).
+Her kare bir kez kullanılır. Aynı görsel yakınlaştırılarak başka bir an gibi gösterilmez.
+Süreler yaklaşık; yeni görseller gelince sese göre saniye saniye oturtulacak. Toplam ~91,6 sn.
+Mevcut kare kodları: 21–28 = 2. bölüm görselleri (21a = 2B-1 sol üst, b sağ üst, c sol alt, d sağ alt).
+9b, 11d = 1. bölüm kareleri.
+
+KULLANILMAYAN MEVCUT KARELER (neden)
+  12a  1. bölümdeki Nermin yürüyüşü: kıyafeti 2. bölümle tutmuyor → N04 ile değişiyor
+  25d  iskelede Zehra: elinde bandaj yok (devamlılık) → N24 ile değişiyor
+  4c, 28a, 28d  hikâyeye yeni bir şey katmıyor (28d'de Zehra kameraya bakıyor)
+
+ #  zaman        kare  durum   ne söyleniyor / ne oluyor                         kamera, ses
+--- -----------  ----  ------  ------------------------------------------------  ---------------------------------
+AÇILIŞ
+ 1  0,0–1,5      N01   YENİ    "Âşık olduğum adam…"                              yavaş yaklaşma, parallax; kalp atışı
+ 2  1,5–4,0      N02   YENİ    "…öz ağabeyim olabilir."                          odak Zehra'ya; müzik koridora geçer
+KORİDOR
+ 3  4,0–4,8      N03   YENİ    (topuk sesleri)                                   karanlıktan açılış, alçak açı
+ 4  4,8–5,4      N04   YENİ    "Seni kovmayacağım."                              parallax, soğuk ton
+ 5  5,4–7,5      9b    mevcut  "Kovarsam Kenan soru sorar."                      ara çekim: Kenan
+ 6  7,5–8,8      21a   mevcut  "Burada kalacaksın."                              kontrollü yaklaşma
+ 7  8,8–10,1     22a   mevcut  "Gözümün önünde."                                 çok yakın, yavaş
+ 8  10,1–12,1    21b   mevcut  "Ya babama gerçeği söylersem?"                    hafif el kamerası
+ 9  12,1–13,9    21c   mevcut  "Bu fotoğraf dün çekildi."                        fotoğrafa yaklaşma
+10  13,9–14,6    21d   mevcut  "Balat,"                                          fotoğrafın tamamı
+11  14,6–16,0    N05   YENİ    "…mavi kapılı ev."                                mavi kapı detayı
+12  16,0–16,6    N06   YENİ    (sessizlik: Zehra fotoğrafa bakıyor)              odak elden yüze
+13  16,6–18,6    22b   mevcut  "Yirmi iki yıl önce annene de aynısını söyledim:" 22 YIL ÖNCE, soluk sıcak, yağmur
+14  18,6–21,6    N07   YENİ    "Kenan'a bir daha görünürsen, yaşamazsın."        geçmiş, çok yakın
+15  21,6–22,4    N08   YENİ    (sessizlik: önlük yumruk)                         saat tıkırtısı
+16  22,4–24,9    22d   mevcut  "Sustu. O yüzden hâlâ yaşıyor."                   Nazlı bugün; ışık açılır
+17  24,9–26,2    22c   mevcut  (şok: eli ağzında)                                müzik çekilir
+18  26,2–27,4    N09   YENİ    "Annem ölmemişti,"                                gözler dolar
+19  27,4–29,1    N10   YENİ    "…saklanmıştı."                                   fotoğraf Zehra'nın elinde
+20  29,1–30,8    11d   mevcut  "O evde adımı söyleme"                            YILLAR ÖNCE, soluk sıcak
+21  30,8–32,3    N11   YENİ    "…demesinin sebebi buymuş."                       Nermin uzaklaşır
+BAŞLIK
+22  32,3–33,8    13a   mevcut  (2. BÖLÜM – KİMSE BİLMEYECEK)                     dalga, cırcır böceği
+MUTFAK
+23  33,8–34,4    N12   YENİ    "Sabah kırıkları toplarken"                       küçük cam kırılma sesi (köprü)
+24  34,4–35,1    23b   mevcut  "elimi kesmiştim."                                sıcak ton
+25  35,1–36,7    23a   mevcut  "Kimse fark etmemişti."                           geniş, yalnız
+26  36,7–37,8    23c   mevcut  "Biri hariç."                                     odak arka plandan Kaan'a
+27  37,8–38,8    23d   mevcut  "Elin kanıyor."                                   saklanan el
+28  38,8–40,3    N13   YENİ    "Neden kimseye söylemedin?"                       omuz üstü, Kaan yaklaşır
+29  40,3–43,2    N14   YENİ    "Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey." gurur
+30  43,2–44,6    24a   mevcut  "Ben soruyorum."                                  parallax
+31  44,6–45,4    N15   YENİ    (eli tutar)                                       sessizlik, kalp atışı
+32  45,4–46,0    24b   mevcut  (bandaj)                                          kumaş sesi
+33  46,0–46,8    N16   YENİ    (parmaklar)                                       ışık hafifçe artar
+34  46,8–48,1    N17   YENİ    "Elimi çekmeliydim…"
+35  48,1–49,4    24c   mevcut  "Çekemedim."                                      parallax, sıcak
+36  49,4–49,9    N18   YENİ    (kapı aralığı, Selin izliyor)                     gece mavisi
+37  49,9–50,3    24d   mevcut  (Selin telefonu kaldırır)
+38  50,3–50,8    N19   YENİ    (ekran, deklanşör)                                beyaz flaş + deklanşör sesi
+39  50,8–52,7    N20   YENİ    "Demek öyle."                                     ışık kararır
+İSKELE
+40  52,7–53,6    N21   YENİ    (şafak, yalı, deniz)                              dalga, rüzgâr, martı, vapur düdüğü
+41  53,6–54,3    25a   mevcut  (Zehra çay masasında)                             zaman geçişi (çapraz geçiş)
+42  54,3–55,0    25b   mevcut  "O" (Kenan geliyor)                               parallax
+43  55,0–55,6    N22   YENİ    "bileziği"                                        bilezik yakın plan, Kenan'ın gölgesi
+44  55,6–58,8    25c   mevcut  "yirmi iki yıl önce ben yaptırmıştım."            yavaş yaklaşma
+45  58,8–60,1    N23   YENİ    "Sevdiğim bir kadına."                            hatıra: genç Nazlı, soluk sıcak
+46  60,1–61,2    N24   YENİ    "Ne oldu ona, efendim?"                           sargılı el + bilezik
+47  61,2–62,4    26a   mevcut  "Öldü dediler."
+48  62,4–64,0    N25   YENİ    "Ya ölmediyse, efendim?"
+49  64,0–65,7    N26   YENİ    "Ne demek istiyorsun sen?"                        omuz üstü iki kişi
+50  65,7–66,4    26b   mevcut  "O kadın benim…"
+51  66,4–67,0    N27   YENİ    (başını kaldırır)                                 müzik kesilir
+52  67,0–67,6    26c   mevcut  (pencerede Nermin, fotoğraf)                      hızlı yaklaşma + hareket bulanıklığı, vurgu
+53  67,6–68,2    N28   YENİ    (camdaki fotoğraf)
+54  68,2–70,4    26d   mevcut  "Özür dilerim, efendim. Ben yanlış anladım."
+55  70,4–73,0    N29   YENİ    "Zehra… Sen onu nereden tanıyorsun?"              hafif el kamerası
+56  73,0–75,0    N30   YENİ    (cevap yok, Zehra gider)                          alçak gerilim
+KAHVALTI – FİNAL
+57  75,0–76,6    27a   mevcut  "Anneciğim, şuna bak!"                            motive sarsıntı, telefon/bardak
+58  76,6–78,9    27b   mevcut  "Nişanlım, gece yarısı hizmetçiyle!"             ekran = deklanşördeki kare
+59  78,9–81,1    27c   mevcut  "Onlar birbirine âşık oluyor."
+60  81,1–82,0    27d   mevcut  "Biliyorum."                                      bardak tabağa
+61  82,0–84,4    N31   YENİ    "O zaman neden hiçbir şey yapmıyorsun?"
+62  84,4–85,2    28b   mevcut  (yavaş gülümseme)                                 karanlık gerilim yükselir
+63  85,2–86,6    N32   YENİ    "Çünkü Kenan gerçeği öğrendiğinde…"               ışık kararır
+64  86,6–89,3    28c   mevcut  "…çok geç olacak."                                yavaş yaklaşma
+    89,3–90,1    —             siyah, sessizlik
+65  90,1–91,6    N33   YENİ    KAPANIŞ: 3. BÖLÜM YARIN                           kısa kapanış müziği
+
+VEO klipleri gelirse ilgili durağan karenin yerine geçer (VEO listesi prompt dosyasının sonunda).
