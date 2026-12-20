@@ -17,8 +17,7 @@ S, E = R.S, R.E
 
 def SH(p, n=0, card=None):
     """n-th shot of a panel (or a card) -> the shot dict."""
-    return [s for s in R.SHOTS if (s["p"] == p and not card and not s.get("card")) or
-            (card and s.get("card") == card)][n]
+    return [s for s in R.SHOTS if s["p"] == p and s.get("card") == card][n]
 
 
 T_CORR = SH("21a")["t0"]            # the cut from the hook into the corridor
