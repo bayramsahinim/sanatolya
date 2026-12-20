@@ -210,3 +210,24 @@ YÜKLE: P10 + P01
 Same image, change only one thing: ZEHRA wears the thin antique gold bangle with an engraved vine pattern and
 one small red stone on her LEFT wrist (the hand resting on the counter), exactly as in the attached reference.
 Keep everything else identical. No text, no letters, no logo, no watermark.
+
+
+######################################################################
+2. TUR DÜZELTMELERİ (21 görsel geldikten sonra)
+######################################################################
+
+P21_kapi_acilir.png  (öndeki Kaan kahverengi ceket + mavi gömlek giyiyor; P18/P19'da beyaz gömlek)
+YÜKLE: P21 + P19
+--------------------------------------------------------------------
+Same image, change only one thing: KAAN in the right foreground (seen from behind, out of focus) wears the same
+white open-collar shirt with rolled sleeves as in the attached reference, no jacket. Keep everything else identical:
+KENAN in the doorway with the photograph, NERMIN behind him, ZEHRA with the tea tray. No text, no letters, no logo,
+no watermark.
+
+P05_yali_tek_pencere.png  (yalı 1. bölümdekinden farklı bir bina)
+YÜKLE: P05 + 13a (1. bölümün gece yalı karesi)
+--------------------------------------------------------------------
+Same night, same moon, same water and composition, but the mansion must be exactly the same building as in the
+attached yalı reference (same facade, arched first-floor windows, balconies, roof and stone quay). The whole house is
+dark except ONE warm lit window on the first floor with a man's silhouette in it. No text, no letters, no logo, no
+watermark.
