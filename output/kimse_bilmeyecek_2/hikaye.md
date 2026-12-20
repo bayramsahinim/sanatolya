@@ -23,8 +23,10 @@ NERMİN (tehditkâr): Yirmi iki yıl önce annene de aynısını söyledim: Kena
 NERMİN: Sustu. O yüzden hâlâ yaşıyor.
 ZEHRA (iç ses): Annem ölmemişti, saklanmıştı. "O evde adımı söyleme" demesinin sebebi buymuş.
 
-## JENERİK
-Gece, Boğaz'da ışıkları yanan yalı. "KİMSE BİLMEYECEK · 2. BÖLÜM"
+## JENERİK (kısa: en fazla 1,5 saniye, hikaye durmaz)
+1. bölümde izleyicinin çoğu uzun yalı açılışında çıktı. Bu yüzden ayrı bir jenerik yok: gece ışıkları yanan yalı
+karesi 1,5 saniye görünür, başlık "KİMSE BİLMEYECEK · 2. BÖLÜM" küçük olarak üstünde belirir, Zehra'nın bir
+sonraki repliği (mutfak) ses kesilmeden hemen başlar.
 
 ## SAHNE 2: Mutfak, gece yarısı
 Zehra tek başına bulaşık yıkıyor. Elindeki bez kanla lekelenmiş.
