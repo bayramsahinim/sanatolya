@@ -1,6 +1,6 @@
 # Kimse Bilmeyecek, 2. Bölüm: "Gözümün Önünde"
 
-Senaryo (hook onaylandı). Yaklaşık 1:40, 28 replik.
+Senaryo (hook onaylandı). Yaklaşık 1:40, 29 replik.
 
 ---
 
@@ -18,9 +18,10 @@ NERMİN (soğuk, sakin): Seni kovmayacağım. Kovarsam Kenan soru sorar.
 NERMİN: Burada kalacaksın. Gözümün önünde.
 ZEHRA (dik): Ya babama gerçeği söylersem?
 Nermin cebinden bir fotoğraf çıkarıyor: Nazlı, mavi kapılı küçük bir evin önünde çamaşır asıyor.
-NERMİN: Annen hâlâ Balat'ta, değil mi? Mavi kapılı ev.
-NERMİN (fısıldar gibi, tehditkâr): Babana tek kelime edersen, onu bu sefer gerçekten kaybedersin.
-ZEHRA (iç ses): Yirmi iki yıldır annemin yerini biliyormuş. Ve herkese öldü demiş.
+NERMİN: Bu fotoğraf dün çekildi. Balat, mavi kapılı ev.
+NERMİN (tehditkâr): Yirmi iki yıl önce annene de aynısını söyledim: Kenan'a bir daha görünürsen, yaşamazsın.
+NERMİN: Sustu. O yüzden hâlâ yaşıyor.
+ZEHRA (iç ses): Annem ölmemişti, saklanmıştı. "O evde adımı söyleme" demesinin sebebi buymuş.
 
 ## JENERİK
 Gece, Boğaz'da ışıkları yanan yalı. "KİMSE BİLMEYECEK · 2. BÖLÜM"
@@ -63,10 +64,12 @@ KART: KİMSE BİLMEYECEK · 3. BÖLÜM YARIN
 
 ## Mantık kontrolü
 - Nermin neden kovmuyor: kovarsa Kenan bileziği hatırlayıp soru sorar. Kendi ağzıyla söylüyor.
-- Zehra neden susuyor: Nermin annesinin yerini biliyor, fotoğrafı gösteriyor.
+- Fotoğraf neden tehdit: Nermin, Nazlı'yı 22 yıl önce "Kenan'a görünürsen yaşamazsın" diye tehdit etmiş; Nazlı bu
+  yüzden saklanmış ve herkes onu ölü sanıyor. Fotoğraf, Nermin'in onu hâlâ izlettiğini gösteriyor. Zehra konuşursa
+  annesinin hayatı tehlikede. Bu, 1. bölümde annenin "o evde benim adımı söyleme" uyarısını da açıklıyor.
+- Zehra iskelede neden susuyor: pencerede fotoğrafı tutan Nermin'i görüyor, yani annesinin hayatını.
 - Kaan kesiği nereden biliyor: 1. bölümde kırıkları onunla birlikte topladı.
 - Selin neden mutfakta: gece nişanlısını arıyor, mutfağın ışığını görüyor.
-- Zehra iskelede neden vazgeçiyor: pencerede fotoğrafla Nermin'i görüyor.
 - Hook ile final birbirine bağlanıyor: "bizi bilerek birbirimize itiyor" sözü, Nermin'in "Bırak yakınlaşsınlar" cümlesiyle karşılanıyor.
 
 ## Uzun vadeli not (izleyiciye henüz söylenmiyor)
