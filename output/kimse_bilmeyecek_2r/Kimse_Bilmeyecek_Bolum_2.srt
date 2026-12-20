@@ -31,7 +31,7 @@ Ya babama gerçeği söylersem?
 Bu fotoğraf dün çekildi.
 
 9
-00:00:13,916 --> 00:00:15,935
+00:00:13,916 --> 00:00:15,681
 Balat, mavi kapılı ev.
 
 10

@@ -1,0 +1,97 @@
+KİMSE BİLMEYECEK – 2. BÖLÜM (REVİZYON 2) – KALİTE KONTROL RAPORU
+=================================================================
+Tarih: 20.12.2026
+Dosyalar:
+  Kimse_Bilmeyecek_Bolum_2_Final.mp4       (altyazılı)
+  Kimse_Bilmeyecek_Bolum_2_Altyazisiz.mp4  (altyazısız)
+  Kimse_Bilmeyecek_Bolum_2.srt
+  Kurgu_Plani.txt                          (62 çekimin kare kare listesi)
+
+Bu raporda "ÖLÇÜLDÜ" yazan her madde, final dosyalar üzerinde araçla (ffprobe/ffmpeg/python)
+gerçekten ölçüldü. Ölçülemeyen ya da kulakla/gözle kontrol gerektiren maddeler ayrıca belirtildi.
+Claude sesi dinleyemez: ses kalitesine dair tüm maddeler ölçüme dayanır, kulak kontrolü sizdedir.
+
+
+1. VİDEO TEKNİK ÖZELLİKLER (iki dosya da aynı) – ÖLÇÜLDÜ
+  Çözünürlük ............ 1080x1920 (9:16)                       hedef 1080x1920   UYGUN
+  Kare hızı ............. 30 fps sabit                           hedef 30          UYGUN
+  Codec / profil ........ H.264 High                             hedef H.264 High  UYGUN
+  Piksel formatı ........ yuv420p                                                  UYGUN
+  Renk .................. bt709 primaries/transfer/matrix, tv range (Rec.709)      UYGUN
+  Kodlama ............... CRF 18 + 8 Mbps üst sınır (VBV)        hedef CRF 16–18   UYGUN*
+  Ortalama video bitrate  ~8,0 Mbps
+  Faststart ............. moov atomu dosya başında               UYGUN
+  Süre .................. 91,59 sn                               hedef 80–90 sn    1,6 sn FAZLA
+  Dosya boyutu .......... 94,7 MB (her biri)                     GitHub sınırı 100 MB altında
+
+  * CRF 18 tek başına 300 MB'lık dosya üretti (yağmur/film grenli karelerde bitrate 27 Mbps'e çıktı).
+    GitHub'a ve paylaşıma uygun olması için 8 Mbps tavan eklendi. Instagram Reels videoyu zaten
+    yaklaşık 3–5 Mbps'e yeniden sıkıştırdığı için yayında fark beklenmez.
+  * Süre: 91,6 sn hedefin 1,6 sn üstünde. Fazlalık, metnin istediği son siyah (0,8 sn) ve kapanış
+    kartı (1,5 sn) bölümlerinden geliyor; diyalog 89,3 sn'de bitiyor.
+
+2. SES – ÖLÇÜLDÜ
+  Codec ................. AAC-LC, 48 kHz, stereo                                   UYGUN
+  Bitrate ............... hedef 256 kbps, ölçülen ortalama 246 kbps               hedefe yakın
+  Entegre loudness ...... -14,0 LUFS                             hedef -14         UYGUN
+  True peak ............. -1,5 dBTP                              hedef ≤ -1,0      UYGUN
+  Loudness aralığı (LRA)  6,6 LU (bağırma/fısıltı arası dinamik korunmuş)
+  Pitch shift ........... kullanılmadı (yalnızca atempo)
+  İstenmeyen efektler ... boom, gümleme, taş, yırtılma, whoosh, akan su sesi: miks listesinde yok
+                          (mix.py'de kullanılan 15 efekt tek tek kontrol edildi). Kırık bardakta yalnızca
+                          hafif cam sesi var. Su ile ilgili sesler: 22 yıl önceki sahnede yağmur (sadece
+                          o çekimde) ve deniz/dalga ambiyansı (başlık ve iskele). Musluk/akan su sesi yok.
+  KULAKLA KONTROL EDİLMEDİ: seslerin duygu tonu, müzik geçişlerinin yumuşaklığı, ortam seslerinin
+  dengesi. Bunları sizin dinlemeniz gerekiyor.
+
+3. GÖRÜNTÜ AKIŞI – ÖLÇÜLDÜ
+  Siyah kare ............ tek siyah bölüm 89,30–90,17 sn (0,87 sn). Bu, son repliğin ardından
+                          bilerek konan siyah ekran. Başka siyah kare yok.
+  Donma ................. 1,5 sn'den uzun donan bölüm yok (freezedetect).
+  Çekim sayısı .......... 62 çekim (siyah dahil)
+  Özgün kare ............ 60: 26 yeni Gemini görseli + 34 mevcut kare
+  Tekrar ................ yalnızca 13a (gece yalı): başlık arkasında ve kapanış kartının arkasında.
+                          Başka hiçbir görsel yakınlaştırılıp başka bir an gibi kullanılmadı
+                          (render.py'den sayıldı).
+  En uzun çekimler ...... 25c 4,6 sn (Kenan: "…yaptırmıştım. Sevdiğim bir kadına.") ve
+                          N29 4,3 sn (Kenan: "Zehra… Sen onu nereden tanıyorsun?"). İkisinde de
+                          kamera hareketi sürüyor; bu iki çekim için planlanan N23 ve N30
+                          görselleri üretilmedi.
+
+4. ALTYAZI – ÖLÇÜLDÜ
+  SRT ................... 42 kart, 0 çakışma, 0 hatalı süre
+  Görüntüdeki altyazı ... en fazla 2 satır, 60 px, kırık beyaz (#F6F1E6), 4,5 px kontur + yumuşak
+                          gölge, isim yok, iç ses italik.
+  Konum ................. satır merkezi y=1430; iki satırlı kart yaklaşık y=1580'de bitiyor, alt
+                          kenara 340 px pay kalıyor. Metin kutusu en fazla 780 px genişlikte
+                          (kenarlara 150 px pay), yani kadraj dışına taşma yok.
+  KONTROL EDİLMEDİ: Instagram uygulamasında açıklama ve butonlarla gerçek çakışma; sadece
+  piksel payına bakıldı.
+
+5. DEVAMLILIK – GÖRSELLERE TEK TEK BAKILDI
+  Düzeltilenler:
+  - Nermin'in koridordaki kıyafeti: 12a (1. bölüm bluz/etek) çıkarıldı. Koridorun tamamında
+    bordo takım var (N03, N04, N06, N11, 21a–22a).
+  - İskelede bandaj: bandajsız 25d çıkarıldı. İskelede Zehra'nın eli her karede sargılı
+    (N22, N24, N25, N27).
+  - Pencere fotoğrafı: 26c'deki eski portre fotoğrafı Balat fotoğrafıyla değiştirildi. Yeni N28,
+    koridordaki Balat fotoğrafıyla birebir aynı.
+  - Selin'in çektiği fotoğraf: N19'daki telefon ekranı ile kahvaltıdaki 27b ekranı aynı an:
+    aynı mutfak, duruş ve kıyafet.
+  - Kenan (N29) ve kahvaltıdaki Nermin (N32) mevcut karelerle yüz, saç ve kıyafette tutuyor.
+  Kalanlar (küçük):
+  - Telefon modeli: gece Selin'in elindeki telefon çentikli (N19), kahvaltıdaki ana ekran tuşlu (27b).
+  - 22 yıl önceki sahnede Nermin genç çizilmedi; bu mevcut 22b karesiyle aynı, yani kendi
+    içinde tutarlı.
+  - N24'te bilezik bandajın üstünde duruyor.
+  - "O zaman neden…?" repliğinde 1. bölümün Selin karesi (4c) var; oda ve kıyafet aynı.
+
+6. ÜRETİLMEYEN GÖRSELLER VE YERLERİNE KONANLAR
+  N02 -> 28d, N18 ve N20 -> 24d + N19, N21 -> 25a, N23 -> 25c, N30 -> N29, N31 -> 4c, N33 -> 13a.
+  Ayrıntı: Kurgu_Plani.txt
+
+7. TESLİM EDİLENLER
+  Final.mp4, Altyazisiz.mp4, .srt, Gemini_Gorsel_Promptlari.txt (N01–N33), Revize_Senaryo.txt,
+  Seslendirme_Revizyonlari.txt, Kurgu_Plani.txt, bu rapor.
+  Proje dosyaları: episodes/kimse_bilmeyecek_2r/. Bu revizyon yeni bir paket olarak kuruldu; yayınlanmış
+  2. bölüm projesi (episodes/kimse_bilmeyecek_2/) ve çıktısı bu revizyon sırasında değiştirilmedi.
