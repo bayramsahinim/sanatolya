@@ -23,6 +23,10 @@ def shots(ep):
     b = K.Shots()
     add = b.add
     D = dict(dust=True)
+    # -- cold open: Selin's outburst at breakfast (the episode's last scene), cut before Nermin answers
+    add(E("acilis") + 0.05, "27a", (0.5, 0.6, 1.12), (0.5, 0.56, 1.24), shake=4)      # Nişanlım, gece yarısı...!
+    add(E("acilis2") + 0.1, "27c", (0.5, 0.34, 1.12), (0.5, 0.3, 1.24))                # Bu kızı bugün kovacaksınız!
+    add(S("hook") - 0.08, "27c", (0.5, 0.3, 1.24), (0.5, 0.3, 1.24), card="black")     # a beat of black
     # -- hook: the forbidden pair, the woman who knows, pushed together (Selin's photo of them)
     add(WI("hook", 3) - 0.06, "24c", (0.5, 0.36, 1.12), (0.5, 0.33, 1.24))             # Âşık olduğum adam
     add(WI("hook", 5) - 0.06, "24a", (0.5, 0.3, 1.1), (0.5, 0.27, 1.2))                 # ağabeyim olabilir.

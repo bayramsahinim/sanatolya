@@ -2,7 +2,8 @@
 
 An episode passes a config module with: LINES, TAKES, VOICES, ACTING, EMO, TAKE_DIR, BUILD, MODEL, TAKE_VER, TAKE_MODEL,
 TEMPO, HOOK_TEMPO, MAX_PAUSE, PAUSE_KEEP, LEAD_IN, LEVEL, EXTERNAL ({line id: wav path} for lines that come from
-elsewhere, e.g. a recap line reused from the previous episode) and optionally LINE_TAKE (pick-up takes).
+elsewhere, e.g. a recap line reused from the previous episode) and optionally LINE_TAKE (pick-up takes) and
+REUSE (lines cut from other lines).
 
 One Gemini TTS take per speaker group (cached in TAKE_DIR, committed, so re-renders spend no quota), split into lines
 with Whisper (Turkish) and laid out on one dialogue timeline -> BUILD/lines/*.wav + BUILD/timeline.json.
@@ -45,8 +46,26 @@ def line_take(cfg, l, spk):
     return getattr(cfg, "LINE_TAKE", {}).get(l) or take_of(cfg, spk)
 
 
+def reuse(cfg):
+    """REUSE ({line id: (source line id, first word index)}): a line cut from another line's audio, e.g. a cold open
+    that plays a later moment of the episode first."""
+    return getattr(cfg, "REUSE", {})
+
+
 def take_lines(cfg, name):
-    return [(l, s, t) for l, s, t, _ in cfg.LINES if l not in cfg.EXTERNAL and line_take(cfg, l, s) == name]
+    return [(l, s, t) for l, s, t, _ in cfg.LINES
+            if l not in cfg.EXTERNAL and l not in reuse(cfg) and line_take(cfg, l, s) == name]
+
+
+def cut_from_word(x, k):
+    """x from its k-th word, cut at the quietest 10 ms just before it."""
+    if k == 0:
+        return x
+    t = whisper(x)[k][1]
+    h = int(0.01 * SR)
+    lo, hi = int(max(0.0, t - 0.15) * 100), int(t * 100) + 2
+    db = [np.sqrt((x[i * h:(i + 1) * h] ** 2).mean()) for i in range(lo, hi)]
+    return onset_trim(x[(lo + int(np.argmin(db))) * h:])
 
 
 def take_text(cfg, name):
@@ -139,6 +158,8 @@ def build(cfg):
         clips.update(got)
         med = float(np.median([level_db(x) for x in got.values()]))
         take_db.update({l: med for l in got})
+    for l, (src, k) in reuse(cfg).items():
+        clips[l], take_db[l] = cut_from_word(clips[src], k), take_db[src]
     for l, path in cfg.EXTERNAL.items():
         clips[l] = tts.read_wav(path)
         take_db[l] = level_db(clips[l])

@@ -14,6 +14,9 @@ TITLE = "Kimse Bilmeyecek · 2. Bölüm"
 EPISODE = 2
 
 LINES = [
+    # -- cold open: Selin's outburst from the last scene, cut before Nermin's answer (audio reused from bak/kovacak)
+    ("acilis",    "SELIN",    "Nişanlım, gece yarısı hizmetçiyle!", 0.25),
+    ("acilis2",   "SELIN",    "Bu kızı bugün kovacaksınız!", 0.9),
     ("hook",      "ZEHRA_IC", "Âşık olduğum adam ağabeyim olabilir. Ve bunu bilen tek kadın, bizi bilerek birbirimize "
                               "itiyor.", 1.0),                                     # straight into the corridor
     # -- corridor, the same night

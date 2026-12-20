@@ -21,9 +21,11 @@ MAX_PAUSE = 0.2
 PAUSE_KEEP = {"kenan": 0.45}
 LEAD_IN = 0.15
 # mix intent on top of the acting: shouts a bit up, the low menacing lines a bit down (never inaudible)
-LEVEL = {"hook": 1.0,  "bak": 2.0, "kovacak": 2.5, "tehdit": -1.0, "sustu": -1.0, "demek": -1.5, "yaklassin": -1.0}
+LEVEL = {"acilis": 2.0, "acilis2": 2.5, "hook": 1.0,  "bak": 2.0, "kovacak": 2.5, "tehdit": -1.0, "sustu": -1.0, "demek": -1.5, "yaklassin": -1.0}
 EXTERNAL = {}
 # the jetty beat was rewritten after the first cut: its three new lines come from a pick-up take
+# cold open: Selin's outburst from the breakfast scene, played first
+REUSE = {"acilis": ("bak", 3), "acilis2": ("kovacak", 0)}
 LINE_TAKE = {"olmedi": "zehra2", "tekle": "zehra2", "konu": "zehra2", "pencere": "zehra2"}
 
 if __name__ == "__main__":

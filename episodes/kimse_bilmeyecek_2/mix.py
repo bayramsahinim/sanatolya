@@ -23,13 +23,14 @@ def SH(p, n=0, card=None):
 
 T_CORR = SH("21a")["t0"]            # the cut from the hook into the corridor
 T_WINDOW = SH("26c")["t0"]          # Nermin at the window with the photo: the music stops
-T_SLAM = SH("27a")["t0"]
+T_SLAM = SH("27a", 1)["t0"]       # (the first 27a is the cold open)
 T_BLACK, T_END = SH("28c", card="black")["t0"], SH("13a", card="end")["t0"]
 
 
 def score(n, cue):
     """One cue per story beat, all Kevin MacLeod (the same pieces as ep. 1, so the series sounds like itself)."""
-    cue("Dark Times", 3.0, 0.0, T_CORR, db=-1, fi=0.05, hard_end=True)                  # hook
+    cue("Satiate Strings", 0.0, 0.0, E("acilis2") + 0.15, db=-1, fi=0.05, hard_end=True)  # cold open: Selin's attack
+    cue("Dark Times", 3.0, S("hook") - 0.1, T_CORR, db=-1, fi=0.05, hard_end=True)       # hook
     cue("Long Note Three", 154.15, T_CORR - 0.02, S("kovmam") + 0.6, db=-3, fi=0.01, fo=0.8)  # the cut into the corridor
     cue("Long Note Three", 3.0, S("kovmam") - 0.2, S("sustu"), db=-2, fi=1.0, fo=0.8)    # the threat in the corridor
     cue("Wounded", 0.0, S("sustu") - 0.2, S("kaniyor") - 0.3, db=-2, fi=0.8, fo=1.0)    # she is alive, hiding; the title
@@ -47,6 +48,9 @@ def score(n, cue):
 
 def effects(n, fx):
     """Every scene has its own air, all quiet (ep. 1 lesson: ambience under the voice, never over it)."""
+    # cold open: the dining room's sea through the glass and one light tea-glass rattle (nothing hard at second 0)
+    fx.ambience("1448", 0.0, E("acilis2") + 0.2, -29, hp=60, lp=900, fi=0.05, fo=0.15)
+    fx.hit(M.onsets("1201")[0], 0.25, -22, fo=0.12)
     # the corridor at night: crickets through the walls and the slow clock, as at the end of ep. 1
     t0, t1 = S("kovmam") - 0.3, SH("13a", card="title")["t0"]
     fx.ambience("1470", t0, t1, -32, lp=1200)
@@ -73,9 +77,9 @@ def effects(n, fx):
     horn = horn + 0.35 * np.roll(horn, int(0.23 * M.SR)) + 0.2 * np.roll(horn, int(0.51 * M.SR))
     fx.bed(horn, t0 + 0.6, -28, fi=0.4, fo=1.5)
     # Nermin at the window: the music stops; only the water stays, a little closer
-    fx.ambience("1448", T_WINDOW, SH("27a")["t0"] - 0.2, -27, hp=80, fi=0.2, fo=0.5)
+    fx.ambience("1448", T_WINDOW, T_SLAM - 0.2, -27, hp=80, fi=0.2, fo=0.5)
     # the dining room: the sea through the windows; the phone hits the table and the tea glasses rattle
-    fx.ambience("1448", SH("27a")["t0"] - 0.1, T_BLACK, -28, hp=60, lp=900, fi=0.4, fo=0.3)
+    fx.ambience("1448", T_SLAM - 0.1, T_BLACK, -28, hp=60, lp=900, fi=0.4, fo=0.3)
     bits = M.onsets("1201")
     fx.hit(bits[0], T_SLAM + 0.05, -14, fo=0.12)
     fx.hit(bits[min(2, len(bits) - 1)], T_SLAM + 0.13, -19, fo=0.12)
