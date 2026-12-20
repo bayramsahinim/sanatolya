@@ -1,60 +1,74 @@
 # Kimse Bilmeyecek, 2. Bölüm: "Gözümün Önünde"
 
-(Taslak, onay bekliyor. Yaklaşık 1:40.)
+Senaryo (hook onaylandı). Yaklaşık 1:40, 28 replik.
 
-## Kaldığımız yer
-Gece, karanlık koridor. Nermin Hanım: "Seni bu eve adım attığın gün tanıdım. Nazlı'nın kızı."
+---
 
-## Hook (fısıltı yok: dik, net, çarpıcı)
+## HOOK
+Zehra'nın yüzü, siyah ekrandan sert bir kesmeyle. Fısıltı yok: dik, net, çarpıcı.
+
 ZEHRA (iç ses): Âşık olduğum adam ağabeyim olabilir. Ve bunu bilen tek kadın, bizi bilerek birbirimize itiyor.
-(Alternatifler: "Babamın karısı, annemin fotoğrafını yirmi iki yıldır cebinde taşıyor." /
-"Annemi bu evde ölü gösteren kadın, onun adresini ezbere biliyor.")
 
-## 1. Koridor, aynı gece
-NERMİN: Seni kovmayacağım. Kovarsam Kenan merak eder.
+## ÖNCEKİ BÖLÜMDE (3 saniye)
+1. bölümden hızlı kareler: bilezik, Kenan'ın korkmuş yüzü, karanlık koridor.
+NERMİN (1. bölümün sesi): Nazlı'nın kızı.
+
+## SAHNE 1: Koridor, aynı gece
+NERMİN (soğuk, sakin): Seni kovmayacağım. Kovarsam Kenan soru sorar.
 NERMİN: Burada kalacaksın. Gözümün önünde.
-ZEHRA: Ya babama söylersem?
-Nermin cebinden bir fotoğraf çıkarıyor: Nazlı, Balat'ta küçük bir evin önünde çamaşır asıyor.
+ZEHRA (dik): Ya babama gerçeği söylersem?
+Nermin cebinden bir fotoğraf çıkarıyor: Nazlı, mavi kapılı küçük bir evin önünde çamaşır asıyor.
 NERMİN: Annen hâlâ Balat'ta, değil mi? Mavi kapılı ev.
-NERMİN: Babana tek kelime edersen, onu bu sefer gerçekten kaybedersin.
-ZEHRA (iç ses): Yirmi iki yıldır annemin yerini biliyormuş. Ve kimseye ölmediğini söylememiş.
+NERMİN (fısıldar gibi, tehditkâr): Babana tek kelime edersen, onu bu sefer gerçekten kaybedersin.
+ZEHRA (iç ses): Yirmi iki yıldır annemin yerini biliyormuş. Ve herkese öldü demiş.
 
-## 2. Mutfak, gece yarısı
-ZEHRA (iç ses): Sabah bardak kırıklarını toplarken elimi kesmiştim. Kimse fark etmemişti. Biri hariç.
-Kaan elinde ilk yardım çantasıyla kapıda.
-KAAN: Elin kanıyor. Neden kimseye söylemedin?
-ZEHRA: Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
+## JENERİK
+Gece, Boğaz'da ışıkları yanan yalı. "KİMSE BİLMEYECEK · 2. BÖLÜM"
+
+## SAHNE 2: Mutfak, gece yarısı
+Zehra tek başına bulaşık yıkıyor. Elindeki bez kanla lekelenmiş.
+ZEHRA (iç ses): Sabah kırıkları toplarken elimi kesmiştim. Kimse fark etmemişti. Biri hariç.
+Kaan kapıda, elinde ilk yardım çantası.
+KAAN (yumuşak): Elin kanıyor. Neden kimseye söylemedin?
+ZEHRA (gururlu): Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
 KAAN: Ben soruyorum.
-Kaan elini sarıyor. Bakışıyorlar.
+Kaan elini sarıyor. Göz göze geliyorlar.
 ZEHRA (iç ses): Kalbim çok hızlı atıyordu. Ama belki de bana yasak olan tek adama.
 Kapı aralığında Selin. Telefonunu kaldırıyor, sessizce fotoğraf çekiyor.
+SELİN (kendi kendine, zehirli): Demek öyle.
 
-## 3. İskele, şafak
-Zehra iskelede çay servisi hazırlıyor. Kenan Bey yanına geliyor, ilk kez yalnızlar.
-KENAN: O bileziği yirmi iki yıl önce ben yaptırmıştım. Birine hediye ettim.
-ZEHRA: Kime, efendim?
-KENAN: Sevdiğim birine. Öldü dediler.
+## SAHNE 3: İskele, şafak
+ZEHRA (iç ses): Ertesi sabah babam beni iskelede buldu. İlk kez yalnızdık.
+KENAN (alçak, yorgun): O bileziği yirmi iki yıl önce ben yaptırmıştım. Sevdiğim bir kadına.
+ZEHRA: Ne oldu ona, efendim?
+KENAN (kırık): Öldü dediler.
 ZEHRA (iç ses): "Dediler." Kim dedi, baba?
-Zehra tam ağzını açıyor. Yukarıda, pencerede Nermin Hanım. Elinde o fotoğraf.
-ZEHRA: Bilmiyorum, efendim. Bilezik annemindi, o kadar.
+Zehra tam söyleyecek. Yukarıda, pencerede Nermin Hanım. Elinde o fotoğraf.
+ZEHRA (yutkunarak): Bilmiyorum, efendim. Bilezik annemindi, o kadar.
 ZEHRA (iç ses): Babama ilk kez yalan söyledim. Annem için.
 
-## 4. Salon, sabah (final)
-Selin telefonu Nermin'in önüne koyuyor: Kaan, Zehra'nın elini tutuyor.
-SELİN: Nişanlım, gece yarısı hizmetçiyle! Bu kızı bugün kovacaksınız!
-NERMİN: Kovmayacağız.
-SELİN: Ne?
-Nermin fotoğrafa bakıp gülümsüyor.
+## SAHNE 4: Salon, sabah (final)
+Selin telefonu masaya, Nermin'in önüne sertçe koyuyor. Ekranda: Kaan, Zehra'nın elini tutuyor.
+SELİN (bağırarak): Anneciğim, şuna bak! Nişanlım, gece yarısı hizmetçiyle!
+SELİN: Bu kızı bugün kovacaksınız!
+NERMİN (sakin): Kovmayacağız.
+SELİN (şaşkın): Ne?
+Nermin fotoğrafa bakıp yavaşça gülümsüyor.
 NERMİN: Bırak yakınlaşsınlar. Sonu, benim için çok güzel olacak.
-Kart: KİMSE BİLMEYECEK / 3. BÖLÜM YARIN
+Müzik sert kesilir. Siyah.
+
+KART: KİMSE BİLMEYECEK · 3. BÖLÜM YARIN
+
+---
 
 ## Mantık kontrolü
 - Nermin neden kovmuyor: kovarsa Kenan bileziği hatırlayıp soru sorar. Kendi ağzıyla söylüyor.
-- Tehdit neden işe yarıyor: Nermin annenin yerini biliyor ve fotoğrafı gösteriyor. Zehra annesini korumak için susuyor.
-- Kaan gece neden mutfakta: 1. bölümde Zehra'nın yanında diz çöküp kırıkları o da topladı, kesiği gördü.
-- Selin neden orada: nişanlısını arıyor, mutfağın ışığını görüyor.
-- Zehra babasına neden söylemiyor: tam söyleyecekken pencerede fotoğrafla Nermin'i görüyor.
-- Final cümlesi izleyiciyi kızdırır: izleyici Kaan'ı Zehra'nın ağabeyi sanıyor, Nermin de bunu bile bile yakınlaşmalarını istiyor.
+- Zehra neden susuyor: Nermin annesinin yerini biliyor, fotoğrafı gösteriyor.
+- Kaan kesiği nereden biliyor: 1. bölümde kırıkları onunla birlikte topladı.
+- Selin neden mutfakta: gece nişanlısını arıyor, mutfağın ışığını görüyor.
+- Zehra iskelede neden vazgeçiyor: pencerede fotoğrafla Nermin'i görüyor.
+- Hook ile final birbirine bağlanıyor: "bizi bilerek birbirimize itiyor" sözü, Nermin'in "Bırak yakınlaşsınlar" cümlesiyle karşılanıyor.
 
 ## Uzun vadeli not (izleyiciye henüz söylenmiyor)
-Kaan, Kenan'ın öz oğlu değil. Nermin bunu biliyor ve Zehra'yı "kardeşine aşık" sanılan bir skandalla yok etmeyi planlıyor. Gerçek ileride açılınca yasak aşk, gerçek bir aşka dönüşür.
+Kaan, Kenan'ın öz oğlu değil. Nermin bunu biliyor ve Zehra'yı "kardeşine âşık" sanılan bir skandalla yok etmeyi
+planlıyor. Gerçek ileride açılınca yasak aşk, gerçek bir aşka dönüşür.
