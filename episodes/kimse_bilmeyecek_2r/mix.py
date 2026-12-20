@@ -27,7 +27,7 @@ def SH(p, n=0, card=None):
     return [s for s in R.SHOTS if s["p"] == p and s.get("card") == card][n]
 
 
-T_CORR = SH("N04")["t0"]            # the cut from the opening into the corridor
+T_CORR = SH("N03")["t0"]            # the cut from the opening into the corridor
 T_SHOCK = SH("22c")["t0"]           # her hand over her mouth
 T_TITLE = SH("13a", card="title")
 T_SELIN = SH("24d")["t0"]           # Selin at the door
