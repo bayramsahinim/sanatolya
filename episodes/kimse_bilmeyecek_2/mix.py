@@ -21,22 +21,24 @@ def SH(p, n=0, card=None):
             (card and s.get("card") == card)][n]
 
 
-T_WINDOW = SH("26c")["t0"]          # Nermin at the window: the music stops
+T_CORR = SH("21a")["t0"]            # the cut from the hook into the corridor
+T_WINDOW = SH("26c")["t0"]          # Nermin at the window with the photo: the music stops
 T_SLAM = SH("27a")["t0"]
 T_BLACK, T_END = SH("28c", card="black")["t0"], SH("13a", card="end")["t0"]
 
 
 def score(n, cue):
     """One cue per story beat, all Kevin MacLeod (the same pieces as ep. 1, so the series sounds like itself)."""
-    cue("Dark Times", 3.0, 0.0, S("onceki") - 0.1, db=-1, fi=0.05, hard_end=True)       # hook
-    cue("Long Note Three", 154.15, S("onceki") - 0.08, S("kovmam") + 0.3, db=-1, fi=0.01, fo=0.8)  # recap: ep.1's hit
+    cue("Dark Times", 3.0, 0.0, T_CORR, db=-1, fi=0.05, hard_end=True)                  # hook
+    cue("Long Note Three", 154.15, T_CORR - 0.02, S("kovmam") + 0.6, db=-3, fi=0.01, fo=0.8)  # the cut into the corridor
     cue("Long Note Three", 3.0, S("kovmam") - 0.2, S("sustu"), db=-2, fi=1.0, fo=0.8)    # the threat in the corridor
     cue("Wounded", 0.0, S("sustu") - 0.2, S("kaniyor") - 0.3, db=-2, fi=0.8, fo=1.0)    # she is alive, hiding; the title
     cue("Heartbreaking", 0.0, S("kaniyor") - 0.5, S("demek") - 0.1, db=-4, fi=1.2, hard_end=True)  # the bandage
     cue("Dark Times", 40.0, S("demek") - 0.15, S("iskele") + 0.2, db=-6, fi=0.1, fo=0.8)  # Selin's photo
     cue("Immersed", 60.0, S("iskele") - 0.3, S("yaptirdim") + 0.5, db=-5, fi=1.2, fo=1.0)  # dawn on the jetty
     cue("Lost Time", 0.0, S("yaptirdim") - 0.2, T_WINDOW + 0.05, db=-2, fi=1.0, hard_end=True)  # the bracelet's story
-    cue("Wounded", 20.0, S("ilkyalan") - 0.2, T_SLAM - 0.2, db=-3, fi=0.8, fo=0.4)       # the first lie, for her mother
+    cue("Long Note Three", 154.15, T_WINDOW - 0.02, S("konu"), db=-4, fi=0.01, fo=1.0)   # she sees the window: words die
+    cue("Wounded", 20.0, S("pencere") - 0.2, T_SLAM - 0.2, db=-3, fi=0.8, fo=0.4)        # she could not tell him
     cue("Satiate Strings", 0.0, T_SLAM - 0.05, S("kovmayiz") - 0.05, db=0, fi=0.1, hard_end=True)  # Selin's attack
     cue("Dark Times", 3.0, S("yaklassin") - 0.3, T_BLACK + 0.05, db=-3, fi=1.0, fo=0.2)  # the smile
     cue("Long Note Three", 154.15, T_BLACK - 0.02, T_END + 0.4, db=4, fi=0.01, fo=0.6)    # the hit on the black

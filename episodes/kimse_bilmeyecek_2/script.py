@@ -3,11 +3,11 @@
 Picks up in the dark corridor right after ep. 1: Nermin knows Zehra is Nazlı's daughter. She does not fire her (Kenan
 would ask questions); she keeps her close and threatens her mother, whom she has had watched for 22 years. Midnight:
 Kaan bandages the hand Zehra cut on the glass in ep. 1, Selin photographs them. Dawn: Kenan tells Zehra the bracelet
-was his gift to a woman he loved, "they said she died"; Nermin at the window, Zehra lies. Morning: Selin shows Nermin
+was his gift to a woman he loved, "they said she died"; Zehra starts to tell him, sees Nermin at the window holding
+the photo of her mother, stammers and changes the subject. Morning: Selin shows Nermin
 the photo and demands Zehra be fired; Nermin smiles: let them get close.
 
 Each line: (id, speaker, text, pause after in seconds). "ZEHRA_IC" = Zehra's inner voice (same voice, intimate).
-The "onceki" line is ep. 1's own last line (Nermin: "Nazlı'nın kızı."), reused for the recap.
 """
 
 TITLE = "Kimse Bilmeyecek · 2. Bölüm"
@@ -15,8 +15,7 @@ EPISODE = 2
 
 LINES = [
     ("hook",      "ZEHRA_IC", "Âşık olduğum adam ağabeyim olabilir. Ve bunu bilen tek kadın, bizi bilerek birbirimize "
-                              "itiyor.", 1.3),                                     # recap montage
-    ("onceki",    "NERMIN",   "Nazlı'nın kızı.", 0.5),                       # recap: ep. 1 audio
+                              "itiyor.", 1.0),                                     # straight into the corridor
     # -- corridor, the same night
     ("kovmam",    "NERMIN",   "Seni kovmayacağım. Kovarsam Kenan soru sorar.", 0.35),
     ("gozumun",   "NERMIN",   "Burada kalacaksın. Gözümün önünde.", 0.4),
@@ -38,9 +37,10 @@ LINES = [
     ("yaptirdim", "KENAN",    "O bileziği yirmi iki yıl önce ben yaptırmıştım. Sevdiğim bir kadına.", 0.35),
     ("neoldu",    "ZEHRA",    "Ne oldu ona, efendim?", 0.4),
     ("oldu",      "KENAN",    "Öldü dediler.", 0.5),
-    ("kimdedi",   "ZEHRA_IC", "Dediler. Kim dedi, baba?", 1.2),             # Nermin at the window
-    ("yalan",     "ZEHRA",    "Bilmiyorum, efendim. Bilezik annemindi, o kadar.", 0.35),
-    ("ilkyalan",  "ZEHRA_IC", "Babama ilk kez yalan söyledim. Annem için.", 0.5),
+    ("olmedi",    "ZEHRA",    "Ölmedi, efendim. O kadın benim...", 1.5),    # she sees Nermin at the window, the photo
+    ("tekle",     "ZEHRA",    "Benim...", 0.9),                              # she stammers, then changes the subject
+    ("konu",      "ZEHRA",    "Çayınız soğumuş, efendim. Hemen yenisini getireyim.", 0.4),
+    ("pencere",   "ZEHRA_IC", "Gerçeği söyleyemedim. Annemin hayatı, o pencereden bakan kadının elindeydi.", 0.5),
     # -- the dining room, morning (final)
     ("bak",       "SELIN",    "Anneciğim, şuna bak! Nişanlım, gece yarısı hizmetçiyle!", 0.25),
     ("kovacak",   "SELIN",    "Bu kızı bugün kovacaksınız!", 0.4),
@@ -61,6 +61,17 @@ TAKES = {
             "sesi dik, net ve kararlı. Doğal İstanbul Türkçesiyle, profesyonel bir dizi oyuncusu gibi, normal konuşma "
             "hızında ve akıcı oku, ağırdan alma. İç sesi yakın ve samimi ama güçlü. İlk cümle bölümün açılışı: "
             "çarpıcı, dik ve net, fısıltı yok."),
+    },
+    # pick-up take for the rewritten jetty beat (the first take keeps its other lines)
+    "zehra2": {
+        "speakers": ["ZEHRA", "ZEHRA_IC"],
+        "direction": (
+            "Bu bir Türk dizisi. Zehra 22 yaşında, fakir ama gururlu, güçlü bir genç kadın; konakta hizmetçi. Şafakta "
+            "iskelede, kendi babası olduğunu bildiği ama babasının bunu bilmediği adama gerçeği söylemek üzere. "
+            "Tam söyleyecekken pencerede annesini tehdit eden kadını görüyor: korkuyla tekliyor, sonra hemen "
+            "toparlanıp konuyu değiştiriyor. Son cümle kendi iç sesi: acılı ama net ve duyulur, fısıltı değil. "
+            "Cümleler arasında uzun sessizlik bırakma. "
+            "Asla mızmızlanmaz, ağlamaz. Doğal İstanbul Türkçesiyle, dizi oyuncusu gibi, normal hızda ve akıcı oku."),
     },
     "nermin": {
         "speakers": ["NERMIN"],
@@ -122,10 +133,10 @@ EMO = {
                  "[hüzünle, sesi yumuşayarak] Sevdiğim bir kadına.",
     "neoldu":    "[nefesini tutarak, dikkatli] Ne oldu ona, efendim?",
     "oldu":      "[sesi kırılarak, acıyla] Öldü dediler.",
-    "kimdedi":   "[sert, öfkeyle] Dediler. [acı, kırgın] Kim dedi, baba?",
-    "yalan":     "[yutkunarak, sesini sabit tutmaya çalışarak] Bilmiyorum, efendim. [kısa keserek] Bilezik annemindi, "
-                 "o kadar.",
-    "ilkyalan":  "[acıyla ama dik] Babama ilk kez yalan söyledim. [kararlı] Annem için.",
+    "olmedi":    "[cesaretini toplayarak, hızlı] Ölmedi, efendim. O kadın benim...",
+    "tekle":     "[korkuyla tekleyerek] Benim...",
+    "konu":      "[hemen toparlanarak] Çayınız soğumuş, efendim. Hemen yenisini getireyim.",
+    "pencere":   "[acıyla ama net] Gerçeği söyleyemedim. Annemin hayatı, o pencereden bakan kadının elindeydi.",
     "bak":       "[öfkeyle, yüksek sesle] Anneciğim, şuna bak! [bağırarak, aşağılayarak] Nişanlım, gece yarısı "
                  "hizmetçiyle!",
     "kovacak":   "[bağırarak, emreder gibi] Bu kızı bugün kovacaksınız!",

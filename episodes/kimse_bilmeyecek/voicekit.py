@@ -1,8 +1,8 @@
 """Shared voice pipeline for Kimse Bilmeyecek episodes 2+ (ep. 1 keeps its own voice.py, already published).
 
 An episode passes a config module with: LINES, TAKES, VOICES, ACTING, EMO, TAKE_DIR, BUILD, MODEL, TAKE_VER, TAKE_MODEL,
-TEMPO, HOOK_TEMPO, MAX_PAUSE, PAUSE_KEEP, LEAD_IN, LEVEL and EXTERNAL ({line id: wav path} for lines that come from
-elsewhere, e.g. a recap line reused from the previous episode).
+TEMPO, HOOK_TEMPO, MAX_PAUSE, PAUSE_KEEP, LEAD_IN, LEVEL, EXTERNAL ({line id: wav path} for lines that come from
+elsewhere, e.g. a recap line reused from the previous episode) and optionally LINE_TAKE (pick-up takes).
 
 One Gemini TTS take per speaker group (cached in TAKE_DIR, committed, so re-renders spend no quota), split into lines
 with Whisper (Turkish) and laid out on one dialogue timeline -> BUILD/lines/*.wav + BUILD/timeline.json.
@@ -40,8 +40,13 @@ def take_of(cfg, spk):
     return next(k for k, v in cfg.TAKES.items() if s in v["speakers"])
 
 
+def line_take(cfg, l, spk):
+    """LINE_TAKE ({line id: take name}) moves rewritten lines into a later pick-up take."""
+    return getattr(cfg, "LINE_TAKE", {}).get(l) or take_of(cfg, spk)
+
+
 def take_lines(cfg, name):
-    return [(l, s, t) for l, s, t, _ in cfg.LINES if l not in cfg.EXTERNAL and take_of(cfg, s) == name]
+    return [(l, s, t) for l, s, t, _ in cfg.LINES if l not in cfg.EXTERNAL and line_take(cfg, l, s) == name]
 
 
 def take_text(cfg, name):

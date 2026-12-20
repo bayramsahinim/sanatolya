@@ -5,8 +5,8 @@ usage:
   python -m episodes.kimse_bilmeyecek_2.render still 12.3     -> build/kimse_bilmeyecek_2/still_*.png
   python -m episodes.kimse_bilmeyecek_2.render video          -> build/kimse_bilmeyecek_2/video.mp4 (silent)
 
-Panels: ep. 2 grids are 21..28 (assets/images/kimse/21.jpg ...), ep. 1 panels (1..13) are reused for the recap,
-the title and a few reactions.
+Panels: ep. 2 grids are 21..28 (assets/images/kimse/21.jpg ...), ep. 1 panels (1..13) are reused for the
+title and a few reactions.
 """
 import os
 import sys
@@ -28,13 +28,6 @@ def shots(ep):
     add(WI("hook", 5) - 0.06, "24a", (0.5, 0.3, 1.1), (0.5, 0.27, 1.2))                 # ağabeyim olabilir.
     add(WI("hook", 10) - 0.06, "28c", (0.5, 0.42, 1.04), (0.5, 0.4, 1.16))              # Ve bunu bilen tek kadın,
     add(E("hook") + 0.12, "27b", (0.48, 0.5, 1.45), (0.47, 0.5, 1.62), **D)             # bizi bilerek birbirimize...
-    # -- recap (ep. 1 panels, cold grey look)
-    R = dict(mono=True, label="ÖNCEKİ BÖLÜMDE")
-    t_r = E("hook") + 0.12
-    gap = S("onceki") - 0.08 - t_r
-    add(t_r + gap * 0.5, "6a", (0.5, 0.75, 1.2), (0.5, 0.75, 1.3), **R)                # the bracelet on the table
-    add(S("onceki") - 0.08, "6b", (0.5, 0.35, 1.1), (0.5, 0.33, 1.18), **R)            # Kenan, shocked
-    add(E("onceki") + 0.12, "7d", (0.5, 0.45, 1.3), (0.5, 0.45, 1.5), **R)             # Nazlı'nın kızı.
     # -- corridor, the same night
     add(WI("kovmam", 2) - 0.06, "21a", (0.5, 0.36, 1.05), (0.5, 0.33, 1.14))           # Seni kovmayacağım.
     add(E("kovmam") + 0.1, "9b", (0.5, 0.4, 1.04), (0.5, 0.37, 1.1))                   # Kovarsam Kenan soru sorar.
@@ -70,11 +63,16 @@ def shots(ep):
     add(E("yaptirdim") + 0.1, "25d", (0.5, 0.36, 1.1), (0.45, 0.64, 1.35))              # Sevdiğim bir kadına. (bangle)
     add(E("neoldu") + 0.1, "25d", (0.5, 0.3, 1.2), (0.5, 0.28, 1.3))                   # Ne oldu ona, efendim?
     add(E("oldu") + 0.15, "26a", (0.5, 0.32, 1.06), (0.5, 0.3, 1.16))                  # Öldü dediler.
-    add(E("kimdedi") + 0.05, "26b", (0.5, 0.33, 1.06), (0.5, 0.3, 1.16))               # Dediler. Kim dedi, baba?
-    add(S("yalan") + 0.1, "26c", (0.5, 0.5, 1.0), (0.48, 0.3, 1.9))                   # Nermin at the window
-    add(E("yalan") + 0.1, "26d", (0.5, 0.34, 1.06), (0.5, 0.3, 1.16))                  # Bilmiyorum, efendim...
-    add(WI("ilkyalan", 5) - 0.06, "25c", (0.52, 0.36, 1.3), (0.52, 0.34, 1.4))         # Babama ilk kez yalan söyledim.
-    add(E("ilkyalan") + 0.15, "22d", (0.45, 0.4, 1.3), (0.45, 0.38, 1.4))              # Annem için.
+    add(WI("olmedi", 4) - 0.04, "26b", (0.5, 0.34, 1.06), (0.5, 0.3, 1.22))            # Ölmedi, efendim. O kadın
+    # she sees Nermin at the window, holding up the photo of her mother's house: the words die
+    add(S("tekle") - 0.5, "26c", (0.5, 0.42, 1.0), (0.53, 0.35, 2.6))                 # benim...
+    add(S("tekle") - 0.05, "21d", (0.47, 0.45, 1.15), (0.46, 0.42, 1.3))               # (the photo, a flash)
+    add(S("konu") - 0.05, "26d", (0.5, 0.34, 1.1), (0.5, 0.3, 1.2))                    # Benim...
+    add(WI("konu", 3) - 0.06, "25a", (0.42, 0.62, 1.5), (0.46, 0.66, 1.7))             # Çayınız soğumuş, efendim.
+    add(E("konu") + 0.1, "25d", (0.5, 0.6, 1.2), (0.45, 0.66, 1.4))                    # Hemen yenisini getireyim.
+    add(WI("pencere", 2) - 0.06, "25c", (0.52, 0.36, 1.3), (0.52, 0.34, 1.4))          # Gerçeği söyleyemedim.
+    add(WI("pencere", 4) - 0.06, "22d", (0.45, 0.4, 1.3), (0.45, 0.38, 1.4))           # Annemin hayatı,
+    add(E("pencere") + 0.15, "26c", (0.53, 0.37, 1.9), (0.53, 0.36, 1.5))               # o pencereden bakan kadının...
     # -- the dining room, morning
     add(WI("bak", 3) - 0.06, "27a", (0.5, 0.55, 1.0), (0.5, 0.6, 1.1), shake=5, xin=0.2)  # Anneciğim, şuna bak!
     add(E("bak") + 0.1, "27b", (0.48, 0.5, 1.0), (0.47, 0.5, 1.4))                     # Nişanlım, gece yarısı...!
