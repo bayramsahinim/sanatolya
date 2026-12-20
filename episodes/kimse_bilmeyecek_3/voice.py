@@ -15,7 +15,8 @@ BUILD = os.path.join(ROOT, "build", "kimse_bilmeyecek_3")
 MODEL = "gemini-3.1-flash-tts-preview"
 # Kaan and the man on the phone went to 2.5 as well: the 3.1 model's free daily quota ran out after Kenan's take
 TAKE_MODEL = {"zehra": "gemini-2.5-flash-preview-tts", "nermin": "gemini-2.5-flash-preview-tts",
-              "kaan": "gemini-2.5-flash-preview-tts", "adam": "gemini-2.5-flash-preview-tts"}
+              "kaan": "gemini-2.5-flash-preview-tts", "adam": "gemini-2.5-flash-preview-tts",
+              "zehra_b": "gemini-2.5-flash-preview-tts"}
 TAKE_VER = {}
 TEMPO = 1.08          # ep. 2 at 5 % was still "a touch slow" on the user's own watch; ep. 3 a little brisker
 GAP_SCALE = 0.85
@@ -25,6 +26,7 @@ PAUSE_KEEP = {"kenan": 0.5, "zehra": 0.5, "nermin": 0.5, "adam": 0.5}
 LEAD_IN = 0.15
 LEVEL = {"hook": 0.5, "uyuyor": -1.0, "yasiyor": -1.5, "nazli": -0.5}
 EXTERNAL = {}
+LINE_TAKE = {"sabah": "zehra_b"}
 
 if __name__ == "__main__":
     import sys

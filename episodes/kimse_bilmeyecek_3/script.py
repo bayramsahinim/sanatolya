@@ -1,7 +1,9 @@
 """Kimse Bilmeyecek, 3. Bölüm: "Mezar" (story: output/kimse_bilmeyecek_3/hikaye.txt).
 
-Built after the ep. 2 feedback: the hook runs straight into the story, every scene ends on an open question, bridge
-lines in Zehra's inner voice carry the viewer from scene to scene, one picture per sentence, about 85-90 s.
+One line, told only through Zehra's eyes, each scene the result of the one before: the call (a stranger answers) ->
+the kitchen (the stranger was Nermin's man; her order) -> Kaan's room (the trap) -> Kenan at the door. The first cut
+also ran Kenan's study and the cemetery in parallel; the user found it confusing ("too many transitions, the story
+must run on one line"), so those scenes wait for ep. 4. Hook first, about 60 s.
 
 Each line: (id, speaker, text, pause after in seconds). "ZEHRA_IC" = Zehra's inner voice.
 """
@@ -15,20 +17,12 @@ LINES = [
     ("dinle",     "ZEHRA",    "Anne, beni dinle. O kadın seni buldu. Hemen oradan git.", 0.6),
     ("uyuyor",    "ADAM",     "Nazlı Hanım uyuyor. Kimi aramıştınız?", 1.3),      # the line goes dead
     ("yabanci",   "ZEHRA_IC", "Annemin evinde bir yabancı vardı. Ve artık benim sesimi biliyordu.", 1.0),
-    ("kopru1",    "ZEHRA_IC", "O gece uyumayan tek kişi ben değildim.", 1.0),       # the lit window, the drawer
-    # -- Kenan's study, the same night
-    ("riza",      "KENAN",    "Rıza, yirmi iki yıl önce bana onun öldüğünü sen söyledin.", 0.6),
-    ("mezar",     "KENAN",    "Yarın sabah beni mezarına götüreceksin.", 1.6),     # Nermin behind the door
-    # -- the kitchen, morning
+    # -- the kitchen, the next morning: the man on the phone was hers
+    ("sabah",     "ZEHRA_IC", "Sabah, Nermin Hanım beni mutfakta bekliyordu.", 0.7),
     ("simdilik",  "NERMIN",   "Annen iyi. Şimdilik.", 0.9),                        # the photo on her phone
     ("cay",       "NERMIN",   "Bu akşam Kaan'ın çayını sen götüreceksin. Ve kapıyı kapatacaksın.", 0.6),
-    ("neden",     "ZEHRA",    "Neden?", 0.6),
-    ("kapat",     "NERMIN",   "Gerisini düşünme. Sadece kapıyı kapat.", 1.0),
+    ("neden",     "ZEHRA",    "Neden?", 1.0),                                      # she does not answer
     ("anladim",   "ZEHRA_IC", "O an anladım. Bizi birbirimize itiyordu… herkes görsün diye.", 1.0),
-    # -- the cemetery, noon
-    ("kopru2",    "ZEHRA_IC", "Aynı saatlerde babam, annemin mezarının başındaydı.", 1.0),
-    ("yatmiyor",  "KENAN",    "Burada kimse yatmıyor… değil mi Rıza?", 1.6),       # Rıza says nothing
-    ("yasiyor",   "KENAN",    "Yaşıyor.", 1.4),
     # -- Kaan's room, night (final)
     ("kopru3",    "ZEHRA_IC", "Akşam olunca, o kapıyı kapattım.", 0.8),
     ("nisan",     "KAAN",     "Selin'le konuştum. Nişanı bozacağım.", 0.6),
@@ -79,6 +73,12 @@ TAKES = {
             "İstanbul Türkçesiyle, dizi oyunculuğuyla oku, asla fısıldama. Gece odasında, sevdiği hizmetçi kıza "
             "nişanını bozacağını söylüyor: yumuşak, sıcak, alçak sesle, kararından emin."),
     },
+    "zehra_b": {   # the bridge into the kitchen, added when the episode went to one line
+        "speakers": ["ZEHRA", "ZEHRA_IC"],
+        "direction": _ZEHRA + (
+            " Bu, bölümün köprü cümlesi: Zehra'nın iç sesi, izleyiciyi gece sahnesinden ertesi sabaha taşıyor. "
+            "Sakin, net, tedirgin, merak uyandıran; fısıltı değil."),
+    },
     "adam": {
         "speakers": ["ADAM"],
         "direction": (
@@ -100,7 +100,7 @@ EMO = {
     "neden":    "[dik, korkusunu bastırarak] Neden?",
     "anladim":  "[yavaş yavaş anlayarak, iç ses] O an anladım. Bizi birbirimize itiyordu… [kısa duraksama, acı] "
                 "herkes görsün diye.",
-    "kopru2":   "[sakin, net, iç ses] Aynı saatlerde babam, annemin mezarının başındaydı.",
+    "sabah":    "[tedirgin, net, iç ses] Sabah, Nermin Hanım beni mutfakta bekliyordu.",
     "kopru3":   "[alçak, kararlı, iç ses] Akşam olunca, o kapıyı kapattım.",
     "yapmayin": "[titrek ama net, kendini tutarak] Yapmayın, Kaan Bey. Bu yanlış.",
     "agabey":   "[acıyla, iç ses, yakın] Çünkü belki de ağabeyimsin.",
