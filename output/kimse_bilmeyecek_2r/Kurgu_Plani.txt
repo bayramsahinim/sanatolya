@@ -1,61 +1,62 @@
 KİMSE BİLMEYECEK – 2. BÖLÜM (REVİZYON 2, SAKİN KURGU) – KARE KARE KURGU
 =======================================================================
 Final videonun kurgusundan otomatik çıkarıldı (episodes/kimse_bilmeyecek_2r/render.py).
-50 çekim + siyah ekran + kapanış kartı; 50 özgün kare (19 yeni Gemini görseli + 31 mevcut). Süre 133,0 sn.
+50 çekim + siyah ekran + kapanış kartı; 50 özgün kare (19 yeni Gemini görseli + 31 mevcut). Süre 128.4 sn.
+Diyaloglar %5 hızlı (pitch değişmedi), kapanış kartı 3 sn.
 Tekrar eden tek kare 13a (başlık ve kapanış kartı). Her cümleye bir görsel; görseller arasında 0,4 sn,
 sahneler arasında 0,9 sn yumuşak geçiş; kamera yalnızca yavaşça yaklaşıyor.
 
  #  zaman (sn)      kare  durum   o anda duyulan
 --- --------------  ----- ------  ----------------------------------------------
  1    0.00–  3.74  N01   YENİ    Âşık olduğum adam… öz ağabeyim olabilir.
- 2    3.74–  6.02  N03   YENİ    Bunu bilen tek kadın,
- 3    6.02–  8.40  N04   YENİ    o gece beni koridorda durdurdu.
- 4    8.40– 12.77  21a   mevcut  Seni kovmayacağım. Kovarsam Kenan soru sorar.
- 5   12.77– 16.12  22a   mevcut  Burada kalacaksın. Gözümün önünde.
- 6   16.12– 18.67  21b   mevcut  Ya babama gerçeği söylersem?
- 7   18.67– 20.76  21c   mevcut  Bu fotoğraf dün çekildi.
- 8   20.76– 22.90  21d   mevcut  Balat, mavi kapılı ev.
- 9   22.90– 24.30  N06   YENİ    Yirmi
-10   24.30– 27.42  22b   mevcut  iki yıl önce annene de aynısını söyledim:
-11   27.42– 30.69  N07   YENİ    Kenan'a bir daha görünürsen, yaşamazsın.
-12   30.69– 34.26  22d   mevcut  Sustu. O yüzden hâlâ yaşıyor.
-13   34.26– 35.86  22c   mevcut  Annem
-14   35.86– 39.21  N09   YENİ    ölmemişti, saklanmıştı.
-15   39.21– 42.96  11d   mevcut  O evde adımı söyleme demesinin sebebi buymuş.
-16   42.96– 45.07  13a   mevcut  (başlık) Sabah
-17   45.07– 47.84  N12   YENİ    kırıkları toplarken elimi kesmiştim.
-18   47.84– 49.88  23a   mevcut  Kimse fark etmemişti.
-19   49.88– 51.25  23c   mevcut  Biri hariç.
-20   51.25– 54.35  N13   YENİ    Elin kanıyor. Neden kimseye söylemedin?
-21   54.35– 57.92  N14   YENİ    Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
-22   57.92– 60.11  24a   mevcut  Ben soruyorum.
-23   60.11– 61.31  N15   YENİ    (sessiz an)
-24   61.31– 62.81  24b   mevcut  Elimi çekmeliydim…
-25   62.81– 65.20  24c   mevcut  Çekemedim.
-26   65.20– 69.18  24d   mevcut  Ama o gece, bizi gören biri daha vardı.
-27   69.18– 72.21  N19   YENİ    Demek öyle.
-28   72.21– 76.05  25a   mevcut  Ertesi sabah babam beni iskelede buldu.
-29   76.05– 77.59  N22   YENİ    İlk kez yalnızdık.
-30   77.59– 82.37  25b   mevcut  O bileziği yirmi iki yıl önce ben yaptırmıştım.
-31   82.37– 83.93  25c   mevcut  Sevdiğim bir kadına.
-32   83.93– 85.64  N24   YENİ    Ne oldu ona, efendim?
-33   85.64– 87.39  26a   mevcut  Öldü dediler.
-34   87.39– 89.68  N25   YENİ    Ya ölmediyse, efendim?
-35   89.68– 91.88  N26   YENİ    Ne demek istiyorsun sen?
-36   91.88– 93.51  26b   mevcut  O kadın benim…
-37   93.51– 95.41  N28   YENİ    Özür
-38   95.41– 97.71  26d   mevcut  dilerim, efendim. Ben yanlış anladım.
-39   97.71–102.50  N29   YENİ    Zehra… Sen onu nereden tanıyorsun?
-40  102.50–104.62  N27   YENİ    Gerçeği söyleyemedim.
-41  104.62–108.44  26c   mevcut  Annemin hayatı, o pencereden bakan kadının elindeydi.
-42  108.44–113.64  28a   mevcut  Aynı sabah kahvaltıda, Selin o fotoğrafı Nermin Hanım'a gösterdi.
-43  113.64–115.62  27a   mevcut  Anneciğim, şuna bak!
-44  115.62–118.29  27b   mevcut  Nişanlım, gece yarısı hizmetçiyle!
-45  118.29–121.11  27c   mevcut  Onlar birbirine âşık oluyor.
-46  121.11–122.58  27d   mevcut  Biliyorum.
-47  122.58–125.46  4c    mevcut  O zaman neden hiçbir şey yapmıyorsun?
-48  125.46–126.46  28b   mevcut  Çünkü
-49  126.46–128.44  N32   YENİ    Kenan gerçeği öğrendiğinde…
-50  128.44–130.70  28c   mevcut  çok geç olacak.
-51  130.70–131.50  28c   mevcut  (siyah ekran, sessizlik)
-52  131.50–133.00  13a   mevcut  (kapanış kartı)
+ 2    3.74–  5.60  N03   YENİ    Bunu bilen tek kadın,
+ 3    5.60–  8.24  N04   YENİ    o gece beni koridorda durdurdu.
+ 4    8.24– 12.32  21a   mevcut  Seni kovmayacağım. Kovarsam Kenan soru sorar.
+ 5   12.32– 15.46  22a   mevcut  Burada kalacaksın. Gözümün önünde.
+ 6   15.46– 17.82  21b   mevcut  Ya babama gerçeği söylersem?
+ 7   17.82– 19.53  21c   mevcut  Bu fotoğraf dün çekildi.
+ 8   19.53– 21.79  21d   mevcut  Balat, mavi kapılı ev.
+ 9   21.79– 23.19  N06   YENİ    Yirmi
+10   23.19– 26.13  22b   mevcut  iki yıl önce annene de aynısını söyledim:
+11   26.13– 29.30  N07   YENİ    Kenan'a bir daha görünürsen, yaşamazsın.
+12   29.30– 32.76  22d   mevcut  Sustu. O yüzden hâlâ yaşıyor.
+13   32.76– 34.36  22c   mevcut  Annem
+14   34.36– 37.57  N09   YENİ    ölmemişti, saklanmıştı.
+15   37.57– 41.08  11d   mevcut  O evde adımı söyleme demesinin sebebi buymuş.
+16   41.08– 43.18  13a   mevcut  (başlık) Sabah
+17   43.18– 45.84  N12   YENİ    kırıkları toplarken elimi kesmiştim.
+18   45.84– 47.76  23a   mevcut  Kimse fark etmemişti.
+19   47.76– 49.09  23c   mevcut  Biri hariç.
+20   49.09– 51.98  N13   YENİ    Elin kanıyor. Neden kimseye söylemedin?
+21   51.98– 55.33  N14   YENİ    Hizmetçinin eli kanayınca kimse sormaz, Kaan Bey.
+22   55.33– 57.36  24a   mevcut  Ben soruyorum.
+23   57.36– 58.56  N15   YENİ    (sessiz an)
+24   58.56– 60.06  24b   mevcut  Elimi çekmeliydim…
+25   60.06– 62.35  24c   mevcut  Çekemedim.
+26   62.35– 66.20  24d   mevcut  Ama o gece, bizi gören biri daha vardı.
+27   66.20– 69.18  N19   YENİ    Demek öyle.
+28   69.18– 72.76  25a   mevcut  Ertesi sabah babam beni iskelede buldu.
+29   72.76– 74.40  N22   YENİ    İlk kez yalnızdık.
+30   74.40– 78.87  25b   mevcut  O bileziği yirmi iki yıl önce ben yaptırmıştım.
+31   78.87– 80.37  25c   mevcut  Sevdiğim bir kadına.
+32   80.37– 81.93  N24   YENİ    Ne oldu ona, efendim?
+33   81.93– 83.55  26a   mevcut  Öldü dediler.
+34   83.55– 85.66  N25   YENİ    Ya ölmediyse, efendim?
+35   85.66– 87.68  N26   YENİ    Ne demek istiyorsun sen?
+36   87.68– 89.15  26b   mevcut  O kadın benim…
+37   89.15– 91.05  N28   YENİ    Özür
+38   91.05– 93.26  26d   mevcut  dilerim, efendim. Ben yanlış anladım.
+39   93.26– 97.76  N29   YENİ    Zehra… Sen onu nereden tanıyorsun?
+40   97.76– 99.76  N27   YENİ    Gerçeği söyleyemedim.
+41   99.76–103.49  26c   mevcut  Annemin hayatı, o pencereden bakan kadının elindeydi.
+42  103.49–108.49  28a   mevcut  Aynı sabah kahvaltıda, Selin o fotoğrafı Nermin Hanım'a gösterdi.
+43  108.49–110.30  27a   mevcut  Anneciğim, şuna bak!
+44  110.30–112.88  27b   mevcut  Nişanlım, gece yarısı hizmetçiyle!
+45  112.88–115.50  27c   mevcut  Onlar birbirine âşık oluyor.
+46  115.50–116.84  27d   mevcut  Biliyorum.
+47  116.84–119.50  4c    mevcut  O zaman neden hiçbir şey yapmıyorsun?
+48  119.50–120.50  28b   mevcut  Çünkü
+49  120.50–122.40  N32   YENİ    Kenan gerçeği öğrendiğinde…
+50  122.40–124.56  28c   mevcut  çok geç olacak.
+51  124.56–125.36  28c   mevcut  (siyah ekran, sessizlik)
+52  125.36–128.36  13a   mevcut  (kapanış kartı: 3. BÖLÜM YARIN – Takip et, kaçırma.)
