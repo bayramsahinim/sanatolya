@@ -1,0 +1,57 @@
+KİMSE BİLMEYECEK – 2. BÖLÜM – SESLENDİRME REVİZYONLARI (REVİZYON 2)
+==================================================================
+Sesler: Gemini TTS, 1. ve 2. bölümle aynı ses kimlikleri.
+  Zehra = Kore, Nermin = Gacrux, Kenan = Charon, Kaan = Achird, Selin = Laomedeia.
+Hiçbir seste perde (pitch) değişikliği yok; sadece %8 hız artışı (atempo, perdeyi korur). Açılış cümlesi
+kendi hızında bırakıldı (ortasındaki duraksama önemli).
+
+YENİDEN ÜRETİLEN REPLİKLER (aynı seslerle, ayrı "pick-up" kayıtlarında)
+  Zehra (Kore, 2.5 modeli):
+    - Âşık olduğum adam… öz ağabeyim olabilir.        (yeni açılış; ortada 0,6 sn duraksama korundu)
+    - Elimi çekmeliydim… Çekemedim.                    (eski "Kalbim çok hızlı atıyordu…" yerine)
+    - Ya ölmediyse, efendim?
+    - O kadın benim…
+    - Özür dilerim, efendim. Ben yanlış anladım.
+  Kenan (Charon, 3.1 modeli, yayınlanan kaydıyla aynı model):
+    - Ne demek istiyorsun sen?
+    - Zehra… Sen onu nereden tanıyorsun?
+  Selin (Laomedeia, 3.1 modeli):
+    - Onlar birbirine âşık oluyor.
+    - O zaman neden hiçbir şey yapmıyorsun?
+  Nermin (Gacrux, 2.5 modeli, yayınlanan kaydıyla aynı model):
+    - Biliyorum.
+    - Çünkü Kenan gerçeği öğrendiğinde… çok geç olacak.
+  Not: Zehra'nın 3.1 modeli daha önce bir kayıtta saniyelerce sessizlik bırakıp son cümleyi fısıldamıştı; o yüzden
+  onun yeni replikleri 2.5 modelinde. Aynı ses (Kore) olduğu için tını yakın, ama birebir aynı olmayabilir.
+
+ÇIKARILAN REPLİKLER
+  - "Ve bunu bilen tek kadın, bizi bilerek birbirimize itiyor." (finali önceden açıklıyordu)
+  - "Kalbim çok hızlı atıyordu. Ama belki de bana yasak olan tek adama." (yerine "Elimi çekmeliydim… Çekemedim.")
+  - "Ertesi sabah babam beni iskelede buldu. İlk kez yalnızdık." (görüntü anlatıyor)
+  - "Benim… Çayınız soğumuş, efendim. Hemen yenisini getireyim." ve "Gerçeği söyleyemedim…" iç sesi
+    (01:13'teki "Benim… im…" fazla hecesi bu replikteydi; replik tamamen çıktığı için sorun da ortadan kalktı)
+  - Selin "Bu kızı bugün kovacaksınız!", Nermin "Kovmayacağız.", Selin "Ne?", Nermin "Bırak yakınlaşsınlar…"
+    (yeni finalle değişti)
+
+AYNI KALAN REPLİKLER (yayınlanan 2. bölüm kayıtlarından)
+  Koridordaki bütün Nermin replikleri, Zehra'nın "Ya babama gerçeği söylersem?", iç sesler ("Annem
+  ölmemişti, saklanmıştı." ile "O evde adımı söyleme…" artık iki ayrı replik, arada nefes payı), mutfaktaki Kaan
+  ve Zehra replikleri, Selin'in "Demek öyle." ve "Anneciğim, şuna bak!…", Kenan'ın "O bileziği…" ve "Öldü
+  dediler.", Zehra'nın "Ne oldu ona, efendim?".
+
+KONTROL (gerçekten yapılanlar; ben sesi duyamıyorum, kontroller ölçümle ve konuşma tanımayla yapıldı)
+  - Her yeni kayıt Whisper ile metne çevrildi: hepsi yazılan metinle aynı çıktı. Sahne yönergesi sesli okunmamış,
+    tekrar eden kelime ya da fazla hece yok.
+  - Satırların başı ve sonu sessizliğe göre kesildi (kelime sonu kesilmesin diye 120 ms sessizlik aranıyor).
+  - Duraksamalar ölçüldü: açılışta 0,60 sn, "Elimi çekmeliydim…" sonrası 0,52 sn, Nermin'in son cümlesinde
+    0,44 sn, Kenan'ın "Zehra…" sonrası belirgin bir duraksama var.
+  - Karakterler arası seviye: her satır aynı hedef seviyeye çekildi; bağırış ve alçak tehditler için küçük,
+    bilinçli farklar bırakıldı (Selin +1 / +2 dB, tehdit –1 dB).
+  - Tespit edip düzelttiğim zamanlama hatası: Nermin'in "Kenan'a bir daha görünürsen, yaşamazsın." altyazısı
+    yayınlanan 2. bölümde yaklaşık 0,5 sn erken çıkıyordu (konuşma tanıma o cümlenin kelimelerini
+    kaçırıyordu). Artık her altyazı kendi ilk kelimesinin duyulduğu anda başlıyor.
+
+DİNLEYEREK KONTROL ETMEN GEREKENLER
+  - Yeni repliklerin tınısı eski kayıtlarla yeterince uyumlu mu (özellikle Zehra ve Kenan)?
+  - "Elimi çekmeliydim… Çekemedim." yeterince duygulu mu?
+  Beğenmediğin replik olursa adını yaz; yalnızca onu yeniden ürettiririm (günlük TTS hakkı model başına 10 istek).

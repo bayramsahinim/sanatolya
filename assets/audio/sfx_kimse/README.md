@@ -21,3 +21,9 @@ Real recordings from BigSoundBank (bigsoundbank.com), by Joseph Sardin, released
 | 1174, 1184, 1201 | forks, plates, glasses handled | the breakfast table |
 | 2508 | Frying bath #4 | the kitchen stove |
 | 1470 | Nocturnal insects #4 | the night outside, the corridor through the walls |
+| 0218 | Heart Beat | the heartbeat (opening, the bandage), low-passed |
+| 0243 | Heartbeat #1 | spare single beat |
+| 0307 | Triggering camera | Selin's photo (shutter) |
+| 2573 | Gulls on the Harbor | far gulls on the jetty at dawn |
+| 0595 | Wind | light wind on the jetty |
+| 0013 | Cloth | the bandage, clothes moving |

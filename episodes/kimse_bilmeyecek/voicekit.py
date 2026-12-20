@@ -28,11 +28,11 @@ def _whisper_model():
     return WhisperModel("small", device="cpu", compute_type="int8")
 
 
-def whisper(a):
+def whisper(a, vad=True):
     from scipy.signal import resample_poly
     segs, _ = _whisper_model().transcribe(resample_poly(a, 2, 3).astype(np.float32), language="tr",
-                                          word_timestamps=True, vad_filter=True,
-                                          vad_parameters=dict(min_silence_duration_ms=200))
+                                          word_timestamps=True, vad_filter=vad,
+                                          vad_parameters=dict(min_silence_duration_ms=200) if vad else None)
     return [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
 
 
@@ -183,7 +183,15 @@ def build(cfg):
     dur = round(t + 0.2, 3)
     words = {}
     for e in timeline:
-        ww = whisper(tts.read_wav(os.path.join(cfg.BUILD, "lines", f"{e['id']}.wav")))
+        x = tts.read_wav(os.path.join(cfg.BUILD, "lines", f"{e['id']}.wav"))
+        ww = whisper(x)
+        if len(ww) < 0.8 * len(e["text"].split()):  # the VAD dropped a sentence: listen to the whole clip
+            ww2 = whisper(x, vad=False)
+            ww = ww2 if len(ww2) > len(ww) else ww
+        if ww and len(ww) < 0.8 * len(e["text"].split()):  # still short: transcribe what follows the last word
+            t_end = ww[-1][2]
+            tail = whisper(x[int(t_end * SR):], vad=False)
+            ww = ww + [(w, s + t_end, en + t_end) for w, s, en in tail]
         words[e["id"]] = [(w, round(e["start"] + s, 3), round(e["start"] + en, 3)) for w, s, en in ww]
     json.dump({"duration": dur, "lines": timeline, "words": words},
               open(os.path.join(cfg.BUILD, "timeline.json"), "w"), indent=1, ensure_ascii=False)

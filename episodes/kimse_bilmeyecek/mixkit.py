@@ -109,13 +109,16 @@ class FX:
         self.bed(rec(i, calm_start(i, d), d, hp=hp, lp=lp), t0, db, fi=fi, fo=fo)
 
 
-def voice(R, n):
+def voice(R, n, room=None):
+    """room: {line id: ffmpeg filter} for a place's acoustics on top of ROOM (e.g. the night corridor)."""
     v = np.zeros(n)
+    room = room or {}
     for e in R.TL["lines"]:
         path = os.path.join(R.BUILD, "lines", f"{e['id']}.wav")
-        if e["speaker"] in ROOM:
+        af = room.get(e["id"]) or ROOM.get(e["speaker"])
+        if af:
             fx_path = os.path.join(R.BUILD, "lines", f"{e['id']}_room.wav")
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-af", ROOM[e["speaker"]] + ",apad=pad_dur=0.4",
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-af", af + ",apad=pad_dur=0.4",
                             fx_path], check=True)
             path = fx_path
         x = tts.read_wav(path)
@@ -130,10 +133,10 @@ def voice(R, n):
     return np.pad(y, (0, max(0, n - len(y))))[:n]
 
 
-def build(R, score_fn, effects_fn, dips=()):
+def build(R, score_fn, effects_fn, dips=(), room=None):
     """dips: times where the music ducks hard for a moment (e.g. under a slammed phone)."""
     n = int(R.DUR * SR)
-    v = voice(R, n)
+    v = voice(R, n, room)
     act = np.abs(v) > 0.02
     vdb = rms_db(v[act])
     m = np.zeros(n)
@@ -179,11 +182,13 @@ def build(R, score_fn, effects_fn, dips=()):
     return out
 
 
-def final(R, out):
+def final(R, out, video="video.mp4", copy=False, abr="192k"):
+    """copy: keep the rendered H.264 stream as it is (no second generation), only mux the audio in."""
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(R.BUILD, "video.mp4"),
-                    "-i", os.path.join(R.BUILD, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
-                    "-preset", "slow", "-crf", "26", "-tune", "film", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", "-shortest",
+    vcodec = ["-c:v", "copy"] if copy else ["-c:v", "libx264", "-preset", "slow", "-crf", "26", "-tune", "film",
+                                            "-pix_fmt", "yuv420p"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(R.BUILD, video),
+                    "-i", os.path.join(R.BUILD, "mix.wav"), "-map", "0:v", "-map", "1:a"] + vcodec +
+                   ["-c:a", "aac", "-b:a", abr, "-ar", "48000", "-ac", "2", "-movflags", "+faststart", "-shortest",
                     out], check=True)
     print(out)
