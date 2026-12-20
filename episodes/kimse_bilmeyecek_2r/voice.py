@@ -18,8 +18,8 @@ TAKE_MODEL = {"nermin": "gemini-2.5-flash-preview-tts", "nermin_r": "gemini-2.5-
               "zehra_r": "gemini-2.5-flash-preview-tts",
               "zehra2": "gemini-2.5-flash-preview-tts", "zehra_b": "gemini-2.5-flash-preview-tts"}
 TAKE_VER = {"nermin": "v2", "zehra2": "v2"}
-TEMPO = 1.0           # the user: too fast, the story gets lost -> natural pace, full pauses
-GAP_SCALE = 1.0
+TEMPO = 1.05          # natural pace was "a touch slow": a light 5 % (atempo, pitch unchanged)
+GAP_SCALE = 0.85
 HOOK_TEMPO = 1.0      # the opening line keeps its own pace (the pause in the middle is the point)
 MAX_PAUSE = 0.3
 # lines whose own pause (the "..." beat) must survive the pause tightening

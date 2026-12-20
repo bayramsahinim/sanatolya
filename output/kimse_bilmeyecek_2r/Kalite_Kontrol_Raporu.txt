@@ -17,8 +17,9 @@ Claude sesi dinleyemez: ses kalitesine dair maddeler ölçüme dayanır, kulak k
       4) "Gerçeği söyleyemedim. Annemin hayatı, o pencereden bakan kadının elindeydi."
                                                                         (iskele çıkışı, yayınlanmış kayıttan)
       5) "Aynı sabah kahvaltıda, Selin o fotoğrafı Nermin Hanım'a gösterdi." (iskele -> kahvaltı, yeni kayıt)
-  - Seslendirme artık hızlandırılmıyor (önceki %8 hızlıydı, pitch hiç değişmedi). Replikler arası
-    duraklamalar kısaltılmadan tam bırakıldı.
+  - Seslendirme %5 hızlandırıldı (önceki hızlı kurguda %8'di; araya giren tam hızlı sürüm "bir tık
+    bayık" bulundu). Pitch değişmedi, sadece atempo. Kısa duraklamalar %15 kısaldı; uzun
+    duraklamalar (≥1 sn) olduğu gibi kaldı.
   - Çekim sayısı 60'tan 50'ye indi. Ortalama çekim süresi 1,49 sn'den 2,61 sn'ye çıktı (ÖLÇÜLDÜ).
   - Yakınlaştırma hızı en fazla saniyede %5,2, ortanca %2,3 (önceki en hızlısı saniyede %213'tü) (ÖLÇÜLDÜ).
     Parallax, el kamerası ve hızlı "whip" hareketleri kaldırıldı.
@@ -29,15 +30,16 @@ Claude sesi dinleyemez: ses kalitesine dair maddeler ölçüme dayanır, kulak k
   Çözünürlük 1080x1920, 30 fps, H.264 High, yuv420p, Rec.709 (bt709, tv range)   UYGUN
   Kodlama: CRF 18 + 5 Mbps üst sınır; ortalama video bitrate 5,0 Mbps.
   Faststart: moov atomu dosya başında                                             UYGUN
-  Süre: 133,0 sn. 80–90 sn hedefinin bilinçli olarak üstünde: köprü cümleleri ve doğal hız eklendi.
-        Diyalog 130,7 sn'de bitiyor, ardından 0,9 sn siyah ve 1,5 sn kapanış kartı geliyor.
-  Boyut: 87,5 MB (altyazılı), 87,6 MB (altyazısız). GitHub'ın 100 MB sınırının altında.
-  Not: 5 Mbps tavan, 133 sn'lik dosyanın 100 MB altında kalması için konuldu. Instagram Reels videoyu
+  Süre: 128,4 sn. 80–90 sn hedefinin bilinçli olarak üstünde: köprü cümleleri eklendi.
+        Diyalog 124,6 sn'de bitiyor, ardından 0,9 sn siyah ve 3,0 sn kapanış kartı geliyor
+        ("3. BÖLÜM YARIN – Takip et, kaçırma."; istek üzerine 1,5 sn'den uzatıldı).
+  Boyut: 84,4 MB (iki dosya da). GitHub'ın 100 MB sınırının altında.
+  Not: 5 Mbps tavan, 128 sn'lik dosyanın 100 MB altında kalması için konuldu. Instagram Reels videoyu
   zaten yaklaşık 3–5 Mbps'e yeniden sıkıştırıyor.
 
 2. SES – ÖLÇÜLDÜ
   AAC-LC, 48 kHz stereo, ortalama 246 kbps (hedef 256 kbps)
-  Entegre loudness: -14,0 LUFS (hedef -14). True peak: -1,4 dBTP (hedef ≤ -1,0). LRA: 6,1 LU.
+  Entegre loudness: -14,0 LUFS (hedef -14). True peak: -1,5 dBTP (hedef ≤ -1,0). LRA: 6,1 LU.
   Efektler: mix.py'deki 15 efekt kontrol edildi. Boom, gümleme, taş, yırtılma, whoosh ve musluk/akan su
   sesi yok. Su ile ilgili sesler: yalnızca 22 yıl önceki sahnede yağmur ve deniz/dalga ambiyansı.
   Yeni köprü kaydı (zehra_b, Gemini 2.5 TTS, Kore sesi), Whisper ile yazıya döküldü ve metinle eşleşti:
@@ -46,11 +48,11 @@ Claude sesi dinleyemez: ses kalitesine dair maddeler ölçüme dayanır, kulak k
   farklı oturum. Ton farkı olup olmadığını dinleyerek kontrol edin.
 
 3. GÖRÜNTÜ AKIŞI – ÖLÇÜLDÜ
-  Siyah kare: tek siyah bölüm 130,7 sn'den başlıyor (0,9 sn). Son repliğin ardından bilinçli konuldu.
-  Donma: 2,5 sn'den uzun hareketsiz bölüm yok (freezedetect).
+  Siyah kare: tek siyah bölüm 124,6 sn'den başlıyor (0,9 sn). Son repliğin ardından bilinçli konuldu.
+  Donma: 3,5 sn'den uzun hareketsiz bölüm yok (freezedetect).
   50 çekimde 50 özgün kare: 19 yeni Gemini görseli + 31 mevcut kare. Tek tekrar 13a (başlık ve kapanış
   kartının arkası). Hiçbir görsel yakınlaştırılıp başka bir an gibi kullanılmadı.
-  En kısa çekim 1,0 sn (Nermin'in sessiz gülümsemesi). En uzunlar 28a 5,2 sn, N29 4,8 sn, 25b 4,8 sn.
+  En kısa çekim 1,0 sn (Nermin'in sessiz gülümsemesi).
   Hepsinde yavaş yaklaşma sürüyor.
   Bu sakin kurguda kullanılmayan yeni görseller: N05, N08, N10, N11, N14B, N16, N17 (az görsel isteği
   üzerine). Kullanılmayan mevcut kareler: 9b, 12a, 23b, 23d, 25d, 28d.

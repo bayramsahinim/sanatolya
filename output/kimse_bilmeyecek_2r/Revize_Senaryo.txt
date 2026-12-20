@@ -1,12 +1,12 @@
 KİMSE BİLMEYECEK – 2. BÖLÜM – REVİZE SENARYO (REVİZYON 2, SAKİN KURGU)
 =====================================================================
-Süre: 133,0 sn (130,7 sn hikâye + 0,8 sn siyah + 1,5 sn kapanış kartı)
+Süre: 128,4 sn (124,6 sn hikâye + 0,8 sn siyah + 3,0 sn kapanış kartı). Sahne saatleri ilk sakin kurgudan; %5 hızlanma ile birkaç saniye öne kaydı.
 Parantez içindekiler görüntü ve ses. "(iç ses)" = Zehra'nın iç sesi, altyazıda italik.
 [KÖPRÜ] = sahneler arasında izleyiciyi bir sonraki sahneye taşıyan iç ses cümlesi.
 
 Bu sürümde değişenler (izleyici geri bildirimi: "çok hızlı, geçişler hızlı, izleyen hikâyeden kopuyor"):
   - Sahneler arasına 5 köprü cümlesi eklendi (Zehra'nın iç sesi).
-  - Seslendirme hızlandırılmıyor (önceki sürüm %8 hızlıydı); replikler arası duraklamalar tam bırakıldı.
+  - Seslendirme yalnızca %5 hızlandırıldı (önceki sürüm %8 hızlıydı); uzun duraklamalar tam bırakıldı.
   - Görsel sayısı azaltıldı: her cümleye tek görsel, 50 çekim (önceki 62); en kısa çekim 1,2 sn.
   - Kamera hareketleri yavaş (%4–8'lik hafif yaklaşma); görseller arasında yumuşak geçiş (0,4 sn),
     sahne değişimlerinde daha uzun geçiş (0,9 sn).
@@ -83,7 +83,7 @@ KAHVALTI – FİNAL (01:53–02:10)
   NERMİN: Çünkü Kenan gerçeği öğrendiğinde… çok geç olacak.
   (Sessizlik. Siyah ekran 0,8 sn.)
 
-KAPANIŞ KARTI (1,5 sn): KİMSE BİLMEYECEK – 3. BÖLÜM YARIN – Takip et, kaçırma.
+KAPANIŞ KARTI (3 sn): KİMSE BİLMEYECEK – 3. BÖLÜM YARIN – Takip et, kaçırma.
 
 NEDEN "Kenan" ve "babaları" değil
   Uzun vadeli sırda Kaan, Kenan'ın öz oğlu değil. Nermin bunu biliyor. "Babaları gerçeği öğrendiğinde" deseydi

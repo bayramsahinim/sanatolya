@@ -19,7 +19,7 @@ from episodes.kimse_bilmeyecek_2r.script import EPISODE, LINES
 
 ROOT = K.ROOT
 BUILD = os.path.join(ROOT, "build", "kimse_bilmeyecek_2r")
-END_CARD = 1.5
+END_CARD = 3.0       # "takip et, kaçırma" stays long enough to read and act on
 BLACK = 0.8
 
 
