@@ -1,4 +1,5 @@
 """Cut the AI-generated 2x2 story grids (assets/images/kimse/{1..8}.jpg) into single panels.
+Single images (assets/images/kimse/N/N01.jpg ...) are keyed by their name.
 
 Panel keys: "<grid><a|b|c|d>" (a top-left, b top-right, c bottom-left, d bottom-right).
 Each panel is upscaled once (Lanczos + light unsharp) to UP px tall and cached in build/kimse_bilmeyecek/panels.
@@ -36,13 +37,30 @@ def boxes(g):
                 "c": (L + k, h1 + k, v0 - k, B - k), "d": (v1 + k, h1 + k, R - k, B - k)}
 
 
+def single(key):
+    """A single 9:16 image (assets/images/kimse/N/<key>.jpg), its thin white frame (if any) trimmed off."""
+    im = Image.open(os.path.join(SRC, "N", f"{key}.jpg")).convert("RGB")
+    a = np.asarray(im.convert("L")).astype(float)
+    H, W = a.shape
+    col, row = (a > 228).mean(0), (a > 228).mean(1)
+    L = next(i for i in range(W // 8) if col[i] < 0.9) if col[0] >= 0.9 else 0
+    R = W - next(i for i in range(W // 8) if col[W - 1 - i] < 0.9) if col[-1] >= 0.9 else W
+    T = next(i for i in range(H // 8) if row[i] < 0.9) if row[0] >= 0.9 else 0
+    B = H - next(i for i in range(H // 8) if row[H - 1 - i] < 0.9) if row[-1] >= 0.9 else H
+    k = INSET if (L or T or R < W or B < H) else 0
+    return im.crop((L + k, T + k, R - k, B - k))
+
+
 @functools.lru_cache(maxsize=6)
 def panel(key):
     os.makedirs(CACHE, exist_ok=True)
     p = os.path.join(CACHE, f"{key}.png")
     if not os.path.exists(p):
-        im, bx = boxes(int(key[:-1]))
-        c = im.crop(bx[key[-1]])
+        if key.startswith("N"):
+            c = single(key)
+        else:
+            im, bx = boxes(int(key[:-1]))
+            c = im.crop(bx[key[-1]])
         s = UP / c.height
         c = c.resize((round(c.width * s), UP), Image.LANCZOS)
         c = c.filter(ImageFilter.UnsharpMask(radius=2.2, percent=55, threshold=2))

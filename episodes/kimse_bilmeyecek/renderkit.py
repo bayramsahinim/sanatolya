@@ -398,8 +398,9 @@ def clip_np(build, name, t):
 
 # ------------------------------------------------------------------ episode
 class Episode:
-    def __init__(self, build, lines, number, shots_fn, sub_style="v1", crf=17):
+    def __init__(self, build, lines, number, shots_fn, sub_style="v1", crf=17, maxrate=None):
         self.BUILD, self.number, self.sub_style, self.crf = build, number, sub_style, crf
+        self.maxrate = maxrate  # e.g. "8M": CRF with a VBV ceiling, so grain/rain frames cannot balloon the file
         self.show_subs = True
         self.SPEAKER = {l[0]: l[1] for l in lines}
         self.TL = json.load(open(os.path.join(build, "timeline.json")))
@@ -650,7 +651,9 @@ class Episode:
             p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
                                   f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf",
                                   "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium",
-                                  "-profile:v", "high", "-crf", str(self.crf), "-pix_fmt", "yuv420p",
+                                  "-profile:v", "high", "-crf", str(self.crf), "-pix_fmt", "yuv420p"]
+                                 + (["-maxrate", self.maxrate, "-bufsize", f"{2 * int(self.maxrate[:-1])}M"]
+                                    if self.maxrate else []) + [
                                   "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", out],
                                  stdin=subprocess.PIPE)
             for fi in range(n):
