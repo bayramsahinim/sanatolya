@@ -80,18 +80,18 @@ music(W('Send') - .1, DUR, 'warm', .6)
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
 # ---- hook foley: the bus engine hum under the first scene, a soft snore
-eng = noise(W('Two'), 60, 220, .3, .4, 5); add(sfx, eng, 0.0, .05)
-S('pop', W('short') + .05, .3); S('ding', W('3'), .4)   # the hit's intro: pop on "short", the ding on "3"
+S('pop', W('short') + .05, .3)
+S('bonk', W('3') + .12, .3)                                   # the hook: he sits up into the top bunk
 S('whoosh', W('One') - .15, .2)
-S('boing', W('fold'), .16)
-S('sparkle', W('mode'), .18)
+S('bonk', W('bonk'), .3)
+S('sparkle', W('scratch'), .16)
 S('whoosh', W('Two') - .15, .2)
 S('pop', W('head') + .05, .18)
 S('click', W('fit') - .05, .12)
 S('sparkle', W('zero') + .05, .16)
 S('whoosh', W('Three') - .15, .2)
-S('bonk', W('bonk'), .3)
-S('sparkle', W('scratch'), .16)
+S('ding', W('price'), .14)
+S('sparkle', W('please') + .1, .16)
 S('ding', W('friend') + .3, .2)
 
 

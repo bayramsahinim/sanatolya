@@ -8,8 +8,8 @@ NOTES = ("Narrator of a witty YouTube Shorts / Instagram Reels animation channel
          "Voice: young adult American male, energetic but natural, clean and bright, fast pace like a well-edited Short, "
          "lightly sarcastic and clever, a knowing smile in the voice. The first line is the hook of a sequel: punchy, intriguing, a little proud. "
          "Each number ('One:', 'Two:', 'Three:') is a quick upbeat title. "
-         "'fold like a lawn chair.' pitying; 'Full bed mode.' smug and relaxed; 'but their head sticks out.' teasing; "
-         "'Times found: zero.' proud and deadpan; 'and bonk.' a comic wince; 'Not even a scratch.' smug; "
+         "'and bonk.' a comic wince; 'Not even a scratch.' smug; 'but their head sticks out.' teasing; "
+         "'Times found: zero.' proud and deadpan; 'Tall people pay full price.' pitying; 'One kid's ticket, please.' in a cute, innocent little voice; "
          "the last line warm and cheeky, a call to action. "
          "Not deep, not booming, never shouting. Leave only short pauses between lines (about a quarter of a second).\n"
          "Speak only the transcript below, nothing else.")
