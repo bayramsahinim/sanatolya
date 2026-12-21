@@ -625,13 +625,17 @@ export class Toon {
     // look.pants: trousers (thick coloured legs and shoes) instead of the stick legs
     const seat = L.body === 'seat', drop = seat ? SEAT_DROP : 0;
     if (!robe && (seat || L.pants)) for (const s of [-1, 1]) {
-      const st = p.step == null ? 0 : Math.sin(p.step + (s > 0 ? Math.PI : 0)), lift = p.step == null ? 0 : Math.max(0, st) * 46;
-      const hip = [cx + s * 40, 648 + drop - 30], knee = seat ? [cx + s * 66, 790] : [cx + s * 44 + st * 34, 820 - lift * .6], foot = [cx + s * 50 + st * 60, SOLE - 22 - lift];
+      // p.step: walk phase (side-on swing; p.stepFront = walking toward the camera: the feet lift, little sideways swing).
+      // p.knee: [screen-left, screen-right] 0..1, a big high-knee raise (a marching "lift your foot")
+      const fr = p.stepFront ? .15 : 1, st = p.step == null ? 0 : Math.sin(p.step + (s > 0 ? Math.PI : 0)), lift = p.step == null ? 0 : Math.max(0, st) * (p.stepFront ? 62 : 46);
+      const hk = (p.knee && p.knee[s < 0 ? 0 : 1]) || 0, mix = (a, b) => a + (b - a) * hk;
+      const hip = [cx + s * 40, 648 + drop - 30], knee = seat ? [cx + s * 66, 790] : [mix(cx + s * 44 + st * 34 * fr, cx + s * 40), mix(820 - lift * .6, 668)], foot = [mix(cx + s * 50 + st * 60 * fr, cx + s * 44), mix(SOLE - 22 - lift, 790)];
       const leg = () => { g.beginPath(); g.moveTo(...hip); g.lineTo(...knee); g.lineTo(...foot); };
       const pw = L.pants ? 50 : (L.limb || LIMB);
       g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = PLUM; g.lineWidth = pw + (L.pants ? 13 : 0); leg(); g.stroke();
       if (L.pants) { g.strokeStyle = L.pants; g.lineWidth = pw; leg(); g.stroke(); g.strokeStyle = shade(L.pants, .7); g.lineWidth = 4; g.beginPath(); g.moveTo(hip[0] + s * 12, hip[1] + 30); g.lineTo(knee[0] + s * 14, knee[1]); g.lineTo(foot[0] + s * 16, foot[1] - 30); g.stroke(); }
-      g.fillStyle = L.shoes || PLUM; g.strokeStyle = PLUM; g.lineWidth = 6; g.beginPath(); g.ellipse(foot[0] + s * 16, SOLE - 14, 38, 18, 0, 0, 6.29); g.fill(); g.stroke();
+      g.fillStyle = L.shoes || PLUM; g.strokeStyle = PLUM; g.lineWidth = 6; g.beginPath(); g.ellipse(foot[0] + s * 16, foot[1] + 8, 38, 18, 0, 0, 6.29); g.fill(); g.stroke();
+      if (L.shoes && L.shoeSole) { g.fillStyle = L.shoeSole; g.beginPath(); g.ellipse(foot[0] + s * 16, foot[1] + 18, 34, 7, 0, 0, 6.29); g.fill(); }
     }
     else if (!robe) for (const s of [-1, 1]) {
       g.strokeStyle = PLUM; g.lineWidth = L.limb || LIMB; g.lineCap = 'round';
