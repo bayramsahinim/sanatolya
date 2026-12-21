@@ -2,7 +2,7 @@
 
 An episode passes a config module with: LINES, TAKES, VOICES, ACTING, EMO, TAKE_DIR, BUILD, MODEL, TAKE_VER, TAKE_MODEL,
 TEMPO, HOOK_TEMPO, MAX_PAUSE, PAUSE_KEEP, LEAD_IN, LEVEL, EXTERNAL ({line id: wav path} for lines that come from
-elsewhere, e.g. a recap line reused from the previous episode) and optionally LINE_TAKE (pick-up takes) and
+elsewhere, e.g. a recap line reused from the previous episode) and optionally LINE_TAKE (pick-up takes), HEAD_CUT and
 REUSE (lines cut from other lines).
 
 One Gemini TTS take per speaker group (cached in TAKE_DIR, committed, so re-renders spend no quota), split into lines
@@ -91,14 +91,21 @@ def synth_take(cfg, name):
 def split_take(cfg, name):
     """Cut one take into its lines: Whisper words aligned to the script, edges snapped to the real sound."""
     a = tts.read_wav(synth_take(cfg, name))
-    hyp = [(norm(w), s, e) for w, s, e in whisper(a) if norm(w)]
     lines = take_lines(cfg, name)
     ref = [(norm(w), li) for li, (_, _, t) in enumerate(lines) for w in t.split() if norm(w)]
-    sm = difflib.SequenceMatcher(a=[r[0] for r in ref], b=[h[0] for h in hyp], autojunk=False)
-    hits = {}
-    for blk in sm.get_matching_blocks():
-        for q in range(blk.size):
-            hits.setdefault(ref[blk.a + q][1], []).append(hyp[blk.b + q])
+
+    def align(vad):
+        hyp = [(norm(w), s, e) for w, s, e in whisper(a, vad=vad) if norm(w)]
+        sm = difflib.SequenceMatcher(a=[r[0] for r in ref], b=[h[0] for h in hyp], autojunk=False)
+        hits = {}
+        for blk in sm.get_matching_blocks():
+            for q in range(blk.size):
+                hits.setdefault(ref[blk.a + q][1], []).append(hyp[blk.b + q])
+        return hyp, hits
+
+    hyp, hits = align(True)
+    if len(hits) < len(lines):   # the VAD can drop whole sentences of a quiet inner-voice take
+        hyp, hits = align(False)
     hop = int(0.01 * SR)
     ref_db = 20 * np.log10(np.abs(a).max() + 1e-9)
     out = {}
@@ -158,6 +165,9 @@ def build(cfg):
         clips.update(got)
         med = float(np.median([level_db(x) for x in got.values()]))
         take_db.update({l: med for l in got})
+    # HEAD_CUT ({line id: first word index}): drop words of a line cut from the script that cling to the next one
+    for l, k in getattr(cfg, "HEAD_CUT", {}).items():
+        clips[l] = cut_from_word(clips[l], k)
     for l, (src, k) in reuse(cfg).items():
         clips[l], take_db[l] = cut_from_word(clips[src], k), take_db[src]
     for l, path in cfg.EXTERNAL.items():

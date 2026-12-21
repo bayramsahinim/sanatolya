@@ -1,44 +1,51 @@
-KİMSE BİLMEYECEK – 3. BÖLÜM – HİKÂYE (TEK ÇİZGİ, 2. VERSİYON)
+KİMSE BİLMEYECEK – 3. BÖLÜM – HİKÂYE (TEK ÇİZGİ, 4. VERSİYON)
 Hook ile açılır, sadece Zehra'nın gözünden ve tek çizgide ilerler. Her bağlantıyı bir karakter açıkça söyler;
-izleyiciye tahmin edecek bir şey bırakılmaz. 3 mekân: çatı katı, mutfak, Kaan'ın odası. Yaklaşık 65 sn.
+izleyiciye tahmin edecek bir şey bırakılmaz. Mekânlar sırayla: çatı katı, mutfak, koridor, Kaan'ın odası. Yaklaşık 76 sn.
+Bölüm Zehra'nın itirafı ve Kaan'ın şokuyla biter; Kenan'ın kapıya gelişi 4. bölüme kaldı.
 
 HOOK
 ZEHRA (iç ses): O gece annemi aradım. Telefonu annem açmadı. Bir adam açtı.
 
 ÇATI KATI, GECE
 ZEHRA (telefonda): Anne, beni dinle! Nermin Hanım seni buldu. Hemen evden çık.
-ADAM: Annen uyuyor. Nermin Hanım'ın selamı var.
-(hat kapanır)
-ZEHRA (iç ses): Nermin Hanım annemin evine adam yollamıştı.
+ADAM: Annen uyuyor.
+(hat kapanır, meşgul sesi)
+ZEHRA (ağlayarak): Alo? Alo! Anne… Anneme ne oldu?
 
 MUTFAK, SABAH
 ZEHRA (iç ses): Sabah, Nermin Hanım beni mutfakta bekliyordu.
-NERMİN (telefonunda Nazlı'nın fotoğrafı): Annenin evine o adamı ben yolladım. Annen şimdilik iyi.
+NERMİN: Ağlama. Annenin evine o adamı ben yolladım.
+NERMİN (telefonunu gösterir, ekranda Nazlı evinin önünde): Bak. Annen şimdilik iyi.
 NERMİN: Annenin iyi kalmasını istiyorsan, bu akşam oğlumun odasına çay götüreceksin. Ve kapıyı kapatacaksın.
 ZEHRA: Neden? Ne istiyorsunuz benden?
 NERMİN: Kenan sizi o odada birlikte görecek. Gerisini ben hallederim.
 ZEHRA (iç ses): Babamın beni Kaan'la görmesini istiyordu.
 
-KAAN'IN ODASI, AKŞAM
-ZEHRA (iç ses): Akşam, annem için o odaya girdim ve kapıyı kapattım.
+KORİDOR, AKŞAM (elinde çay tepsisi, kalp atışı, bardak tepside titrer)
+ZEHRA (iç ses): Akşam, çay tepsisiyle Kaan'ın odasına yürüdüm. Ellerim titriyordu.
+ZEHRA (iç ses): Ya bana yaklaşırsa? Ya bana bir şey yaparsa?
+ZEHRA (iç ses): O zaman ona gerçeği söylemek zorunda kalırım.
+ZEHRA (iç ses): Umarım yaklaşmaz… Annem için bu kapıyı kapatmak zorundayım.
+
+KAAN'IN ODASI, AKŞAM (FİNAL)
+ZEHRA (iç ses): Odaya girdim. Ve kapıyı kapattım.
 KAAN: Selin'le konuştum. Nişanı bozacağım.
 ZEHRA: Yapmayın, Kaan Bey. Bu yanlış.
-KAAN: Neden yanlış olsun?
-ZEHRA (iç ses): Çünkü sen belki de benim ağabeyimsin. Ve bunu sana söyleyemem.
+KAAN (yaklaşır): Neden yanlış olsun? Ben seni seviyorum, Zehra.
+ZEHRA (gözyaşları içinde, haykırır): Çünkü sen benim ağabeyim olabilirsin!
+KAAN (şokta): Ne?!
+Siyah. KART: 4. BÖLÜM YARIN · Takip et, kaçırma.
 
-FİNAL
-Kapı açılır. Eşikte Kenan, elinde genç Nazlı'nın fotoğrafı. Arkasında Nermin.
-NERMİN: Bu fotoğraf o kızın odasından çıktı, Kenan. Nazlı'nın kızı… oğlunun odasında.
-KENAN: Nazlı… Yirmi iki yıl önce sevdiğim kadın.
 KENAN: Zehra… Sen Nazlı'nın kızı mısın?
 Siyah. KART: 4. BÖLÜM YARIN · Takip et, kaçırma.
 
 AÇIKÇA SÖYLENEN BAĞLANTILAR
-- Telefondaki adam kimin adamı: adam "Nermin Hanım'ın selamı var" der, Nermin "o adamı ben yolladım" der.
+- Telefondaki adam kimin adamı: Nermin sabah "o adamı ben yolladım" der.
+- Annen nerede: Nermin telefonunu gösterir, "Annen şimdilik iyi."
 - Zehra neden o odaya gidiyor: Nermin'in şartı, "annenin iyi kalmasını istiyorsan".
 - Tuzak ne: Nermin "Kenan sizi o odada birlikte görecek" der.
-- Kenan fotoğrafı nereden buldu, neden orada: Nermin "bu fotoğraf o kızın odasından çıktı" der ve onu getirmiştir.
-- Nazlı kim: Kenan "yirmi iki yıl önce sevdiğim kadın" der.
+- Zehra neden Kaan'ı reddediyor: kendisi söyler, "sen benim ağabeyim olabilirsin".
 
 4. BÖLÜME KALANLAR
+Kapı açılır: Kenan eşikte, elinde Nazlı'nın fotoğrafı, arkasında Nermin (görseller hazır: P21, P22).
 Kenan'ın çalışma odası ve mezarlık sahneleri (Nazlı'nın mezarı boş). Görseller hazır: P05–P09, P14–P16.

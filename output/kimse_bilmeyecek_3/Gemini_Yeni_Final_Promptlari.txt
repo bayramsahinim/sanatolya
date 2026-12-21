@@ -1,0 +1,42 @@
+KİMSE BİLMEYECEK – 3. BÖLÜM – YENİ FİNAL İÇİN 2 GÖRSEL
+=====================================================
+Bölüm artık Kaan'ın odasında bitiyor:
+  Zehra: "Çünkü sen benim ağabeyim olabilirsin!"   ->  Kaan: "Ne?!"
+Şu an Kaan'ın "Ne?!" karesinde P18'den büyütülmüş yüzü duruyor (geçici). Şok olmuş bir Kaan karesi gelince onu koyacağım.
+
+NASIL ÜRETİLİR
+- "YÜKLE" satırındaki görselleri Gemini'ye ekle, sonra promptu aynen yapıştır.
+  KS = 1. bölümün karakter sayfası. P.. = 3. bölüm görsellerin.
+- Dosya adını aynen kullan.
+
+######################################################################
+
+P23_kaan_sok.png   ★ (asıl gereken bu)
+Kullanım: Kaan: "Ne?!"  (bölümün son karesi, 2 sn ekranda kalır)
+YÜKLE: KS + P18 (Kaan pencerede) + P19 (Kaan ve Zehra yakın)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same bedroom at night, warm lamp light
+from one side, deep shadows, the dark window behind him. CLOSE-UP of KAAN, head and shoulders: he has just heard
+something impossible. Eyes wide open, eyebrows raised, lips parted as if he has just shouted "What?!", he has pulled
+his head back a few centimeters, his breath caught; shock and disbelief, not anger. He looks at ZEHRA who is just
+out of frame on the left (not into the camera). The edge of her dark bun is a soft blur at the left border of the
+frame. KAAN: black wavy hair, light stubble, white open-collar shirt with rolled sleeves. Preserve the exact
+character identity from the references: same face, hairstyle, hair color and outfit as in P18 and P19.
+9:16 vertical composition, his face in the upper half of the frame, high resolution.
+No text, no letters, no subtitles, no logo, no watermark.
+
+P24_zehra_haykirir.png   (isteğe bağlı, daha duygusal olur)
+Kullanım: Zehra: "Çünkü sen benim ağabeyim olabilirsin!"  (şu an P20 kullanılıyor: gözleri kapalı, sessiz)
+YÜKLE: KS + P19 (Kaan ve Zehra yakın) + P20 (Zehra yakın)
+--------------------------------------------------------------------
+Use the attached reference images. Create ONE single vertical 9:16 illustration (not a grid), high resolution, in
+exactly the same cinematic illustrated Turkish drama style as the references. Same bedroom at night, warm lamp light,
+deep shadows. CLOSE-UP of ZEHRA, head and shoulders: she can no longer hold it in and cries out the truth. Tears
+running down both cheeks, eyes open and shining, brows drawn together in pain, mouth open mid-sentence, her chin
+trembling. She looks up at KAAN who is just out of frame on the right (not into the camera); his white shirt
+shoulder is a soft blur at the right border of the frame. ZEHRA: 22, dark brown hair in a low bun with loose strands,
+black maid dress with white round collar. Preserve the exact character identity from the references: same face,
+hairstyle, hair color and outfit as in P19 and P20.
+9:16 vertical composition, her face in the upper half of the frame, high resolution.
+No text, no letters, no subtitles, no logo, no watermark.

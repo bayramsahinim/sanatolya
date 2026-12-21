@@ -27,9 +27,11 @@ def SH(p, card=None):
 
 
 T_KITCHEN = SH("P10")["t0"]
+T_HALL = SH("13b")["t0"]          # the corridor: her fear on the way to his door
 T_ROOM = SH("P17")["t0"]
-T_DOOR = SH("P21")["t0"]          # the door opens: Kenan, Nermin behind him
-T_BLACK, T_END = SH("P22", card="black")["t0"], SH("13a", card="end")["t0"]
+T_SHOCK = S("ne")                 # Kaan: "Ne?!"
+T_BLACK = [s for s in R.SHOTS if s.get("card") == "black"][0]["t0"]
+T_END = SH("13a", card="end")["t0"]
 
 # the man on the phone is heard through the phone
 ROOM = {"uyuyor": "highpass=f=380,lowpass=f=3300,equalizer=f=1500:t=q:w=1:g=3"}
@@ -47,10 +49,12 @@ def score(n, cue):
     cue("Dark Times", 3.0, 0.0, S("uyuyor") + 0.1, db=-4, fi=0.05, fo=0.5)
     cue("Long Note Three", 3.0, E("uyuyor") + 0.6, T_KITCHEN + 0.6, db=-4, fi=1.0, fo=1.2)
     # the kitchen: Nermin's threat and her condition
-    cue("Long Note Three", 154.15, T_KITCHEN - 0.2, T_ROOM + 0.3, db=-3, fi=0.8, fo=1.2)
-    # Kaan's room: closeness and guilt; the door cuts it, Nermin's victory and Kenan's question in near silence
-    cue("Heartbreaking", 0.0, T_ROOM - 0.4, T_DOOR + 0.05, db=-4, fi=1.2, fo=0.25)
-    cue("Long Note Three", 3.0, T_DOOR, E("kizi") + 0.2, db=-8, fi=0.3, fo=0.4)
+    cue("Long Note Three", 154.15, T_KITCHEN - 0.2, T_HALL + 0.4, db=-3, fi=0.8, fo=1.2)
+    # the corridor: dark tension under her fear, gone when she shuts his door
+    cue("Dark Times", 20.0, T_HALL - 0.4, T_ROOM + 0.3, db=-6, fi=0.8, fo=1.0)
+    # Kaan's room: closeness and guilt, cut by his "Ne?!"; his shock in a low held note into the black
+    cue("Heartbreaking", 0.0, T_ROOM - 0.4, T_SHOCK + 0.05, db=-4, fi=1.2, fo=0.2)
+    cue("Long Note Three", 3.0, T_SHOCK + 0.35, T_END + 0.3, db=-9, fi=0.4, fo=0.5)
     cue("Sad Trio", 0.0, T_END, R.DUR, db=-2, fi=0.4, fo=0.6)                       # end card
 
 
@@ -63,17 +67,22 @@ def effects(n, fx):
     fx.ambience("1470", 0.0, T_KITCHEN + 0.4, -36, lp=1200, fi=0.8, fo=0.6)
     fx.bed(tone(450, 0.25, 0.25, 4), E("uyuyor") + 0.35, -27, fi=0.01, fo=0.02)
     # the kitchen, morning: the sea through the window
-    fx.ambience("1448", T_KITCHEN - 0.3, T_ROOM + 0.3, -32, hp=60, lp=900, fi=0.6, fo=0.6)
+    fx.ambience("1448", T_KITCHEN - 0.3, T_HALL + 0.3, -32, hp=60, lp=900, fi=0.6, fo=0.6)
+    # the corridor: her heartbeat, the tea glass trembling on the tray as she walks
+    beat = np.concatenate([hb, hb])[: int((T_ROOM - T_HALL + 0.3) * M.SR)]
+    fx.bed(beat, T_HALL, -25, fi=0.6, fo=0.6)
     # Kaan's room: the night sea far below, the tea glass on the tray, cloth as he comes close
     fx.ambience("1448", T_ROOM - 0.3, T_BLACK, -36, hp=60, lp=800, fi=0.6, fo=0.3)
     bits = M.onsets("1201")
+    for k, t in enumerate((T_HALL + 0.9, S("yaparsa") - 0.3, E("zorunda") + 0.1)):
+        fx.hit(bits[min(k + 1, len(bits) - 1)], t, -31, fo=0.1)
     fx.hit(bits[0], T_ROOM + 0.25, -26, fo=0.1)
-    fx.bed(M.rec("0013", 0.0, 1.6, hp=300), S("yanlis") - 0.6, -30, fi=0.1, fo=0.4)
-    fx.hit(bits[min(3, len(bits) - 1)], T_DOOR + 0.05, -22, fo=0.12)                 # the glass trembles
+    fx.bed(M.rec("0013", 0.0, 1.6, hp=300), S("seviyorum") - 0.6, -30, fi=0.1, fo=0.4)
+    fx.hit(bits[min(3, len(bits) - 1)], E("agabey") + 0.05, -24, fo=0.12)            # the glass trembles on her cry
 
 
 if __name__ == "__main__":
-    M.build(R, score, effects, dips=(T_DOOR,), room=ROOM)
+    M.build(R, score, effects, dips=(T_SHOCK,), room=ROOM)
     if "nomux" not in sys.argv:
         os.makedirs(OUT_DIR, exist_ok=True)
         M.final(R, OUT, copy=True, abr="256k")
