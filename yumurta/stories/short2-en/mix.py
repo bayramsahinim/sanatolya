@@ -32,7 +32,7 @@ def load(p):
 
 
 voice = load(os.path.join(D, 'voice', 'voice.wav'))
-DUR = np.ceil((WORDS[-1]['end'] + .8) * 30) / 30          # = the picture (ends on the flying kernel)
+DUR = np.ceil((WORDS[-1]['end'] + 1.0) * 30) / 30         # = the picture (ends on the subscribe button)
 N = int(DUR * SR) + SR
 buf_v = np.zeros(N); buf_v[:len(voice)] = voice[:N]
 mus = np.zeros(N); sfx = np.zeros(N)
@@ -73,8 +73,8 @@ def bell(f=660, d=4.5, bright=1.0, k=1.0):
 def music(a, b, name, g):
     xf = .25; a0 = max(0, a - xf); seg = A.track(name, b - a0 + xf); m = len(seg); env = np.ones(m); k = int(xf * SR)
     env[:k] = np.linspace(0, 1, k); env[-k:] = np.linspace(1, 0, k); add(mus, seg * env, a0, g)# ---- music: the same quirky intro as short-en; quirky through the list; warm for the share
-music(0.0, W('Send') - .1, 'quirky', .55)
-music(W('Send') - .1, DUR + .3, 'warm', .6)
+music(0.0, W('Send') - .1, 'quirky', 1.0)
+music(W('Send') - .1, DUR + .3, 'warm', 1.0)
 
 # ---- the bell: the same short quiet "tin" at frame 0
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
@@ -88,13 +88,12 @@ def buzz(d=.35, f=180):                               # the ticket printer: a sh
 
 # ---- 1. bunk beds: the hook bonk lands at 0.34 s (bed creak as he shoots up), the second after "and..."
 S('creak', .0, .1)
-S('whoosh', 0.0, .07)                                 # the kernel from the end flies on past the lens (the loop)
-S('bonk', .34, .34)
+S('bonk', .34, .5); S('boing', .38, .18)
 S('creak', W('One') - .5, .08)                       # he lies back down
 S('creak', W('bonk') - .28, .1)
-S('bonk', W('bonk'), .38); S('thud', W('bonk') + .02, .1)
+S('bonk', W('bonk'), .6); S('thud', W('bonk') + .02, .2); S('boing', W('bonk') + .06, .2)
 S('creak', W('Short', 2), .08)                       # she sits up
-S('swish', W('Not') - .05, .1)                       # the big lazy stretch
+S('swish', W('Not') - .05, .16); S('scratch', W('scratch') + .05, .1)                       # the big lazy stretch
 # ---- 2. hide and seek
 S('whoosh', W('Two') - .12, .12)
 S('swish', W('Tall', 2) - .05, .08)                  # the curtain
@@ -103,24 +102,26 @@ S('click', W('fit') - .08, .1)                        # the lid lifts a crack
 for k in range(4): S('step', W('basket') - .3 + k * .21, .1)   # the seeker's steps
 S('thud', W('basket') + .08, .1)                      # the lid drops
 add(sfx, A.get_sfx('heartbeat')[:int(.75 * SR)], W('Times') - .05, .1)   # holding her breath
-S('ding', W('Zero') + .02, .16)                       # success
+S('tada', W('Zero') + .02, .16)                       # success
 # ---- 3. kids' prices
 S('whoosh', W('Three') - .12, .12)
 S('flap', W('pay') - .05, .1)                         # the wallet opens
 for k in range(3): S('step', W('Short', 4) - .55 + k * .2, .07)          # he steps aside, she walks up
-S('clank', W('price') - .05, .08); S('ding', W('price') + .05, .12)    # the cash register
+S('clank', W('price') - .05, .14); S('ding', W('price') + .05, .16); S('wah', W('price') + .35, .1)    # the cash register
 add(sfx, buzz(), W('ticket') - .1, .07)               # the ticket printer
-S('sparkle', W('please') + .05, .06)
+S('sparkle', W('please') + .05, .1); S('gasp', W('One', 2) + .2, .06)
 S('flap', W('And', 3) + .25, .07)                     # the moth out of the empty wallet
 S('pop', W('popcorn') - .02, .14)
 for k in range(3): S('chew', W('Send') + .2 + k * .45, .08)            # munching
-S('pop', W('friend') + .35, .1); S('whoosh', W('friend') + .4, .1)   # the kernel flicked at the camera
+# ---- the call to action: the subscribe button pops in, a hand taps it, its bell rings
+S('pop', W('And', 4) - .08, .2)
+S('click', W('subscribe') + .1, .25); S('ding', W('subscribe') + .14, .2); S('sparkle', W('subscribe') + .18, .1)
 
-mus_d = mus * 10 ** (-0 / 20)
+MG, SG = float(os.environ.get('MG', .2)), float(os.environ.get('SG', .5))
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)
 mus_d = mus * 10 ** (-9 * np.clip(env * 3, 0, 1) / 20)
-sfx_d = sfx * 10 ** (-5 * np.clip(env * 3, 0, 1) / 20)          # effects dip under the voice so they never cover a word
-mix = buf_v * 1.0 + mus_d * .2 + sfx_d * .5
+sfx_d = sfx * 10 ** (-3 * np.clip(env * 3, 0, 1) / 20)          # effects dip under the voice so they never cover a word
+mix = buf_v * 1.0 + mus_d * MG + sfx_d * SG
 mix = mix[:int(DUR * SR)]
 mix *= .95 / np.abs(mix).max()
 os.makedirs(os.path.join(D, 'audio'), exist_ok=True)

@@ -15,7 +15,7 @@ export const FPS = 30;
 export let DUR = 25;
 export const CUES = [];
 export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22,
-  hl: { short: '#ffd23a', shortest: '#ffd23a', bonk: '#ff4a4a', zero: '#5ee05a', full: '#ff4a4a', price: '#ff4a4a', "kid's": '#5ee05a', ticket: '#5ee05a', popcorn: '#ffd23a' } };
+  hl: { short: '#ffd23a', shortest: '#ffd23a', bonk: '#ff4a4a', zero: '#5ee05a', full: '#ff4a4a', price: '#ff4a4a', "kid's": '#5ee05a', ticket: '#5ee05a', popcorn: '#ffd23a', subscribe: '#ff4a4a' } };
 
 const S = smoother;
 const ramp = (t, a, b) => S((t - a) / (b - a));
@@ -257,7 +257,7 @@ function timing() {
     two: W('Two'), tall2: W('Tall', 2), but: W('but'), out: W('out'),
     sh3: W('Short', 3), fit: W('fit'), basket: W('basket'), times: W('Times'), zero: W('Zero'),
     three: W('Three'), tall3: W('Tall', 3), pay: W('pay'), full: W('full'), price: W('price'), sh4: W('Short', 4),
-    kid: W('One', 2), ticket: W('ticket'), please: W('please'), and3: W('And', 3), popcorn: W('popcorn'), send: W('Send'),
+    kid: W('One', 2), ticket: W('ticket'), please: W('please'), and3: W('And', 3), popcorn: W('popcorn'), send: W('Send'), and4: W('And', 4), sub: W('subscribe'),
   };
 }
 
@@ -310,7 +310,7 @@ function cameraPath() {
 // ---------------------------------------------------------------- SETUP
 export async function setup(ctx) {
   C = ctx; W = wordTimes(ctx.words); T_ = timing();
-  DUR = Math.ceil((ctx.words[ctx.words.length - 1].end + .8) * FPS) / FPS;      // ends on the flying kernel (the loop)
+  DUR = Math.ceil((ctx.words[ctx.words.length - 1].end + 1.0) * FPS) / FPS;     // ends on the subscribe button
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
   buildRoom(scene); buildBunk(scene); buildCin(scene);
@@ -461,7 +461,9 @@ export function frame(t, ctx) {
     const walletOut = t >= T.pay - .1 && t < tAside, billOut = t >= T.full - .12 && t < T.price + .02;
     const armLT = poseAt(t, [[0, [14, 10]], [T.pay - .1, [40, 80]], [tAside, [14, 10]], [T.kid + .15, [160, 40]], [T.and3 - .05, [30, -95]]]);
     const armRT = poseAt(t, [[0, [14, 10]], [T.full - .12, [100, 8]], [T.price + .02, [20, 12]], [T.kid + .15, [160, 40]], [T.and3 - .05, [30, -95]]]);
-    put('tall', tPos.x, tPos.z, {
+    const cta = t >= T.and4 - .12, wave = Math.sin((t - T.and4) * 11);
+    put('tall', tPos.x, tPos.z, cta ? { expr: 'grin', look: 0, gazeX: 0, gazeY: 0, blink: bl(23, T.sub), brow: .3,
+      armR: poseAt(t, [[0, [30, -95]], [T.and4 - .12, [150 + wave * 16, 25]]]), armL: [30, -95], propL: 'wallet', walletEmpty: true, bob: Math.abs(wave) * -6 } : {
       expr: broke ? 'worried' : disbelief ? 'surprised' : t >= T.price - .05 && t < tAside + .4 ? 'worried' : 'neutral',
       look: broke ? .1 : t < tAside ? .45 : -.5, gazeX: broke ? .2 : t < tAside ? .8 : -.8, gazeY: broke ? -.9 : t >= tAside ? -.5 : 0, lookY: broke ? -.7 : 0,
       blink: bl(21, T.full, T.kid, T.and3), brow: disbelief ? 1 : broke ? .7 : t >= T.price - .05 && t < tAside ? .6 : 0, tilt: broke ? -6 : disbelief ? 4 : 0, bob: -dj,
@@ -483,18 +485,17 @@ export function frame(t, ctx) {
     // kernel flicked at the lens (the loop back to the bunk beds)
     const sPos = moveAt(t, [[0, QSHORT], [tWalk, AT_WIN], [T.and3 - .1, AFTER.s]], .5), sWalkN = walking(t, [[0], [tWalk], [T.and3 - .1]], .5);
     const pop = t >= T.popcorn - .06, hasT = t >= T.please + .25, reach = t >= T.kid - .1 && t < T.please + .25;
-    const munch = pop ? Math.sin((t - T.popcorn) * 9) : 0, flick = t >= T.send + .9;
+    const munch = pop ? Math.sin((t - T.popcorn) * 9) : 0, flick = false, ctaS = t >= T.and4 - .12;
     put('short', sPos.x, sPos.z, {
       expr: pop ? (munch > 0 ? 'grin' : 'smile') : hasT ? 'smug' : reach ? 'smile' : 'smile', look: 0, gazeY: reach ? .8 : t >= T.sh4 - .1 && !hasT && !pop ? .6 : 0, lookY: reach ? .5 : 0,
       blink: bl(22, T.kid, T.popcorn), tilt: pop ? Math.sin(t * 3) * 4 : 0, step: sWalkN ? t * 14 : undefined,
       bob: reach ? -12 - Math.sin(t * 7) * 3 : hasT && !pop ? -Math.abs(Math.sin((t - T.please - .25) * 9)) * 12 * Math.exp(-(t - T.please - .25) * 1.5) : 0,
       armL: poseAt(t, [[0, [14, 10]], [T.popcorn - .06, [60, 70]]]),
-      armR: pop ? (flick ? poseAt(t, [[0, [60, 60]], [T.send + .9, [150, 10]]], .15) : [lerp(60, 135, Math.max(0, munch)), lerp(60, 150, Math.max(0, munch))])
+      armR: pop ? (ctaS ? poseAt(t, [[0, [60, 60]], [T.and4 - .12, [150 + Math.sin((t - T.and4) * 11 + 1) * 16, 25]]]) : [lerp(60, 135, Math.max(0, munch)), lerp(60, 150, Math.max(0, munch))])
         : poseAt(t, [[0, [14, 10]], [T.kid - .1, [140, 5]], [T.please + .25, [115, 10]], [T.and3 + .2, [14, 10]]]),
       propL: pop ? 'popcorn' : undefined, popH: 400, billText: '$5',
-      propR: pop ? (flick ? undefined : 'kernel') : hasT && t < T.and3 + .2 ? 'ticket' : reach && t < T.ticket - .02 ? 'bill' : undefined, ticketText: '$5', paint: '#ffd23a' });
+      propR: pop ? (ctaS ? undefined : 'kernel') : hasT && t < T.and3 + .2 ? 'ticket' : reach && t < T.ticket - .02 ? 'bill' : undefined, ticketText: '$5', paint: '#ffd23a' });
     if (hasT && !pop) dyn.sparkle.wisps.push({ n: 10, size: .035, alpha: .7, speed: .5, seed: 8, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [sPos.x + Math.cos(a) * (.4 + u * .1), .5 + ((i * .37 + u) % 1) * .9, sPos.z + Math.sin(a) * .2]; } });
-    if (flick) dyn.kernel = { t0: T.send + .9, from: cast.short.hand(1) || V(sPos.x + .2, 1.0, sPos.z) };
     focus = cam.position.z < 2 ? V(cam.position.x, 1.0, -.7) : null;
   }
 
@@ -531,14 +532,35 @@ export function overlay(g, t, ctx) {
         for (let i = 0; i < n; i++) { const a = d * 5 + i * 6.283 / (B > 1 ? 6 : 4); star(g, x + Math.cos(a) * 95 * sc * B, y + 10 * sc + Math.sin(a) * 26 * sc, 20 * sc, sc); } g.restore(); }
     }
   }
-  // the kernel flies at the lens and fills the frame with cream on the last frame; the first frames of the video
-  // continue that same kernel (same size, same spin) flying on past the lens and away, so the loop has no seam
-  const t0k = T_.send + .9, tEnd = DUR - 1 / FPS;
-  if (dyn.kernel) {
-    const k = dyn.kernel, d = t - t0k, v = k.from.clone().project(C.cam);
-    const x0 = (v.x + 1) / 2 * Wd, y0 = (1 - v.y) / 2 * Ht, e = Math.min(1, d / (tEnd - t0k)), ee = e * e * e;
-    kernelAt(g, lerp(x0, Wd * .5, e), lerp(y0, Ht * .45, e) - Math.sin(e * Math.PI) * 120 * sc, lerp(16 * sc, Ht * 1.1, ee), d * 9, 1, sc);
+  // the call to action: a red subscribe button (a bell on it, no words: the caption says it) pops in on "And", a
+  // cartoon hand taps it on "subscribe", it turns grey with a tick, the bell rings
+  const T = T_;
+  if (t >= T.and4 - .1) {
+    const k = t - (T.and4 - .1), sIn = backOut(k / .3), tap = T.sub + .12, done = t >= tap, dt = t - tap;
+    const press = dt >= 0 && dt < .16 ? 1 - Math.abs(dt / .08 - 1) : 0;
+    const bw = 470 * sc * sIn, bh = 140 * sc * sIn * (1 - press * .12), bx = Wd / 2, by = Ht * .135;
+    g.save(); g.translate(bx, by);
+    g.fillStyle = 'rgba(20,10,30,.35)'; g.beginPath(); g.roundRect(-bw / 2 + 8 * sc, -bh / 2 + 12 * sc, bw, bh, bh / 2); g.fill();
+    g.fillStyle = done ? '#8a8a96' : '#e8283a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 7 * sc; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.stroke();
+    // the bell (rings after the tap)
+    const ring = done ? Math.sin(dt * 30) * .45 * Math.exp(-dt * 3) : 0, br = bh * .32;
+    g.save(); g.translate(-bw * .18, 0); g.rotate(ring); g.fillStyle = '#ffffff'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 4 * sc;
+    g.beginPath(); g.moveTo(-br, br * .6); g.quadraticCurveTo(-br * .9, -br * 1.1, 0, -br * 1.1); g.quadraticCurveTo(br * .9, -br * 1.1, br, br * .6); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(0, br * .8, br * .25, 0, 6.29); g.fill(); g.stroke(); g.restore();
+    if (done) { for (const s2 of [-1, 1]) { g.strokeStyle = '#ffffff'; g.lineWidth = 5 * sc; g.beginPath(); g.arc(-bw * .18, 0, br * 1.6, s2 > 0 ? -.6 : Math.PI - .6 + 1.2 - 1.2, s2 > 0 ? .6 : Math.PI + .6); g.stroke(); } }
+    // a tick appears in a white circle on the right after the tap; before it, a white plus
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 4 * sc; g.beginPath(); g.arc(bw * .2, 0, bh * .3, 0, 6.29); g.fill(); g.stroke();
+    g.strokeStyle = done ? '#2aa84a' : '#e8283a'; g.lineWidth = 10 * sc; g.lineCap = 'round'; g.beginPath();
+    if (done) { g.moveTo(bw * .2 - bh * .14, 0); g.lineTo(bw * .2 - bh * .03, bh * .11); g.lineTo(bw * .2 + bh * .16, -bh * .12); }
+    else { g.moveTo(bw * .2 - bh * .15, 0); g.lineTo(bw * .2 + bh * .15, 0); g.moveTo(bw * .2, -bh * .15); g.lineTo(bw * .2, bh * .15); }
+    g.stroke(); g.restore();
+    if (done && dt < .5) { g.save(); g.globalAlpha = 1 - dt / .5; g.fillStyle = '#ffe24a'; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, r = (60 + dt * 500) * sc; g.beginPath(); g.arc(bx + Math.cos(a) * r * 1.6, by + Math.sin(a) * r * .7, 9 * sc, 0, 6.29); g.fill(); } g.restore(); }
+    // the hand: slides in from the lower right, taps, slides back out
+    const hin = ramp(t, T.sub - .35, tap - .02), hout = ramp(t, tap + .35, tap + .7), hp = hin * (1 - hout);
+    if (hp > 0) { const hx = lerp(Wd * 1.1, bx + bw * .2 + 20 * sc, hp), hy = lerp(Ht * .4, by + 40 * sc, hp) + press * 14 * sc;
+      g.save(); g.translate(hx, hy); g.rotate(-.5); g.fillStyle = '#ffffff'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 6 * sc;
+      g.beginPath(); g.roundRect(-14 * sc, -70 * sc, 28 * sc, 80 * sc, 14 * sc); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(-34 * sc, -4 * sc, 76 * sc, 74 * sc, 26 * sc); g.fill(); g.stroke();
+      g.fillStyle = '#e8b84a'; g.beginPath(); g.roundRect(-38 * sc, 62 * sc, 84 * sc, 26 * sc, 8 * sc); g.fill(); g.stroke(); g.restore(); }
   }
-  const u = (t + 1 / FPS) / .16;
-  if (u < 1) kernelAt(g, Wd * .5, Ht * .45, Ht * 1.1 * (1 + u * 1.2), (tEnd - t0k + t + 1 / FPS) * 9, 1 - u * u, sc);
 }
