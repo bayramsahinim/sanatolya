@@ -1,39 +1,40 @@
-KİMSE BİLMEYECEK – 3. BÖLÜM ("MEZAR") – KALİTE KONTROL RAPORU
-=============================================================
+KİMSE BİLMEYECEK – 3. BÖLÜM (TEK ÇİZGİ VERSİYONU) – KALİTE KONTROL RAPORU
+=====================================================================
 Tüm değerler final dosyalar üzerinde ölçüldü (ffprobe, ffmpeg ebur128 / blackdetect / freezedetect).
-Ses dinlenemedi; ses kontrolleri ölçüm ve Whisper dökümüyle yapıldı.
+Ses dinlenemedi; ses kontrolleri ölçüm ve final mp4'ün Whisper dökümüyle yapıldı.
 
 DOSYALAR
-  Kimse_Bilmeyecek_Bolum_3_Final.mp4        53,6 MB (altyazılı)
-  Kimse_Bilmeyecek_Bolum_3_Altyazisiz.mp4   53,5 MB
-  Kimse_Bilmeyecek_Bolum_3.srt              36 altyazı kartı, çakışma yok
+  Kimse_Bilmeyecek_Bolum_3_Final.mp4        51,5 MB (altyazılı)
+  Kimse_Bilmeyecek_Bolum_3_Altyazisiz.mp4   51,4 MB
+  Kimse_Bilmeyecek_Bolum_3.srt              34 altyazı kartı, çakışma yok
 
 GÖRÜNTÜ
-  1080x1920, 30 fps, H.264 High, yaklaşık 5,0 Mbps.
-  Süre: 81,3 sn. Diyalog 77,5 sn'de biter; ardından 0,9 sn siyah ve 3,0 sn kapanış kartı
+  1080x1920, 30 fps, H.264, yaklaşık 5,0 Mbps.
+  Süre: 78,2 sn. Diyalog 74,0 sn'de biter; ardından 0,9 sn siyah ve 3,0 sn kapanış kartı
   ("4. BÖLÜM YARIN – Takip et, kaçırma.").
-  Siyah kare: tek siyah bölüm 77,5 sn'den başlıyor (0,9 sn, bilerek).
+  Siyah kare: tek siyah bölüm 74,4 sn'den başlıyor (0,9 sn, bilerek).
   Donma: 3,5 sn'den uzun hareketsiz bölüm yok.
-  22 yeni Gemini karesi (P01–P22), her biri bir kez. Kapanış kartı 1. bölümün gece yalısı (13a), 2. bölümle aynı.
-  Kurgu: 2. bölümün beğenilen sakin kurgusu; görseller arası 0,4 sn, sahneler arası 0,9 sn geçiş,
-  kamera yalnızca yavaşça (%4–8) yaklaşıyor.
+  Tek çizgi: 3 mekân (çatı katı, mutfak, Kaan'ın odası), 14 görsel (P01, P02, P03, P04, P10, P11, P13, P12,
+  P17, P18, P19, P20, P21, P22), her biri bir kez. Hook'tan sonra paralel sahne yok.
+  Kenan'ın çalışma odası ve mezarlık görselleri (P05–P09, P14–P16) 4. bölüme ayrıldı.
+  Kapanış kartı 1. bölümün gece yalısı (13a), 2. bölümle aynı.
 
 SES
-  Loudness: -14,1 LUFS. True peak: -1,5 dBTP. LRA: 5,9 LU. AAC 48 kHz, yaklaşık 245 kbps.
-  Seslendirme %8 hızlı (2. bölüm %5'ti; pitch değişmedi, sadece atempo). Hook kendi hızında.
-  Sesler: Zehra Kore, Nermin Gacrux, Kenan Charon, Kaan Achird (1–2. bölümle aynı), telefondaki adam Algenib (yeni).
-  Zehra, Nermin, Kaan ve adam Gemini 2.5 TTS; Kenan 3.1 TTS (3.1'in günlük ücretsiz kotası Kenan'dan sonra doldu).
-  Whisper dökümü 21 repliğin hepsinde senaryoyla eşleşiyor.
+  Loudness: -14,0 LUFS. True peak: -1,4 dBTP. LRA: 5,2 LU. AAC 48 kHz, yaklaşık 246 kbps.
+  Seslendirme %8 hızlı (pitch değişmedi, sadece atempo). Hook kendi hızında.
+  Sesler: Zehra Kore, Nermin Gacrux, Kenan Charon, Kaan Achird (1–2. bölümle aynı), telefondaki adam Algenib.
+  Kenan 3.1 TTS; diğerleri 2.5 TTS.
+  Telefondaki adamın kaydında TTS iki cümle arasına 112 sn sessizlik koymuştu; iki cümle kesilip
+  aralarına 0,6 sn boşluk bırakılarak birleştirildi (ses değiştirilmedi).
+  Final mp4'ün Whisper dökümü 18 repliğin hepsini senaryodaki sırayla veriyor.
   Telefondaki adamın sesi telefon filtresinden geçiyor.
-  Efektler: çalan telefon (450 Hz, yumuşak), hat kapanınca meşgul sesi, kalp atışı, saat tıkırtısı, gece
-  böcekleri, pencereden deniz, mezarlıkta rüzgâr ve uzak martılar, tepside çay bardağı. Güm, taş, yırtılma, woosh,
-  akan su yok.
-  Müzik: Kevin MacLeod (incompetech.com), CC BY 4.0: "Dark Times", "Long Note Three", "Lost Time", "Wounded",
-  "Heartbreaking", "Sad Trio". Efektler: BigSoundBank (Joseph Sardin), CC0.
+  Efektler: çalan telefon (450 Hz, yumuşak), kalp atışı, gece böcekleri, hat kapanınca meşgul sesi,
+  pencereden uzak deniz, tepside çay bardağı, kumaş hışırtısı, kapı açılınca bardağın tıkırdaması.
+  Güm, taş, yırtılma, woosh, akan su yok.
+  Müzik: Kevin MacLeod (incompetech.com), CC BY 4.0: "Dark Times", "Long Note Three", "Heartbreaking",
+  "Sad Trio". Efektler: BigSoundBank (Joseph Sardin), CC0.
 
 BİLİNEN KÜÇÜK KUSURLAR (isteğe bağlı düzeltme promptları: Gemini_Eksik_Gorsel_Promptlari.txt)
-  - P21: öndeki Kaan kahverengi ceket + mavi gömlek giyiyor (önceki karelerde beyaz gömlek).
-  - P05: yalı, 1. bölümdeki yalıdan farklı bir bina.
-  - P08: masadaki fotoğraf, P07'deki fotoğraftan farklı bir kadın (kısa ekranda).
+  - P21: öndeki Kaan kahverengi ceket giyiyor (önceki karelerde beyaz gömlek).
   - P10: Zehra'nın bileziği görünmüyor.
   - P04 ve P22 düşük çözünürlükte geldi (756 px); büyütülüp keskinleştirildi.

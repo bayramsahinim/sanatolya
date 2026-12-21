@@ -1,144 +1,136 @@
 1
-00:00:00,090 --> 00:00:01,710
+00:00:00,090 --> 00:00:01,750
 O gece annemi aradım.
 
 2
-00:00:01,790 --> 00:00:03,390
+00:00:01,751 --> 00:00:03,470
 Telefonu annem açmadı.
 
 3
-00:00:03,863 --> 00:00:05,493
-Anne, beni dinle.
+00:00:03,530 --> 00:00:04,730
+Bir adam açtı.
 
 4
-00:00:05,494 --> 00:00:06,873
-O kadın seni buldu.
+00:00:05,131 --> 00:00:06,301
+Anne, beni dinle!
 
 5
-00:00:06,874 --> 00:00:07,923
-Hemen oradan git.
+00:00:06,302 --> 00:00:07,681
+Nermin Hanım seni buldu.
 
 6
-00:00:08,213 --> 00:00:09,893
-Nazlı Hanım uyuyor.
+00:00:07,682 --> 00:00:08,731
+Hemen evden çık.
 
 7
-00:00:09,933 --> 00:00:11,213
-Kimi aramıştınız?
+00:00:08,947 --> 00:00:10,377
+Annen uyuyor.
 
 8
-00:00:12,299 --> 00:00:14,049
-Annemin evinde bir yabancı vardı.
+00:00:10,378 --> 00:00:12,447
+Nermin Hanım'ın selamı var.
 
 9
-00:00:14,050 --> 00:00:16,619
-Ve artık benim sesimi biliyordu.
+00:00:13,399 --> 00:00:16,259
+Nermin Hanım annemin evine adam yollamıştı.
 
 10
-00:00:17,295 --> 00:00:19,895
-O gece uyumayan tek kişi ben değildim.
+00:00:16,906 --> 00:00:19,966
+Sabah, Nermin Hanım beni mutfakta bekliyordu.
 
 11
-00:00:20,532 --> 00:00:21,028
-Rıza,
+00:00:20,244 --> 00:00:22,694
+Annenin evine o adamı ben yolladım.
 
 12
-00:00:21,029 --> 00:00:23,358
-yirmi iki yıl önce bana
+00:00:22,695 --> 00:00:24,444
+Annen şimdilik iyi.
 
 13
-00:00:23,359 --> 00:00:25,576
-onun öldüğünü sen söyledin.
+00:00:24,783 --> 00:00:26,789
+Annenin iyi kalmasını istiyorsan,
 
 14
-00:00:25,726 --> 00:00:28,326
-Yarın sabah beni mezarına götüreceksin.
+00:00:26,790 --> 00:00:29,753
+bu akşam oğlumun odasına çay götüreceksin.
 
 15
-00:00:29,678 --> 00:00:32,458
-Annen iyi. Şimdilik.
-
-16
-00:00:32,852 --> 00:00:34,922
-Bu akşam Kaan'ın çayını sen götüreceksin.
-
-17
-00:00:34,923 --> 00:00:37,092
+00:00:29,754 --> 00:00:31,863
 Ve kapıyı kapatacaksın.
 
+16
+00:00:32,139 --> 00:00:34,079
+Neden? Ne istiyorsunuz benden?
+
+17
+00:00:34,253 --> 00:00:36,723
+Kenan sizi o odada birlikte görecek.
+
 18
-00:00:37,413 --> 00:00:38,173
-Neden?
+00:00:36,724 --> 00:00:38,453
+Gerisini ben hallederim.
 
 19
-00:00:38,303 --> 00:00:39,553
-Gerisini düşünme.
+00:00:38,794 --> 00:00:41,314
+Babamın beni Kaan'la görmesini istiyordu.
 
 20
-00:00:39,554 --> 00:00:41,563
-Sadece kapıyı kapat.
+00:00:41,986 --> 00:00:42,420
+Akşam,
 
 21
-00:00:42,311 --> 00:00:43,521
-O an anladım.
+00:00:42,421 --> 00:00:46,009
+annem için o odaya girdim ve kapıyı kapattım.
 
 22
-00:00:43,522 --> 00:00:45,451
-Bizi birbirimize itiyordu…
-
-23
-00:00:45,471 --> 00:00:46,931
-herkes görsün diye.
-
-24
-00:00:47,616 --> 00:00:49,226
-Aynı saatlerde babam,
-
-25
-00:00:49,227 --> 00:00:51,236
-annemin mezarının başındaydı.
-
-26
-00:00:51,829 --> 00:00:53,779
-Burada kimse yatmıyor…
-
-27
-00:00:53,780 --> 00:00:55,069
-değil mi Rıza?
-
-28
-00:00:56,305 --> 00:00:57,225
-Yaşıyor.
-
-29
-00:00:58,493 --> 00:01:01,068
-Akşam olunca, o kapıyı kapattım.
-
-30
-00:01:01,388 --> 00:01:02,758
+00:00:46,329 --> 00:00:47,699
 Selin'le konuştum.
 
-31
-00:01:02,759 --> 00:01:03,988
+23
+00:00:47,700 --> 00:00:48,929
 Nişanı bozacağım.
 
-32
-00:01:04,240 --> 00:01:05,810
+24
+00:00:49,181 --> 00:00:50,691
 Yapmayın, Kaan Bey.
 
-33
-00:01:05,811 --> 00:01:06,700
+25
+00:00:50,692 --> 00:00:51,441
 Bu yanlış.
 
-34
-00:01:07,094 --> 00:01:08,454
+26
+00:00:51,860 --> 00:00:53,220
 Neden yanlış olsun?
 
-35
-00:01:08,938 --> 00:01:11,238
-Çünkü belki de ağabeyimsin.
+27
+00:00:53,704 --> 00:00:56,334
+Çünkü sen belki de benim ağabeyimsin.
 
-36
-00:01:12,401 --> 00:01:17,111
-Zehra… Annenin adı Nazlı mı?
+28
+00:00:56,335 --> 00:00:58,304
+Ve bunu sana söyleyemem.
+
+29
+00:00:59,180 --> 00:01:02,430
+Bu fotoğraf o kızın odasından çıktı, Kenan.
+
+30
+00:01:02,431 --> 00:01:03,370
+Nazlı'nın kızı…
+
+31
+00:01:03,371 --> 00:01:04,780
+oğlunun odasında.
+
+32
+00:01:05,247 --> 00:01:06,287
+Nazlı…
+
+33
+00:01:06,747 --> 00:01:09,447
+Yirmi iki yıl önce sevdiğim kadın.
+
+34
+00:01:09,796 --> 00:01:13,996
+Zehra… Sen Nazlı'nın kızı mısın?
 
