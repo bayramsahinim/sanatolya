@@ -47,7 +47,7 @@ def background():
     return a
 
 
-def text_layer():
+def text_layer(label="2. BÖLÜM"):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     c = cairo.Context(s)
 
@@ -83,7 +83,7 @@ def text_layer():
         c.fill()
         return total
 
-    w = tracked("2. BÖLÜM", 34, 1452, 12, rgba=(0.93, 0.83, 0.58, 1), shadow=0.5)
+    w = tracked(label, 34, 1452, 12, rgba=(0.93, 0.83, 0.58, 1), shadow=0.5)
     for x0, x1 in ((W / 2 - w / 2 - 150, W / 2 - w / 2 - 28), (W / 2 + w / 2 + 28, W / 2 + w / 2 + 150)):
         c.move_to(x0, 1440)
         c.line_to(x1, 1440)
