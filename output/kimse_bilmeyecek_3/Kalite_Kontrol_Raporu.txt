@@ -4,7 +4,7 @@ Tüm değerler final dosyalar üzerinde ölçüldü (ffprobe, ffmpeg ebur128 / b
 Ses dinlenemedi; ses kontrolleri ölçüm ve final mp4'ün Whisper dökümüyle yapıldı.
 
 DOSYALAR
-  Kimse_Bilmeyecek_Bolum_3_Final.mp4        52,5 MB (altyazılı)
+  Kimse_Bilmeyecek_Bolum_3_Final.mp4        52,4 MB (altyazılı)
   Kimse_Bilmeyecek_Bolum_3_Altyazisiz.mp4   52,4 MB
   Kimse_Bilmeyecek_Bolum_3.srt              37 altyazı kartı, çakışma yok
 
@@ -25,7 +25,7 @@ GÖRÜNTÜ
   Siyah kare: tek siyah bölüm 75,9 sn'den başlıyor (0,9 sn, bilerek).
   Donma: 3,5 sn'den uzun hareketsiz bölüm yok.
   Mekânlar sırayla: çatı katı, mutfak, koridor (1. bölümün koridor kareleri 13b, 12b, 12d), Kaan'ın odası.
-  "Ne?!" karesi şimdilik P18'den büyütülmüş Kaan yüzü; şok olmuş Kaan karesi (P23) gelince otomatik onun yerine geçer.
+  Final kareleri yeni: Zehra ağlayarak haykırırken P24, Kaan'ın "Ne?!" şoku P23 (kullanıcının Gemini görselleri).
   Kapanış kartı 1. bölümün gece yalısı (13a).
 
 SES

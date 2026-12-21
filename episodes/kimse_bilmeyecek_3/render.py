@@ -55,7 +55,7 @@ def shots(ep):
     P(E("agabey") + 0.25, "P24" if have("P24") else "P20", 0.5, 0.42, 1.04, push=0.07, **WARM)  # ...ağabeyim olabilirsin!
     # Kaan's shock: held a beat after "Ne?!", then black
     if have("P23"):
-        P(E("ne") + 1.6, "P23", 0.5, 0.36, 1.04, push=0.06, xin=0.2, **WARM)        # Ne?!
+        P(E("ne") + 1.6, "P23", 0.55, 0.32, 1.12, push=0.08, xin=0.2, **WARM)        # Ne?!
         last = "P23"
     else:   # stand-in until the shocked close-up exists: Kaan's face from P18
         P(E("ne") + 1.6, "P18", 0.47, 0.27, 2.3, push=0.06, xin=0.2, **WARM)
