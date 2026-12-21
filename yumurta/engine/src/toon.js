@@ -729,6 +729,17 @@ export class Toon {
       g.lineTo(cx + sd * tw * .2, bodyTop + 30); g.lineTo(cx + sd * tw * .05, bodyTop + 20); g.closePath(); g.fill();
       g.beginPath(); g.moveTo(cx + sd * tw * .1, bodyTop - 70); g.quadraticCurveTo(cx + sd * tw * .26, bodyTop - 30, cx + sd * tw * .46, bodyTop + 8); g.stroke();
     }
+    if (p.knees) {                                                            // p.knees 0..1: folded up, the knees in front of the chest (a cramped seat)
+      const kk = clamp(p.knees, 0, 1), pc = L.pants || PLUM, pw = L.pants ? 50 : (L.limb || LIMB);
+      for (const s of [-1, 1]) {
+        const hip = [cx + s * 44, bodyBot - 46], knee = [cx + s * (50 + 24 * kk), bodyBot - 60 + (bodyTop + 90 - bodyBot) * kk], foot = [cx + s * 58, bodyBot + 40];
+        const leg = () => { g.beginPath(); g.moveTo(...hip); g.lineTo(...knee); g.lineTo(...foot); };
+        g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = PLUM; g.lineWidth = pw + 13; leg(); g.stroke();
+        g.strokeStyle = pc; g.lineWidth = pw; leg(); g.stroke();
+        g.fillStyle = pc; g.strokeStyle = PLUM; g.lineWidth = 7; g.beginPath(); g.arc(knee[0], knee[1], pw * .72, 0, 6.29); g.fill(); g.stroke();   // round knee caps
+        g.fillStyle = shade(pc, 1.3); g.beginPath(); g.ellipse(knee[0] - s * 8, knee[1] - 8, 13, 9, 0, 0, 6.29); g.fill();
+      }
+    }
     // arms (behind the head, over the body)
     const sh = bodyTop + 50;
     const aL = p.armL || [12, 8], aR = p.armR || [12, 8];
