@@ -9,33 +9,46 @@ The points (user: "the points ARE the video: funny, real observations"): everyda
 a two-character visual gag (the short kid vs the tall friend) and a short punchline. Point two is a bus, not a plane
 (user: the bus is what everyone takes).
 
-STILL TO DO before the voice: analyse the part-1 video itself (pace, sounds, visuals) and match it; see the notes the
-analysis adds below.
+Matched to the part-1 video (analysis: output/short_part2/Referans_Analizi.txt): the same beat pattern per point
+(number + label / the tall people's problem / "Short people?" payoff / absurd last punch), ~85 words at 2.9 words/s
+(~30 s), calm deadpan narrator, no music, one sound effect per gag, whip pans between points.
 """
 
 TITLE = "3 MORE Secret Advantages of Being Short"
 
 LINES = [
-    ("hook",   "Short people... you won again. Three MORE secret advantages."),
-    ("one",    "Number one. Snowball fight. Everybody's aiming at you..."),
-    ("hitbox", "and it flies right over your head. Straight into the tall guy's face. You're not short. You're hard to hit."),
-    ("two",    "Number two. Long bus ride. The tall guy is folded like a lawn chair, knees in his face."),
-    ("bus",    "You? Feet up, full nap. Same bus. Different ride."),
-    ("three",  "And number three, the best one. Movie tickets."),
-    ("kid",    "He's twelve and pays adult price. You're twenty-five... and still get the kid price."),
-    ("end",    "Send this to your shortest friend. And if it's you... send it to the tall one. Let him cry."),
+    ("hook",   "Being short has three MORE secret advantages."),
+    ("one",    "One: snowball fights."),
+    ("t1",     "Tall people? Giant target."),
+    ("s1",     "Short people? It flies right over your head..."),
+    ("x1",     "and hits the tall guy instead. Hitbox: tiny."),
+    ("two",    "Two: the bus."),
+    ("t2",     "Tall people sit folded like a lawn chair."),
+    ("s2",     "Short people? Feet up. Full nap."),
+    ("x2",     "Same bus. Different ride."),
+    ("three",  "Three: movie tickets."),
+    ("t3",     "Tall kids pay adult price at twelve."),
+    ("s3",     "Short people? Kid price... at twenty-five."),
+    ("x3",     "Discount: forever."),
+    ("end",    "Send this to your shortest friend. If it's you... send it to the tall one."),
 ]
 
-# the emotion of every beat (voice direction and the faces in the drawings)
+# top keyword captions, as in part 1 (big, bold, one at a time)
+CAPTIONS = {
+    "hook": "BEING SHORT / 3 MORE / SECRET ADVANTAGES",
+    "one": "01 / SNOWBALL FIGHT", "t1": "GIANT TARGET", "s1": "MISSED!", "x1": "HITBOX: TINY",
+    "two": "02 / THE BUS", "t2": "FOLDED", "s2": "FULL NAP", "x2": "SAME BUS. / DIFFERENT RIDE.",
+    "three": "03 / MOVIE TICKETS", "t3": "ADULT PRICE", "s3": "KID PRICE", "x3": "DISCOUNT: / FOREVER",
+    "end": "SEND THIS TO YOUR / SHORTEST FRIEND",
+}
+
+# the part-1 narrator: calm, confident, a little deadpan; the joke lands in the pause after each line
 EMOTION = {
-    "hook": "smug, proud -> hyped",
-    "one": "upbeat -> PANIC (everyone throws at you)",
-    "hitbox": "surprised -> laughing -> cool, deadpan",
-    "two": "upbeat -> pitying, cringing for the tall guy",
-    "bus": "relaxed, blissful -> smug",
-    "three": "hyped",
-    "kid": "outraged for him -> sly, whispered-joy (not a real whisper) -> triumphant",
-    "end": "playful -> evil little laugh",
+    "hook": "calm, confident, a little smug",
+    "one": "matter-of-fact", "t1": "pitying", "s1": "relaxed", "x1": "deadpan, then dry punch",
+    "two": "matter-of-fact", "t2": "pitying", "s2": "blissful", "x2": "deadpan",
+    "three": "matter-of-fact", "t3": "mock outrage", "s3": "sly, slow", "x3": "deadpan punch",
+    "end": "friendly -> knowing little laugh",
 }
 
 SCRIPT = " ".join(t for _, t in LINES)

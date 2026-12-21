@@ -1,0 +1,49 @@
+"3 SECRET ADVANTAGES OF BEING SHORT" (138 bin) – VİDEO ANALİZİ
+(Kullanıcının yüklediği mp4 üzerinden ölçüldü: ffprobe, ebur128, Whisper, kare kare inceleme. Ses dinlenemedi;
+ses bulguları ölçümden.)
+
+TEMEL
+- 30,5 sn, 720x1280, 30 fps. Ses -14,1 LUFS, LRA 3,1 (çok sabit seviye).
+- Seslendirme: 85 kelime, saniyede 2,9 kelime (bizim son Shortlarımızdan yavaş). Erkek ses, sakin, kendinden emin,
+  hafif deadpan. Her cümleden sonra 0,4–0,7 sn boşluk; şaka bu boşlukta oturuyor.
+- Outro yok. Son cümle 28,9 sn'de bitiyor, video 30,5'te.
+
+METİN KALIBI (her madde aynı)
+  1) Numara + 1–2 kelimelik başlık:   "One: the blanket."
+  2) Uzunların derdi (kısa, iki vuruş): "Tall people have to choose. Cold feet or cold shoulders."
+  3) Kısaların kazancı:                "Short people? They vanish under it."
+  4) Abartılı son vuruş (asıl gülme):   "The blanket becomes a tent. They even plant a flag on top."
+  Madde 2: "Risk of getting cropped out? ... Zero."   Madde 3: "A human shield against math."
+  Kapanış: "Send this to your shortest friend." (tek cümle)
+
+GÖRÜNTÜ
+- Tutarlı iki karakter: uzun, mavi gövdeli adam ve kısa, turuncu gövdeli çocuk ("sen"). Yuvarlak beyaz kafa, nokta
+  göz, ince çubuk bacak. Arkada aynı tarzda kalabalık.
+- Mekânlar ışıklı, 3D görünümlü odalar: boy ölçme duvarı (hook), gece yatak odası (ay, yıldızlı duvar), spor
+  salonu (sınıf fotoğrafı), karanlık sınıf (spot ışığı). Her madde = bir mekân.
+- Kamera hiç durmuyor: sürekli yavaş yaklaşma, kayma; maddeler arası hareket bulanıklıklı hızlı geçiş (whip).
+- Üstte büyük anahtar kelime yazıları (sarı/beyaz, kalın, siyah kontur, tek tek beliriyor):
+  BEING SHORT / 3 / SECRET ADVANTAGES, 01 BLANKET, PICK ONE., COLD FEET?, COLD SHOULDERS?, VANISH!, TENT!,
+  FLAG PLANTED, 02 PHOTOS (rozet), BACK ROW, ALWAYS IN FRONT, CROP-OUT RISK: 0, 03 BEST HIDING SPOT,
+  WHO GOES TO THE BOARD?, TALLEST KID (etiket), HUMAN SHIELD VS. MATH, SEND THIS TO YOUR SHORTEST FRIEND.
+- Altta küçük altyazı (konuşulan kelimeler).
+- Görsel şakalar: battaniyeden çıkan ayaklar, battaniye çadır + bayrak, fotoğraf makinesi vizörü [REC] çerçevesi,
+  "+Follow" butonunun belirip "Following"e dönmesi (18,5 sn, gizli abone çağrısı), kalkan deseni (hexagon) çocuğun
+  üstünde.
+
+SES
+- MÜZİK YOK. Boşluklarda ses bazen tamamen sessizliğe iniyor (-60/-70 dB).
+- Her şakanın kendi kısa efekti var, cümle aralarına yerleşmiş: madde geçişlerinde hızlı geçiş sesi, gece odasında
+  böcek/ortam sesi, "cold shoulders"da ince rüzgâr (yorumlarda 18 beğenili "Am I the only one that noticed the
+  wind?" bundan), çadırda kısa tonlu "pop", fotoğrafta deklanşör, "front and center"da parıltı, sınıfta sabit oda
+  sesi, sonda kısa vurgulu kapanış.
+- Seslendirme her yerde öne çıkıyor; efektler sesin üstüne binmiyor.
+
+NEDEN TUTTU (veri + yorumlar)
+- Dev kimlik grubu + herkesin yaşadığı sahneler + arkadaşa gönderme sebebi: paylaşım oranı 1000 izlenmede 12,7
+  (kanalın geri kalanı ~0,3). Yorumların çoğu "I AM the shortest friend" / "bunu kendime nasıl göndereyim".
+
+PART 2 İÇİN KURAL
+- Aynı karakterler, aynı mekân tarzı, aynı metin kalıbı, aynı hız (2,9 kelime/sn, ~85 kelime, ~30 sn).
+- Müzik yok; şaka başına bir efekt; maddeler arası whip geçiş.
+- Kapanış, yorumlardaki "en kısa arkadaş benim" şakasına cevap.
