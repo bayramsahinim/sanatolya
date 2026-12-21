@@ -88,10 +88,11 @@ def buzz(d=.35, f=180):                               # the ticket printer: a sh
 
 # ---- 1. bunk beds: the hook bonk lands at 0.34 s (bed creak as he shoots up), the second after "and..."
 S('creak', .0, .1)
+S('whoosh', 0.0, .07)                                 # the kernel from the end flies on past the lens (the loop)
 S('bonk', .34, .34)
 S('creak', W('One') - .5, .08)                       # he lies back down
 S('creak', W('bonk') - .28, .1)
-S('bonk', W('bonk'), .34)
+S('bonk', W('bonk'), .38); S('thud', W('bonk') + .02, .1)
 S('creak', W('Short', 2), .08)                       # she sits up
 S('swish', W('Not') - .05, .1)                       # the big lazy stretch
 # ---- 2. hide and seek
@@ -106,6 +107,7 @@ S('ding', W('Zero') + .02, .16)                       # success
 # ---- 3. kids' prices
 S('whoosh', W('Three') - .12, .12)
 S('flap', W('pay') - .05, .1)                         # the wallet opens
+for k in range(3): S('step', W('Short', 4) - .55 + k * .2, .07)          # he steps aside, she walks up
 S('clank', W('price') - .05, .08); S('ding', W('price') + .05, .12)    # the cash register
 add(sfx, buzz(), W('ticket') - .1, .07)               # the ticket printer
 S('sparkle', W('please') + .05, .06)
@@ -117,7 +119,8 @@ S('pop', W('friend') + .35, .1); S('whoosh', W('friend') + .4, .1)   # the kerne
 mus_d = mus * 10 ** (-0 / 20)
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)
 mus_d = mus * 10 ** (-9 * np.clip(env * 3, 0, 1) / 20)
-mix = buf_v * 1.0 + mus_d * .2 + sfx * .5
+sfx_d = sfx * 10 ** (-5 * np.clip(env * 3, 0, 1) / 20)          # effects dip under the voice so they never cover a word
+mix = buf_v * 1.0 + mus_d * .2 + sfx_d * .5
 mix = mix[:int(DUR * SR)]
 mix *= .95 / np.abs(mix).max()
 os.makedirs(os.path.join(D, 'audio'), exist_ok=True)

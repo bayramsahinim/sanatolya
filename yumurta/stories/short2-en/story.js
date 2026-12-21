@@ -111,13 +111,24 @@ function buildRoom(scene) {
   plane(g, 10, 3.2, X, 1.6, -2.5, paper); plane(g, 9, 3.2, X - 3, 1.6, 0, paper, Math.PI / 2); plane(g, 9, 3.2, X + 3, 1.6, 0, paper, -Math.PI / 2);
   box(g, 10, .14, .05, X, .07, -2.47, flat('#f4f0e6'));
   box(g, 10, .2, 9, X, 3.2, 0, flat('#f4f0e6'));
-  // the window behind the curtain (its top hidden by the curtain), the rod, two curtain panels drawn shut
-  box(g, 1.1, .8, .04, CURT.x, .85, -2.48, flat('#f4f0e6'));
-  cyl(g, .025, .025, CURT.w + .3, CURT.x, CURT.rod, CURT.z, flat('#8a5a34'), [0, 0, Math.PI / 2], 10);
-  for (const s of [-1, 1]) ball(g, .045, CURT.x + s * (CURT.w / 2 + .15), CURT.rod, CURT.z, flat('#8a5a34'));
-  for (const s of [-1, 1]) { box(g, .04, .04, .36, CURT.x + s * (CURT.w / 2 + .06), CURT.rod, CURT.z - .17, flat('#8a5a34')); box(g, .08, .12, .02, CURT.x + s * (CURT.w / 2 + .06), CURT.rod - .02, -2.48, flat('#8a5a34')); }   // the rod's wall brackets
+  // a tall floor-length window set in a shallow alcove (two side walls and a header); a cafe-curtain rod is fixed
+  // between the alcove walls at 1.35 m, so the curtain hangs from something real and he stands between it and the glass
+  const AW = CURT.w + .12, AX = CURT.x, wallZ = -2.5, AD = .42, az = wallZ + AD / 2;
+  for (const s of [-1, 1]) { box(g, .1, 3.2, AD, AX + s * (AW / 2 + .05), 1.6, az, paper); box(g, .1, 3.2, .02, AX + s * (AW / 2 + .05), 1.6, wallZ + AD + .001, flat('#f4f0e6')); }
+  box(g, AW + .2, .7, AD, AX, 2.85, az, paper); box(g, AW + .2, .04, .02, AX, 2.5, wallZ + AD + .001, flat('#f4f0e6'));
+  const sky = (() => { const [c, gg] = cvs(128, 256); const gr = gg.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#7cc4f4'); gr.addColorStop(1, '#d8f0ff'); gg.fillStyle = gr; gg.fillRect(0, 0, 128, 256);
+    gg.fillStyle = '#ffffff'; for (const [x, y, r] of [[30, 50, 16], [48, 44, 20], [68, 52, 14], [90, 120, 12], [104, 114, 16]]) { gg.beginPath(); gg.arc(x, y, r, 0, 6.29); gg.fill(); }
+    gg.fillStyle = '#6ab86a'; gg.fillRect(0, 200, 128, 56); return ctex(c); })();
+  const gl = plane(g, AW, 2.4, AX, 1.3, wallZ + .005, new THREE.MeshBasicMaterial({ map: sky, color: HDR(1.05, 1.05, 1.05) })); gl.userData.noShadow = true;
+  const trim = flat('#ffffff');
+  box(g, AW, .06, .05, AX, 2.47, wallZ + .02, trim); box(g, AW, .06, .05, AX, .1, wallZ + .02, trim); box(g, .05, 2.4, .05, AX, 1.3, wallZ + .02, trim);
+  for (const s of [-1, 1]) box(g, .06, 2.4, .05, AX + s * (AW / 2 - .03), 1.3, wallZ + .02, trim);
+  box(g, AW, .04, .05, AX, 1.85, wallZ + .02, trim);
+  cyl(g, .022, .022, AW, AX, CURT.rod, CURT.z, flat('#8a5a34'), [0, 0, Math.PI / 2], 10);
+  for (const s of [-1, 1]) cyl(g, .045, .045, .02, AX + s * (AW / 2 - .01), CURT.rod, CURT.z, flat('#6a4224'), [0, 0, Math.PI / 2], 14);   // the rod's end plates on the alcove walls
   const cm = new THREE.MeshBasicMaterial({ map: curtainTex(), side: THREE.DoubleSide, color: HDR(.95, .95, .95) });
-  for (const s of [-1, 1]) { const p = plane(g, CURT.w / 2 + .04, CURT.rod - .14, CURT.x + s * CURT.w / 4, (CURT.rod + .14) / 2, CURT.z + s * .005, cm); p.userData.noShadow = true; }
+  for (const s of [-1, 1]) { const p = plane(g, CURT.w / 2 + .04, CURT.rod - .2, CURT.x + s * CURT.w / 4, (CURT.rod + .14) / 2 - .03, CURT.z + s * .005, cm); p.userData.noShadow = true; }
+  for (let k = 0; k < 9; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.03, .007, 6, 14), flat('#6a4224')); r.position.set(CURT.x - CURT.w / 2 + .03 + k * (CURT.w - .06) / 8, CURT.rod - .02, CURT.z); g.add(r); }
   // the laundry basket (wicker) with a lid that lifts
   const wk = painted(wickerTex());
   const bs = new THREE.Mesh(new THREE.CylinderGeometry(BR, BR * .88, BH, 28, 1, true), new THREE.MeshLambertMaterial({ map: wk.map, side: THREE.DoubleSide })); bs.position.set(BASKET.x, BH / 2, BASKET.z); g.add(bs);
@@ -190,8 +201,8 @@ function buildBunk(scene) {
 // ---------------------------------------------------------------- CINEMA (x = 300): the box office
 // A booth with a high counter (1.22 m) and a glass window; the cashier inside. Seen from inside the booth (the
 // cashier's view), the tall kid shows his whole face over the counter, the short one only the top of her bun.
-const CTR = { z: -1.3, top: 1.22, x0: CI - 1.3, x1: CI + 1.0 }, CASH = V(CI - .1, 0, -1.85);
-const QTALL = V(CI - .05, 0, -.6), QSHORT = V(CI + .7, 0, -.35);
+const CTR = { z: -1.3, top: 1.22, x0: CI - 1.3, x1: CI + 1.0 }, CASH = V(CI + .2, 0, -1.85);
+const QTALL = V(CI - .3, 0, -.7), QSHORT = V(CI - .95, 0, .25), ASIDE = V(CI - .55, 0, -.45), AT_WIN = V(CI + .35, 0, -.82), AFTER = { s: V(CI + .3, 0, -.35), t: V(CI - .5, 0, -.5) };
 function buildCin(scene) {
   const X = CI, g = new THREE.Group(); scene.add(g);
   box(g, 12, .1, 10, X, -.05, 1, painted(carpetTex()));
@@ -202,7 +213,7 @@ function buildCin(scene) {
   const red = flat('#c8303a'), gold = flat('#f4c040'), cw = CTR.x1 - CTR.x0, cx = (CTR.x0 + CTR.x1) / 2;
   box(g, cw, CTR.top, .5, cx, CTR.top / 2, CTR.z, red); box(g, cw + .06, .06, .56, cx, CTR.top + .03, CTR.z, gold);
   for (let k = 0; k < 4; k++) box(g, .04, CTR.top - .2, .02, CTR.x0 + .3 + k * (cw - .6) / 3, CTR.top / 2, CTR.z + .26, gold);
-  const glass = plane(g, cw, .9, cx, CTR.top + .5, CTR.z - .02, new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide })); glass.userData.noShadow = true;
+  const glass = plane(g, cw, .9, cx, CTR.top + .5, CTR.z - .02, new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide })); glass.userData.noShadow = true; glass.visible = false;   // no glass pane: it hid the cashier (transparency sorting); the open window reads fine
   box(g, cw, .04, .04, cx, CTR.top + .06, CTR.z - .02, gold);
   box(g, cw + .2, .3, .7, cx, CTR.top + 1.05, CTR.z - .1, red); box(g, cw + .22, .06, .72, cx, CTR.top + .9, CTR.z - .1, gold);
   for (const x of [CTR.x0, CTR.x1]) box(g, .08, 2.6, .6, x, 1.3, CTR.z - .05, red);
@@ -242,10 +253,10 @@ function timing() {
     b1: .34,                                   // the hook: he is already shooting up — BONK at 0.34 s
     b2: W('bonk'),
     herHook: W('3') - .05,
-    one: W('One'), tall1: W('Tall'), sh2: W('Short', 2),
+    one: W('One'), tall1: W('Tall'), and1: W('and'), sh2: W('Short', 2),
     two: W('Two'), tall2: W('Tall', 2), but: W('but'), out: W('out'),
     sh3: W('Short', 3), fit: W('fit'), basket: W('basket'), times: W('Times'), zero: W('Zero'),
-    three: W('Three'), tall3: W('Tall', 3), pay: W('pay'), full: W('full'), sh4: W('Short', 4),
+    three: W('Three'), tall3: W('Tall', 3), pay: W('pay'), full: W('full'), price: W('price'), sh4: W('Short', 4),
     kid: W('One', 2), ticket: W('ticket'), please: W('please'), and3: W('And', 3), popcorn: W('popcorn'), send: W('Send'),
   };
 }
@@ -263,7 +274,7 @@ function cameraPath() {
     { t: T.one - .04, move: 'cut', pos: [BK - .4, 1.2, 4.3], look: [BK - .4, 1.05, -1.5], fov: 60, creep: .25, drift: .03 },
     // "Tall people wake up and... BONK.": him lying, then up with him
     { t: T.tall1 - .04, move: 'cut', pos: [TB.x - .85, 1.25, 1.5], look: [TB.x - .85, 1.0, -1.55], fov: 46, creep: .3 },
-    { t: T.b2 - .05, dur: .3, move: 'glide', pos: sitT, look: sitL, fov: 46, creep: .3 },
+    { t: T.and1 - .06, move: 'cut', pos: [TB.x - .75, .72, .8], look: [TB.x + .1, 1.4, -1.55], fov: 54, creep: .25, drift: .0 },   // a low angle from the foot end
     // "Short people? Not even a scratch."
     { t: T.sh2 - .04, move: 'cut', pos: [SB.x - .4, 1.2, 1.5], look: [SB.x - .4, .95, -1.55], fov: 46, creep: .35, drift: .02 },
     // "Two: hide and seek.": the living room, the seeker counting
@@ -278,21 +289,21 @@ function cameraPath() {
     // the seeker comes right up to the basket... "Times found? Zero."
     { t: T.basket - .05, move: 'cut', pos: [BASKET.x - .4, 1.15, 1.2], look: [BASKET.x - .4, .85, -1.5], fov: 50, creep: .35, drift: .02 },
     // "Three: kids' prices.": the box office
-    { t: T.three - .04, move: 'cut', pos: [CI + .3, 1.45, 2.6], look: [CI + .1, 1.15, -1.3], fov: 54, creep: .3, drift: .03 },
+    { t: T.three - .04, move: 'cut', pos: [CI - .35, 1.45, 3.3], look: [CI - .35, 1.1, -1.2], fov: 56, creep: .25, drift: .0 },
     // "Tall people pay full price.": the cashier's view through the glass
-    { t: T.tall3 - .04, move: 'cut', pos: [CI - .05, 1.55, -2.2], look: [CI - .05, 1.5, 0], fov: 76, creep: .3 },
+    { t: T.tall3 - .04, move: 'cut', pos: [CI + .0, 1.45, 2.6], look: [CI + .0, 1.3, -1.3], fov: 50, creep: .2, drift: .0 },
     // "Short people?": the same view — only the top of her bun over the counter
-    { t: T.sh4 - .04, dur: .3, move: 'glide', pos: [CI + .45, 1.5, -2.2], look: [CI + .55, 1.35, 0], fov: 60, creep: .3 },
+    { t: T.sh4 - .04, move: 'cut', pos: [CI - .08, 1.2, 2.4], look: [CI - .08, 1.1, -1.2], fov: 56, creep: .2, drift: .0 },
     // "One kid's ticket, please.": out front, low, her and him behind her
-    { t: T.kid - .04, move: 'cut', pos: [CI + .2, 1.2, 2.2], look: [CI + .2, 1.05, -.9], fov: 52, creep: .35 },
+    { t: T.kid - .04, move: 'cut', pos: [CI - .08, 1.2, 2.4], look: [CI - .08, 1.15, -1.3], fov: 56, creep: .2, drift: .0 },
     // "And enough money left for... popcorn.": him and his empty wallet, then her with the giant bucket
-    { t: T.and3 - .04, move: 'cut', pos: [CI - .45, 1.45, 1.9], look: [CI - .5, 1.15, -.5], fov: 54, creep: .3 },
-    { t: T.popcorn - .06, move: 'cut', pos: [CI + .55, .95, 1.25], look: [CI + .55, .8, -.5], fov: 50, creep: .35 },
+    { t: T.and3 - .04, move: 'cut', pos: [CI - .62, 1.45, 1.4], look: [CI - .55, 1.15, -.5], fov: 54, creep: .2, drift: .0 },
+    { t: T.popcorn - .06, move: 'cut', pos: [CI + .32, .95, 1.4], look: [CI + .32, .8, -.35], fov: 50, creep: .2, drift: .0 },
     // "Send this to your shortest friend.": both of them
-    { t: T.send - .04, move: 'cut', pos: [CI - .03, 1.3, 3.0], look: [CI - .03, 1.05, -.6], fov: 52, creep: .35, drift: .03 },
+    { t: T.send - .04, move: 'cut', pos: [CI - .07, 1.3, 2.9], look: [CI - .07, 1.05, -.5], fov: 52, creep: .2, drift: .0 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(T.b1, .55); cp.kick(T.b2 + .02, .6); cp.kick(T.zero + .02, .25);
+  cp.kick(T.b1, .55); cp.kick(T.b2 + .02, 1.1); cp.kick(T.zero + .02, .25);
   return cp;
 }
 
@@ -319,6 +330,16 @@ const SEED = { tall: 0, short: 1.7, seek: 3.1, cashier: 4.4 };
 // squash & stretch after an impact: k > 0 squashes (shorter, wider), k < 0 stretches
 const squash = (c, k) => { if (!k) return; c.mesh.scale.y *= 1 - k; c.mesh.scale.x *= 1 + k * .6; };
 // an impact curve: squash fast, overshoot into a stretch, settle
+// arm poses that ease from one key to the next with a little overshoot (anticipation/follow-through)
+const backOut = x => { const c = 1.6; x = Math.min(1, Math.max(0, x)) - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
+function poseAt(t, keys, dur = .24) {
+  let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= t) i++;
+  const [t0, P] = keys[i]; if (i === 0 || t >= t0 + dur) return P;
+  const Q = keys[i - 1][1], e = backOut((t - t0) / dur); return [Q[0] + (P[0] - Q[0]) * e, Q[1] + (P[1] - Q[1]) * e];
+}
+const moveAt = (t, keys, dur = .45) => { let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= t) i++;
+  const [t0, P] = keys[i]; if (i === 0 || t >= t0 + dur) return P; const Q = keys[i - 1][1], e = S((t - t0) / dur); return Q.clone().lerp(P, e); };
+const walking = (t, keys, dur = .45) => keys.some(([t0], i) => i > 0 && t > t0 && t < t0 + dur);
 const impact = (d, amp = .1) => d < 0 ? 0 : amp * Math.exp(-d * 9) * Math.cos(d * 26);
 
 export function frame(t, ctx) {
@@ -338,7 +359,8 @@ export function frame(t, ctx) {
   const put = (name, x, z, p, { y = 0, scale = 1, roll = 0, flat: noCast = false } = {}) => {
     const c = cast[name]; c.show(); c.place(x, y, z, cam, tint, scale);
     const breath = Math.sin(t * 2.5 + SEED[name] * 3) * 3;                       // subtle breathing
-    c.draw({ shade: shadeC, lit: -1, ...p, bob: (p.bob || 0) + breath }); c.castFrom(keyPos);
+    const idle = roll ? {} : { lean: (p.lean || 0) + Math.sin(t * 1.15 + SEED[name] * 2) * 1.4, tilt: (p.tilt || 0) + Math.sin(t * .8 + SEED[name]) * 2.2 };
+    c.draw({ shade: shadeC, lit: -1, ...p, bob: (p.bob || 0) + breath, ...idle }); c.castFrom(keyPos);
     if (roll) { c.mesh.rotation.y = 0; c.mesh.rotation.z = roll; }
     if (noCast || roll) { c.shadow.visible = false; c.caster.visible = false; }
     return c;
@@ -362,12 +384,16 @@ export function frame(t, ctx) {
     const d = t - tb, hit = d >= 0 && up > .9;
     const wob = hit ? -.06 * Math.exp(-d * 6) * Math.sin(d * 40) : 0;
     const awake = t < T.one || t >= W('wake');
-    const ex = !hit ? (awake ? (t > T.b2 - .5 && t < T.b2 ? 'focused' : 'neutral') : 'smile') : d < .5 ? 'surprised' : 'angry';
+    const big = tb === T.b2;                     // the second bonk: bigger squash, both hands clutch the head, he shakes it off
+    const ex = !hit ? (awake ? (t > T.b2 - .5 && t < T.b2 ? 'focused' : 'neutral') : 'smile') : d < (big ? .4 : .5) ? 'surprised' : 'angry';
     const rub = hit && d > .3;
     const Tc = inBed('tall', TB.x - TB.w / 2 + 1.32, up, { expr: ex, look: hit && d > .5 ? -.3 : 0, gazeY: hit ? (d < .5 ? -.8 : .3) : 0, gazeX: hit && d > .5 ? -.6 : 0,
-      blink: awake ? bl(11, T.b1, T.b2) : 1, armL: up < .5 ? [4, 0] : [14, 10], armR: rub ? [165 + Math.sin(t * 14) * 8, 120] : up < .5 ? [4, 0] : [14, 10],
-      brow: hit ? (d < .5 ? 1 : .4) : 0, tilt: hit && d > .5 ? -6 : 0 }, wob);
-    squash(Tc, (hit ? impact(d, .12) : 0) + ant);
+      blink: awake ? bl(11, T.b1, T.b2) : 1,
+      armL: up < .5 ? [4, 0] : big && hit ? poseAt(d, [[0, [14, 10]], [.12, [150 + Math.sin(t * 16) * 6, 60]]], .18) : [14, 10],
+      armR: big && hit ? poseAt(d, [[0, [14, 10]], [.12, [150 + Math.sin(t * 16 + 1) * 6, 60]]], .18) : rub ? [165 + Math.sin(t * 14) * 8, 120] : up < .5 ? [4, 0] : [14, 10],
+      brow: hit ? (d < .5 ? 1 : .4) : 0, tilt: hit ? (big ? Math.sin(d * 24) * 11 * Math.exp(-d * 1.6) : d > .5 ? -6 : 0) : 0,
+      lid: big && hit && d > .4 ? .15 : 0 }, wob * (big ? 1.8 : 1));
+    squash(Tc, (hit ? impact(d, big ? .22 : .12) : 0) + ant);
     dyn.headT = up > .9 ? Tc.toWorld(0, 70) : null; dyn.hitT = hit ? tb : null;
     TB.up.position.y = dyn.upY + (hit ? .03 * Math.exp(-d * 8) * Math.abs(Math.sin(d * 30)) : 0);
     setDuvet(TB, lerp(.42, .24, up));
@@ -392,17 +418,17 @@ export function frame(t, ctx) {
     // away, and shrugs on "Zero".
     const tWalk0 = T.basket - .3, tWalk1 = T.times - .05;
     let sx = RM - .1, sz = -.55, sp;
-    if (t < T.tall2 - .1) sp = { expr: 'focused', look: 0, blink: 1, armL: [125, 140], armR: [125, 140] };
+    if (t < T.tall2 - .1) sp = { expr: 'focused', look: 0, blink: 1, armL: [125, 140], armR: [125, 140], lean: -2 };
     else if (t < T.sh3 - .1) { const pt = t >= T.but + .1, sc = Math.sin(t * 4.5);
-      sp = { expr: pt ? 'grin' : 'focused', look: pt ? -.7 : sc * .7, gazeX: pt ? -.8 : sc * .9, gazeY: pt ? .4 : 0, blink: bl(7, T.but), armL: pt ? [150, 20] : [20, 10], armR: [20, 10], bob: pt ? Math.abs(Math.sin((t - T.but) * 9)) * 10 * Math.exp(-(t - T.but) * 2) : 0, tilt: pt ? -5 : sc * 4 }; }
+      sp = { expr: pt ? 'grin' : 'focused', look: pt ? -.7 : sc * .7, gazeX: pt ? -.8 : sc * .9, gazeY: pt ? .4 : 0, blink: bl(7, T.but), armL: poseAt(t, [[0, [125, 140]], [T.tall2 - .1, [20, 10]], [T.but + .1, [150, 20]]]), armR: poseAt(t, [[0, [125, 140]], [T.tall2 - .1, [20, 10]]]), lean: pt ? -4 : 0, bob: pt ? Math.abs(Math.sin((t - T.but) * 9)) * 10 * Math.exp(-(t - T.but) * 2) : 0, tilt: pt ? -5 : sc * 4 }; }
     else {
       const wk = ramp(t, tWalk0, tWalk1), walking = t > tWalk0 && t < tWalk1;
       sx = lerp(RM - .1, BASKET.x - .55, wk); sz = lerp(-.55, -1.25, wk);
       const stare = t >= tWalk1 && t < W('found') + .3, away = t >= W('found') + .3, shrug = t >= T.zero - .08;
       const sc = Math.sin(t * 4);
       sp = { expr: shrug ? 'worried' : stare ? 'focused' : 'neutral', look: stare ? .55 : away ? -.6 : sc * .6, gazeX: stare ? .9 : away ? -.9 : sc * .8, gazeY: stare ? -.8 : 0, lookY: stare ? -.6 : 0,
-        blink: bl(8, T.zero), armL: shrug ? [70, -90] : [20, 10], armR: shrug ? [70, -90] : [20, 10], step: walking ? (t - tWalk0) * 13 : undefined,
-        bob: walking ? Math.abs(Math.sin((t - tWalk0) * 13)) * 6 : 0, tilt: stare ? 7 : 0, brow: shrug ? .6 : stare ? .5 : 0 };
+        blink: bl(8, T.zero), armL: poseAt(t, [[0, [20, 10]], [T.zero - .08, [70, -90]]]), armR: poseAt(t, [[0, [20, 10]], [T.zero - .08, [70, -90]]]), step: walking ? (t - tWalk0) * 13 : undefined,
+        bob: walking ? Math.abs(Math.sin((t - tWalk0) * 13)) * 6 : shrug ? -Math.min(1, (t - T.zero + .08) / .12) * 10 : 0, tilt: stare ? 7 : 0, brow: shrug ? .6 : stare ? .5 : 0 };
     }
     put('seek', sx, sz, sp);
     // him behind the curtain: head and shoulders over the rod; smug, sure he's hidden, until spotted — embarrassed
@@ -424,47 +450,52 @@ export function frame(t, ctx) {
   }
 
   // ================= CINEMA: kids' prices =================
+  // Everything is seen from the lobby side, so the cashier is always in the picture and every note goes hand to hand:
+  // his $20 from his hand into hers, her $5 from her raised hand into the cashier's, the ticket back down to her.
   if (where === 'cin') {
-    // him: at the window. "pay": the wallet opens (a note in it); "full": the $20 note goes over the counter; "price": sad
-    // sweat. Steps aside. "One kid's ticket": disbelief (jumps, hands up). "And enough money...": he looks into his
-    // wallet — empty, a moth flies out. "Send": still staring at it.
-    const atWin = t < T.sh4 - .15;
-    const paying = t >= T.pay - .08 && t < T.sh4 - .15, handed = t >= T.full + .15;
-    const disbelief = t >= T.kid + .1 && t < T.and3 - .05, broke = t >= T.and3 - .05;
-    const tx = atWin ? QTALL.x : t < T.and3 - .05 ? CI - .2 : QTALL.x - .55, tz = atWin ? QTALL.z : t < T.and3 - .05 ? -.75 : -.35;
-    const dj = disbelief ? Math.max(0, Math.sin(Math.min(1, (t - T.kid - .1) / .35) * Math.PI)) * 30 : 0;
-    put('tall', tx, tz, {
-      expr: broke ? 'worried' : disbelief ? 'surprised' : paying ? (handed ? 'worried' : 'neutral') : atWin ? 'neutral' : 'focused',
-      look: broke ? .1 : atWin ? 0 : .5, gazeX: broke ? .2 : atWin ? 0 : .7, gazeY: broke ? -.9 : atWin ? .2 : -.5, lookY: broke ? -.7 : 0,
-      blink: bl(21, T.kid, T.and3), brow: disbelief ? 1 : broke ? .7 : 0, tilt: broke ? -6 : disbelief ? 4 : 0, bob: -dj,
-      armL: paying && !handed ? [40, 80] : disbelief ? [160, 40] : broke ? [30, -95] : [14, 10],
-      armR: paying ? (handed ? [95, 15] : [40, 80]) : disbelief ? [160, 40] : broke ? [30, -95] : [14, 10],
-      propL: paying && !handed ? 'wallet' : broke ? 'wallet' : undefined, walletEmpty: broke, moth: broke ? lin(t, T.and3 + .35, T.and3 + 1.3) : 0,
-      propR: paying && t >= T.full - .1 && t < T.sh4 - .15 ? 'bill' : undefined, billText: '$20', sweat: (paying && handed) || broke ? 1 : 0 });
-    // the cashier, behind the glass (left out when we look out through her eyes): prints the ticket on "please"
-    const gives = t >= T.ticket - .05 && t < T.and3;
-    if (cam.position.z > CASH.z + .45) put('cashier', CASH.x + (t >= T.sh4 - .15 ? .55 : 0), CASH.z, { expr: t >= T.kid - .1 ? 'smile' : 'neutral', look: .1, blink: bl(20),
-      armR: gives ? [80, 30] : [20, 10], armL: [20, 10], propR: gives && t < T.please + .2 ? 'ticket' : undefined, paint: '#ffd23a', ticketText: '$5' }, { flat: true });
-    // her: in the queue; at the window (only the bun over the counter); "One kid's ticket": $5 up to the window,
-    // "please": the ticket is hers; "popcorn": a bucket almost as big as she is, munching; at the very end a kernel
-    // flicked at the camera (the loop back to the bunk beds)
-    const atCtr = t >= T.sh4 - .15 && t < T.and3 - .05;
-    const pop = t >= T.popcorn - .06;
-    let sx = QSHORT.x, sz = QSHORT.z;
-    if (atCtr) { sx = CI + .55; sz = -.95; } else if (t >= T.and3 - .05) { sx = CI + .55; sz = -.3; }
-    const hasT = t >= T.please - .05, munch = pop ? Math.sin((t - T.popcorn) * 9) : 0;
-    const flick = t >= T.send + .9;
-    put('short', sx, sz, {
-      expr: pop ? (munch > 0 ? 'grin' : 'smile') : hasT ? 'smug' : atCtr ? 'smile' : 'smile', look: pop ? .1 : 0, gazeY: atCtr && !hasT ? .6 : 0,
-      blink: bl(22, T.kid, T.popcorn), mouth: undefined, tilt: pop ? Math.sin(t * 3) * 4 : 0,
-      armR: pop ? (flick ? [150, 10] : [lerp(60, 135, Math.max(0, munch)), lerp(60, 150, Math.max(0, munch))]) : atCtr || hasT ? [150, 20] : [14, 10],
-      armL: pop ? [60, 70] : [14, 10],
-      propR: pop ? (flick ? undefined : 'kernel') : hasT ? 'ticket' : atCtr && t >= T.kid - .05 ? 'bill' : undefined, billText: '$5', ticketText: '$5', paint: '#ffd23a',
-      propL: pop ? 'popcorn' : undefined, popH: 400,
-      bob: hasT && !pop ? Math.abs(Math.sin((t - T.please) * 9)) * 10 * Math.exp(-(t - T.please) * 1.5) : 0 });
-    if (hasT && !pop) dyn.sparkle.wisps.push({ n: 10, size: .035, alpha: .7, speed: .5, seed: 8, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [sx + Math.cos(a) * (.4 + u * .1), .5 + ((i * .37 + u) % 1) * .9, sz + Math.sin(a) * .2]; } });
-    if (flick) dyn.kernel = { t0: T.send + .9, from: cast.short.hand(1) || V(sx + .2, 1.0, sz) };
-    focus = cam.position.z < -1.5 ? V(cam.position.x + .05, 1.4, -.9) : cam.position.z < 2 ? V(cam.position.x, 1.0, -.4) : null;
+    const tAside = T.sh4 - .6, tWalk = T.sh4 - .5;
+    // --- him
+    const tPos = moveAt(t, [[0, QTALL], [tAside, ASIDE], [T.and3 - .1, AFTER.t]], .45), tWalkN = walking(t, [[0], [tAside], [T.and3 - .1]], .45);
+    const disbelief = t >= T.kid + .15 && t < T.and3 - .05, broke = t >= T.and3 - .05;
+    const dj = disbelief ? Math.max(0, Math.sin(Math.min(1, (t - T.kid - .15) / .38) * Math.PI)) * 34 : 0;
+    const walletOut = t >= T.pay - .1 && t < tAside, billOut = t >= T.full - .12 && t < T.price + .02;
+    const armLT = poseAt(t, [[0, [14, 10]], [T.pay - .1, [40, 80]], [tAside, [14, 10]], [T.kid + .15, [160, 40]], [T.and3 - .05, [30, -95]]]);
+    const armRT = poseAt(t, [[0, [14, 10]], [T.full - .12, [100, 8]], [T.price + .02, [20, 12]], [T.kid + .15, [160, 40]], [T.and3 - .05, [30, -95]]]);
+    put('tall', tPos.x, tPos.z, {
+      expr: broke ? 'worried' : disbelief ? 'surprised' : t >= T.price - .05 && t < tAside + .4 ? 'worried' : 'neutral',
+      look: broke ? .1 : t < tAside ? .45 : -.5, gazeX: broke ? .2 : t < tAside ? .8 : -.8, gazeY: broke ? -.9 : t >= tAside ? -.5 : 0, lookY: broke ? -.7 : 0,
+      blink: bl(21, T.full, T.kid, T.and3), brow: disbelief ? 1 : broke ? .7 : t >= T.price - .05 && t < tAside ? .6 : 0, tilt: broke ? -6 : disbelief ? 4 : 0, bob: -dj,
+      armL: armLT, armR: armRT, step: tWalkN ? t * 13 : undefined,
+      propL: walletOut || broke ? 'wallet' : undefined, walletEmpty: broke, moth: broke ? lin(t, T.and3 + .35, T.and3 + 1.3) : 0,
+      propR: billOut ? 'bill' : undefined, billText: '$20', sweat: (t >= T.price && t < tAside + .5) || broke ? 1 : 0 });
+    // --- the cashier: takes his $20 (left hand), looks for the voice on "Short people?", leans to look down, takes the
+    // $5 and hands the ticket down (right hand)
+    const takes20 = t >= T.price && t < T.price + .5, takes5 = t >= T.ticket - .02 && t < T.please - .05, givesT = t >= T.please - .05 && t < T.please + .3;
+    const searching = t >= T.sh4 - .05 && t < T.kid - .05, sc = Math.sin(t * 6);
+    put('cashier', CASH.x, CASH.z, { expr: t >= T.kid ? 'smile' : searching ? 'focused' : 'neutral',
+      look: searching ? sc * .7 : t < tAside ? -.4 : .35, gazeX: searching ? sc * .9 : t < tAside ? -.7 : .6, gazeY: t >= T.kid - .05 && t < T.and3 ? -.7 : searching ? -.3 : 0, lookY: t >= T.kid - .05 && t < T.and3 ? -.4 : 0,
+      blink: bl(20, T.sh4), brow: searching ? .6 : 0,
+      armL: poseAt(t, [[0, [20, 10]], [T.full + .02, [95, 10]], [T.price + .5, [20, 10]]]),
+      armR: poseAt(t, [[0, [20, 10]], [T.ticket - .12, [100, 10]], [T.please + .3, [20, 10]]]),
+      propL: takes20 ? 'bill' : undefined, billText: takes20 ? '$20' : '$5', propR: takes5 ? 'bill' : givesT ? 'ticket' : undefined, paint: '#ffd23a', ticketText: '$5' }, { flat: true, y: .28 });   // she stands on the booth's raised floor
+    // --- her: waits in the queue, walks up to the window (only her bun clears the counter), stretches up on tiptoe with
+    // her $5, gets the ticket, steps back; "popcorn": a bucket almost as big as she is, munching; at the very end a
+    // kernel flicked at the lens (the loop back to the bunk beds)
+    const sPos = moveAt(t, [[0, QSHORT], [tWalk, AT_WIN], [T.and3 - .1, AFTER.s]], .5), sWalkN = walking(t, [[0], [tWalk], [T.and3 - .1]], .5);
+    const pop = t >= T.popcorn - .06, hasT = t >= T.please + .25, reach = t >= T.kid - .1 && t < T.please + .25;
+    const munch = pop ? Math.sin((t - T.popcorn) * 9) : 0, flick = t >= T.send + .9;
+    put('short', sPos.x, sPos.z, {
+      expr: pop ? (munch > 0 ? 'grin' : 'smile') : hasT ? 'smug' : reach ? 'smile' : 'smile', look: 0, gazeY: reach ? .8 : t >= T.sh4 - .1 && !hasT && !pop ? .6 : 0, lookY: reach ? .5 : 0,
+      blink: bl(22, T.kid, T.popcorn), tilt: pop ? Math.sin(t * 3) * 4 : 0, step: sWalkN ? t * 14 : undefined,
+      bob: reach ? -12 - Math.sin(t * 7) * 3 : hasT && !pop ? -Math.abs(Math.sin((t - T.please - .25) * 9)) * 12 * Math.exp(-(t - T.please - .25) * 1.5) : 0,
+      armL: poseAt(t, [[0, [14, 10]], [T.popcorn - .06, [60, 70]]]),
+      armR: pop ? (flick ? poseAt(t, [[0, [60, 60]], [T.send + .9, [150, 10]]], .15) : [lerp(60, 135, Math.max(0, munch)), lerp(60, 150, Math.max(0, munch))])
+        : poseAt(t, [[0, [14, 10]], [T.kid - .1, [140, 5]], [T.please + .25, [115, 10]], [T.and3 + .2, [14, 10]]]),
+      propL: pop ? 'popcorn' : undefined, popH: 400, billText: '$5',
+      propR: pop ? (flick ? undefined : 'kernel') : hasT && t < T.and3 + .2 ? 'ticket' : reach && t < T.ticket - .02 ? 'bill' : undefined, ticketText: '$5', paint: '#ffd23a' });
+    if (hasT && !pop) dyn.sparkle.wisps.push({ n: 10, size: .035, alpha: .7, speed: .5, seed: 8, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [sPos.x + Math.cos(a) * (.4 + u * .1), .5 + ((i * .37 + u) % 1) * .9, sPos.z + Math.sin(a) * .2]; } });
+    if (flick) dyn.kernel = { t0: T.send + .9, from: cast.short.hand(1) || V(sPos.x + .2, 1.0, sPos.z) };
+    focus = cam.position.z < 2 ? V(cam.position.x, 1.0, -.7) : null;
   }
 
   for (const k of ['sparkle', 'zzz']) dyn[k].update(t);
@@ -477,30 +508,37 @@ export function frame(t, ctx) {
 // The bonk (a yellow burst, a red bump, little stars) and, at the very end, a popcorn kernel flicked at the lens that
 // fills the frame — the loop cut back to the first bonk. Only the caption is text on screen.
 function star(g, x, y, r, sc) { g.beginPath(); for (let k = 0; k < 10; k++) { const b = k / 10 * 6.283 - 1.57, rr = k % 2 ? r * .45 : r; g.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke(); }
+function kernelAt(g, x, y, r, rot, alpha, sc) {
+  g.save(); g.globalAlpha = Math.max(0, alpha); g.translate(x, y); g.rotate(rot); g.fillStyle = '#fff4c8'; g.strokeStyle = '#2a1a2c'; g.lineWidth = Math.max(4 * sc, r * .04);
+  g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; g.moveTo(Math.cos(a) * r * .55 + r * .45, Math.sin(a) * r * .55); g.arc(Math.cos(a) * r * .55, Math.sin(a) * r * .55, r * .45, 0, 6.29); }
+  g.fill(); g.stroke(); g.fillStyle = '#fff4c8'; g.beginPath(); g.arc(0, 0, r * .7, 0, 6.29); g.fill();
+  g.fillStyle = '#e8b84a'; g.beginPath(); g.arc(r * .12, r * .1, r * .14, 0, 6.29); g.fill(); g.restore();
+}
 export function overlay(g, t, ctx) {
   const { W: Wd, H: Ht } = ctx, sc = Wd / 1080;
   if (dyn.where === 'bunk' && dyn.headT && dyn.hitT !== null) {
     const v = dyn.headT.clone().project(C.cam);
     if (v.z <= 1) {
-      const x = (v.x + 1) / 2 * Wd, y = (1 - v.y) / 2 * Ht, d = t - dyn.hitT;
-      if (d < .3) { const k = d / .3, r = (70 + 130 * k) * sc;
+      const x = (v.x + 1) / 2 * Wd, y = (1 - v.y) / 2 * Ht, d = t - dyn.hitT, B = dyn.hitT === T_.b2 ? 1.7 : 1;
+      if (d < .3 * B) { const k = d / (.3 * B), r = (70 + 130 * k) * sc * B;
         g.save(); g.globalAlpha = 1 - k; g.fillStyle = '#ffe24a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 6 * sc; g.beginPath();
         for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, rr = i % 2 ? r * .5 : r; g.lineTo(x + Math.cos(a) * rr, y - 10 * sc + Math.sin(a) * rr * .5); }
         g.closePath(); g.fill(); g.stroke(); g.restore(); }
       const bk = Math.min(1, d / .2), ov = d < .35 ? 1 + .25 * Math.sin(d / .35 * Math.PI) : 1, br = 26 * sc * bk * ov;
       if (br > 0) { g.save(); g.fillStyle = '#ff7a8a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 5 * sc; g.beginPath(); g.ellipse(x + 10 * sc, y + 8 * sc, br * 1.1, br, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
-      const n = Math.min(4, Math.floor(d / .08) + 1), fade = Math.min(1, Math.max(0, (1.6 - d) / .4));
+      const n = Math.min(B > 1 ? 6 : 4, Math.floor(d / .08) + 1), fade = Math.min(1, Math.max(0, (1.6 - d) / .4));
       if (fade > 0) { g.save(); g.globalAlpha = fade; g.fillStyle = '#ffd23a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 4 * sc;
-        for (let i = 0; i < n; i++) { const a = d * 5 + i * 1.571; star(g, x + Math.cos(a) * 95 * sc, y + 10 * sc + Math.sin(a) * 26 * sc, 20 * sc, sc); } g.restore(); }
+        for (let i = 0; i < n; i++) { const a = d * 5 + i * 6.283 / (B > 1 ? 6 : 4); star(g, x + Math.cos(a) * 95 * sc * B, y + 10 * sc + Math.sin(a) * 26 * sc, 20 * sc, sc); } g.restore(); }
     }
   }
-  if (dyn.kernel) {                                   // the kernel flies at the lens and fills the frame
-    const k = dyn.kernel, d = t - k.t0, v = k.from.clone().project(C.cam);
-    const x0 = (v.x + 1) / 2 * Wd, y0 = (1 - v.y) / 2 * Ht, e = Math.min(1, d / (DUR - k.t0 - 1 / FPS)), ee = e * e * e;
-    const x = lerp(x0, Wd * .5, e), y = lerp(y0, Ht * .45, e) - Math.sin(e * Math.PI) * 120 * sc, r = lerp(16 * sc, Ht * .75, ee);
-    g.save(); g.translate(x, y); g.rotate(d * 9); g.fillStyle = '#fff4c8'; g.strokeStyle = '#2a1a2c'; g.lineWidth = Math.max(4 * sc, r * .05);
-    g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; g.moveTo(Math.cos(a) * r * .55 + r * .45, Math.sin(a) * r * .55); g.arc(Math.cos(a) * r * .55, Math.sin(a) * r * .55, r * .45, 0, 6.29); }
-    g.fill(); g.stroke(); g.fillStyle = '#fff4c8'; g.beginPath(); g.arc(0, 0, r * .7, 0, 6.29); g.fill();
-    g.fillStyle = '#e8b84a'; g.beginPath(); g.arc(r * .12, r * .1, r * .14, 0, 6.29); g.fill(); g.restore();
+  // the kernel flies at the lens and fills the frame with cream on the last frame; the first frames of the video
+  // continue that same kernel (same size, same spin) flying on past the lens and away, so the loop has no seam
+  const t0k = T_.send + .9, tEnd = DUR - 1 / FPS;
+  if (dyn.kernel) {
+    const k = dyn.kernel, d = t - t0k, v = k.from.clone().project(C.cam);
+    const x0 = (v.x + 1) / 2 * Wd, y0 = (1 - v.y) / 2 * Ht, e = Math.min(1, d / (tEnd - t0k)), ee = e * e * e;
+    kernelAt(g, lerp(x0, Wd * .5, e), lerp(y0, Ht * .45, e) - Math.sin(e * Math.PI) * 120 * sc, lerp(16 * sc, Ht * 1.1, ee), d * 9, 1, sc);
   }
+  const u = (t + 1 / FPS) / .16;
+  if (u < 1) kernelAt(g, Wd * .5, Ht * .45, Ht * 1.1 * (1 + u * 1.2), (tEnd - t0k + t + 1 / FPS) * 9, 1 - u * u, sc);
 }
