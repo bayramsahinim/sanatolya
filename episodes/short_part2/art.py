@@ -63,8 +63,8 @@ def lin(c, pts, w, col=INK, a=1.0):
     stroke(c, w, col, a)
 
 
-def text(c, s, x, y, size, col=(1, 1, 1), anchor="c", weight=cairo.FONT_WEIGHT_BOLD, outline=0.0, a=1.0):
-    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, weight)
+def text(c, s, x, y, size, col=(1, 1, 1), anchor="c", outline=0.0, a=1.0):
+    c.select_font_face("Montserrat ExtraBold")
     c.set_font_size(size)
     e = c.text_extents(s)
     dx = {"c": -e.x_advance / 2, "l": 0, "r": -e.x_advance}[anchor]
@@ -241,9 +241,11 @@ def head(c, x, y, r, kind, hair="cap", look=(0, 0), tilt=0.0, splat=0.0):
 
 
 def person(c, x, y, who="tall", kind="smug", look=(0, 0), pose="stand", arm=None, tilt=0.0, bob=0.0, splat=0.0,
-           s=1.0):
-    """who: tall (blue, hair cap) or short (orange, bun). Feet at (x, y). pose: stand, folded (sitting crammed),
-    lie (lying on his back, feet up), sit. arm: None, 'point', 'wave', 'up'."""
+           s=1.0, shadow=True, sweat_drop=False, arm_side=1, prop=None):
+    """who: tall (blue, hair cap) or short (orange, bun).
+    pose: stand (feet at x, y), cramped (sitting, side view, hips on the seat at x, y, knees up at his chin),
+    lie (lying on his back across a seat, head to the left, hips at x, y on the seat, feet up).
+    arm: None, 'point', 'wave', 'up', 'hold'."""
     tall = who == "tall"
     r = (112 if tall else 98) * s
     bw = (150 if tall else 132) * s
@@ -251,14 +253,35 @@ def person(c, x, y, who="tall", kind="smug", look=(0, 0), pose="stand", arm=None
     leg = (150 if tall else 62) * s
     col, sh = (BLUE, BLUE_SH) if tall else (ORANGE, ORANGE_SH)
     lw = 7.5 * s
+    if shadow and pose == "stand":
+        c.save()
+        c.translate(x, y)
+        c.scale(1, 0.22)
+        circle(c, 0, 0, bw * 0.8)
+        rgb(c, (0, 0, 0), 0.25)
+        c.fill()
+        c.restore()
     c.save()
     c.translate(x, y)
-    if pose == "lie":
-        c.rotate(-math.pi / 2 + 0.08)
-        c.translate(0, -0)
     hip = -leg + bob
-    # legs
-    if pose in ("stand", "lie"):
+    if pose == "lie":
+        # legs (world coords): from the hips up to the feet resting high on the right
+        for k, dy in enumerate((-0.2, 0.2)):
+            hy = -bw / 2 + bw / 2 + dy * bw
+            knee = (leg * 1.1 + k * 10 * s, hy - leg * 0.9)
+            foot = (leg * 2.1 + k * 14 * s, hy - leg * 1.5 - k * 8 * s)
+            lin(c, [(0, hy), knee, foot], lw)
+            c.save()
+            c.translate(*foot)
+            c.rotate(-0.9)
+            c.scale(1.6, 1)
+            circle(c, 0, 0, 7 * s)
+            rgb(c, INK)
+            c.fill()
+            c.restore()
+        c.rotate(-math.pi / 2)
+        hip = 0
+    elif pose == "stand":
         for sx in (-0.22, 0.22):
             lin(c, [(sx * bw, hip), (sx * bw, -4 * s)], lw)
             c.save()
@@ -268,13 +291,8 @@ def person(c, x, y, who="tall", kind="smug", look=(0, 0), pose="stand", arm=None
             rgb(c, INK)
             c.fill()
             c.restore()
-    elif pose == "folded":
-        # knees up to the chin: thighs go up and forward, shins come back down
-        for k, sx in enumerate((-0.15, 0.2)):
-            knee = (bw * 0.55 + k * 12 * s, -bh * 0.95 - leg * 0.2)
-            lin(c, [(sx * bw, -leg * 0.15), knee, (bw * 0.45 + k * 10 * s, 0)], lw)
-        hip = -leg * 0.15
-    # body (tube) with a shade on the right
+    elif pose == "cramped":
+        hip = 0
     top = hip - bh
     rrect(c, -bw / 2, top, bw, bh + 6 * s, bw * 0.42)
     rgb(c, col)
@@ -290,45 +308,139 @@ def person(c, x, y, who="tall", kind="smug", look=(0, 0), pose="stand", arm=None
     if not tall:
         rrect(c, -bw * 0.12, hip - bh * 0.42, bw * 0.2, bw * 0.2, 4 * s)
         stroke(c, 3.5 * s, sh)
-    # arms
+    if pose == "cramped":
+        # thighs up to the chin, shins straight down to the floor: knees in his face
+        for k in range(2):
+            hx = bw * (0.1 + 0.12 * k)
+            knee = (bw * (0.72 + 0.08 * k), top + r * 0.05 - k * 10 * s)
+            foot = (bw * (0.85 + 0.08 * k), leg * 1.6)
+            lin(c, [(hx, -bw * 0.1), knee, foot], lw * 1.1)
+            circle(c, knee[0], knee[1], 10 * s)
+            rgb(c, INK)
+            c.fill()
+            c.save()
+            c.translate(foot[0] + 8 * s, foot[1])
+            c.scale(1.6, 1)
+            circle(c, 0, 0, 7 * s)
+            rgb(c, INK)
+            c.fill()
+            c.restore()
     sy = top + bh * 0.12
     for side in (-1, 1):
-        a = arm if side == 1 else None
+        a = arm if side == arm_side else None
         if a == "point":
             pts = [(side * bw * 0.45, sy), (side * bw * 0.9, sy - 20 * s), (side * bw * 1.35, sy - 40 * s)]
         elif a == "up":
             pts = [(side * bw * 0.45, sy), (side * bw * 0.7, sy - 90 * s), (side * bw * 0.75, sy - 170 * s)]
         elif a == "wave":
             pts = [(side * bw * 0.45, sy), (side * bw * 0.85, sy - 60 * s), (side * bw * 0.95, sy - 140 * s)]
-        elif pose == "folded":
-            pts = [(side * bw * 0.45, sy), (side * bw * 0.55 + bw * 0.25, sy + 60 * s),
-                   (bw * 0.55, -bh * 0.9 - leg * 0.2)]
+        elif a == "hold":
+            pts = [(side * bw * 0.45, sy), (side * bw * 0.85, sy + bh * 0.15), (side * bw * 1.05, sy - 10 * s)]
+        elif pose == "cramped":
+            pts = [(side * bw * 0.45, sy), (bw * 0.45 + side * 10 * s, sy + 40 * s), (bw * 0.7, top + r * 0.3)]
+        elif pose == "lie" and side == 1:
+            pts = [(bw * 0.45, sy), (bw * 0.75, top - r * 0.2), (bw * 0.25, top - r * 0.55)]
+        elif pose == "lie":
+            pts = [(-bw * 0.45, sy), (-bw * 0.75, top - r * 0.2), (-bw * 0.25, top - r * 0.55)]
         else:
             pts = [(side * bw * 0.45, sy), (side * bw * 0.62, sy + bh * 0.35), (side * bw * 0.66, sy + bh * 0.62)]
         lin(c, pts, lw * 0.85)
         circle(c, pts[-1][0], pts[-1][1], 6.5 * s)
         rgb(c, INK)
         c.fill()
-    head(c, 0, top - r * 0.82, r, kind, "cap" if tall else "bun", look, tilt, splat)
+        if a and prop:
+            prop(c, pts[-1][0], pts[-1][1])
+    hx, hy = 0, top - r * 0.82
+    head(c, hx, hy, r, kind, "cap" if tall else "bun", look, tilt, splat)
+    if sweat_drop:
+        sweat(c, hx + r * 0.85, hy - r * 0.45, r * 0.22)
+    if pose == "cramped":
+        # the knees are in front of the chin
+        for k in range(2):
+            circle(c, bw * (0.72 + 0.08 * k), top + r * 0.05 - k * 10 * s, 10 * s)
+            rgb(c, INK)
+            c.fill()
     c.restore()
-    return top - r * 1.8  # y of the head top (relative to y: add y)
 
 
-def head_top(who, y, s=1.0, pose="stand"):
+def snow_splat(c, x, y, r, k, seed=2):
+    """A snowball burst at (x, y): a white lump with a blue shade, chunks flying out (k: 0..1 since the hit)."""
+    rnd = random.Random(seed)
+    grow = min(1.0, k * 5)
+    c.new_path()
+    n = 11
+    for i in range(n + 1):
+        a = i / n * 2 * math.pi
+        rr = r * grow * (0.8 + 0.35 * ((i * 7919) % 5) / 4)
+        px, py = x + math.cos(a) * rr, y + math.sin(a) * rr * 0.85
+        if i == 0:
+            c.move_to(px, py)
+        else:
+            c.line_to(px, py)
+    c.close_path()
+    rgb(c, (1, 1, 1))
+    c.fill_preserve()
+    stroke(c, r * 0.07, (0.45, 0.6, 0.85))
+    circle(c, x + r * 0.2 * grow, y + r * 0.25 * grow, r * 0.45 * grow)
+    rgb(c, (0.82, 0.89, 0.98))
+    c.fill()
+    for i in range(9):
+        a = rnd.uniform(0, 2 * math.pi)
+        d = r * (0.9 + k * 3.2) * rnd.uniform(0.7, 1.2)
+        fall = k * k * r * 2.5
+        circle(c, x + math.cos(a) * d, y + math.sin(a) * d + fall, r * rnd.uniform(0.1, 0.2) * max(0, 1 - k))
+        rgb(c, (1, 1, 1))
+        c.fill_preserve()
+        stroke(c, r * 0.03, (0.45, 0.6, 0.85))
+
+
+def dashed_box(c, x, y, w, h, col, label, a=1.0, size=44):
+    c.save()
+    c.set_dash([26, 16])
+    c.rectangle(x, y, w, h)
+    rgb(c, col, a)
+    c.set_line_width(8)
+    c.stroke()
+    c.restore()
+    c.rectangle(x, y, w, h)
+    rgb(c, col, 0.12 * a)
+    c.fill()
+    c.select_font_face("Montserrat ExtraBold")
+    c.set_font_size(size)
+    e = c.text_extents(label)
+    rrect(c, x, y - size * 1.45, e.x_advance + size * 0.8, size * 1.35, 10)
+    rgb(c, col, a)
+    c.fill()
+    c.move_to(x + size * 0.4, y - size * 0.42)
+    rgb(c, INK, a)
+    c.show_text(label)
+
+
+def pill(c, x, y, label, bg=(0.85, 0.15, 0.15), fg=(1, 1, 1), size=40, a=1.0, anchor="c"):
+    c.select_font_face("Montserrat ExtraBold")
+    c.set_font_size(size)
+    e = c.text_extents(label)
+    w, h = e.x_advance + size * 1.0, size * 1.5
+    x0 = {"c": x - w / 2, "l": x, "r": x - w}[anchor]
+    rrect(c, x0, y - h / 2, w, h, h / 2)
+    rgb(c, bg, a)
+    c.fill_preserve()
+    stroke(c, 5, INK, a)
+    c.move_to(x0 + size * 0.5, y + size * 0.36)
+    rgb(c, fg, a)
+    c.show_text(label)
+    return x0, w
+
+
+def head_pos(who, x, y, s=1.0, pose="stand"):
+    """(x, y, r) of the head centre for a person drawn with person(c, x, y, who, pose=pose, s=s)."""
     tall = who == "tall"
     r, bh, leg = (112, 360, 150) if tall else (98, 165, 62)
-    if pose == "folded":
-        leg = leg * 0.15 / 1.0
-        return y - (leg + bh + r * 1.82) * s
-    return y - (leg + bh + r * 1.82) * s
-
-
-def head_center(who, y, s=1.0, pose="stand"):
-    tall = who == "tall"
-    r, bh, leg = (112, 360, 150) if tall else (98, 165, 62)
-    if pose == "folded":
-        leg = leg * 0.15
-    return y - (leg + bh + r * 0.82) * s
+    if pose == "stand":
+        return x, y - (leg + bh + r * 0.82) * s, r * s
+    if pose == "cramped":
+        return x, y - (bh + r * 0.82) * s, r * s
+    return x - (bh + r * 0.82) * s, y, r * s
 
 
 # ------------------------------------------------------------------ props
@@ -634,3 +746,14 @@ def booth_glass(c):
     rrect(c, 470, 990, 140, 50, 25)
     rgb(c, (0.1, 0.1, 0.1), 0.7)
     c.fill()
+
+
+def bus_seat_side(c, x, y, w=300, facing=1):
+    """A bus seat seen from the side: cushion top at y, backrest on the back side (facing: +1 = faces right)."""
+    bx = x - facing * w / 2
+    rrect(c, x - w / 2, y - 10, w, 70, 26)
+    fill_stroke(c, (0.15, 0.35, 0.72), 7)
+    rrect(c, bx - 40, y - 420, 80, 470, 36)
+    fill_stroke(c, (0.13, 0.31, 0.66), 7)
+    lin(c, [(x, y + 60), (x, y + 260)], 12, (0.3, 0.3, 0.32))
+    lin(c, [(x - w * 0.35, y + 260), (x + w * 0.35, y + 260)], 12, (0.3, 0.3, 0.32))
