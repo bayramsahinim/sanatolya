@@ -14,7 +14,8 @@ export const NAME = 'short2-en';
 export const FPS = 30;
 export let DUR = 25;
 export const CUES = [];
-export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22 };
+export const CAPTION = { font: '"Poppins", "Arial Black", sans-serif', size: 60, weight: 800, stroke: .13, shadow: .25, y: .7, mode: 'phrase', maxChars: 22,
+  hl: { short: '#ffd23a', shortest: '#ffd23a', bonk: '#ff4a4a', zero: '#5ee05a', full: '#ff4a4a', price: '#ff4a4a', "kid's": '#5ee05a', ticket: '#5ee05a', popcorn: '#ffd23a' } };
 
 const S = smoother;
 const ramp = (t, a, b) => S((t - a) / (b - a));
@@ -114,6 +115,7 @@ function buildRoom(scene) {
   box(g, 1.1, .8, .04, CURT.x, .85, -2.48, flat('#f4f0e6'));
   cyl(g, .025, .025, CURT.w + .3, CURT.x, CURT.rod, CURT.z, flat('#8a5a34'), [0, 0, Math.PI / 2], 10);
   for (const s of [-1, 1]) ball(g, .045, CURT.x + s * (CURT.w / 2 + .15), CURT.rod, CURT.z, flat('#8a5a34'));
+  for (const s of [-1, 1]) { box(g, .04, .04, .36, CURT.x + s * (CURT.w / 2 + .06), CURT.rod, CURT.z - .17, flat('#8a5a34')); box(g, .08, .12, .02, CURT.x + s * (CURT.w / 2 + .06), CURT.rod - .02, -2.48, flat('#8a5a34')); }   // the rod's wall brackets
   const cm = new THREE.MeshBasicMaterial({ map: curtainTex(), side: THREE.DoubleSide, color: HDR(.95, .95, .95) });
   for (const s of [-1, 1]) { const p = plane(g, CURT.w / 2 + .04, CURT.rod - .14, CURT.x + s * CURT.w / 4, (CURT.rod + .14) / 2, CURT.z + s * .005, cm); p.userData.noShadow = true; }
   // the laundry basket (wicker) with a lid that lifts
@@ -204,6 +206,9 @@ function buildCin(scene) {
   box(g, cw, .04, .04, cx, CTR.top + .06, CTR.z - .02, gold);
   box(g, cw + .2, .3, .7, cx, CTR.top + 1.05, CTR.z - .1, red); box(g, cw + .22, .06, .72, cx, CTR.top + .9, CTR.z - .1, gold);
   for (const x of [CTR.x0, CTR.x1]) box(g, .08, 2.6, .6, x, 1.3, CTR.z - .05, red);
+  // inside the booth, on a shelf behind the glass: a cash register and the ticket printer (a roll of yellow tickets)
+  box(g, .34, .18, .18, CI - .9, CTR.top + .15, CTR.z - .14, flat('#5a6a7a')); box(g, .3, .08, .1, CI - .9, CTR.top + .27, CTR.z - .17, flat('#3a4450'), [-.4, 0, 0]);
+  box(g, .2, .14, .16, CI - 1.15, CTR.top + .13, CTR.z - .14, flat('#e8e4dc')); cyl(g, .06, .06, .16, CI - 1.15, CTR.top + .25, CTR.z - .14, flat('#ffd23a'), [0, 0, Math.PI / 2], 16);
   box(g, cw, 2.6, .05, cx, 1.3, CASH.z - .5, flat('#6a3a4a'));
   // the queue rope posts, a popcorn machine, posters (pictures only), wall lamps
   for (const x of [X + 1.7, X + 2.7]) { cyl(g, .03, .03, .9, x, .45, -.05, gold, [0, 0, 0], 10); cyl(g, .12, .12, .04, x, .02, -.05, gold, [0, 0, 0], 16); ball(g, .05, x, .92, -.05, gold); }
@@ -230,59 +235,77 @@ export const LOOK = {
 };
 const hipH = (name, sc = 1) => (1000 - 648) * cast[name].px * sc;          // how high the hip sits over the soles (m)
 
-// ---------------------------------------------------------------- CAMERA (every key pinned to a word)
+// ---------------------------------------------------------------- TIMING (all pinned to words)
+let T_ = null;
+function timing() {
+  return {
+    b1: .34,                                   // the hook: he is already shooting up — BONK at 0.34 s
+    b2: W('bonk'),
+    herHook: W('3') - .05,
+    one: W('One'), tall1: W('Tall'), sh2: W('Short', 2),
+    two: W('Two'), tall2: W('Tall', 2), but: W('but'), out: W('out'),
+    sh3: W('Short', 3), fit: W('fit'), basket: W('basket'), times: W('Times'), zero: W('Zero'),
+    three: W('Three'), tall3: W('Tall', 3), pay: W('pay'), full: W('full'), sh4: W('Short', 4),
+    kid: W('One', 2), ticket: W('ticket'), please: W('please'), and3: W('And', 3), popcorn: W('popcorn'), send: W('Send'),
+  };
+}
+
+// ---------------------------------------------------------------- CAMERA: clean hard cuts, small motivated moves inside a shot
 function cameraPath() {
-  const TB = BUNKS.tall, SB = BUNKS.short;
+  const TB = BUNKS.tall, SB = BUNKS.short, T = T_;
+  const sitT = [TB.x - .05, 1.3, 1.5], sitL = [TB.x - .05, 1.1, -1.55];
   const keys = [
-    // HOOK — "Being short has 3 more secret advantages.": his bunk, he's asleep; on "3" he sits up — BONK
-    { t: 0, pos: [TB.x - .85, 1.25, 1.5], look: [TB.x - .85, 1.0, -1.55], fov: 46, creep: .3, drift: .03 },
-    { t: W('3') - .3, dur: .3, move: 'glide', pos: [TB.x - .05, 1.3, 1.5], look: [TB.x - .05, 1.1, -1.55], fov: 46, creep: .3 },
-    // on "secret": across to her, still asleep, smiling, all that room over her
-    { t: W('secret') - .08, dur: .34, move: 'whip', pos: [SB.x - .4, 1.2, 1.5], look: [SB.x - .4, .95, -1.55], fov: 46, creep: .35 },
-    // "One: bunk beds.": the whole room, both beds
-    { t: W('One') - .1, dur: .34, move: 'whip', pos: [BK - .4, 1.2, 4.3], look: [BK - .4, 1.05, -1.5], fov: 60, creep: .35, drift: .05 },
-    // "Tall people wake up... and bonk.": on him
-    { t: W('Tall') - .1, dur: .3, move: 'whip', pos: [TB.x - .85, 1.25, 1.5], look: [TB.x - .85, 1.0, -1.55], fov: 46, creep: .4 },
-    { t: W('and') - .05, dur: .35, move: 'glide', pos: [TB.x - .05, 1.3, 1.5], look: [TB.x - .05, 1.1, -1.55], fov: 46, creep: .3 },
-    // "Short people? Not even a scratch.": on her
-    { t: W('Short', 2) - .1, dur: .3, move: 'whip', pos: [SB.x - .4, 1.2, 1.5], look: [SB.x - .4, .95, -1.55], fov: 46, creep: .35, drift: .03 },
+    // HOOK: on him, he's already sitting up — BONK
+    { t: 0, pos: sitT, look: sitL, fov: 46, creep: .3, drift: .02 },
+    // "...3 secret advantages": her, lying back, comfortable and smug
+    { t: T.herHook, move: 'cut', pos: [SB.x - .55, 1.15, 1.45], look: [SB.x - .55, .85, -1.55], fov: 44, creep: .35, drift: .02 },
+    // "One: bunk beds.": both beds
+    { t: T.one - .04, move: 'cut', pos: [BK - .4, 1.2, 4.3], look: [BK - .4, 1.05, -1.5], fov: 60, creep: .25, drift: .03 },
+    // "Tall people wake up and... BONK.": him lying, then up with him
+    { t: T.tall1 - .04, move: 'cut', pos: [TB.x - .85, 1.25, 1.5], look: [TB.x - .85, 1.0, -1.55], fov: 46, creep: .3 },
+    { t: T.b2 - .05, dur: .3, move: 'glide', pos: sitT, look: sitL, fov: 46, creep: .3 },
+    // "Short people? Not even a scratch."
+    { t: T.sh2 - .04, move: 'cut', pos: [SB.x - .4, 1.2, 1.5], look: [SB.x - .4, .95, -1.55], fov: 46, creep: .35, drift: .02 },
     // "Two: hide and seek.": the living room, the seeker counting
-    { t: W('Two') - .1, dur: .34, move: 'whip', pos: [RM - .1, 1.45, 3.1], look: [RM - .1, 1.05, -1.6], fov: 56, creep: .35, drift: .05 },
-    // "Tall people hide behind the curtain...": the curtain
-    { t: W('Tall', 2) - .1, dur: .3, move: 'whip', pos: [CURT.x + .2, 1.3, .7], look: [CURT.x, 1.15, -2.2], fov: 52, creep: .35 },
-    // "...but their head sticks out.": in on his head and shoulders over the rod
-    { t: W('but') - .1, dur: .4, move: 'glide', pos: [CURT.x + .15, 1.65, .1], look: [CURT.x, 1.6, -2.3], fov: 46, creep: .35 },
-    // "Short people fit in the laundry basket.": on the basket, the lid lifts, her eyes
-    { t: W('Short', 3) - .1, dur: .3, move: 'whip', pos: [BASKET.x - .1, 1.0, -.2], look: [BASKET.x, .55, -1.55], fov: 46, creep: .35 },
-    // "Times found: zero.": wide, the seeker searching everywhere but the basket
-    { t: W('Times') - .1, dur: .3, move: 'whip', pos: [RM + .3, 1.45, 2.4], look: [RM + .3, .95, -1.6], fov: 54, creep: .35, drift: .03 },
-    // "Three: kids' prices.": the box office, the two of them in the queue
-    { t: W('Three') - .1, dur: .34, move: 'whip', pos: [CI + .55, 1.45, 2.6], look: [CI + .2, 1.15, -1.3], fov: 54, creep: .35, drift: .04 },
-    // "Tall people pay full price.": the cashier's view through the glass: his whole face over the counter
-    { t: W('Tall', 3) - .1, dur: .3, move: 'whip', pos: [CI - .05, 1.55, -2.2], look: [CI - .05, 1.5, 0], fov: 76, creep: .3 },
-    // "Short people?": the same view, he steps aside: over the counter only the top of her bun
-    { t: W('Short', 4) - .1, dur: .3, move: 'glide', pos: [CI + .45, 1.5, -2.05], look: [CI + .55, 1.35, 0], fov: 48, creep: .3 },
-    // "One kid's ticket, please.": out front, low: she holds up her ticket, grinning
-    { t: W('One', 2) - .1, dur: .3, move: 'whip', pos: [CI + .7, 1.0, 1.3], look: [CI + .55, .95, -1.0], fov: 50, creep: .35 },
-    // "Send this to your shortest friend.": both of them, she waves the ticket, he sulks
-    { t: W('Send') - .1, dur: .4, move: 'glide', pos: [CI - .03, 1.35, 3.3], look: [CI - .03, 1.1, -1.0], fov: 52, creep: .4, drift: .04 },
+    { t: T.two - .04, move: 'cut', pos: [RM - .1, 1.45, 3.1], look: [RM - .1, 1.05, -1.6], fov: 56, creep: .3, drift: .04 },
+    // "Tall people hide behind the curtain... but their head sticks out."
+    { t: T.tall2 - .04, move: 'cut', pos: [CURT.x + .2, 1.3, .7], look: [CURT.x, 1.15, -2.2], fov: 52, creep: .3 },
+    { t: T.but + .05, dur: .4, move: 'glide', pos: [CURT.x + .15, 1.65, .1], look: [CURT.x, 1.6, -2.3], fov: 46, creep: .3 },
+    // "...out.": the seeker found him, points and grins
+    { t: T.out + .12, move: 'cut', pos: [RM - .3, 1.35, 1.2], look: [RM - .25, 1.15, -.6], fov: 48, creep: .3 },
+    // "Short people fit in the laundry basket.": the basket, the lid lifts a crack
+    { t: T.sh3 - .04, move: 'cut', pos: [BASKET.x - .1, 1.0, -.2], look: [BASKET.x, .55, -1.55], fov: 46, creep: .3 },
+    // the seeker comes right up to the basket... "Times found? Zero."
+    { t: T.basket - .05, move: 'cut', pos: [BASKET.x - .4, 1.15, 1.2], look: [BASKET.x - .4, .85, -1.5], fov: 50, creep: .35, drift: .02 },
+    // "Three: kids' prices.": the box office
+    { t: T.three - .04, move: 'cut', pos: [CI + .3, 1.45, 2.6], look: [CI + .1, 1.15, -1.3], fov: 54, creep: .3, drift: .03 },
+    // "Tall people pay full price.": the cashier's view through the glass
+    { t: T.tall3 - .04, move: 'cut', pos: [CI - .05, 1.55, -2.2], look: [CI - .05, 1.5, 0], fov: 76, creep: .3 },
+    // "Short people?": the same view — only the top of her bun over the counter
+    { t: T.sh4 - .04, dur: .3, move: 'glide', pos: [CI + .45, 1.5, -2.2], look: [CI + .55, 1.35, 0], fov: 60, creep: .3 },
+    // "One kid's ticket, please.": out front, low, her and him behind her
+    { t: T.kid - .04, move: 'cut', pos: [CI + .2, 1.2, 2.2], look: [CI + .2, 1.05, -.9], fov: 52, creep: .35 },
+    // "And enough money left for... popcorn.": him and his empty wallet, then her with the giant bucket
+    { t: T.and3 - .04, move: 'cut', pos: [CI - .45, 1.45, 1.9], look: [CI - .5, 1.15, -.5], fov: 54, creep: .3 },
+    { t: T.popcorn - .06, move: 'cut', pos: [CI + .55, .95, 1.25], look: [CI + .55, .8, -.5], fov: 50, creep: .35 },
+    // "Send this to your shortest friend.": both of them
+    { t: T.send - .04, move: 'cut', pos: [CI - .03, 1.3, 3.0], look: [CI - .03, 1.05, -.6], fov: 52, creep: .35, drift: .03 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
-  cp.kick(W('3') + .14, .6); cp.kick(W('bonk') + .02, .8); cp.kick(W('head') + .02, .35); cp.kick(W('zero') + .02, .35); cp.kick(W('please') + .02, .4);
+  cp.kick(T.b1, .55); cp.kick(T.b2 + .02, .6); cp.kick(T.zero + .02, .25);
   return cp;
 }
 
 // ---------------------------------------------------------------- SETUP
 export async function setup(ctx) {
-  C = ctx; W = wordTimes(ctx.words);
-  DUR = Math.ceil((ctx.words[ctx.words.length - 1].end + 1.7) * FPS) / FPS;
+  C = ctx; W = wordTimes(ctx.words); T_ = timing();
+  DUR = Math.ceil((ctx.words[ctx.words.length - 1].end + .8) * FPS) / FPS;      // ends on the flying kernel (the loop)
   const { scene } = ctx;
   scene.background = new THREE.Color('#2a3048');
   buildRoom(scene); buildBunk(scene); buildCin(scene);
   for (const [k, l] of Object.entries(LOOK)) cast[k] = new Toon(l, scene);
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 200, H: ctx.H, additive: true });
   dyn.zzz = new Smoke(scene, { color: '#f4f6ee', maxPoints: 160, H: ctx.H });
-  // the top bunks sit just over his head when he sits up (so he bonks) — the same furniture over her, with room to spare
   const sitY = MAT_TOP + .02 - hipH('tall'); dyn.upY = sitY + (1000 - 70) * cast.tall.px - .015;
   for (const b of [dyn.bunkT, dyn.bunkS]) b.up.position.y = dyn.upY;
   dyn.cam = cameraPath();
@@ -292,9 +315,14 @@ export async function setup(ctx) {
 const GRADE = { room: [1.02, 1.0, .98], bunk: [1.03, 1.0, .97], cin: [1.02, .99, 1.0] };
 const SHADE = { room: '#dce4e6', bunk: '#e8dcd8', cin: '#e6d8e4' };
 const KEYPOS = { room: V(RM + 1.4, 2.9, 2.6), bunk: V(BK + .2, 3.2, 2.8), cin: V(CI + 1.2, 3.6, 2.6) };
+const SEED = { tall: 0, short: 1.7, seek: 3.1, cashier: 4.4 };
+// squash & stretch after an impact: k > 0 squashes (shorter, wider), k < 0 stretches
+const squash = (c, k) => { if (!k) return; c.mesh.scale.y *= 1 - k; c.mesh.scale.x *= 1 + k * .6; };
+// an impact curve: squash fast, overshoot into a stretch, settle
+const impact = (d, amp = .1) => d < 0 ? 0 : amp * Math.exp(-d * 9) * Math.cos(d * 26);
 
 export function frame(t, ctx) {
-  const { cam } = ctx;
+  const { cam } = ctx, T = T_;
   const cp = dyn.cam.apply(cam, t);
   const px = cam.position.x;
   let where = 'bunk', best = 1e9; for (const [k, x] of Object.entries(SETX)) { const d = Math.abs(px - x); if (d < best) { best = d; where = k; } }
@@ -309,114 +337,170 @@ export function frame(t, ctx) {
   const keyPos = KEYPOS[where];
   const put = (name, x, z, p, { y = 0, scale = 1, roll = 0, flat: noCast = false } = {}) => {
     const c = cast[name]; c.show(); c.place(x, y, z, cam, tint, scale);
-    c.draw({ shade: shadeC, lit: -1, ...p }); c.castFrom(keyPos);
+    const breath = Math.sin(t * 2.5 + SEED[name] * 3) * 3;                       // subtle breathing
+    c.draw({ shade: shadeC, lit: -1, ...p, bob: (p.bob || 0) + breath }); c.castFrom(keyPos);
     if (roll) { c.mesh.rotation.y = 0; c.mesh.rotation.z = roll; }
     if (noCast || roll) { c.shadow.visible = false; c.caster.visible = false; }
     return c;
   };
-  // in bed: lying (up = 0, the card turned 90° in its own plane, head on the pillow) or sitting up (up = 1), turning
-  // about the hip; lying, the hip rides a little higher so the head rests on the pillow
   const inBed = (name, hx, up, p, wobble = 0) => {
     const roll = Math.PI / 2 * (1 - up) + wobble, hy = MAT_TOP + lerp(.2, .02, up), h = hipH(name);
     return put(name, hx + h * Math.sin(roll), CARD_Z, p, { y: hy - h * Math.cos(roll), roll: roll || 1e-6, flat: true });
   };
   let focus = null;
-  const look = { sat: 1.15, lift: [.06, .05, .09], bloom: .4, vignette: .26, tint: GRADE[where] };
+  const look = { sat: 1.15, lift: [.06, .05, .09], bloom: .4, vignette: .24, tint: GRADE[where], blur: 0 };
+  dyn.hitT = null; dyn.kernel = null;
 
-  // ================= BUNK: bunk beds (and the hook) =================
+  // ================= BUNK =================
   if (where === 'bunk') {
     const TB = dyn.bunkT, SB = dyn.bunkS;
-    // him: two bonks — the hook on "3" (he lies back down, rubbing his head), and on "wake up... and bonk"
-    const b1 = W('3') + .12, b2 = W('bonk');
-    const sitFor = (tb, t0, t1) => ramp(t, tb - .3, tb) * (1 - ramp(t, t1, t1 + .35));
-    const up = t < W('One') ? sitFor(b1, 0, W('advantages') + .45) : ramp(t, W('and') + .05, b2);
-    const tb = t >= b2 ? b2 : b1, sinceHit = t - tb, hit = sinceHit >= 0 && up > .9;
-    const wob = hit ? -.07 * Math.exp(-sinceHit * 6) * Math.sin(sinceHit * 40) : 0;
-    const awake = t >= W('wake') || (t >= b1 - .35 && t < W('One'));
-    const T = inBed('tall', TB.x - TB.w / 2 + 1.32, up, { expr: hit ? 'worried' : awake ? 'neutral' : 'smile', look: 0, gazeY: hit ? -.6 : 0,
-      blink: awake ? bl(11, b1, b2) : 1, armL: up < .5 ? [4, 0] : [14, 10], armR: hit && sinceHit > .25 ? [165 + Math.sin(t * 14) * 8, 120] : up < .5 ? [4, 0] : [14, 10], brow: hit ? .7 : 0 }, wob);
-    dyn.headT = up > .9 ? T.toWorld(0, 70) : null; dyn.hitT = hit ? tb : null;
-    TB.up.position.y = dyn.upY + (hit ? .025 * Math.exp(-sinceHit * 8) * Math.abs(Math.sin(sinceHit * 30)) : 0);
+    // him. Hook: already rising (a little crouch, then up), BONK at b1, he rubs his head, frustrated, and lies back down
+    // before "One". Then: lying, wakes on "wake", a breath in (anticipation) on "and...", shoots up — BONK.
+    let up, tb, ant = 0;
+    if (t < T.one) { up = lerp(.45, 1, ramp(t, .0, T.b1)) * (1 - ramp(t, T.one - .5, T.one - .1)); tb = T.b1; ant = t < .12 ? .06 * Math.sin(t / .12 * Math.PI) : 0; }
+    else { up = ramp(t, T.b2 - .26, T.b2); tb = T.b2; ant = t > T.b2 - .5 && t < T.b2 - .26 ? -.05 * Math.sin((t - (T.b2 - .5)) / .24 * Math.PI) : 0; }
+    const d = t - tb, hit = d >= 0 && up > .9;
+    const wob = hit ? -.06 * Math.exp(-d * 6) * Math.sin(d * 40) : 0;
+    const awake = t < T.one || t >= W('wake');
+    const ex = !hit ? (awake ? (t > T.b2 - .5 && t < T.b2 ? 'focused' : 'neutral') : 'smile') : d < .5 ? 'surprised' : 'angry';
+    const rub = hit && d > .3;
+    const Tc = inBed('tall', TB.x - TB.w / 2 + 1.32, up, { expr: ex, look: hit && d > .5 ? -.3 : 0, gazeY: hit ? (d < .5 ? -.8 : .3) : 0, gazeX: hit && d > .5 ? -.6 : 0,
+      blink: awake ? bl(11, T.b1, T.b2) : 1, armL: up < .5 ? [4, 0] : [14, 10], armR: rub ? [165 + Math.sin(t * 14) * 8, 120] : up < .5 ? [4, 0] : [14, 10],
+      brow: hit ? (d < .5 ? 1 : .4) : 0, tilt: hit && d > .5 ? -6 : 0 }, wob);
+    squash(Tc, (hit ? impact(d, .12) : 0) + ant);
+    dyn.headT = up > .9 ? Tc.toWorld(0, 70) : null; dyn.hitT = hit ? tb : null;
+    TB.up.position.y = dyn.upY + (hit ? .03 * Math.exp(-d * 8) * Math.abs(Math.sin(d * 30)) : 0);
     setDuvet(TB, lerp(.42, .24, up));
     if (!awake) dyn.zzz.wisps.push({ n: 5, size: .06, alpha: .9, speed: .35, seed: 3, path: (u) => [TB.x - TB.w / 2 + .45 + u * .25, MAT_TOP + .55 + u * .5, BUNK_Z + .3] });
-    // her: asleep (smiling) until "Short people?", sits up, stretches both arms high (nowhere near the top bunk), grins
-    const sup = ramp(t, W('Short', 2) - .05, W('Short', 2) + .3), str = ramp(t, W('Not') - .1, W('Not') + .3);
-    inBed('short', SB.x - SB.w / 2 + .85, sup, { expr: sup < .5 ? 'smile' : t >= W('scratch') ? 'grin' : 'smug', look: .1, blink: sup < .5 ? 1 : bl(12, W('scratch')),
-      armL: [lerp(14, 135, str), lerp(10, 30, str)], armR: [lerp(14, 135, str), lerp(10, 30, str)] });
+    // her. Hook: lying wide awake, totally comfortable, a smug look at us and a wink. Later: sits up on "Short people?",
+    // a big lazy stretch nowhere near the top bunk, and a sarcastic little smirk + wink on "scratch".
+    const sup = t < T.sh2 ? 0 : ramp(t, T.sh2 - .02, T.sh2 + .3), str = ramp(t, W('Not') - .1, W('Not') + .3);
+    const hookH = t < T.one;
+    inBed('short', SB.x - SB.w / 2 + .85, sup, { expr: sup < .5 ? (hookH ? 'smug' : 'smile') : t >= W('scratch') ? 'smug' : 'proud', look: hookH ? .15 : .1, gazeX: hookH ? .9 : 0,
+      blink: sup < .5 && !hookH ? 1 : bl(12, W('scratch')), wink: (hookH && t > W('advantages') && t < W('advantages') + .45) || (t > W('scratch') + .05 && t < W('scratch') + .5) ? -1 : 0,
+      armL: sup < .5 ? [4, 0] : [lerp(14, 135, str), lerp(10, 30, str)], armR: sup < .5 ? [4, 0] : [lerp(14, 135, str), lerp(10, 30, str)], tilt: sup > .5 ? Math.sin(t * 2) * 4 : 0 });
     setDuvet(SB, lerp(.36, .2, sup));
-    if (sup < .5) dyn.zzz.wisps.push({ n: 5, size: .05, alpha: .9, speed: .35, seed: 4, path: (u) => [SB.x - SB.w / 2 + .4 + u * .2, MAT_TOP + .45 + u * .5, BUNK_Z + .3] });
-    if (t >= W('scratch') - .05) dyn.sparkle.wisps.push({ n: 12, size: .04, alpha: .8, speed: .5, seed: 7, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [SB.x - SB.w / 2 + .85 + Math.cos(a) * (.45 + u * .1), MAT_TOP + .3 + ((i * .37 + u) % 1) * .9, BUNK_Z + Math.sin(a) * .2 + .3]; } });
+    if (sup < .5 && !hookH) dyn.zzz.wisps.push({ n: 5, size: .05, alpha: .9, speed: .35, seed: 4, path: (u) => [SB.x - SB.w / 2 + .4 + u * .2, MAT_TOP + .45 + u * .5, BUNK_Z + .3] });
+    if (t >= W('scratch') - .05) dyn.sparkle.wisps.push({ n: 10, size: .035, alpha: .7, speed: .5, seed: 7, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [SB.x - SB.w / 2 + .85 + Math.cos(a) * (.45 + u * .1), MAT_TOP + .3 + ((i * .37 + u) % 1) * .9, BUNK_Z + Math.sin(a) * .2 + .3]; } });
     focus = cam.position.x < BK - .5 ? V(TB.x - .5, 1.2, BUNK_Z) : cam.position.x > BK + .5 ? V(SB.x - .5, .9, BUNK_Z) : null;
   }
 
   // ================= ROOM: hide and seek =================
   if (where === 'room') {
-    // the seeker: counts with his hands on his eyes (until "Tall"), turns and finds the head over the curtain ("but
-    // their head sticks out": he points at it, grinning), then searches the room and shrugs on "zero"
-    const tT = W('Tall', 2), tBut = W('but'), tS = W('Short', 3), tTimes = W('Times');
+    // the seeker: counts (hands over his eyes) until "Tall", turns and searches; on "but their head sticks out" he spots
+    // the head and points, grinning. Then he walks right up to the basket ("basket"), stares at it (suspense), looks
+    // away, and shrugs on "Zero".
+    const tWalk0 = T.basket - .3, tWalk1 = T.times - .05;
     let sx = RM - .1, sz = -.55, sp;
-    if (t < tT - .1) sp = { expr: 'focused', look: 0, blink: 1, armL: [125, 140], armR: [125, 140] };
-    else if (t < tS - .1) { const pt = t >= tBut - .05; sp = { expr: pt ? 'grin' : 'focused', look: -.7, gazeX: -.8, gazeY: .5, blink: bl(7), armL: pt ? [150, 20] : [20, 10], armR: [20, 10] }; }
-    else { const wk = lin(t, tS, tTimes + 1.0), shrug = t >= W('zero') - .1; sx = RM + lerp(-.45, .2, wk); sz = -.5;
-      const s2 = Math.sin(t * 5); sp = { expr: shrug ? 'worried' : 'focused', look: shrug ? 0 : s2 * .6, gazeX: shrug ? 0 : s2 * .8, blink: bl(8, W('zero')), armL: shrug ? [70, -90] : [20, 10], armR: shrug ? [70, -90] : [20, 10], bob: shrug ? 0 : Math.abs(Math.sin(t * 9)) * 8, brow: shrug ? .6 : 0 }; }
+    if (t < T.tall2 - .1) sp = { expr: 'focused', look: 0, blink: 1, armL: [125, 140], armR: [125, 140] };
+    else if (t < T.sh3 - .1) { const pt = t >= T.but + .1, sc = Math.sin(t * 4.5);
+      sp = { expr: pt ? 'grin' : 'focused', look: pt ? -.7 : sc * .7, gazeX: pt ? -.8 : sc * .9, gazeY: pt ? .4 : 0, blink: bl(7, T.but), armL: pt ? [150, 20] : [20, 10], armR: [20, 10], bob: pt ? Math.abs(Math.sin((t - T.but) * 9)) * 10 * Math.exp(-(t - T.but) * 2) : 0, tilt: pt ? -5 : sc * 4 }; }
+    else {
+      const wk = ramp(t, tWalk0, tWalk1), walking = t > tWalk0 && t < tWalk1;
+      sx = lerp(RM - .1, BASKET.x - .55, wk); sz = lerp(-.55, -1.25, wk);
+      const stare = t >= tWalk1 && t < W('found') + .3, away = t >= W('found') + .3, shrug = t >= T.zero - .08;
+      const sc = Math.sin(t * 4);
+      sp = { expr: shrug ? 'worried' : stare ? 'focused' : 'neutral', look: stare ? .55 : away ? -.6 : sc * .6, gazeX: stare ? .9 : away ? -.9 : sc * .8, gazeY: stare ? -.8 : 0, lookY: stare ? -.6 : 0,
+        blink: bl(8, T.zero), armL: shrug ? [70, -90] : [20, 10], armR: shrug ? [70, -90] : [20, 10], step: walking ? (t - tWalk0) * 13 : undefined,
+        bob: walking ? Math.abs(Math.sin((t - tWalk0) * 13)) * 6 : 0, tilt: stare ? 7 : 0, brow: shrug ? .6 : stare ? .5 : 0 };
+    }
     put('seek', sx, sz, sp);
-    // him: behind the curtain, head and shoulders over the rod (shoes under it); he looks around, sure he's hidden,
-    // until he's spotted ("out": surprised)
-    const peek = Math.sin(t * 2.2);
-    put('tall', HIDER.x, HIDER.z, { expr: t >= W('out') - .05 ? 'surprised' : 'smug', look: peek * .4, gazeX: peek * .6, blink: bl(9, W('out')), armL: [14, 10], armR: [14, 10] }, { flat: true });
-    // her: inside the basket; the lid lifts a crack on "fit" (her eyes), shuts, and lifts again on "zero" (a grin)
-    const lidUp = Math.max(ramp(t, W('fit') - .05, W('fit') + .25) * (1 - ramp(t, W('basket') + .35, W('basket') + .6)), ramp(t, W('zero') - .05, W('zero') + .25));
-    dyn.lid.position.y = BH + .02 + lidUp * .2; dyn.lid.rotation.z = lidUp * .12;
-    put('short', BASKET.x, BASKET.z, { expr: t >= W('zero') - .1 ? 'grin' : 'smug', look: .2, gazeX: .6, blink: bl(10, W('zero')), armL: [14, 10], armR: [14, 10] }, { y: lerp(-.95, -.6, lidUp), flat: true });
-    if (t >= W('zero')) dyn.sparkle.wisps.push({ n: 12, size: .04, alpha: .8, speed: .5, seed: 6, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [BASKET.x + Math.cos(a) * (.4 + u * .1), .4 + ((i * .37 + u) % 1) * .6, BASKET.z + Math.sin(a) * .2]; } });
-    focus = cam.position.y > 1.55 && cam.position.z < .5 ? V(HIDER.x, 1.6, HIDER.z) : cam.position.x > RM + .7 && cam.position.z < .5 ? V(BASKET.x, .6, BASKET.z) : null;
+    // him behind the curtain: head and shoulders over the rod; smug, sure he's hidden, until spotted — embarrassed
+    const peek = Math.sin(t * 2.2), caught = t >= T.out - .05;
+    put('tall', HIDER.x, HIDER.z, { expr: caught ? 'worried' : 'smug', look: caught ? .2 : peek * .4, gazeX: caught ? .6 : peek * .6, blink: bl(9, T.out), armL: [14, 10], armR: [14, 10],
+      sweat: caught ? 1 : 0, brow: caught ? .8 : 0, tilt: caught ? 5 : 0, bob: caught ? -Math.min(1, (t - T.out) * 6) * 16 : 0 }, { flat: true });
+    // her, in the basket: the lid lifts a crack on "fit" (smug eyes), she hears steps — eyes wide, lid down fast;
+    // holding her breath, the basket trembles; "Zero": the lid pops up, a smug peek
+    const crack = ramp(t, T.fit - .05, T.fit + .2) * (1 - ramp(t, T.basket + .05, T.basket + .15));
+    const pop = ramp(t, T.zero - .02, T.zero + .18);
+    const lidUp = Math.max(crack, pop), hold = t > T.basket + .15 && t < T.zero - .02;
+    const shake = hold ? Math.sin(t * 60) * .006 : 0;
+    dyn.lid.position.y = BH + .02 + lidUp * .2 + Math.abs(shake) * 1.5; dyn.lid.rotation.z = lidUp * .12 + shake * 2;
+    const sxp = t >= T.basket - .05 && t < T.basket + .15;
+    put('short', BASKET.x, BASKET.z, { expr: pop > .1 ? 'smug' : sxp ? 'surprised' : 'smug', look: pop > .1 ? .15 : .2, gazeX: pop > .1 ? .9 : .6, blink: pop > .1 ? bl(10) : 0,
+      wink: pop > .5 && t > T.zero + .4 && t < T.zero + .8 ? -1 : 0, armL: [14, 10], armR: [14, 10] }, { y: lerp(-.95, -.6, lidUp), flat: true });
+    if (t >= T.zero) dyn.sparkle.wisps.push({ n: 10, size: .035, alpha: .7, speed: .5, seed: 6, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [BASKET.x + Math.cos(a) * (.4 + u * .1), .4 + ((i * .37 + u) % 1) * .6, BASKET.z + Math.sin(a) * .2]; } });
+    focus = cam.position.y > 1.55 && cam.position.z < .5 ? V(HIDER.x, 1.6, HIDER.z) : cam.position.x > RM + .5 ? V(BASKET.x - .3, .8, -1.4) : null;
   }
 
   // ================= CINEMA: kids' prices =================
   if (where === 'cin') {
-    const tTall = W('Tall', 3), tShort = W('Short', 4), tKid = W('One', 2), tSend = W('Send');
-    const pays = t >= W('pay') - .1 && t < tShort - .1, moved = t >= tShort - .15;
-    // the cashier: inside the booth, behind the glass
-    if (cam.position.z > CASH.z + .45) put('cashier', CASH.x + (moved ? .45 : 0), CASH.z, { expr: t >= tKid - .1 ? 'smile' : 'neutral', look: .1, blink: bl(20), armR: pays ? [70, 40] : t >= tKid && t < tKid + 1.0 ? [80, 30] : [20, 10], armL: [20, 10],
-      propR: pays ? 'card' : t >= tKid && t < tKid + .8 ? 'card' : undefined, paint: pays ? '#f4e8c8' : '#ffd23a' }, { flat: true });
-    // him: at the counter, paying full price (a banknote), sad; then steps aside and watches her, outraged
-    const tx = moved ? QTALL.x - .55 : QTALL.x;
-    put('tall', tx, QTALL.z, { expr: t >= tKid ? 'surprised' : pays ? 'worried' : 'neutral', look: moved ? .5 : 0, gazeX: moved ? .7 : 0, gazeY: moved ? -.5 : 0, blink: bl(21, tKid),
-      armR: pays ? [90, 40] : t >= tSend ? [60, 110] : [14, 10], armL: t >= tSend ? [60, 110] : [14, 10], propR: pays ? 'card' : undefined, paint: '#7ac85a', sweat: pays ? 1 : 0, brow: t >= tSend ? .6 : 0 });
-    // her: in the queue, then at the counter (only her bun shows over it), then out front with her ticket, grinning
-    const atCtr = t >= tShort - .15 && t < tKid + .5, out = t >= tKid + .5;
-    const sx = atCtr ? CI + .55 : out ? CI + .55 : QSHORT.x, sz = atCtr ? -.95 : out ? -.3 : QSHORT.z;
-    const wave = t >= tSend - .05;
-    put('short', sx, sz, { expr: out ? 'grin' : atCtr ? 'smug' : 'smile', look: 0, gazeY: atCtr ? .6 : 0, blink: bl(22, tKid),
-      armR: out ? (wave ? [150 + Math.sin(t * 12) * 18, 20] : [150, 20]) : atCtr ? [150, 20] : [14, 10], armL: [14, 10], propR: out || (atCtr && t >= tKid) ? 'card' : undefined, paint: '#ffd23a', bob: out ? Math.abs(Math.sin(t * 8)) * 8 : 0 });
-    if (out) dyn.sparkle.wisps.push({ n: 14, size: .04, alpha: .8, speed: .5, seed: 8, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [sx + Math.cos(a) * (.45 + u * .1), .4 + ((i * .37 + u) % 1) * 1.0, sz + Math.sin(a) * .2]; } });
-    focus = cam.position.z < -1.5 ? V(cam.position.x + .05, 1.4, -.9) : cam.position.z < 1.6 ? V(CI + .55, .9, -.3) : null;
+    // him: at the window. "pay": the wallet opens (a note in it); "full": the $20 note goes over the counter; "price": sad
+    // sweat. Steps aside. "One kid's ticket": disbelief (jumps, hands up). "And enough money...": he looks into his
+    // wallet — empty, a moth flies out. "Send": still staring at it.
+    const atWin = t < T.sh4 - .15;
+    const paying = t >= T.pay - .08 && t < T.sh4 - .15, handed = t >= T.full + .15;
+    const disbelief = t >= T.kid + .1 && t < T.and3 - .05, broke = t >= T.and3 - .05;
+    const tx = atWin ? QTALL.x : t < T.and3 - .05 ? CI - .2 : QTALL.x - .55, tz = atWin ? QTALL.z : t < T.and3 - .05 ? -.75 : -.35;
+    const dj = disbelief ? Math.max(0, Math.sin(Math.min(1, (t - T.kid - .1) / .35) * Math.PI)) * 30 : 0;
+    put('tall', tx, tz, {
+      expr: broke ? 'worried' : disbelief ? 'surprised' : paying ? (handed ? 'worried' : 'neutral') : atWin ? 'neutral' : 'focused',
+      look: broke ? .1 : atWin ? 0 : .5, gazeX: broke ? .2 : atWin ? 0 : .7, gazeY: broke ? -.9 : atWin ? .2 : -.5, lookY: broke ? -.7 : 0,
+      blink: bl(21, T.kid, T.and3), brow: disbelief ? 1 : broke ? .7 : 0, tilt: broke ? -6 : disbelief ? 4 : 0, bob: -dj,
+      armL: paying && !handed ? [40, 80] : disbelief ? [160, 40] : broke ? [30, -95] : [14, 10],
+      armR: paying ? (handed ? [95, 15] : [40, 80]) : disbelief ? [160, 40] : broke ? [30, -95] : [14, 10],
+      propL: paying && !handed ? 'wallet' : broke ? 'wallet' : undefined, walletEmpty: broke, moth: broke ? lin(t, T.and3 + .35, T.and3 + 1.3) : 0,
+      propR: paying && t >= T.full - .1 && t < T.sh4 - .15 ? 'bill' : undefined, billText: '$20', sweat: (paying && handed) || broke ? 1 : 0 });
+    // the cashier, behind the glass (left out when we look out through her eyes): prints the ticket on "please"
+    const gives = t >= T.ticket - .05 && t < T.and3;
+    if (cam.position.z > CASH.z + .45) put('cashier', CASH.x + (t >= T.sh4 - .15 ? .55 : 0), CASH.z, { expr: t >= T.kid - .1 ? 'smile' : 'neutral', look: .1, blink: bl(20),
+      armR: gives ? [80, 30] : [20, 10], armL: [20, 10], propR: gives && t < T.please + .2 ? 'ticket' : undefined, paint: '#ffd23a', ticketText: '$5' }, { flat: true });
+    // her: in the queue; at the window (only the bun over the counter); "One kid's ticket": $5 up to the window,
+    // "please": the ticket is hers; "popcorn": a bucket almost as big as she is, munching; at the very end a kernel
+    // flicked at the camera (the loop back to the bunk beds)
+    const atCtr = t >= T.sh4 - .15 && t < T.and3 - .05;
+    const pop = t >= T.popcorn - .06;
+    let sx = QSHORT.x, sz = QSHORT.z;
+    if (atCtr) { sx = CI + .55; sz = -.95; } else if (t >= T.and3 - .05) { sx = CI + .55; sz = -.3; }
+    const hasT = t >= T.please - .05, munch = pop ? Math.sin((t - T.popcorn) * 9) : 0;
+    const flick = t >= T.send + .9;
+    put('short', sx, sz, {
+      expr: pop ? (munch > 0 ? 'grin' : 'smile') : hasT ? 'smug' : atCtr ? 'smile' : 'smile', look: pop ? .1 : 0, gazeY: atCtr && !hasT ? .6 : 0,
+      blink: bl(22, T.kid, T.popcorn), mouth: undefined, tilt: pop ? Math.sin(t * 3) * 4 : 0,
+      armR: pop ? (flick ? [150, 10] : [lerp(60, 135, Math.max(0, munch)), lerp(60, 150, Math.max(0, munch))]) : atCtr || hasT ? [150, 20] : [14, 10],
+      armL: pop ? [60, 70] : [14, 10],
+      propR: pop ? (flick ? undefined : 'kernel') : hasT ? 'ticket' : atCtr && t >= T.kid - .05 ? 'bill' : undefined, billText: '$5', ticketText: '$5', paint: '#ffd23a',
+      propL: pop ? 'popcorn' : undefined, popH: 400,
+      bob: hasT && !pop ? Math.abs(Math.sin((t - T.please) * 9)) * 10 * Math.exp(-(t - T.please) * 1.5) : 0 });
+    if (hasT && !pop) dyn.sparkle.wisps.push({ n: 10, size: .035, alpha: .7, speed: .5, seed: 8, path: (u, tt, i) => { const a = i * 2.4 + tt * 2; return [sx + Math.cos(a) * (.4 + u * .1), .5 + ((i * .37 + u) % 1) * .9, sz + Math.sin(a) * .2]; } });
+    if (flick) dyn.kernel = { t0: T.send + .9, from: cast.short.hand(1) || V(sx + .2, 1.0, sz) };
+    focus = cam.position.z < -1.5 ? V(cam.position.x + .05, 1.4, -.9) : cam.position.z < 2 ? V(cam.position.x, 1.0, -.4) : null;
   }
 
   for (const k of ['sparkle', 'zzz']) dyn[k].update(t);
-  if (focus) Object.assign(look, { focus: cam.position.distanceTo(focus), coc: 2.6, range: 2.5 });
-  look.blur = cp.moving > .2 ? 6 : 0;
+  if (focus) Object.assign(look, { focus: cam.position.distanceTo(focus), coc: 2.4, range: 2.5 });
   dyn.where = where;
   return look;
 }
 
-// ---------------------------------------------------------------- 2D overlay: graphics only (the bonk)
-// Only the caption at the bottom is text on screen (the user, Dec 2026). On each bonk: a yellow burst where his head
-// meets the top bunk, little stars circling his head, a red bump.
+// ---------------------------------------------------------------- 2D overlay: graphics only
+// The bonk (a yellow burst, a red bump, little stars) and, at the very end, a popcorn kernel flicked at the lens that
+// fills the frame — the loop cut back to the first bonk. Only the caption is text on screen.
+function star(g, x, y, r, sc) { g.beginPath(); for (let k = 0; k < 10; k++) { const b = k / 10 * 6.283 - 1.57, rr = k % 2 ? r * .45 : r; g.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke(); }
 export function overlay(g, t, ctx) {
-  if (dyn.where !== 'bunk' || !dyn.headT || dyn.hitT === null) return;
   const { W: Wd, H: Ht } = ctx, sc = Wd / 1080;
-  const v = dyn.headT.clone().project(C.cam); if (v.z > 1) return;
-  const x = (v.x + 1) / 2 * Wd, y = (1 - v.y) / 2 * Ht, d = t - dyn.hitT;
-  if (d < .35) {
-    const k = d / .35, r = (60 + 120 * k) * sc;
-    g.save(); g.globalAlpha = 1 - k; g.fillStyle = '#ffe24a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 6 * sc; g.beginPath();
-    for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, rr = i % 2 ? r * .5 : r; g.lineTo(x + Math.cos(a) * rr, y - 10 * sc + Math.sin(a) * rr * .5); }
-    g.closePath(); g.fill(); g.stroke(); g.restore();
+  if (dyn.where === 'bunk' && dyn.headT && dyn.hitT !== null) {
+    const v = dyn.headT.clone().project(C.cam);
+    if (v.z <= 1) {
+      const x = (v.x + 1) / 2 * Wd, y = (1 - v.y) / 2 * Ht, d = t - dyn.hitT;
+      if (d < .3) { const k = d / .3, r = (70 + 130 * k) * sc;
+        g.save(); g.globalAlpha = 1 - k; g.fillStyle = '#ffe24a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 6 * sc; g.beginPath();
+        for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, rr = i % 2 ? r * .5 : r; g.lineTo(x + Math.cos(a) * rr, y - 10 * sc + Math.sin(a) * rr * .5); }
+        g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      const bk = Math.min(1, d / .2), ov = d < .35 ? 1 + .25 * Math.sin(d / .35 * Math.PI) : 1, br = 26 * sc * bk * ov;
+      if (br > 0) { g.save(); g.fillStyle = '#ff7a8a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 5 * sc; g.beginPath(); g.ellipse(x + 10 * sc, y + 8 * sc, br * 1.1, br, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      const n = Math.min(4, Math.floor(d / .08) + 1), fade = Math.min(1, Math.max(0, (1.6 - d) / .4));
+      if (fade > 0) { g.save(); g.globalAlpha = fade; g.fillStyle = '#ffd23a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 4 * sc;
+        for (let i = 0; i < n; i++) { const a = d * 5 + i * 1.571; star(g, x + Math.cos(a) * 95 * sc, y + 10 * sc + Math.sin(a) * 26 * sc, 20 * sc, sc); } g.restore(); }
+    }
   }
-  const bk = Math.min(1, d / .25), br = 26 * sc * bk;
-  if (br > 0) { g.save(); g.fillStyle = '#ff7a8a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 5 * sc; g.beginPath(); g.ellipse(x + 10 * sc, y + 8 * sc, br * 1.1, br, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
-  for (let i = 0; i < 4; i++) { const a = d * 5 + i * 1.571, sx = x + Math.cos(a) * 95 * sc, sy = y + 10 * sc + Math.sin(a) * 26 * sc, r = 20 * sc;
-    g.save(); g.fillStyle = '#ffd23a'; g.strokeStyle = '#2a1a2c'; g.lineWidth = 4 * sc; g.beginPath();
-    for (let k = 0; k < 10; k++) { const b = k / 10 * 6.283 - 1.57, rr = k % 2 ? r * .45 : r; g.lineTo(sx + Math.cos(b) * rr, sy + Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  if (dyn.kernel) {                                   // the kernel flies at the lens and fills the frame
+    const k = dyn.kernel, d = t - k.t0, v = k.from.clone().project(C.cam);
+    const x0 = (v.x + 1) / 2 * Wd, y0 = (1 - v.y) / 2 * Ht, e = Math.min(1, d / (DUR - k.t0 - 1 / FPS)), ee = e * e * e;
+    const x = lerp(x0, Wd * .5, e), y = lerp(y0, Ht * .45, e) - Math.sin(e * Math.PI) * 120 * sc, r = lerp(16 * sc, Ht * .75, ee);
+    g.save(); g.translate(x, y); g.rotate(d * 9); g.fillStyle = '#fff4c8'; g.strokeStyle = '#2a1a2c'; g.lineWidth = Math.max(4 * sc, r * .05);
+    g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; g.moveTo(Math.cos(a) * r * .55 + r * .45, Math.sin(a) * r * .55); g.arc(Math.cos(a) * r * .55, Math.sin(a) * r * .55, r * .45, 0, 6.29); }
+    g.fill(); g.stroke(); g.fillStyle = '#fff4c8'; g.beginPath(); g.arc(0, 0, r * .7, 0, 6.29); g.fill();
+    g.fillStyle = '#e8b84a'; g.beginPath(); g.arc(r * .12, r * .1, r * .14, 0, 6.29); g.fill(); g.restore();
+  }
 }

@@ -5,7 +5,7 @@
 export function groupPhrases(words, maxChars = 22) {
   const out = []; let cur = null;
   for (const w of words) {
-    if (cur && (cur.text + ' ' + w.word).length <= maxChars && !/[.,:;!?]$/.test(cur.text)) { cur.text += ' ' + w.word; cur.end = w.end; }
+    if (cur && (cur.text + ' ' + w.word).length <= maxChars && !/[.,:;!?]["”']?$/.test(cur.text)) { cur.text += ' ' + w.word; cur.end = w.end; }
     else { cur = { text: w.word, start: w.start, end: w.end }; out.push(cur); }
   }
   for (let i = 0; i < out.length; i++) out[i].until = out[i + 1] ? out[i + 1].start : out[i].end + .4;
@@ -24,7 +24,7 @@ export function groupWords(words) {
   return out;
 }
 
-export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Arial Black", sans-serif', size = 74, y = .70, weight = 900, stroke = .2, shadow = .18 } = {}) {
+export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Arial Black", sans-serif', size = 74, y = .70, weight = 900, stroke = .2, shadow = .18, hl = null } = {}) {
   const c = groups.find(c => t >= c.start - .02 && t < c.until);
   if (!c) return;
   const text = c.text.replace(/^"|"$/g, '').replace(/"/g, '');
@@ -35,6 +35,12 @@ export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Ari
   g.lineJoin = 'round'; g.miterLimit = 2;
   g.shadowColor = 'rgba(10,6,20,.6)'; g.shadowBlur = s * shadow; g.shadowOffsetY = s * .08;
   g.strokeStyle = '#140c1c'; g.lineWidth = s * stroke; g.strokeText(text, W / 2, H * y);
-  g.shadowColor = 'transparent'; g.fillStyle = '#ffffff'; g.fillText(text, W / 2, H * y);
+  g.shadowColor = 'transparent';
+  if (!hl) { g.fillStyle = '#ffffff'; g.fillText(text, W / 2, H * y); }
+  else {                                     // keyword colours: { word (lower case, letters only): '#hex' }, word by word
+    const parts = text.split(' '), sp = g.measureText(' ').width, ws = parts.map(w => g.measureText(w).width);
+    let x = W / 2 - (ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1)) / 2; g.textAlign = 'left';
+    parts.forEach((w, i) => { g.fillStyle = hl[w.toLowerCase().replace(/[^a-z0-9']/g, '').replace(/'$/, '')] || '#ffffff'; g.fillText(w, x, H * y); x += ws[i] + sp; });
+  }
   g.restore();
 }

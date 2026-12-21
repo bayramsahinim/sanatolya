@@ -32,7 +32,7 @@ def load(p):
 
 
 voice = load(os.path.join(D, 'voice', 'voice.wav'))
-DUR = WORDS[-1]['end'] + 1.6
+DUR = np.ceil((WORDS[-1]['end'] + .8) * 30) / 30          # = the picture (ends on the flying kernel)
 N = int(DUR * SR) + SR
 buf_v = np.zeros(N); buf_v[:len(voice)] = voice[:N]
 mus = np.zeros(N); sfx = np.zeros(N)
@@ -73,27 +73,46 @@ def bell(f=660, d=4.5, bright=1.0, k=1.0):
 def music(a, b, name, g):
     xf = .25; a0 = max(0, a - xf); seg = A.track(name, b - a0 + xf); m = len(seg); env = np.ones(m); k = int(xf * SR)
     env[:k] = np.linspace(0, 1, k); env[-k:] = np.linspace(1, 0, k); add(mus, seg * env, a0, g)# ---- music: the same quirky intro as short-en; quirky through the list; warm for the share
-music(.4, W('Send') - .1, 'quirky', .55)
-music(W('Send') - .1, DUR, 'warm', .6)
+music(0.0, W('Send') - .1, 'quirky', .55)
+music(W('Send') - .1, DUR + .3, 'warm', .6)
 
 # ---- the bell: the same short quiet "tin" at frame 0
 add(sfx, bell(660, .6, k=.15), 0.0, .5)
 
-# ---- hook foley: the bus engine hum under the first scene, a soft snore
-S('pop', W('short') + .05, .3)
-S('bonk', W('3') + .12, .3)                                   # the hook: he sits up into the top bunk
-S('whoosh', W('One') - .15, .2)
-S('bonk', W('bonk'), .3)
-S('sparkle', W('scratch'), .16)
-S('whoosh', W('Two') - .15, .2)
-S('pop', W('head') + .05, .18)
-S('click', W('fit') - .05, .12)
-S('sparkle', W('zero') + .05, .16)
-S('whoosh', W('Three') - .15, .2)
-S('ding', W('price'), .14)
-S('sparkle', W('please') + .1, .16)
-S('ding', W('friend') + .3, .2)
 
+def buzz(d=.35, f=180):                               # the ticket printer: a short mechanical rattle
+    n = int(d * SR); tt = np.arange(n) / SR
+    x = np.sign(np.sin(2 * np.pi * f * tt)) * .4 + noise(d, 1500, 6000, .005, .03, 5) * .6
+    return x * (.6 + .4 * np.sign(np.sin(2 * np.pi * 22 * tt))) * np.minimum(1, (d - tt) / .03)
+
+
+# ---- 1. bunk beds: the hook bonk lands at 0.34 s (bed creak as he shoots up), the second after "and..."
+S('creak', .0, .1)
+S('bonk', .34, .34)
+S('creak', W('One') - .5, .08)                       # he lies back down
+S('creak', W('bonk') - .28, .1)
+S('bonk', W('bonk'), .34)
+S('creak', W('Short', 2), .08)                       # she sits up
+S('swish', W('Not') - .05, .1)                       # the big lazy stretch
+# ---- 2. hide and seek
+S('whoosh', W('Two') - .12, .12)
+S('swish', W('Tall', 2) - .05, .08)                  # the curtain
+S('pop', W('out') + .1, .16)                          # spotted
+S('click', W('fit') - .08, .1)                        # the lid lifts a crack
+for k in range(4): S('step', W('basket') - .3 + k * .21, .1)   # the seeker's steps
+S('thud', W('basket') + .08, .1)                      # the lid drops
+add(sfx, A.get_sfx('heartbeat')[:int(.75 * SR)], W('Times') - .05, .1)   # holding her breath
+S('ding', W('Zero') + .02, .16)                       # success
+# ---- 3. kids' prices
+S('whoosh', W('Three') - .12, .12)
+S('flap', W('pay') - .05, .1)                         # the wallet opens
+S('clank', W('price') - .05, .08); S('ding', W('price') + .05, .12)    # the cash register
+add(sfx, buzz(), W('ticket') - .1, .07)               # the ticket printer
+S('sparkle', W('please') + .05, .06)
+S('flap', W('And', 3) + .25, .07)                     # the moth out of the empty wallet
+S('pop', W('popcorn') - .02, .14)
+for k in range(3): S('chew', W('Send') + .2 + k * .45, .08)            # munching
+S('pop', W('friend') + .35, .1); S('whoosh', W('friend') + .4, .1)   # the kernel flicked at the camera
 
 mus_d = mus * 10 ** (-0 / 20)
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)

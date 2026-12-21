@@ -216,6 +216,37 @@ const PROPS = {
     g.fillStyle = '#b07a42'; g.beginPath(); g.roundRect(-40, -90, 80, 110, 8); g.fill(); g.stroke();
     g.fillStyle = '#fbf8f0'; g.fillRect(-30, -76, 60, 86); g.fillStyle = '#8a8a96'; for (let k = 0; k < 5; k++) g.fillRect(-22, -60 + k * 15, 44 - (k % 2) * 14, 4);
     g.fillStyle = '#9aa0aa'; g.beginPath(); g.roundRect(-16, -98, 32, 16, 4); g.fill(); g.stroke(); g.restore(); },
+  // a banknote held up (p.billText '$20' / '$5'; green)
+  bill(g, x, y, s, p) { g.save(); g.translate(x, y - 40); g.rotate(-.18 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';
+    g.fillStyle = '#7ac85a'; g.beginPath(); g.roundRect(-78, -42, 156, 84, 8); g.fill(); g.stroke();
+    g.strokeStyle = '#3a7a2a'; g.lineWidth = 4; g.beginPath(); g.roundRect(-64, -30, 128, 60, 6); g.stroke(); g.beginPath(); g.ellipse(0, 0, 18, 22, 0, 0, 6.29); g.stroke();
+    if (p.billText) { g.fillStyle = '#1e4a16'; g.font = '800 30px Poppins, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.billText, -36, 1); g.fillText(p.billText, 38, 1); }
+    g.restore(); },
+  // a cinema ticket (p.paint, p.ticketText e.g. '$5')
+  ticket(g, x, y, s, p) { g.save(); g.translate(x, y - 34); g.rotate(-.12 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';
+    g.fillStyle = p.paint || '#ffd23a'; g.beginPath(); g.moveTo(-70, -36); g.lineTo(70, -36); g.lineTo(70, -10); g.arc(70, 0, 10, -1.57, 1.57, true); g.lineTo(70, 36); g.lineTo(-70, 36); g.lineTo(-70, 10); g.arc(-70, 0, 10, 1.57, -1.57, true); g.closePath(); g.fill(); g.stroke();
+    g.setLineDash([7, 7]); g.lineWidth = 3; g.beginPath(); g.moveTo(34, -32); g.lineTo(34, 32); g.stroke(); g.setLineDash([]);
+    if (p.ticketText) { g.fillStyle = PLUM; g.font = '800 32px Poppins, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.ticketText, -16, 2); }
+    g.restore(); },
+  // a wallet held open: p.walletEmpty shows nothing inside (a moth flutters out), else a green note sticks out
+  wallet(g, x, y, s, p) { g.save(); g.translate(x, y - 30); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';
+    if (!p.walletEmpty) { g.fillStyle = '#7ac85a'; g.beginPath(); g.roundRect(-40, -62, 80, 50, 4); g.fill(); g.stroke(); }
+    g.fillStyle = '#7a4a2a'; g.beginPath(); g.roundRect(-62, -30, 124, 70, 10); g.fill(); g.stroke();
+    g.fillStyle = '#5a3420'; g.beginPath(); g.roundRect(-56, -24, 112, 22, 6); g.fill();
+    if (p.walletEmpty) { const f = p.moth || 0; if (f > 0) { g.fillStyle = '#d8d0c0'; g.strokeStyle = PLUM; g.lineWidth = 3; const mx = 20 * f, my = -40 - 110 * f, fl = Math.abs(Math.sin(f * 40));
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(mx + sd * 14, my, 14, 6 + 8 * fl, sd * .5, 0, 6.29); g.fill(); g.stroke(); } } }
+    g.restore(); },
+  // a huge popcorn bucket hugged in front of the body (red and white stripes, popcorn heaped on top); p.popH = height
+  popcorn(g, x, y, s, p) { const H = p.popH || 420, wt = H * .62, wb = H * .46; g.save(); g.translate(x - s * 100, y + 150); g.strokeStyle = PLUM; g.lineWidth = 7; g.lineJoin = 'round';
+    g.fillStyle = '#fff4c8'; for (let k = 0; k < 14; k++) { const a = k / 13; g.beginPath(); g.arc(-wt / 2 + 14 + a * (wt - 28), -H - 8 - Math.sin(a * Math.PI) * 50 + (k % 3) * 10, 26, 0, 6.29); g.fill(); g.stroke(); }
+    g.save(); g.beginPath(); g.moveTo(-wt / 2, -H); g.lineTo(wt / 2, -H); g.lineTo(wb / 2, 0); g.lineTo(-wb / 2, 0); g.closePath(); g.clip();
+    g.fillStyle = '#ffffff'; g.fillRect(-wt, -H, wt * 2, H);
+    g.fillStyle = '#e8303a'; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(k * wt / 7 - wt / 14 * 1.0, -H); g.lineTo(k * wt / 7 + wt / 14, -H); g.lineTo(k * wb / 7 + wb / 14, 0); g.lineTo(k * wb / 7 - wb / 14, 0); g.closePath(); if (k % 2 === 0) g.fill(); }
+    g.restore();
+    g.beginPath(); g.moveTo(-wt / 2, -H); g.lineTo(wt / 2, -H); g.lineTo(wb / 2, 0); g.lineTo(-wb / 2, 0); g.closePath(); g.stroke();
+    g.restore(); },
+  // a single popcorn kernel pinched in the fingers
+  kernel(g, x, y) { g.save(); g.fillStyle = '#fff4c8'; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.arc(x, y - 16, 20, 0, 6.29); g.fill(); g.stroke(); g.restore(); },
   // a colour card held up (p.paint)
   card(g, x, y, s, p) { g.save(); g.translate(x, y); g.rotate(-.1 * s); g.strokeStyle = PLUM; g.lineWidth = 6;
     g.fillStyle = p.paint || '#ff91af'; g.beginPath(); g.roundRect(-48, -150, 96, 130, 8); g.fill(); g.stroke(); g.restore(); },
@@ -594,7 +625,8 @@ export class Toon {
     // look.pants: trousers (thick coloured legs and shoes) instead of the stick legs
     const seat = L.body === 'seat', drop = seat ? SEAT_DROP : 0;
     if (!robe && (seat || L.pants)) for (const s of [-1, 1]) {
-      const hip = [cx + s * 40, 648 + drop - 30], knee = seat ? [cx + s * 66, 790] : [cx + s * 44, 820], foot = [cx + s * 50, SOLE - 22];
+      const st = p.step == null ? 0 : Math.sin(p.step + (s > 0 ? Math.PI : 0)), lift = p.step == null ? 0 : Math.max(0, st) * 46;
+      const hip = [cx + s * 40, 648 + drop - 30], knee = seat ? [cx + s * 66, 790] : [cx + s * 44 + st * 34, 820 - lift * .6], foot = [cx + s * 50 + st * 60, SOLE - 22 - lift];
       const leg = () => { g.beginPath(); g.moveTo(...hip); g.lineTo(...knee); g.lineTo(...foot); };
       const pw = L.pants ? 50 : (L.limb || LIMB);
       g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = PLUM; g.lineWidth = pw + (L.pants ? 13 : 0); leg(); g.stroke();

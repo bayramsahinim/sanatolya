@@ -11,7 +11,7 @@ import { findChrome } from './chrome.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(3).map(a => a.replace(/^--/, '').split(/=(.*)/s)).map(([k, v]) => [k, v ?? '1']));
 const story = process.argv[2];
-const SD = path.join(here, '..', 'stories', story), FR = path.join(SD, 'out', 'frames'); fs.mkdirSync(FR, { recursive: true });
+const SD = path.join(here, '..', 'stories', story), FR = path.join(SD, 'out', process.env.FRAMES_DIR || 'frames'); fs.mkdirSync(FR, { recursive: true });
 const scale = +(args.scale || 1), K = +(args.worker || 0), NW = +(args.workers || 1);
 const EXT = process.env.FRAME_EXT || 'png', MIME = EXT === 'jpg' ? 'image/jpeg' : 'image/png';   // jpg: ~5x smaller on disk (long videos)
 
@@ -21,7 +21,7 @@ const browser = await puppeteer.launch({ executablePath: findChrome(), headless:
 const page = await browser.newPage();
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
 await page.setViewport({ width: 540, height: 960 });
-await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}`, { waitUntil: 'load' });
+await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}${process.env.RENDER_QS || ''}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready, { timeout: 120000 });
 const meta = await page.evaluate(() => window.__meta);
 const N = Math.round(meta.DUR * meta.FPS);
