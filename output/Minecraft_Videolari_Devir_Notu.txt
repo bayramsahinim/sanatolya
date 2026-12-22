@@ -1,0 +1,64 @@
+MINECRAFT VIDEOLARI – DEVİR NOTU (Just Needy / @JustNeddy)
+==========================================================
+
+Bu notu yeni sohbete olduğu gibi yapıştır. Yeni sohbet her şeyi buradan ve repodan bulabilir.
+
+REPO VE BRANCH
+- Repo: bayramsahinim/sanatolya
+- Branch: claude/gracious-galileo-vd8d9o (bütün kod, ses ve videolar burada)
+- Stil kuralları: STYLE_GUIDE.md (özellikle "Voice and sound: the approved recipe" bölümü). Ölçüm notları: AUDIT.md.
+
+YAPTIĞIMIZ 3 MINECRAFT SHORT'U
+1) "Every Minecraft World Is 7x Bigger Than Earth" (42 sn)
+   - Kod: episodes/minecraft_size/ (script.py, voice.py, art.py, render.py, mix.py, cover.py)
+   - Video: output/Just_Needy_Minecraft_7x_Earth_Short.mp4 (+ .en.srt, kapak _cover.jpg)
+2) "The Creeper Is Just a Broken Pig" (40 sn)
+   - Kod: episodes/creeper_pig/
+   - Video: output/Just_Needy_Creeper_Broken_Pig_Short.mp4 (+ .en.srt, kapak)
+3) "Minecraft Just Added a Zombie That Throws Ice Balls" (Deep Freeze / Frostbite, 39 sn)
+   - Kod: episodes/deep_freeze/
+   - Video: output/Just_Needy_Minecraft_Deep_Freeze_Short.mp4 (+ .en.srt, kapak)
+   - Bu bölümün ses tarifini kanal sahibi onayladı: "bundan sonra böyle yapıyoruz".
+
+FORMAT (üçünde de aynı)
+- Dikey 1080x1920, 30 fps, 35-42 sn, İngilizce anlatım.
+- Hook: ilk karede olay Just Needy'nin başına gelir (darbe, acı kelimesi "OW!"), sonra iddia gelir, sonra
+  videonun ileride cevaplayacağı bir merak sorusu.
+- Anlatım yaklaşık 4 kelime/sn. Uzun, bağlaçlı cümleler, bir "yeah, I know" satırı, tek bir patlama/bağırma
+  ("Five months! Of holding W!", "My house! My diamonds!", "SIXTEEN!") ve tek bir yan şaka.
+- Sonda şakalı bir like isteği gelir. Son satır "and" ile biter ve hook'un ilk kelimesine bağlanır (döngü).
+- Her cümlede ekrana büyük başlık gelir. Neredeyse her cümlede yeni resim olur ve nesneler tek tek üst üste
+  yığılır. Just Needy her şeye tepki verir; konuya uygun kostüm giyer (Minecraft için Steve tişörtü / deri
+  zırh ve elmas kazma, şapka yok). Bütün görseller kendi çizimimiz (art.py), oyun görseli kopyalanmıyor.
+- Bilgiler Minecraft Wiki'den doğrulanmıştır. Kaynaklar her script.py'nin başında yazılı.
+
+SES TARİFİ (onaylı, Deep Freeze v3)
+- Her satır ayrı bir TTS çekimi, her biri kendi duygu yönlendirmesiyle (script.py içindeki LINE_DIRECTION).
+  Tek parça çekim düz ve "yapay zekâ gibi" duruyor.
+- Model gemini-3.8-flash-tts, ses "Fenrir". Gemini TTS, generativelanguage.googleapis.com üzerinden çalışır;
+  çekimler assets/audio altında kayıtlıdır, yeniden render kota harcamaz.
+- Yüksek/alçak ses hareketleri kompresörden SONRA uygulanır (mix.py voice_dynamics). Bağırma, çevresinden
+  ~5 dB yüksek olur.
+- Müzik duyguyu takip eder: hook'ta sessiz, bağırmadan hemen önce kesilir, bağırmada geri döner.
+- Hedef -15 LUFS, true peak en fazla -1 dBTP. Oyun konularında gerçek oyun sesleri kullanılır (Minecraft Wiki
+  .ogg dosyaları).
+
+KANAL SAHİBİNİN KESİN KURALLARI (sonradan geldi, STYLE_GUIDE'dan önce gelir)
+- Sesin perdesi (pitch) asla değiştirilmez. Hızlandırma (atempo) olur.
+- Yasak efektler: boom/güm, thud, taş sesi, kâğıt yırtılma, whoosh, üzgün trombon "wah wah", akan su sesi.
+  Hafif cam sesi olur.
+- Yazı asla kadrajdan taşmaz, görseller ve yazılar üst üste binmez, hiçbir şey durağan kalmaz.
+- Claude sesi dinleyemez; ses kontrolleri ölçümle yapılır ve bu açıkça söylenir.
+- Yüklemek, paylaşmak gibi dışarıya dönük işler için önce onay alınır. Tek istisna: YouTube yorumlarına
+  rahat, küçük harfli yanıt vermek önceden onaylı.
+- Kontrol edilmeyen bir şey "kontrol edildi" diye raporlanmaz.
+- 100 MB'tan büyük dosya GitHub'a gönderilemez.
+
+NASIL ÇALIŞTIRILIR (örnek: deep_freeze, diğerleri de aynı)
+  python -m episodes.deep_freeze.voice             (satır çekimleri + build/deep_freeze/timing.json)
+  python -m episodes.deep_freeze.render sheet      (kontrol için kare tablosu)
+  python -m episodes.deep_freeze.render video
+  python -m episodes.deep_freeze.mix audio
+  python -m episodes.deep_freeze.mix final         (output/ içine mp4 + srt)
+  python -m episodes.deep_freeze.cover             (kapak)
+Yeni bölüm için en kolay yol: episodes/deep_freeze klasörünü kopyalayıp script.py ve art.py'yi değiştirmek.
