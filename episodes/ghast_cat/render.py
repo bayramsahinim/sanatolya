@@ -1,7 +1,8 @@
-"""Titles, HUD and final compositing for the Minecraft Ghast short (1080x1920, 30 fps).
+"""Captions, HUD and final compositing for the Minecraft Ghast short (1080x1920, 30 fps).
 
 The picture is a real 3D block world (world/shots.js on world/kit.js, rendered frame by frame by world/render.mjs with
-the game's own textures); this file lays the big spoken titles, the game HUD and the subscribe button over it.
+the game's own textures); this file lays one line of captions, the game HUD and the subscribe button over it
+(no titles at the top: the user had them removed).
 Every beat is keyed to a narration word (build/ghast_cat/timing.json).
 
 usage: node episodes/ghast_cat/world/render.mjs --workers=4 --worker=K      (K = 0..3, resumable)
@@ -18,8 +19,7 @@ import sys
 import cairo
 from PIL import Image
 
-from cinecode.core import back_out, ease_in, ease_out, noise1, prog, smooth
-from episodes.jeans_pocket import art as A
+from cinecode.core import back_out, noise1, prog
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, "build", "ghast_cat")
@@ -48,151 +48,64 @@ def WD(l, word, n=0):
     return hits[n]
 
 
-SLIDES = {"slide_l": (-1300, 0), "slide_r": (1300, 0), "slide_u": (0, -2100), "slide_d": (0, 2100)}
-
-
-class It:
-    def __init__(self, st, t0, t1, x, y, s=1.0, rot=0.0, enter="pop", exit="pop", z=0, bob=1.0,
-                 path=None, sfx=None, sfx_out=None, clip_y=None, ein=0.24, eout=0.16, side=1):
-        self.st, self.t0, self.t1 = st, t0, t1
-        self.x, self.y, self.s, self.rot = x, y, s, rot
-        self.enter, self.exit, self.z, self.bob = enter, exit, z, bob
-        self.path, self.clip_y, self.side = path, clip_y, side
-        self.ein = 0.42 if enter == "tumble" and ein == 0.24 else ein
-        self.eout = 0.4 if exit == "fall" and eout == 0.16 else eout
-        default_in = {"pop": "pop", "slide_l": "whoosh", "slide_r": "whoosh", "slide_u": "whoosh",
-                      "slide_d": "whoosh", "drop": "thud", "tumble": "whoosh", "none": None, "fade": None}
-        self.sfx = sfx or None  # refs: ~0.3 sfx/s, only on chosen beats, so nothing is automatic
-        self.sfx_out = sfx_out or None
-        self.seed = abs(hash((round(t0, 2), x, y))) % 1000
-
-    def state(self, t):
-        if t < self.t0 or t >= self.t1:
-            return None
-        x, y, s, rot, a, sx, sy = self.x, self.y, self.s, self.rot, 1.0, 1.0, 1.0
-        if self.path:
-            d = self.path(t)
-            x, y, s, rot = d.get("x", x), d.get("y", y), d.get("s", s), d.get("rot", rot)
-            a = d.get("a", a)
-            sx = d.get("sx", sx)
-        ph = self.seed * 0.37
-        s *= 1.0 + 0.05 * self.bob * min(1.0, (t - self.t0) / 3.0)  # slow 'camera push' while on screen
-        x += (t - self.t0) * 6 * self.bob * (1 if self.seed % 2 else -1)
-        y += math.sin(t * 2.6 + ph) * 5 * self.bob
-        rot += math.sin(t * 1.9 + ph) * 0.012 * self.bob
-        u = prog(t, self.t0, self.t0 + self.ein)
-        if self.enter == "pop":
-            s *= back_out(u, 2.2)
-            rot += (1 - smooth(u)) * (0.3 if self.seed % 2 else -0.3)
-        elif self.enter == "snap":  # hard cut in: starts near full size, so the swap has no gap and no overlap
-            s *= 0.8 + 0.2 * back_out(u, 2.0)
-        elif self.enter in SLIDES:
-            k = 1 - back_out(u, 1.2)
-            dx, dy = SLIDES[self.enter]
-            x += dx * k
-            y += dy * k
-        elif self.enter == "tumble":
-            # flies in spinning on an arc, lands with a squash
-            uf = prog(t, self.t0, self.t0 + self.ein * 0.8)
-            k = 1 - ease_out(uf)
-            x += -self.side * 1100 * k
-            y += -700 * math.sin(k * math.pi) * 0.9 + 300 * k
-            rot += -self.side * 2 * math.pi * 1.25 * k
-            land = prog(t, self.t0 + self.ein * 0.8, self.t0 + self.ein * 0.8 + 0.25)
-            if 0 < land < 1:
-                q = math.sin(land * math.pi) * (1 - land)
-                sy, sx = 1 - 0.22 * q, 1 + 0.16 * q
-        elif self.enter == "drop":
-            ud = prog(t, self.t0, self.t0 + self.ein * 0.75)
-            y -= (1 - ease_in(ud)) * 1500
-            land = prog(t, self.t0 + self.ein * 0.75, self.t0 + self.ein * 0.75 + 0.22)
-            if 0 < land < 1:
-                q = math.sin(land * math.pi) * (1 - land)
-                sy, sx = 1 - 0.25 * q, 1 + 0.18 * q
-        elif self.enter == "fade":
-            a *= smooth(u)
-        if self.exit != "none" and self.t1 - self.eout < t:
-            v = prog(t, self.t1 - self.eout, self.t1)
-            if self.exit == "pop":
-                s *= 1 - ease_in(v)
-            elif self.exit in SLIDES:
-                dx, dy = SLIDES[self.exit]
-                x += dx * ease_in(v)
-                y += dy * ease_in(v)
-            elif self.exit == "fall":  # topples over and drops off the bottom
-                rot += self.side * 1.5 * ease_in(min(1, v * 1.6))
-                y += 1600 * ease_in(v)
-            elif self.exit == "fade":
-                a *= 1 - v
-        return x, y, s, rot, a, sx, sy
-
-    def draw(self, cx, t):
-        stt = self.state(t)
-        if stt is None:
-            return
-        x, y, s, rot, a, sx, sy = stt
-        if abs(sx) < 0.004 or abs(sy) < 0.004:
-            return
-        st = self.st(t) if callable(self.st) else self.st
-        if self.clip_y is not None:
-            cx.save()
-            cx.rectangle(0, 0, W, self.clip_y)
-            cx.clip()
-        A.place(cx, st, x, y, s, rot, a, sx, sy)
-        if self.clip_y is not None:
-            cx.restore()
-
-
-
-# ------------------------------------------------------------------ stickers (our own drawings)
-def T(txt, size=150, color="#FF0000", ink="#111111", tilt=0.0):
-    return A.text_sticker(txt, size, color, ink, tilt)
-
-
 IMG = os.path.join(ROOT, "assets", "img", "ghast")
-TOP_SAFE = 200
-
-
-def safe_y(st, sc, y):
-    return max(y, TOP_SAFE + st[2] * sc * 1.08)
-
-
-def title(it, t0, t1, txt, y=300, size=230, tilt=0.0, sfx="", **kw):
-    st = T(txt, size, kw.get("color", "#FF0000"), kw.get("ink", "#111111"), tilt)
-    sc = min(1.0, 960 / (2 * st[1]))
-    it.append(It(st, t0 - 0.03, t1, 540, safe_y(st, sc, y), sc, enter=kw.get("enter", "pop"),
-                 exit=kw.get("exit", "pop"), z=9, sfx=sfx, bob=0.6, ein=kw.get("ein", 0.24)))
-    it[-1].txt = txt
-
 
 # ------------------------------------------------------------------ the 3D world is rendered by world/render.mjs
 T_L1 = E("mic") + 0.18            # "Listen.": the real Ghast cry plays twice in the gap, over the Ghast, then over the cat
 T_L2 = T_L1 + 0.85
 SUB_CLICK = E("end") - 0.95
-SUB = A.sticker("subscribe_big", 860, 320, lambda c: (c.scale(2.6, 2.6), A.draw_subscribe(c)))
-WH = dict(color="#FFFFFF", ink="#16181F")
-YE = dict(color="#FFD21F", ink="#2A1606")
 
 
-def build_items():
-    """Big titles only on the five hits (the user wants the world visible); the rest is one small line of captions."""
-    it = []
-    big = [(-0.3, WD("hook", "The"), "OW!", {}), (WD("hook", "CAT"), WD("hook", "and"), "CAT?!", {}),
-           (WD("rant", "MINUTES"), E("rant") + 0.1, "MINUTES!!", WH), (WD("refuse", "refused"), WD("refuse", "do"), "REFUSED", {}),
-           (WD("proof", "Ballad"), E("proof") + 0.2, "BALLAD OF|THE CATS", YE)]
-    for t0, t1, txt, kw in big:
-        title(it, t0, t1, txt, y=300, size=250, tilt=-0.03, enter="snap" if t0 > 0 else "none", exit="pop", **kw)
-    BIG.extend((t0, t1) for t0, t1, _, _ in big)
-    press = lambda t: 1 - 0.14 * math.sin(math.pi * prog(t, SUB_CLICK - 0.08, SUB_CLICK + 0.14))
-    it.append(It(SUB, WD("end", "And"), DUR + 1, 540, 430, 0.95, enter="pop", exit="none", z=4,
-                 path=lambda t: {"s": 0.95 * (1 + 0.03 * math.sin(t * 8)) * press(t)}))
-    return it
+@functools.lru_cache(None)
+def button(px=8, bw=76, bh=20):
+    """The game's own menu button (bevelled pixels, hard text shadow), in subscribe red."""
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, bw * px, bh * px)
+    c = cairo.Context(surf)
+
+    def rect(x, y, w_, h_, col):
+        c.set_source_rgb(*col)
+        c.rectangle(x * px, y * px, w_ * px, h_ * px)
+        c.fill()
+    c.set_antialias(cairo.ANTIALIAS_NONE)
+    rect(0, 0, bw, bh, (0.03, 0.02, 0.02))
+    for y in range(1, bh - 1):
+        for x in range(1, bw - 1):
+            v = 1 + 0.07 * (((x * 7919 + y * 104729 + x * y * 31) % 17) / 8 - 1)
+            rect(x, y, 1, 1, (0.74 * v, 0.13 * v, 0.12 * v))
+    rect(1, 1, bw - 2, 1, (1.0, 0.45, 0.42))
+    rect(1, 1, 1, bh - 3, (1.0, 0.45, 0.42))
+    rect(1, bh - 3, bw - 2, 2, (0.40, 0.05, 0.05))
+    c.set_antialias(cairo.ANTIALIAS_DEFAULT)
+    c.select_font_face("Jersey 10", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(136)
+    tw = c.text_extents("Subscribe").x_advance
+    for d, col in ((px, (0.22, 0.03, 0.03)), (0, (1, 1, 1))):
+        c.move_to(bw * px / 2 - tw / 2 + d, bh * px / 2 + 36 + d)
+        c.set_source_rgb(*col)
+        c.show_text("Subscribe")
+    return surf
+
+
+def draw_subscribe(cx, t):
+    t0 = WD("end", "And") - 0.03
+    if t < t0:
+        return
+    press = 1 - 0.12 * math.sin(math.pi * prog(t, SUB_CLICK - 0.08, SUB_CLICK + 0.14))
+    k = back_out(prog(t, t0, t0 + 0.24), 2.0) * (1 + 0.025 * math.sin(t * 8)) * press
+    if k > 0.01:
+        cx.save()
+        cx.translate(W / 2, SUB_Y)
+        cx.scale(k, k)
+        b = button()
+        cx.set_source_surface(b, -b.get_width() / 2, -b.get_height() / 2)
+        cx.paint()
+        cx.restore()
 
 
 # ------------------------------------------------------------------ small captions, one line, in the game's chat style
 def build_caps(max_chars=23):
-    """Phrase by phrase, split into even lines (no orphan words); the big hits are not repeated."""
-    caps, starts = [], [a for a, _ in BIG]
+    """Phrase by phrase, split into even lines (no orphan words); the hits get a line of their own, in yellow."""
+    caps, starts, solo = [], HIT, HIT[:-1]            # the song name stays in one piece
     for l in LN:
         ws = LN[l]["words"]
         segs, cur = [], []
@@ -201,7 +114,7 @@ def build_caps(max_chars=23):
                 segs.append(cur)
                 cur = []
             cur.append((wd, t0))
-            if wd[-1] in ".!?," and (len(" ".join(x for x, _ in cur)) > 5 or t0 < 0.2) or any(abs(t0 - a) < 0.02 for a in starts):
+            if wd[-1] in ".!?," and (len(" ".join(x for x, _ in cur)) > 5 or t0 < 0.2) or any(abs(t0 - a) < 0.02 for a in solo):
                 segs.append(cur)
                 cur = []
         segs += [cur] if cur else []
@@ -224,8 +137,6 @@ def build_caps(max_chars=23):
 
 
 def draw_caption(cx, t):
-    if any(a <= t < b for a, b in BIG):
-        return
     for t0, t1, txt in CAPS:
         if t0 - 0.03 <= t < t1 - 0.03:
             break
@@ -255,13 +166,13 @@ def draw_caption(cx, t):
     cx.set_source_rgb(0.07, 0.07, 0.09)
     cx.set_line_width(12)
     cx.stroke_preserve()
-    cx.set_source_rgb(*((1.0, 0.86, 0.25) if txt[0] == "[" else (1, 1, 1)))
+    cx.set_source_rgb(*((1.0, 0.86, 0.25) if txt[0] == "[" or t0 < 0.2 or t0 in HIT else (1, 1, 1)))
     cx.fill()
     cx.restore()
 
 
-BIG, CAP_Y = [], 1480
-ITEMS = build_items()
+CAP_Y, SUB_Y = 1480, 400
+HIT = [WD("hook", "CAT"), WD("rant", "MINUTES"), WD("refuse", "refused"), WD("proof", "Ballad")]
 CAPS = build_caps()
 _w = WD
 FIREBALLS = [_w("know", "throws") - 0.06 + d for d in (0.02, 0.42, 0.86, 1.24)]
@@ -363,8 +274,7 @@ def overlay(t):
         cx.paint()
     draw_hud(cx, t)
     draw_caption(cx, t)
-    for i in ITEMS:
-        i.draw(cx, t)
+    draw_subscribe(cx, t)
     s.flush()
     return s
 
@@ -405,7 +315,7 @@ def video():
 if __name__ == "__main__":
     if sys.argv[1] == "sfx":
         json.dump(sfx_events(), open(os.path.join(BUILD, "sfx.json"), "w"), indent=0)
-    elif sys.argv[1] == "stills":                             # titles + HUD over build/ghast_cat/stills/sNNNNN.jpg
+    elif sys.argv[1] == "stills":                             # captions + HUD over build/ghast_cat/stills/sNNNNN.jpg
         import glob
         for f in sorted(glob.glob(os.path.join(BUILD, "stills", "s*.jpg"))):
             frame_img(int(os.path.basename(f)[1:6]) / 100, f).save(f, quality=90)

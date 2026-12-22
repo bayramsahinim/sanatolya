@@ -84,8 +84,9 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   keyed to a spoken word). The game's own textures are in `assets/img/ghast/tex/` (Minecraft Wiki). Nothing ever stands
   still: a new shot every 1-2 s, the camera always moves, whip pans between sentences.
 - **Just Needy** is a player skin: white block head with the channel face, Steve's shirt, diamond pickaxe.
-- **Text.** Big titles only on about 5 hits; otherwise one small caption line in Jersey 10 at the bottom (user: "büyük
-  altyazılarla mahvetmeyelim"). Hearts + hotbar only in gameplay shots.
+- **Text.** Never a title at the top (user, 22 Dec 2026: "üstteki yazı çok bozuyor her şeyi"). Only the one small caption
+  line in Jersey 10 at the bottom ("alttaki yazı mükemmel"); the ~5 hit words get their own line there, in yellow. The
+  subscribe button is a pixel Minecraft menu button. Hearts + hotbar only in gameplay shots.
 - **Sound.** Only the game's own sounds (`assets/audio/mc_ghast/`), and a bed played on real note block samples
   (`mix.py`). No explosion boom, thud, whoosh, paper rip. Voice: Gemini TTS, Fenrir, one take per line, never re-pitched.
 - **Hook.** The hit is already on screen at frame 0, then a clue, then the reveal before 5 s.
