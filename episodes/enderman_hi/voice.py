@@ -1,0 +1,182 @@
+"""Enderman Short narration: one Gemini TTS take per line (voice Fenrir), tightened, sped to the reference rate (~4 words/s), word-timed.
+
+usage: python -m episodes.enderman_hi.voice
+Writes build/enderman_hi/voice.wav and timing.json (line + word times from Whisper).
+
+Steps: cut the spoken style direction off the front of the take (the model read it aloud),
+shorten pauses to at most MAX_PAUSE, speed up by TEMPO with pitch kept (atempo), then
+align Whisper word timestamps to the script words.
+"""
+import difflib
+import json
+import os
+import re
+import subprocess
+
+import numpy as np
+
+from cinecode import tts
+from episodes.enderman_hi.script import LINE_DIRECTION, LINES
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TAKES = os.path.join(ROOT, "assets", "audio", "tts_enderman")  # v1_<line>.wav, gemini-3.8-flash-tts, Fenrir
+MODEL, VOICE = "gemini-3.8-flash-tts", "Fenrir"
+BUILD = os.path.join(ROOT, "build", "enderman_hi")
+LEAD_IN = 0.08
+MAX_PAUSE = 0.22
+TARGET_WPS = 4.0  # reference average 3.9
+MAX_TEMPO = 1.14  # the feeling needs its breath: never rushed more than this
+TAIL = 0.05
+NUM = {"enderbin": "enderman", "enderin": "enderman", "haya": "hiya", "hya": "hiya", "heya": "hiya", "ah": "aaah", "aah": "aaah", "ahh": "aaah", "hiyah": "hiya", "nah": "nah", "oh": "ow", "ouch": "ow", "aw": "ow", "owww": "ow", "oww": "ow", "end": "and", "eighth": "8th", "8": "8th", "22": "twentytwo", "16": "sixteen"}
+
+
+def _whisper(a):
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+    m = WhisperModel("small.en", device="cpu", compute_type="int8")
+    segs, _ = m.transcribe(resample_poly(a, 2, 3).astype(np.float32), word_timestamps=True)
+    return [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
+
+
+def _norm(w):
+    w = re.sub(r"[^a-z0-9]", "", w.lower())
+    return NUM.get(w, w)
+
+
+def _tighten(a, sr, max_pause=None):
+    hop = int(0.01 * sr)
+    n = len(a) // hop
+    db = 20 * np.log10(np.sqrt((a[: n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-9)
+    silent = db < np.percentile(db, 95) - 30  # breaths count as pause too
+    out, i, keep = [], 0, int((max_pause or MAX_PAUSE) / 0.01)
+    while i < n:
+        if silent[i]:
+            j = i
+            while j < n and silent[j]:
+                j += 1
+            L = j - i
+            take = L if L <= keep else keep
+            out.append(a[i * hop:(i + take // 2) * hop])
+            out.append(a[(j - (take - take // 2)) * hop:j * hop])
+            i = j
+        else:
+            out.append(a[i * hop:(i + 1) * hop])
+            i += 1
+    return np.concatenate(out)
+
+
+def _rms(x):
+    x = x[np.abs(x) > 0.02]
+    return float(np.sqrt((x ** 2).mean())) if len(x) else 1.0
+
+
+def _take(path, text, direction, max_pause, tail=0.06):
+    """One line's take: synthesize (once), cut the spoken direction before the line's first words, end right after
+    its last word (before Gemini's end-of-take noise burst), shorten long pauses."""
+    fb = path.replace("v1_", "v1fb_")  # gemini-2.5-flash-preview-tts, when the day's quota is used up
+    if not os.path.exists(path) and os.path.exists(fb):
+        path = fb
+    if not os.path.exists(path):
+        tts.synth(direction + " " + text, path, MODEL, VOICE)
+    a = tts.read_wav(path)
+    sr = tts.SR
+    words = _whisper(a)
+    ref = [_norm(x) for x in text.split()]
+    hyp = [_norm(x[0]) for x in words]
+    first = next((k for k in range(len(hyp) - 1) if hyp[k:k + 2] == ref[:2]), None)
+    if first is None:  # first word misheard: find words 2-3 and step back one word
+        first = next(k for k in range(1, len(hyp) - 1) if hyp[k:k + 2] == ref[1:3]) - 1
+    k = max(i for i, x in enumerate(hyp) if x == ref[-1])
+    end = min(len(a), int((words[k][2] + tail) * sr))
+    w10 = int(0.01 * sr)
+    for i in range(int(words[k][1] * sr), end - w10, w10):
+        if np.abs(a[i:i + w10]).max() > 0.97:
+            end = max(int(words[k][1] * sr) + w10, i - w10)
+            break
+    a = a[int(max(0, words[first][1] - 0.04) * sr):end].copy()
+    fo = int(0.03 * sr)
+    a[-fo:] *= np.linspace(1, 0, fo)
+    return _tighten(a, sr, max_pause)
+
+
+# per line: (target words/s, longest pause kept, silence after the line). Pauses are long on purpose: feelings turn in them
+PACE = {"hook": (3.6, 0.45, 0.14), "tip": (4.4, 0.2, 0.16), "nah": (3.9, 0.4, 0.22), "test": (3.4, 0.4, 0.95),
+        "back": (3.4, 0.3, 1.75), "hiya": (3.6, 0.45, 0.3), "guilt": (3.4, 0.45, 0.35), "end": (3.4, 0.5, 0.75)}
+# after "test" the Enderman is heard as in the game, after "back" the same file reversed, twice
+
+
+def build():
+    sr = tts.SR
+    os.makedirs(TAKES, exist_ok=True)
+    os.makedirs(BUILD, exist_ok=True)
+    parts, spans, pos = [], {}, LEAD_IN
+    for l, t in LINES:
+        wps, pause, gap = PACE[l]
+        x = _take(os.path.join(TAKES, f"v1_{l}.wav"), t, LINE_DIRECTION[l], pause, tail=0.12)
+        n = len(t.split())
+        tempo = min(MAX_TEMPO, max(1.0, (len(x) / sr) / (n / wps)))
+        raw, sped = os.path.join(BUILD, f"vl_{l}.wav"), os.path.join(BUILD, f"vl_{l}_sped.wav")
+        tts.write_wav(raw, x.astype(np.float32))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(sr), sped],
+                       check=True)
+        x = tts.read_wav(sped)
+        # same speech level for every take (the designed loud/quiet moves are applied in the mix, after the
+        # voice compressor); inside a take the natural dynamics (the whisper, the scream) stay
+        hop = int(0.02 * sr)
+        r = np.sqrt((x[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1))
+        x = x / (np.percentile(r, 90) + 1e-9) * 0.12
+        print(f"  {l:8s} {len(x) / sr:5.2f}s tempo {tempo:.3f}")
+        parts += [x, np.zeros(int(gap * sr), np.float32)]
+        spans[l] = (pos, pos + len(x) / sr)
+        pos += len(x) / sr + int(gap * sr) / sr
+    a = np.concatenate([np.zeros(int(LEAD_IN * sr), np.float32)] + parts + [np.zeros(int(TAIL * sr), np.float32)])
+    a = a / (np.abs(a).max() + 1e-9) * 0.7
+    tts.write_wav(os.path.join(BUILD, "voice.wav"), a)
+    total = len(a) / sr
+    # word timing: Whisper on the final track, aligned to the script words
+    ww = _whisper(a)
+    hyp = []
+    for w, s, e in ww:
+        for part in _norm(w).split():
+            hyp.append((part, s, e))
+    disp = [(l, w) for l, t in LINES for w in t.replace("...", " ").split()]
+    ref = []
+    for k, (_, w) in enumerate(disp):
+        for part in _norm(w).split() or [""]:
+            ref.append((part, k))
+    sm = difflib.SequenceMatcher(a=[r[0] for r in ref], b=[h[0] for h in hyp], autojunk=False)
+    t_of = {}
+    for blk in sm.get_matching_blocks():
+        for q in range(blk.size):
+            k = ref[blk.a + q][1]
+            t_of.setdefault(k, (hyp[blk.b + q][1], hyp[blk.b + q][2]))
+    known = sorted(t_of)
+    for k in range(len(disp)):  # interpolate unmatched words
+        if k not in t_of:
+            lo = max([j for j in known if j < k], default=None)
+            hi = min([j for j in known if j > k], default=None)
+            if lo is None:
+                t_of[k] = (t_of[hi][0], t_of[hi][0])
+            elif hi is None:
+                t_of[k] = (t_of[lo][1], t_of[lo][1])
+            else:
+                f = (k - lo) / (hi - lo)
+                x = t_of[lo][1] + f * (t_of[hi][0] - t_of[lo][1])
+                t_of[k] = (x, x)
+    timing, k = {}, 0
+    for l, t in LINES:
+        n = len(t.replace("...", " ").split())
+        ws = [(disp[k + i][1], round(t_of[k + i][0], 3)) for i in range(n)]
+        # Whisper smears words into the pauses: keep every word inside its own line's clip
+        lo, hi = spans[l][0] + 0.03, spans[l][1]
+        ws = [(w_, round(min(max(t_, lo), hi - 0.05), 3)) for w_, t_ in ws]
+        timing[l] = {"start": round(lo, 3), "end": round(hi - 0.04, 3), "words": ws}
+        k += n
+    json.dump({"duration": round(total, 3), "lines": timing}, open(os.path.join(BUILD, "timing.json"), "w"), indent=1)
+    print(f"voice track {total:.2f}s, {len(known)}/{len(disp)} words matched")
+    for l, v in timing.items():
+        print(f"  {l:8s} {v['start']:6.2f}-{v['end']:6.2f}  " + " ".join(f"{w}@{s:.2f}" for w, s in v["words"]))
+
+
+if __name__ == "__main__":
+    build()
