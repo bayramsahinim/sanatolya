@@ -26,6 +26,7 @@ for i in range(len(out)):                          # deleted (no whisper words):
         p = out[i - 1][1] if i else 0
         nx = next((o[0] for o in out[i + 1:] if o), p + .2)
         out[i] = [p, min(nx, p + .15)]
+out[0][0] = max(out[0][0], .3)        # FIRST word: the voice starts at 0.3 s (after the bell); whisper stamps it at 0
 words = [{'word': w, 'start': round(s, 3), 'end': round(e, 3)} for w, (s, e) in zip(script, out)]
 json.dump({'words': words}, open(os.path.join(D, 'words.json'), 'w'))
 print(len(words), 'words, last ends', words[-1]['end'])

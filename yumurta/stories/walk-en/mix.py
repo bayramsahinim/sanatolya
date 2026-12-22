@@ -74,7 +74,7 @@ S('sparkle', W("You're") + .1, -18)
 # ---- Send this...: the point and the wink
 S('swish', W('Send') - .05, -14); S('click', W('Send') + .5, -16)
 # ---- For more advanced life skills... subscribe.: the button pops in, the tap, the bell
-S('pop', W('subscribe') - .55, -10); S('click', W('subscribe') + .15, -8); S('ding', W('subscribe') + .17, -10); S('sparkle', W('subscribe') + .2, -16)
+S('pop', W('subscribe') - .55, -10); S('click', W('subscribe') + .15, -8); S('ding', W('subscribe') + .17, -10)                      # (no sparkle: the user heard it as static)
 
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)
 duck = np.clip(env * 3, 0, 1)
