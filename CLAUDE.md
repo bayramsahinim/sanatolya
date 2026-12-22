@@ -2,6 +2,8 @@
 
 ## Default for every new video: the "yumurta" (egg-head) engine
 
+(Exception: Minecraft topics, see "Minecraft Shorts" below.)
+
 The user has decided that **all new videos are made with the yumurta engine** (`yumurta/`: three.js 3D sets +
 Canvas 2D toon characters + puppeteer frame capture). Do not use the older Cairo pipeline (`cinecode/` drawing,
 `episodes/`) for new videos unless the user explicitly asks for it. `cinecode/` is still used for audio (TTS, SFX,
@@ -72,6 +74,26 @@ lists the steps.
 - **Publishing advice already given** (don't re-derive): audience is US. Post 1 Short/day at the same time;
   weekdays 20:00–22:00 Turkey time (12–14 ET), weekends 17:00–19:00. Go to 2/day only if retention stays > 70 %.
 - **Facts.** Verify every fact online (Wikipedia + one more source); leave out numbers that sources disagree on.
+
+## Minecraft Shorts: the 3D block world (user approved the graphics, 22 Dec 2026: "grafikler çok iyi")
+
+For Minecraft topics use `episodes/ghast_cat/`, not the sticker format of the older Minecraft Shorts (the user found
+stickers on paper "çok durağan") and not the yumurta engine. Copy it to start a new one.
+
+- **World.** `world/kit.js` (blocks, real mob models, player, particles) + `world/shots.js` (sets and shots, every shot
+  keyed to a spoken word). The game's own textures are in `assets/img/ghast/tex/` (Minecraft Wiki). Nothing ever stands
+  still: a new shot every 1-2 s, the camera always moves, whip pans between sentences.
+- **Just Needy** is a player skin: white block head with the channel face, Steve's shirt, diamond pickaxe.
+- **Text.** Big titles only on about 5 hits; otherwise one small caption line in Jersey 10 at the bottom (user: "büyük
+  altyazılarla mahvetmeyelim"). Hearts + hotbar only in gameplay shots.
+- **Sound.** Only the game's own sounds (`assets/audio/mc_ghast/`), and a bed played on real note block samples
+  (`mix.py`). No explosion boom, thud, whoosh, paper rip. Voice: Gemini TTS, Fenrir, one take per line, never re-pitched.
+- **Hook.** The hit is already on screen at frame 0, then a clue, then the reveal before 5 s.
+- **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
+  `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;
+  `python3 -m episodes.ghast_cat.mix audio`, then `final`; `python3 -m episodes.ghast_cat.cover`. Install the fonts from
+  `assets/fonts/` to `~/.fonts` and `pip install opencv-python-headless` first. `voice.py` must have written
+  `build/ghast_cat/timing.json`; `python3 -m episodes.ghast_cat.env` writes the lip flap.
 
 ## Remaking an uploaded video (the user often just uploads an .mp4 with no text)
 

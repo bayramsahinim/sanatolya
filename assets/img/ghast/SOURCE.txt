@@ -1,0 +1,2 @@
+Minecraft Wiki (https://minecraft.wiki), files named as on the wiki; block, mob and item textures in tex/.
+Game content (c) Mojang Studios / Microsoft, used under the Minecraft Usage Guidelines. Not an official Minecraft product.

@@ -1,0 +1,2 @@
+Minecraft Wiki (https://minecraft.wiki), sound files named as on the wiki (idle*, charge, fireball4, hurt1 = Ghast).
+Game content (c) Mojang Studios / Microsoft, used under the Minecraft Usage Guidelines.
