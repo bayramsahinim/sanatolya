@@ -7,8 +7,8 @@
 // Beats: How to walk (the hook: a grown man balancing like he's on a tightrope, wobbling, sweating) / Step 1. Left foot
 // (a huge careful high-knee lift, a blue ring under the foot, stomp) / Step 2. Right foot (the same, red) / Step 3.
 // Keep doing that (he walks!) / Congratulations! (he jumps, confetti) You're walking! (proud strut) / Send this to your
-// friend... (he points at you) / What should Kyle learn next? (thought bubble: a bicycle) Subscribe... (the button, a tap).
-// Only the caption is text on screen; rings, confetti, the bubble and the button are graphics.
+// friend... (he points at you) / For more advanced life skills... (the serious professor) subscribe (the button, a tap).
+// Only the caption is text on screen; rings, confetti and the button are graphics.
 import * as THREE from 'three';
 import { woodTex, painted, flat, rng, shade } from '/engine/src/paint.js';
 import { Toon, blinkAt } from '/engine/src/toon.js';
@@ -145,7 +145,7 @@ export const LOOK = {
 function timing() {
   return {
     s1: W('Step'), left: W('Left'), s2: W('Step', 2), right: W('Right'), s3: W('Step', 3), keep: W('Keep'),
-    con: W('Congratulations'), yr: W("You're"), send: W('Send'), what: W('What'), kyle: W('Kyle'), sub: W('Subscribe'),
+    con: W('Congratulations'), yr: W("You're"), send: W('Send'), what: W('For'), sub: W('subscribe'),
     stompL: W('Left') + .58, stompR: W('Right') + .5,
   };
 }
@@ -178,7 +178,7 @@ function cameraPath() {
     { t: T.yr, dur: T.send - T.yr - .2, move: 'glide', pos: [-.2, .85, zB + 2.1], look: [0, 1.15, zB], fov: 52 },
     // "Send this to your friend...": close, he points at you
     { t: T.send - .1, move: 'cut', pos: [.22, 1.38, zB + 2.5], look: [.1, 1.25, zB], fov: 50, creep: .3 },
-    // "What should Kyle learn next?": medium, room above him for the thought bubble; "Subscribe": the same shot
+    // "For more advanced life skills... subscribe.": medium, room above him for the subscribe button
     { t: T.what - .1, move: 'cut', pos: [.25, 1.25, zB + 2.4], look: [0, 1.32, zB], fov: 54, creep: .25 },
   ];
   const cp = new CamPath(keys, { fps: FPS });
@@ -247,13 +247,13 @@ export function frame(t, ctx) {
   } else if (t < T.what - .1) {
     p = { expr: 'smug', look: 0, gazeX: 0, wink: t > T.send + .45 && t < T.send + .85 ? 1 : 0,
       armR: poseAt(t, [[0, [20, 10]], [T.send - .05, [92, -4]]]), armL: [14, 10], lean: -2, tilt: 4 };
-  } else if (t < T.sub - .1) {
-    p = { expr: 'focused', look: -.25, gazeX: -.5, gazeY: .7, lookY: .25, brow: .5,
+  } else if (t < T.sub - .5) {
+    p = { expr: 'smug', look: 0, gazeX: 0, gazeY: 0, lookY: 0, brow: .6,
       armR: poseAt(t, [[0, [92, -4]], [T.what - .05, [30, -110]]]), armL: [30, -60], tilt: -6 };
   } else {
     const wave = Math.sin((t - T.sub) * 11);
     p = { expr: 'grin', look: .15, gazeX: .3, gazeY: .8, lookY: .3, brow: .5,
-      armR: poseAt(t, [[0, [30, -110]], [T.sub - .08, [150 + wave * 10, 20]]]), armL: [16, 10], bob: Math.abs(wave) * -5 };
+      armR: poseAt(t, [[0, [30, -110]], [T.sub - .5, [150 + wave * 10, 20]]]), armL: [16, 10], bob: Math.abs(wave) * -5 };
   }
   const breath = Math.sin(t * 2.5) * 3;
   const K = cast.kyle; K.show(); K.place(START.x, 0, z, cam, [1, 1, 1], 1);
@@ -308,7 +308,7 @@ export function overlay(g, t, ctx) {
   if (dyn.feet) { footRing(g, proj(dyn.feet[1], Wd, Ht), '#4ab4ff', kin(T.left, T.stompL), t, sc); footRing(g, proj(dyn.feet[0], Wd, Ht), '#ff5a5a', kin(T.right, T.stompR), t, sc); }
   confetti(g, t, T.con - .05, Wd, Ht, sc);
   // the thought bubble over his head: a bicycle (what's next?)
-  const bIn = lin(t, T.kyle - .15, T.kyle + .15), bOut = lin(t, T.sub - .2, T.sub + .05);
+  const bIn = 0, bOut = 1;          // (the thought bubble was cut, the user, Dec 2026)
   if (bIn > 0 && bOut < 1 && dyn.headTop) {
     const h = proj(dyn.headTop, Wd, Ht); if (h) {
       const k = backOut(bIn) * (1 - bOut) * 1.45, bx = h[0] + 200 * sc, by = Math.max(330 * sc, h[1] - 150 * sc);
@@ -322,8 +322,8 @@ export function overlay(g, t, ctx) {
     }
   }
   // the subscribe button: pops in on "Subscribe", a cartoon hand taps it, it turns grey with a tick, the bell rings
-  if (t >= T.sub - .12) {
-    const k = t - (T.sub - .12), sIn = backOut(k / .3), tap = T.sub + .45, done = t >= tap, dt = t - tap;
+  if (t >= T.sub - .55) {
+    const k = t - (T.sub - .55), sIn = backOut(k / .3), tap = T.sub + .15, done = t >= tap, dt = t - tap;
     const press = dt >= 0 && dt < .16 ? 1 - Math.abs(dt / .08 - 1) : 0;
     const bw = 470 * sc * sIn, bh = 140 * sc * sIn * (1 - press * .12), bx = Wd / 2, by = Ht * .14;
     g.save(); g.translate(bx, by);

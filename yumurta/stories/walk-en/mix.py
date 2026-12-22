@@ -73,13 +73,12 @@ S('tada', W('Congratulations') - .08, -6); S('pop', W('Congratulations') - .04, 
 S('sparkle', W("You're") + .1, -18)
 # ---- Send this...: the point and the wink
 S('swish', W('Send') - .05, -14); S('click', W('Send') + .5, -16)
-# ---- What should Kyle learn next?: the thought bubble pops up; Subscribe: the button pops, the tap, the bell
-S('pop', W('Kyle') - .1, -11); S('boing', W('Kyle') + .05, -18)
-S('pop', W('Subscribe') - .12, -9); S('click', W('Subscribe') + .45, -6); S('ding', W('Subscribe') + .47, -8); S('sparkle', W('Subscribe') + .5, -14)
+# ---- For more advanced life skills... subscribe.: the button pops in, the tap, the bell
+S('pop', W('subscribe') - .55, -10); S('click', W('subscribe') + .15, -8); S('ding', W('subscribe') + .17, -10); S('sparkle', W('subscribe') + .2, -16)
 
 env = A.envelope_follow(buf_v, .03, .4); env = env / (env.max() + 1e-9)
 duck = np.clip(env * 3, 0, 1)
-mus_d = mus * VL * 10 ** ((-10 - 6 * duck) / 20)          # ~14 dB under the voice while he talks, a little up in the pauses
+mus_d = mus * VL * 10 ** ((-18 - 6 * duck) / 20)          # the user (Dec 2026): the music was too loud          # ~14 dB under the voice while he talks, a little up in the pauses
 sfx_d = sfx * 10 ** (-2 * duck / 20)
 mix = buf_v + mus_d + sfx_d
 mix = mix[:int(DUR * SR)]
