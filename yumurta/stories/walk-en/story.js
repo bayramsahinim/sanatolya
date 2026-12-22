@@ -31,6 +31,7 @@ const V = (...a) => new THREE.Vector3(...a);
 const RIM = { color: '#ffd8a0', a: .75, w: .36 };
 
 let C, W, T_;
+const COVER = new URLSearchParams(location.search).has('cover');      // ?cover=1&nocap=1: the still cover image (render.mjs --stills=0)
 const cast = {}, dyn = {};
 function wordTimes(words) {
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -197,6 +198,7 @@ export async function setup(ctx) {
   dyn.dust = new Smoke(scene, { color: '#f4ecdc', maxPoints: 120, H: ctx.H });
   dyn.sparkle = new Smoke(scene, { color: '#ffe680', maxPoints: 160, H: ctx.H, additive: true });
   dyn.cam = cameraPath();
+  if (COVER) buildCover(scene);
   toonify(scene);
 }
 
@@ -210,7 +212,38 @@ function poseAt(t, keys, dur = .24) {
 const valAt = (t, keys, dur = .24) => poseAt(t, keys.map(([a, v]) => [a, [v]]), dur)[0];
 
 // ---------------------------------------------------------------- PER FRAME
+// ---------------------------------------------------------------- COVER (?cover=1): Kyle mid-step in a panic over numbered footprints
+function printTex(col, n) {
+  const [c, g] = cvs(256, 512); g.fillStyle = col; g.strokeStyle = '#ffffff'; g.lineWidth = 18;
+  // a shoe sole, toes toward the camera (the way he walks): a wide ball, a waist, a heel with its gap line
+  g.save(); g.translate(0, 512); g.scale(1, -1);
+  g.beginPath(); g.moveTo(128, 14); g.bezierCurveTo(240, 14, 246, 190, 206, 330); g.bezierCurveTo(212, 420, 214, 498, 128, 498); g.bezierCurveTo(42, 498, 44, 420, 50, 330); g.bezierCurveTo(10, 190, 16, 14, 128, 14); g.closePath(); g.fill(); g.stroke();
+  g.lineWidth = 14; g.beginPath(); g.moveTo(50, 372); g.lineTo(206, 372); g.stroke(); g.restore();
+  g.fillStyle = '#ffffff'; g.font = '800 190px Poppins'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 128, 330); return ctex(c);
+}
+function buildCover(scene) {
+  scene.traverse(o => { if (o.isMesh && Math.abs(o.position.x) < .01 && o.position.y > 2 && o.position.y < 2.88 && o.position.z > -9) o.visible = false;   // no lamps behind the title
+    if (o.isMesh && o.position.x < -.9 && o.position.y < 1.3 && Math.abs(o.position.z + 8) < .4) o.visible = false; });   // no plant behind his hand
+  for (const [x, z, col, n] of [[.28, -1.95, '#1f8fff', '1'], [-.23, -1.62, '#ff3b3b', '2'], [.28, -.9, '#1f8fff', '3']]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.27, .74), new THREE.MeshBasicMaterial({ map: printTex(col, n), transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(x, .012, z); m.userData.noShadow = true; scene.add(m); }
+}
+function coverFrame(cam) {
+  cam.position.set(0, 2.25, 1.45); cam.fov = 50; cam.lookAt(0, 1.36, -2.2); cam.updateProjectionMatrix();
+  for (const s of [dyn.dust, dyn.sparkle]) { s.wisps.length = 0; s.update(0); }
+  const K = cast.kyle; K.show(); K.place(.12, .07, -2.2, cam, [1, 1, 1], 1.06);
+  K.draw({ shade: '#e6e4ee', lit: -1, rim: RIM, expr: 'surprised', brow: 1, sweat: 1, gazeY: 0, lookY: 0, look: .1, tilt: 9, lean: -9, knee: [0, 1], bob: -14, armL: [138, 12], armR: [112, -22] });
+  K.castFrom(dyn.key.position);
+  return { ...REF_LOOK, inkWidth: 1.6, captions: false };
+}
+function coverOverlay(g, Wd, Ht) {
+  const sc = Wd / 1080; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const line = (txt, size, y, col) => { g.font = `800 ${size * sc}px Poppins`; g.strokeStyle = '#000000'; g.lineWidth = 34 * sc; g.strokeText(txt, Wd / 2, y * sc + 8 * sc); g.strokeText(txt, Wd / 2, y * sc); g.fillStyle = col; g.fillText(txt, Wd / 2, y * sc); };
+  line('HOW TO', 180, 215, '#ffffff'); line('WALK', 300, 445, '#ffd23a');
+  g.restore();
+}
+
 export function frame(t, ctx) {
+  if (COVER) return coverFrame(ctx.cam);
   const { cam } = ctx, T = T_;
   const cp = dyn.cam.apply(cam, t);
   ctx.scene.fog = null;
@@ -302,6 +335,7 @@ function bicycle(g, x, y, s) {
   g.restore();
 }
 export function overlay(g, t, ctx) {
+  if (COVER) return coverOverlay(g, ctx.W, ctx.H);
   const { W: Wd, H: Ht } = ctx, sc = Wd / 1080, T = T_;
   // the foot rings (blue = his left foot, red = his right foot)
   const kin = (t0, t1) => t >= t0 - .05 && t < t1 + .25 ? Math.min(1, (t - t0 + .05) / .15) * (t > t1 ? 1 - (t - t1) / .25 : 1) : 0;
