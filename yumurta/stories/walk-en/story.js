@@ -235,13 +235,6 @@ function coverFrame(cam) {
   K.castFrom(dyn.key.position);
   return { ...REF_LOOK, inkWidth: 1.6, captions: false };
 }
-function coverOverlay(g, Wd, Ht) {
-  const sc = Wd / 1080; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const line = (txt, size, y, col) => { g.font = `800 ${size * sc}px Poppins`; g.strokeStyle = '#000000'; g.lineWidth = 34 * sc; g.strokeText(txt, Wd / 2, y * sc + 8 * sc); g.strokeText(txt, Wd / 2, y * sc); g.fillStyle = col; g.fillText(txt, Wd / 2, y * sc); };
-  line('HOW TO', 180, 215, '#ffffff'); line('WALK', 300, 445, '#ffd23a');
-  g.restore();
-}
-
 export function frame(t, ctx) {
   if (COVER) return coverFrame(ctx.cam);
   const { cam } = ctx, T = T_;
@@ -335,7 +328,7 @@ function bicycle(g, x, y, s) {
   g.restore();
 }
 export function overlay(g, t, ctx) {
-  if (COVER) return coverOverlay(g, ctx.W, ctx.H);
+  if (COVER) return;                     // the title is set in cover.mjs
   const { W: Wd, H: Ht } = ctx, sc = Wd / 1080, T = T_;
   // the foot rings (blue = his left foot, red = his right foot)
   const kin = (t0, t1) => t >= t0 - .05 && t < t1 + .25 ? Math.min(1, (t - t0 + .05) / .15) * (t > t1 ? 1 - (t - t1) / .25 : 1) : 0;
