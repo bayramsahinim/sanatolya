@@ -230,7 +230,7 @@ function buildCover(scene) {
 function coverFrame(cam) {
   cam.position.set(0, 2.25, 1.45); cam.fov = 50; cam.lookAt(0, 1.36, -2.2); cam.updateProjectionMatrix();
   for (const s of [dyn.dust, dyn.sparkle]) { s.wisps.length = 0; s.update(0); }
-  const K = cast.kyle; K.show(); K.place(.12, .07, -2.2, cam, [1, 1, 1], 1.06);
+  const K = cast.kyle; K.show(); K.place(.12, .07, -2.2, cam, [1, 1, 1], .92);
   K.draw({ shade: '#e6e4ee', lit: -1, rim: RIM, expr: 'surprised', brow: 1, sweat: 1, gazeY: 0, lookY: 0, look: .1, tilt: 9, lean: -9, knee: [0, 1], bob: -14, armL: [138, 12], armR: [112, -22] });
   K.castFrom(dyn.key.position);
   return { ...REF_LOOK, inkWidth: 1.6, captions: false };
