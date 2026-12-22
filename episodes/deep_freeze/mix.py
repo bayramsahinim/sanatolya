@@ -27,6 +27,7 @@ NAME = "Just_Needy_Minecraft_Deep_Freeze_Short"
 SR = au.SR
 MUSIC_DB = 16.0   # music RMS below active speech RMS (before ducking)
 FX_BUS = 0.7
+HOOK_NEXT = "know"  # the line after the hook (the hook is lifted until then)
 RNG = np.random.default_rng(7)
 
 # per-effect level (peak, before the bus gain); effects sit clearly but under the voice
@@ -327,7 +328,7 @@ def build_audio(voice=None, out=None):
     v = polish_voice(np.pad(v, (0, max(0, n - len(v))))[:n])
     v = v * _curve(n, voice_dynamics(timing))
     # refs: the hook is ~2-3.5 dB louder than the body -> lift the voice until the first paper tear
-    t_hook = timing["lines"]["know"]["start"] - 0.12
+    t_hook = timing["lines"][HOOK_NEXT]["start"] - 0.12
     g = np.ones(n)
     k0, k1 = int(t_hook * SR), int((t_hook + 0.25) * SR)
     g[:k0] = HOOK_GAIN

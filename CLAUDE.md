@@ -90,6 +90,9 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
 - **Sound.** Only the game's own sounds (`assets/audio/mc_ghast/`), and a bed played on real note block samples
   (`mix.py`). No explosion boom, thud, whoosh, paper rip. Voice: Gemini TTS, Fenrir, one take per line, never re-pitched.
 - **Hook.** The hit is already on screen at frame 0, then a clue, then the reveal before 5 s.
+- **The narrator lives every feeling** (user, 22 Dec 2026: "duyguyu sonuna kadar yaşasın bizim anlatan kişi"). Each line
+  gets its own emotion in the voice direction, and the light, sky, face and note block bed turn with it. Newest example:
+  `episodes/enderman_hi/` (`SET` moods in `world/shots.js`, `seg()` in `mix.py`); same commands, other name.
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
   `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;
   `python3 -m episodes.ghast_cat.mix audio`, then `final`; `python3 -m episodes.ghast_cat.cover`. Install the fonts from

@@ -106,9 +106,9 @@ export function mbox(mat, tw, th, u, v, x0, y0, z0, w, h, d, inf = 0) {
     idx.push(...(ok ? [o, o + 1, o + 2, o, o + 2, o + 3] : [o, o + 2, o + 1, o, o + 3, o + 2])); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setIndex(idx); return new THREE.Mesh(g, mat); }
-const bone = (par, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
-const lam = map => new THREE.MeshLambertMaterial({ map, alphaTest: .3 });
-class Mob { // root: world transform; m: model space (y down, 1/16, feet at y=24)
+export const bone = (par, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
+export const lam = map => new THREE.MeshLambertMaterial({ map, alphaTest: .3 });
+export class Mob { // root: world transform; m: model space (y down, 1/16, feet at y=24)
   constructor(scene, shadow = .5) { this.root = new THREE.Group(); this.root.rotation.order = 'YXZ'; this.m = new THREE.Group(); this.m.scale.set(-1 / 16, -1 / 16, 1 / 16); this.m.position.y = 1.5; this.root.add(this.m); scene.add(this.root); this.mats = [];
     this.sh = new THREE.Mesh(new THREE.CircleGeometry(shadow, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .38, depthWrite: false })); this.sh.rotation.x = -Math.PI / 2; scene.add(this.sh); }
   place({ pos = [0, 0, 0], yaw = 0, pitch = 0, roll = 0, scale = 1, sq = 0, hurt = 0, ground = null }) { this.root.visible = true; this.root.position.set(...pos); this.root.rotation.set(-pitch, yaw + Math.PI, -roll); const s = Array.isArray(scale) ? scale : [scale, scale, scale];
@@ -146,11 +146,12 @@ export class Cat extends Mob {
     if (pose === 'sit') { A.rotation.x = -.62; A.position.set(0, 7.6, 9); L[2].rotation.x = L[3].rotation.x = .62; L[0].rotation.x = L[1].rotation.x = -.95; this.head.rotation.x = .6 + headPitch - .4 * talk; this.t1.rotation.x = 1.6; } } }
 
 // Just Needy as a player skin: white head with the channel face, Steve's teal shirt and jeans
+const SHIRT = { guy: [1.75, .78, .2], fan1: [1.9, 1.5, .3], fan2: [1.5, .45, 1.6], fan3: [.5, 1.5, .5], dev: [1.75, 1.75, 1.85] };
 function jnSkin(kind) { return canvas(64, 64, g => { g.drawImage(IMG.steve, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64), p = d.data;
   for (let i = 0; i < p.length; i += 4) { const x = i / 4 % 64, y = Math.floor(i / 256); if (!p[i + 3]) continue; const r = p[i], gg = p[i + 1], b = p[i + 2], skin = r > gg && gg >= b * .8 && r > 60; // skin pixels -> white
       if (y < 16) { if (x < 32) { p[i] = 246; p[i + 1] = 247; p[i + 2] = 250; } else p[i + 3] = 0; } else if (skin && kind === 'jn') { const v = 224 + (r % 24); p[i] = p[i + 1] = v; p[i + 2] = Math.min(255, v + 6); }
-      else if (kind === 'guy' && gg > r + 25 && b > r + 25) { const l = (gg + b) / 2; p[i] = Math.min(255, l * 1.75); p[i + 1] = l * .78; p[i + 2] = l * .2; } }
-  g.putImageData(d, 0, 0); if (kind === 'guy') g.drawImage(IMG.steve, 0, 0, IMG.steve.width / 2, IMG.steve.height / 4, 0, 0, 32, 16); }); }
+      else if (SHIRT[kind] && gg > r + 25 && b > r + 25) { const l = (gg + b) / 2; const c = SHIRT[kind]; p[i] = Math.min(255, l * c[0]); p[i + 1] = Math.min(255, l * c[1]); p[i + 2] = Math.min(255, l * c[2]); } }
+  g.putImageData(d, 0, 0); if (kind !== 'jn') g.drawImage(IMG.steve, 0, 0, IMG.steve.width / 2, IMG.steve.height / 4, 0, 0, 32, 16); }); }
 const FACE = {};   // expression -> 32x32 pixel-art face plate
 function facePlate(kind, talk) { const key = kind + talk; if (FACE[key]) return FACE[key]; const red = kind === 'angry';
   return FACE[key] = texOf(canvas(32, 32, g => { const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; R(red ? '#e8322c' : '#f7f8fb', 0, 0, 32, 32); const K = '#14161f'; if (!red) { R('#ffb9c4', 3, 18, 5, 3); R('#ffb9c4', 24, 18, 5, 3); }
@@ -158,12 +159,15 @@ function facePlate(kind, talk) { const key = kind + talk; if (FACE[key]) return 
     else if (kind === 'roll') { for (const x of [6, 19]) { R('#fff', x, 8, 7, 8); R(K, x - 1, 7, 9, 2); R(K, x, 16, 7, 1); R(K, x - 1, 9, 1, 7); R(K, x + 7, 9, 1, 7); R(K, x + 3, 9, 3, 3); } }
     else if (kind === 'smug') { for (const x of [7, 19]) { R(K, x, 11, 6, 2); R(K, x + 1, 13, 4, 3); R(K, x - 1, 8, 7, 1); } }
     else if (kind === 'sorry') { for (const x of [7, 20]) { R(K, x, 10, 5, 7); R('#fff', x + 1, 11, 2, 2); } R(K, 5, 7, 5, 1); R(K, 9, 6, 2, 1); R(K, 22, 7, 5, 1); R(K, 21, 6, 2, 1); }
+    else if (kind === 'cry') { for (const x of [6, 20]) { R(K, x, 12, 6, 2); R(K, x + 1, 11, 4, 1); R('#4db4ff', x + 1, 14, 4, 18); R('#a9dcff', x + 2, 14, 1, 18); } R(K, 5, 7, 5, 1); R(K, 9, 6, 2, 1); R(K, 22, 7, 5, 1); R(K, 21, 6, 2, 1); }
+    else if (kind === 'huh') { for (const x of [8, 20]) { R(K, x, 10, 4, 6); R('#fff', x + 1, 11, 1, 2); } R(K, 7, 8, 6, 1); R(K, 19, 4, 6, 2); }
+    else if (kind === 'awe') { for (const x of [5, 18]) { R(K, x, 6, 9, 11); R('#fff', x + 1, 7, 4, 4); R('#fff', x + 5, 12, 2, 2); R('#8a5cff', x + 1, 14, 5, 2); } }
     else if (kind === 'happy') { for (const x of [6, 19]) { R(K, x, 13, 2, 3); R(K, x + 1, 11, 5, 2); R(K, x + 5, 13, 2, 3); } }
     else { for (const x of [8, 20]) { R(K, x, 9, 4, 7); R('#fff', x + 1, 10, 1, 2); } }
     const mw = [8, 8, 10][talk], mh = [2, 5, 8][talk], my = talk === 2 ? 20 : 21; if (talk) { R(K, 16 - mw / 2, my, mw, mh); R('#e0434f', 16 - mw / 2 + 1, my + mh - 2 - (talk > 1), mw - 2, 1 + (talk > 1)); }
-    else if (kind === 'scared' || kind === 'sorry' || red) { R(K, 12, 22, 8, 2); if (kind !== 'scared') { R(K, 11, 23, 2, 2); R(K, 19, 23, 2, 2); } } else { R(K, 12, 23, 8, 2); R(K, 11, 21, 2, 2); R(K, 19, 21, 2, 2); } }), false); }
+    else if (kind === 'scared' || kind === 'sorry' || kind === 'cry' || red) { R(K, 12, 22, 8, 2); if (kind !== 'scared') { R(K, 11, 23, 2, 2); R(K, 19, 23, 2, 2); } } else { R(K, 12, 23, 8, 2); R(K, 11, 21, 2, 2); R(K, 19, 21, 2, 2); } }), false); }
 
-export function pickaxeMesh() { const c = canvas(16, 16, g => g.drawImage(IMG.pickaxe, 0, 0, 16, 16)), d = c.getContext('2d').getImageData(0, 0, 16, 16).data, p = [], col = [], nn = [], idx = [], C = new THREE.Color();
+export function pickaxeMesh(im = IMG.pickaxe) { const c = canvas(16, 16, g => g.drawImage(im, 0, 0, 16, 16)), d = c.getContext('2d').getImageData(0, 0, 16, 16).data, p = [], col = [], nn = [], idx = [], C = new THREE.Color();
   const on = (x, y) => x >= 0 && y >= 0 && x < 16 && y < 16 && d[(y * 16 + x) * 4 + 3] > 99;
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (on(x, y)) { const i = (y * 16 + x) * 4; C.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace);
     for (const f of FACES) { if (f.n[2] === 0 && on(x + f.n[0], y - f.n[1])) continue; const o = p.length / 3; for (const q of f.c) { p.push(x + q[0], 15 - y + q[1], q[2]); col.push(C.r, C.g, C.b); nn.push(...f.n); } idx.push(o, o + 1, o + 2, o, o + 2, o + 3); } }
@@ -174,7 +178,8 @@ export class Player extends Mob {
   constructor(scene, kind = 'jn') { super(scene, .42); this.kind = kind; this.mat = lam(texOf(jnSkin(kind), false)); this.mats = [this.mat]; const B = (...a) => mbox(this.mat, 64, 64, ...a);
     this.head = bone(this.m, 0, 0, 0); this.head.add(B(0, 0, -4, -8, -4, 8, 8, 8)); this.body = bone(this.m, 0, 0, 0); this.body.add(B(16, 16, -4, 0, -2, 8, 12, 4));
     if (kind === 'jn') { this.fm = lam(facePlate('smile', 0)); this.mats.push(this.fm); this.face = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), this.fm); this.face.position.set(0, -4, -4.03); this.face.rotation.set(0, Math.PI, Math.PI); this.head.add(this.face); }
-    else { const blue = new THREE.MeshLambertMaterial({ color: '#2f8bff' }), bx = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), blue); b.position.set(x, y, z); this.head.add(b); }; bx(9.6, 1.2, 2.4, 0, -8.9, 0); bx(1, 5, 2.4, -4.7, -7, 0); bx(1, 5, 2.4, 4.7, -7, 0); bx(1.8, 4.6, 4.6, -5, -3.6, 0); bx(1.8, 4.6, 4.6, 5, -3.6, 0); }
+    else if (kind === 'dev') { const k = new THREE.MeshLambertMaterial({ color: '#15171f' }); for (const x of [-2, 2]) { for (const [w, h, y] of [[3, .5, -5.2], [3, .5, -2.6]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .6), k); b.position.set(x, y, -4.3); this.head.add(b); } for (const d of [-1.4, 1.4]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.5, 3, .6), k); b.position.set(x + d, -3.9, -4.3); this.head.add(b); } } }
+    else if (kind === 'guy') { const blue = new THREE.MeshLambertMaterial({ color: '#2f8bff' }), bx = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), blue); b.position.set(x, y, z); this.head.add(b); }; bx(9.6, 1.2, 2.4, 0, -8.9, 0); bx(1, 5, 2.4, -4.7, -7, 0); bx(1, 5, 2.4, 4.7, -7, 0); bx(1.8, 4.6, 4.6, -5, -3.6, 0); bx(1.8, 4.6, 4.6, 5, -3.6, 0); }
     this.aR = bone(this.m, -5, 2, 0); this.aR.add(B(40, 16, -3, -2, -2, 4, 12, 4)); this.aL = bone(this.m, 5, 2, 0); this.aL.add(B(32, 48, -1, -2, -2, 4, 12, 4)); this.lR = bone(this.m, -1.9, 12, 0); this.lR.add(B(0, 16, -2, 0, -2, 4, 12, 4)); this.lL = bone(this.m, 1.9, 12, 0); this.lL.add(B(16, 48, -2, 0, -2, 4, 12, 4));
     this.pick = pickaxeMesh(); this.pick.scale.setScalar(.8); this.pick.position.set(-1, 9.5, -1); this.pick.rotation.set(0, Math.PI / 2, -1.0, 'YXZ'); this.aR.add(this.pick); }
   // arm angles: 0 = hanging, 1.57 = straight ahead, 3.1 = straight up
