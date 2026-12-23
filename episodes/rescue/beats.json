@@ -1,0 +1,5 @@
+{"DUR": 32.0,
+ "hook": 0, "eyes": 1.35, "look": 2.25, "poof": 2.95, "hill": 3.35, "run": 4.45, "jump": 5.6, "hang": 6.35, "aim": 7.45, "arrows": 7.95, "climb": 9.1,
+ "top": 9.85, "ring": 10.5, "draw": 11.15, "pounce": 12.05, "ride": 12.7, "fly": 14.0,
+ "crash": 14.6, "blind": 15.35, "touch": 16.6, "nose": 17.7, "hands": 18.9, "slip": 20.1, "stare": 20.9, "scream": 21.75,
+ "portal": 22.6, "horde": 23.7, "dive": 24.8, "swirl": 25.75, "out": 26.3, "fall": 27.4, "freeze": 28.7, "click": 29.75, "drop": 30.85, "black": 31.75}
