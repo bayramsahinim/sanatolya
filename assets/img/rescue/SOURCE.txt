@@ -1,2 +1,1 @@
-Minecraft Wiki (https://minecraft.wiki): block, item and mob textures.
-Game content (c) Mojang Studios / Microsoft, used under the Minecraft Usage Guidelines. Not an official Minecraft product.
+Minecraft Wiki (minecraft.wiki), textures of the game (Mojang): Carved_Pumpkin JE3 BE2, Pumpkin side JE2 BE2, Pumpkin top JE3, Pumpkin_Blur JE1, Bow JE2 BE1

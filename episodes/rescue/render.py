@@ -194,7 +194,7 @@ def draw_hud(cx, t):
 def overlay(t):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     cx = cairo.Context(s)
-    hurt = max([0.55 * (1 - (t - q) / 0.45) for q in HITS if q <= t < q + 0.45] or [0])
+    hurt = max([0.26 * (1 - (t - q) / 0.45) for q in HITS if q <= t < q + 0.45] or [0])
     if hurt:                                                   # red damage frame
         g = cairo.RadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1150)
         g.add_color_stop_rgba(0, 1, 0, 0, 0)

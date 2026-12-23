@@ -1,2 +1,1 @@
-Minecraft Wiki (https://minecraft.wiki): block, item and mob textures.
-Game content (c) Mojang Studios / Microsoft, used under the Minecraft Usage Guidelines. Not an official Minecraft product.
+Minecraft Wiki (minecraft.wiki), sounds of the game (Mojang): Arrow_hit1-3, Pumpkin_carve1-2, Portal_hurt1, Spider_step1-3
