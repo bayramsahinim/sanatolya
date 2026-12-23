@@ -99,7 +99,8 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   scarred brow, amber eyes, stubble, teal jumper); `Girl` is in `world/look.js`. Keep the jokes visual (running gags,
   slow motion, something creeping up behind). About 1.7 s per frame and worker, 10 min for 35 s of video. Covers:
   `render.mjs --cover=abc`, then `cover.py` (clean two-line pixel title, no heavy outline).
-- **How to series, part 2: `episodes/sleep/`** (23 Dec 2026, not yet judged by the user). Adds night mobs (`world/mobs.js`: zombie,
+- **How to series, part 2: `episodes/sleep/`** (23 Dec 2026, user: "beğendim ama sadece sesi beğenmedim"). The first voice was the fallback
+  model `gemini-2.5-flash-preview-tts`: **don't use it for Minecraft episodes, wait for the next day's quota**. Adds night mobs (`world/mobs.js`: zombie,
   skeleton, spider, sheep, woolly creeper), a double bed with a blanket, a dirt hut that builds itself.
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
   `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;

@@ -25,7 +25,7 @@ BUILD = os.path.join(ROOT, "build", "sleep")
 LEAD_IN = 0.08
 MAX_PAUSE = 0.22
 TARGET_WPS = 4.0  # reference average 3.9
-MAX_TEMPO = 1.36  # the fallback model drawls: its slow lines are brought up to a natural pace, never past it
+MAX_TEMPO = 1.14  # the feeling needs its breath: never rushed more than this
 TAIL = 0.05
 NUM = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "awe": "aww", "aw": "aww", "oh": "aww", "ah": "aww", "ok": "okay"}
 
@@ -76,10 +76,7 @@ def _rms(x):
 def _lines(name, ids, voice, direction):
     """A take: synthesize (once), cut the spoken direction, split it into its lines at the pauses between them."""
     path = os.path.join(TAKES, f"v1_{name}.wav")
-    fb = path.replace("v1_", "v1fb_")
     D = dict(LINES)
-    if not os.path.exists(path) and os.path.exists(fb):
-        path = fb
     if not os.path.exists(path):
         tts.synth(direction + " " + " ... ".join(D[l] for l in ids), path, MODEL, voice)
     a, sr = tts.read_wav(path), tts.SR
@@ -132,8 +129,8 @@ PACE = {"hook": (3.2, .12, .22), "s1": (3.4, .16, .35), "rest": (3.5, .1, .3), "
         "s3": (3.4, .1, .75), "fin": (1.9, .3, .65), "not": (3.3, .2, .75), "s4": (3.1, .12, .95), "morn": (3.4, .3, .35), "baby": (2.8, .2, .35),
         "come": (3.4, .25, 1.35), "only": (3.2, .1, .75), "end": (3.8, .16, .15), "awake": (2.6, .15, 1.2)}
 
-PIECES = {"cnt": [(3.2, 4.68, .08), (5.68, 7.38, .08), (8.52, 9.98, .5), (11.0, 11.5, .28), (11.6, 12.56, 0)]}  # take seconds, pause after
-SLOW = {"hook": 0.95}  # the title must be understood at the first go
+PIECES = {}  # {line: [(take seconds from, to, pause after)]}: cut a line by hand if the splitter loses a word
+SLOW = {"hook": 0.86}  # the title must be understood at the first go
 
 
 def build():
