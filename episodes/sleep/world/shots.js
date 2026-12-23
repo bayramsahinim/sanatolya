@@ -197,3 +197,9 @@ window.render = t => { let s = SH[0]; for (const x of SH) if (t >= x[0] - 1e-6) 
   if (FLASH.some(x => Math.abs(x - t0) < .01) && l < .15) { g2.fillStyle = `rgba(255,255,255,${.7 * (1 - l / .15)})`; g2.fillRect(0, 0, 1080, 1920); } };
 window.__meta = { DUR, shots: SH.map(s => +s[0].toFixed(3)) }; window.__ready = true;
 
+
+// two covers (2160x3840 when hi): a the bed from above, b everybody in the hut
+window.cover = (k = 'a', hi = true) => { const shot = k === 'a' ? SH[0] : SH.find(s => s[0] === LIT), t = k === 'a' ? .5 : LIT + .3, name = shot[1]; window.render(t); let c = frame(t, shot, .5, .5); const N = Math.PI / 2;
+  if (k === 'a') { P.begin(); LIE(t, { face: 'scared', talk: 0, hy: -.12, hr: .05 }); cr.pose(t, { pos: [.46, F + .62, .7], pitch: -N, hy: .55, hr: -.08 }); BD({ z0: -.28, feet: [0, .3] }); c = C([0, F + 4.75, .5], [0, F + .8, -.42], 52, { roll: .04, ap: .4, foc: 3.9 }); }
+  else c = C([.02, F + 1.5, 2.75], [.0, F + 1.95, -.5], 62, { ap: .4 });
+  film.size(hi ? 2160 : 1080, hi ? 3840 : 1920); cam.position.set(...c.p); cam.up.set(0, 1, 0); cam.lookAt(...c.at); cam.rotateZ(c.roll || 0); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); shoot(t, name, c); const u = gl.toDataURL('image/jpeg', .95); film.size(1080, 1920); return u; };
