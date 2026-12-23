@@ -93,6 +93,12 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
 - **The narrator lives every feeling** (user, 22 Dec 2026: "duyguyu sonuna kadar yaşasın bizim anlatan kişi"). Each line
   gets its own emotion in the voice direction, and the light, sky, face and note block bed turn with it. Newest example:
   `episodes/enderman_hi/` (`SET` moods in `world/shots.js`, `seg()` in `mix.py`); same commands, other name.
+- **Newest approved look (user, 23 Dec 2026: "videoyu aşırı beğendim"): `episodes/make_up/`.** Copy this one to start a
+  new episode. `world/post.js` is the film look (depth of field, contact shadows, glow, sun shafts, rim light, a grade
+  per feeling, drama bars, focus pulls); `world/hero.js` is the hero from the user's own portrait (brown block hair,
+  scarred brow, amber eyes, stubble, teal jumper); `Girl` is in `world/look.js`. Keep the jokes visual (running gags,
+  slow motion, something creeping up behind). About 1.7 s per frame and worker, 10 min for 35 s of video. Covers:
+  `render.mjs --cover=abc`, then `cover.py` (clean two-line pixel title, no heavy outline).
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
   `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;
   `python3 -m episodes.ghast_cat.mix audio`, then `final`; `python3 -m episodes.ghast_cat.cover`. Install the fonts from

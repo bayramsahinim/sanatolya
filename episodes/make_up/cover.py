@@ -1,47 +1,51 @@
-"""Shorts cover (2160x3840): the flower and the sword, from the same block world.
-Title and faces stay inside the middle 4:5 area that YouTube keeps when it crops.
+"""Shorts / Reels covers (2160x3840) from the same block world: a = the throw, b = her sword behind him, c = alone at night.
+Title and faces stay inside the middle 3:4 (y 240-1680 of 1920) that the Instagram grid keeps.
 
-usage: node episodes/make_up/world/render.mjs --cover=1 && python -m episodes.make_up.cover
+usage: node episodes/make_up/world/render.mjs --cover=abc && python -m episodes.make_up.cover abc
 """
 import os
+import sys
 
 import cairo
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageFilter
 
 from episodes.make_up.render import BUILD, ROOT, H, W
 
+LINES = [("HOW TO", 0.62, (1, 1, 1)), ("SAY SORRY", 1.0, (1.0, 0.86, 0.22))]
+TOP = {"a": 335, "b": 335, "c": 335}   # baseline of the first line
 
-def pixel_title(c, txt, y, width=900):
-    """Title in the captions' pixel font: the menu's splash yellow, black outline, hard drop shadow."""
+
+def title(c, y, width=800):
+    """Two clean pixel lines: flat colour with the game's own one-pixel drop shadow, no outline."""
     c.select_font_face("Jersey 10", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-    c.set_line_join(cairo.LINE_JOIN_MITER)
     c.set_font_size(100)
-    size = 100 * width / c.text_extents(txt).width
-    c.set_font_size(size)
-    e = c.text_extents(txt)
-    x, ink = W / 2 - e.width / 2 - e.x_bearing, (0.05, 0.03, 0.02)
-    for d, col, lw in ((0.05, ink, 0.13), (0, ink, 0.13), (0.035, (0.62, 0.42, 0.02), 0), (0, (1.0, 0.88, 0.15), 0)):
-        c.move_to(x + d * size, y + d * size)
-        c.text_path(txt)
-        c.set_source_rgb(*col)
-        if lw:
-            c.set_line_width(lw * size)
-            c.stroke_preserve()
-        c.fill()
+    big = 100 * width / c.text_extents(LINES[1][0]).width
+    for txt, k, col in LINES:
+        c.set_font_size(big * k)
+        e = c.text_extents(txt)
+        x, d = W / 2 - e.width / 2 - e.x_bearing, big * k * 0.05
+        for o, rgb in ((d, tuple(v * 0.22 for v in col)), (0, col)):
+            c.move_to(x + o, y + o)
+            c.set_source_rgb(*rgb)
+            c.show_text(txt)
+        y += big * 0.62
 
 
-def main():
-    im = Image.open(os.path.join(BUILD, "cover_world.jpg")).convert("RGB")
-    im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.03)).enhance(1.08).convert("RGBA")
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 2 * W, 2 * H)
-    c = cairo.Context(s)
-    c.scale(2, 2)
-    pixel_title(c, "SAY SORRY?", 500)
-    im.alpha_composite(Image.frombuffer("RGBa", (2 * W, 2 * H), bytes(s.get_data()), "raw", "BGRa", 0, 1).convert("RGBA"))
-    out = os.path.join(ROOT, "output", "Just_Needy_How_To_Make_Up_Short_cover.jpg")
-    im.convert("RGB").save(out, quality=92)
-    print(out)
+def main(ks):
+    for k in ks:
+        im = Image.open(os.path.join(BUILD, f"cover_{k}.jpg")).convert("RGBA").resize((2 * W, 2 * H), Image.LANCZOS)
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 2 * W, 2 * H)
+        c = cairo.Context(s)
+        c.scale(2, 2)
+        title(c, TOP[k])
+        t = Image.frombuffer("RGBa", (2 * W, 2 * H), bytes(s.get_data()), "raw", "BGRa", 0, 1).convert("RGBA")
+        soft = t.getchannel("A").resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(9)).resize((2 * W, 2 * H)).point(lambda v: min(150, int(v * 0.9)))
+        im.paste((8, 6, 16, 255), (0, 0), soft)
+        im.alpha_composite(t)
+        out = os.path.join(ROOT, "output", f"Just_Needy_How_To_Make_Up_Short_cover_{k}.jpg")
+        im.convert("RGB").save(out, quality=92)
+        print(out)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "abc")

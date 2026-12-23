@@ -11,7 +11,7 @@ let T0 = Date.now(); await pg.goto(`http://127.0.0.1:${srv.address().port}/episo
 const meta = await pg.evaluate(() => window.__meta); console.log('ready', Date.now() - T0, 'ms'); T0 = Date.now(); let n = 0;
 const shot = async (t, f) => { const u = await pg.evaluate(t => { window.render(t); return document.getElementById('out').toDataURL('image/jpeg', .95); }, t); fs.writeFileSync(f + '.tmp', Buffer.from(u.slice(u.indexOf(',') + 1), 'base64')); fs.renameSync(f + '.tmp', f); n++; };
 const W = +(A.workers || 1), K = +(A.worker || 0);
-if (A.cover) { const u = await pg.evaluate(() => window.cover()); fs.writeFileSync(path.join(OUT, '../cover_world.jpg'), Buffer.from(u.slice(u.indexOf(',') + 1), 'base64')); }
+if (A.cover) for (const k of A.cover) { const u = await pg.evaluate((k, hi) => window.cover(k, hi), k, !A.lo); fs.writeFileSync(path.join(OUT, `../cover_${k}.jpg`), Buffer.from(u.slice(u.indexOf(',') + 1), 'base64')); }
 else if (A.stills) { const ts = A.stills === 'mid' ? meta.shots.flatMap((s, i) => { const e = meta.shots[i + 1] ?? meta.DUR; return [s + (e - s) * .25, s + (e - s) * .8]; }) : A.stills.split(',').map(Number); for (let i = K; i < ts.length; i += W) await shot(ts[i], path.join(OUT, `s${String(Math.round(ts[i] * 100)).padStart(5, '0')}.jpg`)); }
 else { const N = Math.ceil(meta.DUR * 30); for (let i = K; i < N; i += W) { const f = path.join(OUT, `f${String(i).padStart(5, '0')}.jpg`); if (!fs.existsSync(f)) { await shot(i / 30, f); if (n % 40 === 0) console.log(`w${K} ${i}/${N} ${((Date.now() - T0) / n).toFixed(0)} ms/frame`); } } }
 console.log(`w${K} done ${n} frames, ${((Date.now() - T0) / Math.max(1, n)).toFixed(0)} ms/frame`); await br.close(); srv.close();
