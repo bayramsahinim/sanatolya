@@ -1,5 +1,5 @@
 """Shorts / Reels covers (2160x3840) from the same block world: a = the throw, b = her sword behind him, c = alone at night.
-Title and faces stay inside the middle 3:4 (y 240-1680 of 1920) that the Instagram grid keeps.
+Title and faces stay inside the middle 4:5 (y 285-1635 of 1920) that YouTube and the Instagram grid keep.
 
 usage: node episodes/make_up/world/render.mjs --cover=abc && python -m episodes.make_up.cover abc
 """
@@ -7,12 +7,12 @@ import os
 import sys
 
 import cairo
-from PIL import Image, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 
 from episodes.make_up.render import BUILD, ROOT, H, W
 
 LINES = [("HOW TO", 0.62, (1, 1, 1)), ("SAY SORRY", 1.0, (1.0, 0.86, 0.22))]
-TOP = {"a": 335, "b": 335, "c": 335}   # baseline of the first line
+TOP = {"a": 335, "b": 382, "c": 335}   # baseline of the first line
 
 
 def title(c, y, width=800):
@@ -34,6 +34,7 @@ def title(c, y, width=800):
 def main(ks):
     for k in ks:
         im = Image.open(os.path.join(BUILD, f"cover_{k}.jpg")).convert("RGBA").resize((2 * W, 2 * H), Image.LANCZOS)
+        im = ImageEnhance.Brightness(im).enhance(1.08 if k == "b" else 1.0)
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 2 * W, 2 * H)
         c = cairo.Context(s)
         c.scale(2, 2)
@@ -43,8 +44,8 @@ def main(ks):
         im.paste((8, 6, 16, 255), (0, 0), soft)
         im.alpha_composite(t)
         out = os.path.join(ROOT, "output", f"Just_Needy_How_To_Make_Up_Short_cover_{k}.jpg")
-        im.convert("RGB").save(out, quality=92)
-        print(out)
+        im.convert("RGB").save(out, quality=90)
+        print(out, os.path.getsize(out) // 1024, "KB")
 
 
 if __name__ == "__main__":
