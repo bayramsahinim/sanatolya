@@ -32,7 +32,7 @@ def pixel_title(c, txt, y, width=900):
 
 def main():
     im = Image.open(os.path.join(BUILD, "cover_world.jpg")).convert("RGB")
-    im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.18)).enhance(1.12).convert("RGBA")
+    im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.03)).enhance(1.08).convert("RGBA")
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 2 * W, 2 * H)
     c = cairo.Context(s)
     c.scale(2, 2)

@@ -184,12 +184,13 @@ def _sound_plan():
     ev = [("Player_hurt1", 0.0, .5), ("M_Wooden_Door_open3", 0.0, .5), ("M_Sweep_attack3", .12, .3), ("Grass_hit2", LAND, .8), ("Cloth_dig1", LAND + .02, .6), ("Player_hurt2", LAND + .03, .34),
           ("M_Wooden_Door_close2", LAND + .18, .9), ("Wood_hit1", LAND + .24, .5), ("Cloth_dig2", LAND + .22, .5)]
     ev += [("Pop", S("s1") + .1, .3), ("Cloth_dig3", S("s1") + .6, .3), ("M_Bat_idle1", E("what") + .3, .22), ("Pop", E("what") + .5, .3)]
-    ev += [("Click", S("s2") - .04, .4)] + [(f"Grass_hit{1 + k % 4}", PAN + .3 + .13 * k, .34) for k in range(int((S("s3") - PAN - .35) / .13))]
+    ev += [("Click", S("s2") - .04, .4)] + [(f"Grass_hit{1 + k % 4}", PAN + .3 + .13 * k, .34) for k in range(int((S("s3") - PAN - .74) / .13))]
     ev += [(f"harp{n}", S("s3") + .1 + .17 * i, .26) for i, n in enumerate((0, 4, 7, 12))] + [("Pop", E("s3") + .06, .45), ("Cloth_dig1", TOSS, .5), ("M_Villager_deny2", TOSS + .08, .34), ("Grass_hit3", TOSS + .42, .4)]
     ev += [("M_Equip_diamond2", GIVE, .5), ("Random_levelup", DIA, .42), ("M_Amethyst_shimmer:1.6", DIA, .4)] + [(f"pling{n}", DIA + .08 * i, .3) for i, n in enumerate((0, 4, 7, 12, 16, 19, 24))]
     ev += [("Pop", S("aww") + .16 * k, .3) for k in range(3)] + [("M_Amethyst_place1", WD("aww", "Where"), .3)]
     ev += [("Click", S("s5") - .04, .4), ("M_Chest_open", ROOM, .45), ("M_Equip_diamond2", ROOM + .32, .4), ("M_Chest_close1", ROOM + .84, .6)]
     ev += [("harp-12", TURN, .34), ("harp-11", TURN + .2, .34), ("M_Equip_iron1", SWD - .03, .7), ("M_Sweep_attack1", SWD + .06, .35), ("M_Villager_deny1", SWD + .3, .26)]
+    ev += [("M_Amethyst_place1", .19, .4), ("Cloth_dig1", S("s3") - .36, .75), ("Player_hurt2", S("s3") - .34, .3), ("Pop", S("s4") - .06, .5), ("Click", E("con") + .16, .95)]   # time stops; into the lens; flower in his hair; lights out
     n = int((S("con") - .1 - RUN) / .15)
     ev += [(f"Grass_hit{1 + k % 4}", RUN + .15 * k, .4) for k in range(n)] + [(f"M_Sweep_attack{(1, 3)[k % 2]}", RUN + .5 + .8 * k, .3) for k in range(2)]
     ev += [(f"pling{n}", S("con") + .09 * i, .26) for i, n in enumerate((0, 4, 7, 12))] + [("Pop", S("con") + .06, .4), ("M_Bat_idle1", WIDE + .75, .24)]

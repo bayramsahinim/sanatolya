@@ -25,13 +25,13 @@ function plate(kind, talk) { const key = kind + talk; return F[key] ||= texOf(ca
   else { R(L, 10, 24, 10, 2); R(L, 19, 23, 3, 2); R(L, 21, 21, 2, 3); if (kind === 'happy') R(L, 9, 22, 2, 3); }     // the crooked smile
 }), false); }
 // brows: [height left, tilt left, height right, tilt right]; tilt > 0 = inner end down
-const BROW = { smile: [-.4, -.04, -.75, 0], smug: [.35, .3, -.35, .22], happy: [-.7, -.12, -.7, -.12], scared: [-1.25, -.38, -1.25, -.38], sorry: [-.3, -.42, -.3, -.42], cry: [-.3, -.42, -.3, -.42], huh: [.25, .22, -1.0, -.1], angry: [-.1, .5, -.1, .5], awe: [-1.2, -.1, -1.2, -.1], roll: [-.5, 0, -.9, 0] };
+const BROW = { smile: [-.4, -.04, -.75, 0], smug: [.2, .16, -.85, -.1], happy: [-.7, -.12, -.7, -.12], scared: [-1.25, -.38, -1.25, -.38], sorry: [-.3, -.42, -.3, -.42], cry: [-.3, -.42, -.3, -.42], huh: [.25, .22, -1.0, -.1], angry: [-.1, .5, -.1, .5], awe: [-1.2, -.1, -1.2, -.1], roll: [-.5, 0, -.9, 0] };
 
 export class Hero extends Mob {
   constructor(scene) { super(scene, .42); const M = (c, a, s) => { const m = lam(noiseTex(c, a, s)); this.mats.push(m); return m; }, H = [M('#6a3b2a', .1, 3), M('#4f2a1e', .12, 4), M('#7b4833', .1, 5)], brow = M('#38190f', .1, 6), teal = M('#1a7186', .1, 7), rib = M('#135468', .08, 8), jean = M('#34405e', .13, 9), boot = M('#54331f', .12, 10), sole = M('#2e1c14', .08, 11);
     const px = beard => { const m = lam(texOf(canvas(32, 32, g => skinPx(g, beard ? 9 : 2, beard)), false)); this.mats.push(m); return m; }, skin = px(false), jaw = px(true);
     const h = this.head = bone(this.m, 0, 0, 0), hd = new THREE.Mesh(new THREE.BoxGeometry(8, 8, 8), [jaw, jaw, skin, skin, skin, jaw]); hd.geometry.rotateX(Math.PI); hd.position.set(0, -4, 0); h.add(hd);
-    this.fm = lam(plate('smile', 0)); this.mats.push(this.fm); this.face = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), this.fm); this.face.position.set(0, -4, -4.03); this.face.rotation.set(0, Math.PI, Math.PI); h.add(this.face); this.fm.emissive = new THREE.Color('#ffffff'); this.fm.emissiveIntensity = .3;   // the face stays readable at night
+    this.fm = lam(plate('smile', 0)); this.mats.push(this.fm); this.face = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), this.fm); this.face.position.set(0, -4, -4.03); this.face.rotation.set(0, Math.PI, Math.PI); h.add(this.face); this.fm.emissive = new THREE.Color('#ffffff'); this.fm.emissiveIntensity = .42;   // the face stays readable at night
     for (const s of [-1, 1]) h.add(nbox(skin, s * 4.5, -3.3, .5, 1.1, 2.6, 2), nbox(H[1], s * 4.45, -6, 1.2, 1.1, 4.2, 6.2), nbox(H[1], s * 4.3, -4.2, -2, .8, 3.4, 1.5));
     for (const [k, ...b] of [[1, 0, -8.5, .2, 9.4, 1.6, 9], [1, 0, -4.8, 4.5, 9, 7.4, 1.5], [0, -2.6, -2.2, 4.6, 3, 2.6, 1.3], [2, 1.8, -2, 4.7, 2.6, 2.4, 1.2],                       // cap, back of the head
       [0, -3.5, -7.6, -4.5, 2.6, 2.6, 1.5], [2, -1.2, -7.9, -4.8, 2.6, 2.2, 1.7], [1, .3, -7.0, -4.5, 1.2, 2.2, 1.1], [0, 1.9, -8.2, -4.6, 2.4, 1.5, 1.5], [1, 3.9, -7.7, -4.3, 1.7, 2.3, 1.4],   // fringe
