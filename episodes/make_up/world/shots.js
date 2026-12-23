@@ -2,6 +2,7 @@
 // feeling (sunny confidence, cold dread, red panic, golden hope, pink love, doom, sunset chase, lonely night).
 import { THREE, TAU, clamp, prog, lerp, smooth, easeOut, easeIn, backOut, hash, noise2, wob, T, SP, loadImages, makeTextures, makeSprites, canvas, texOf,
   Blocks, Player, Pool, Debris, mbox, bone } from '../../ghast_cat/world/kit.js';
+import { Hero } from './hero.js';
 import { I, loadLook, sunlit, shade, item, skyTex, Girl, Creeper, door, Chest, lantern, plants } from './look.js';
 
 const J_ = async u => (await fetch(u)).json(), TM = await J_('/build/make_up/timing.json'), ENV = await J_('/build/make_up/env.json');
@@ -63,7 +64,7 @@ const SET = {
 for (const k in SET) { const s = SET[k]; s.bg = skyTex([[0, s.sky[0]], [.62, s.sky[1]], [1, s.sky[1]]]); s.F = new THREE.Fog(...s.fog); }
 
 // ================================================================ cast + props
-const jn = shade(new Player(scene, 'jn')), gf = new Girl(scene), cr = new Creeper(scene), chest = new Chest(scene), bed = bedMesh(); scene.add(bed);
+const jn = new Hero(scene), gf = new Girl(scene), cr = new Creeper(scene), chest = new Chest(scene), bed = bedMesh(); scene.add(bed);
 const fly = { poppy: item(I.poppy), gem: item(I.diamond) }; for (const k in fly) { fly[k].scale.setScalar(1 / 16); scene.add(fly[k]); } const jnGem = item(I.diamond), jnPop = item(I.poppy); jnGem.scale.setScalar(.62); jnGem.position.set(-1, 12.6, -2.4); jnGem.rotation.set(-1.5, 0, 0); jnPop.scale.setScalar(.66); jnPop.position.set(-1, 11.6, -4); jnPop.rotation.set(0, Math.PI / 2, -1.7, 'YXZ'); jn.aR.add(jnGem, jnPop); for (const m of [jnGem, gf.gem]) m.material.emissive.set('#0f4f55');
 const P = new Pool(scene), DN = new Debris(scene, T.dirt), mobs = [jn, gf, cr];
 scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.frustumCulled = false; });
