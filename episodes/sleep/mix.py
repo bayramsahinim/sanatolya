@@ -119,6 +119,12 @@ if __name__ == "__main__":
     if sys.argv[1] == "audio":
         plan()
         M.build_audio()
+        import soundfile as sf
+        p = os.path.join(M.BUILD, "mix.wav")               # the last notes ring out instead of being cut
+        x, sr = sf.read(p)
+        k = int(.4 * sr)
+        x[-k:] = (x[-k:].T * np.linspace(1, 0, k) ** 1.5).T
+        sf.write(p, x, sr)
         M.srt()
     elif sys.argv[1] == "final":
         M.final()
