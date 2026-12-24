@@ -116,7 +116,7 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   **The end must say that a part 2 is coming** (user, 24 Dec 2026: "İnsanlar Part 2 olduğunu anlamalı"): "TO BE CONTINUED / PART 2 COMING SOON" over the last picture (`title()`); no other text in the film.
   **Voices: never TTS** (user, 24 Dec 2026, on five Gemini lines: "Hiç beğenmedim… hiç uyumamış"). Only real recordings (CC0), very few, at the biggest moments. The big "NOOO!" belongs to
   the shot where **he looks up at the sky** (`scream`), not to the supper table. The user picks by ear from a short numbered reel laid over the real scene; I cannot hear and the AI judge contradicts itself.
-  Clips: `assets/audio/taken_voice/` (`V_No`, `V_Girl` in `mix.py`, own bus, music ducked).
+  Clips: `assets/audio/taken_voice/` (`V_No`, `V_Girl` in `mix.py`, own bus, music ducked). The user chose No1 and Girl1; keep these two people for part 2.
   **Not everything at once** (user: "Her şey bir anda oluyor. İlk başta da"): the happy part runs at 3/4 speed, and big moments get their own beats: supper face to face, he sees the eyes
   behind her before she does, she is taken in front of him, his frozen hand (shock), then alone in the frame, his empty palm, the anger (three blows on the ground), a scream with **no sound**, and
   thunder answers. Emotion scenes like this are what the user asked for.
