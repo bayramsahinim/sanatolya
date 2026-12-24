@@ -105,7 +105,7 @@ def plan():
     feet(35.85, 37.45, .36, .3, .8, (36.05, 37.5))
     ev += [("G_Wood_hit1^1.3", 36.82, .16, .7), ("G_Cloth_dig1^.8", 38.05, .36, -.1), ("G_Grass_hit1^.8", 38.45, .34, -.1), ("C_man_exhale^.88", 39.0, .3, 0)]
     # 7 no music. a small fire, and then, from far away, paws
-    ev += [("C_wind_low@4:7.6^.9", 39.9, .3, 0), ("G_Fire:2.62", 41.5, .17, 0), ("C_man_sniff^.88", 40.55, .22, 0), ("C_man_strain2:.3^.85", 41.95, .22, 0)]
+    ev += [("C_wind_low@4:7.6^.9", 39.9, .3, 0), ("G_Fire:2.62", 41.5, .11, 0), ("C_man_sniff^.88", 40.55, .22, 0), ("C_man_strain2:.3^.85", 41.95, .22, 0)]
     birds((40.9, 45.3), .07)
     for i, x in enumerate(np.arange(42.0, 42.7, .145)):
         ev.append((f"W_Wolf_step{1 + i % 2}", x, .1 + .035 * i, .8))

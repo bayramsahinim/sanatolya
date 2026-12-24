@@ -133,6 +133,13 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   out, the picture, the first second behind the portal. `mix.py`: `^0.6` after a sound name plays it deeper and slower; the 5th value 1 = inside his head (stays clear while the world goes dull).
   `world/shots.js`: every camera move that passes behind somebody must keep them in frame (check strips). Same commands as `last_torch` with `taken` as the name; edited shots: delete their
   `build/taken/world/fNNNNN.jpg` and rerun the 3 workers. The score also needs `apt-get install musescore-general-soundfont-lossless`. Keep the mp4 under 100 MB (GitHub limit).
+- **`episodes/one_last_throw/` ("One Last Throw", 55 s, 24 Dec 2026; the user's verdict is not in yet).** Made from the user's own script (PDF) after a set of reference videos
+  from a professional Minecraft animation channel; techniques only, no stories, frames or music from there. No text at all on screen.
+  The **best acting rig so far**: `world/rig.js` (rubber limbs, planted feet through `steps()`, brows, lids, iris, tears, mouth), `world/wolf.js` (ears, tail, paws, neck, jaw, tongue move on their own; the ears
+  turn before the body does), `world/props.js` (helmet with ring and scratch, bracelet, branch), `world/set.js` (one place, four lights: night, pre-dawn, dawn, day). Copy this for new acting-heavy stories.
+  Lessons: one object carries the story (joke, then armour, then rescue), with the **same metal sound** each time (`iron()` in `mix.py`); the music is cut at 40.0 s and returns only when we see who saved him;
+  hold a held face for 5-6 s; camera pulls out only when they touch; the limb `hint` is the side the limb FOLDS to; an arm in front of a face: lean the body away (`LEAN`), lower the arm; foreground grass is hidden near the lens.
+  Run: `render.mjs --steps=1` (paw times for the sound), `score`, `render.mjs --workers=3 --worker=0|1|2` (about 35 min), `render`, `mix audio`, `mix final`. `--stills=t1,t2 --scale=.4` to look, `--turn` for model turntables.
 - **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
   <name>` asks about story, sound and pacing. It sees the picture and hears the sound, but it also invents things: check each claim
   against `mix.py` and the frames. Also ask it about a **muted** copy: that shows where the story does not read. Focus now: these silent Minecraft animations (user, 24 Dec 2026).
