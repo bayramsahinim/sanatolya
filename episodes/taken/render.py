@@ -21,7 +21,7 @@ BUILD = os.path.join(ROOT, "build", "taken")
 W, H, FPS = 1080, 1920, 30
 B = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "beats.json")))
 DUR = B["DUR"]
-SUB_ON, SUB_CLICK, SUB_OFF, SUB_Y = B["black"] + .95, B["boop"], DUR + 1, 535
+SUB_ON, SUB_CLICK, SUB_OFF, SUB_Y = B["black"] + .95, B["boop"], DUR + 1, 390
 
 
 @functools.lru_cache(None)
@@ -84,7 +84,7 @@ def draw_line(cx, t):
     s = "to be continued"
     x = W / 2 - cx.text_extents(s).x_advance / 2
     for d, v in ((5, .2), (0, 1)):
-        cx.move_to(x + d, 1530 + d)
+        cx.move_to(x + d, 1556 + d)
         cx.set_source_rgba(v, v, v, k)
         cx.show_text(s)
 
@@ -112,8 +112,8 @@ def video():
     from multiprocessing import Pool
     n = int(math.ceil(DUR * FPS))
     out = os.path.join(BUILD, "video_silent.mp4")
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-maxrate", "14M",
-                          "-bufsize", "28M", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", out], stdin=subprocess.PIPE)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-maxrate", "11M",
+                          "-bufsize", "22M", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", out], stdin=subprocess.PIPE)
     with Pool(3) as pool:
         for buf in pool.imap(_render, range(n), chunksize=4):
             p.stdin.write(buf)

@@ -107,9 +107,14 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   The new recipe: one rule the picture teaches in 5 s (light keeps monsters away), one want, one hard choice (he throws her his only
   light), a payoff, then one dry joke (there was a bridge all along). `beats.json` holds all times. `world/rig.js` is the actor rig
   (bending limbs, planted feet, gaze, brows, tears, hair and scarf that follow), `world/set.js` the set, `score.py` the music.
-  Delivered 24 Dec 2026, user verdict not in yet. Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
+  User verdict, 24 Dec 2026: "genel olarak wow olmadım". Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
+- **Newest silent episode: `episodes/taken/` ("Taken, part 1", 24 Dec 2026, user verdict not in yet).** Built to the user's own outline: a more
+  cinematic start, the couple happy in the house they built, she is suddenly taken, he grieves, then drive, he gears up and jumps into the
+  Nether; light humour; the end must leave the viewer curious (he is standing in a giant hand). The pet is a **wolf** (no creeper).
+  Same commands as `last_torch` with `taken` as the name; edited shots: delete their `build/taken/world/fNNNNN.jpg` and rerun the 3 workers.
+  The score also needs `apt-get install musescore-general-soundfont-lossless`. Keep the mp4 under 100 MB (GitHub limit; `-maxrate 11M`).
 - **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
   <name>` asks about story, sound and pacing. It sees the picture and hears the sound, but it also invents things: check each claim
   against `mix.py` and the frames. Focus now: these silent Minecraft animations (user, 24 Dec 2026).

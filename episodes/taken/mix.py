@@ -60,7 +60,7 @@ def plan():
     ev += [(("G_Wood_dig1", "G_Wood_hit1", "G_Pop")[i % 3], t + .08 + .16 * i, (.3, .34, .16)[i % 3], (-.4, .4, 0, .3, -.3)[i % 5]) for i in range(13)] + [("W_Wolf_idle3", t + 1.15, .32, .4), ("M_Villager_accept1:.001", t, .001, 0)]
     # the door
     t = b["door"]
-    ev += [("G_Wood_hit1", t + .12, .2, 0), ("G_Wood_hit1", t + .3, .16, 0), ("T_Wooden_Door_open4", t + 1.2, .5, 0), ("G_Wood_dig1", t + 2.02, .8, 0), ("G_Player_hurt1", t + 2.08, .42, 0), ("W_Cute_wolf_whine", t + 2.4, .3, -.3), ("W_Wolf_panting", t + 2.95, .22, -.3)]
+    ev += [("G_Wood_hit1", t + 1.32, .5, 0), ("G_Wood_hit1", t + 1.78, .7, 0), ("T_Wooden_Door_open4", t + 1.86, .4, 0), ("G_Wood_dig1", t + 2.2, .9, 0), ("W_Cute_wolf_whine", t + 2.95, .4, .2)]
     # the picture
     t = b["paint"]
     ev += [("G_Item_Frame_add_item1", t + .3, .7, 0), ("G_Pop", t + 1.5, .24, 0), ("W_Cute_wolf_bark1", t + 1.62, .4, 0)]
