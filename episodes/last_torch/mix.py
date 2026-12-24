@@ -61,7 +61,7 @@ def plan():
     step(b["run"] + .1, b["skid"], .115, .2, -.5)
     ev += [("S_Zombie_idle1", b["run"] + .25, .4, .5), ("S_Skeleton_idle1", b["run"] + .7, .35, .5), ("S_Spider_idle1", b["run"] + 1.1, .4, .5), ("S_Zombie_idle3", b["run"] + 1.4, .4, .5)]
     k = b["skid"]
-    ev += [("T_Gravel_dig1", k + .06, .8, 0), ("T_Gravel_dig1", k + .22, .6, 0), ("T_Stone_dig1:.25", k + .48, .001, 0), ("G_Player_hurt2", k + .5, .4, 0), ("T_Gravel_dig1", k + .62, .4, .3), ("T_Gravel_dig1", k + .95, .2, .3), ("T_Creeper_hurt1", k + 1.0, .4, -.3), ("G_Cloth_dig3", k + .99, .4, -.2)]
+    ev += [("T_Gravel_dig1", k + .06, .45, 0), ("T_Gravel_dig1", k + .22, .35, 0), ("T_Stone_dig1:.25", k + .48, .001, 0), ("G_Player_hurt2", k + .5, .4, 0), ("T_Gravel_dig1", k + .62, .4, .3), ("T_Gravel_dig1", k + .95, .2, .3), ("T_Creeper_hurt1", k + 1.0, .4, -.3), ("G_Cloth_dig3", k + .99, .4, -.2)]
     ev += [("S_Zombie_idle2", b["her1"] + .74, .6, .5), ("T_Player_breathe:.6", b["her1"] + .1, .25, 0), ("S_Skeleton_idle3", b["her1"] + 1.1, .4, -.4)]
     crk(b["him"], b["him"] + 2.7, .16, -.3)
     ev += [("S_Zombie_idle3", b["him"] + 1.0, .25, .5), ("T_Player_breathe", b["him"] + 1.75, .4, 0), ("G_Cloth_dig1", b["throw"] + .1, .35, 0), ("G_Cloth_dig3", b["throw"] + .62, .3, 0), ("G_Strong_attack3", b["throw"] + .78, .5, .1), ("G_Player_hurt2", b["throw"] + .78, .26, 0)]
@@ -93,7 +93,7 @@ def plan():
     step(u, u + .7, .16, .4, .5, "G_Netherrack_step")
     ev += [("G_Cloth_dig1", u + .7, .7, 0), ("G_Cloth_dig3", u + .86, .4, 0), ("T_Creeper_hurt3", u + 1.35, .25, -.4)] + [(f"G_Netherrack_step{1 + i % 4}", u + .3 + .15 * i, .16, -.5) for i in range(7)]
     d, cl = b["dawn"], b["click"]
-    ev += [("M_Creeper_fuse:1.35", d + 2.05, .4, 0), ("G_Click", cl, 1.0, 0), ("G_Pop", cl + .05, .5, 0), ("G_Random_levelup:1.0", cl + .08, .28, 0), ("G_Pop", cl + .2, .25, .3)]
+    ev += [("M_Creeper_fuse:1.35", d + 2.05, .28, 0), ("G_Click", cl, 1.0, 0), ("G_Pop", cl + .05, .5, 0), ("G_Random_levelup:1.0", cl + .08, .28, 0), ("G_Pop", cl + .2, .25, .3)]
     return [e for e in ev if e[2] > .01]
 
 
