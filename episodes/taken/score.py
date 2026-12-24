@@ -1,7 +1,8 @@
 """The score of Taken, part 1 (final revision): ONE family tune (US / HOME, bent into MIN), ONE tempo (120 bpm), a new light on it in every part.
-0-1.7 danger | 2-14.5 the tune, piano and soft strings | 14.5-19 nothing, then a low drone | 19-25.05 dark: basses, cellos, low drums, clusters, a violin that
-begs; cut off when the hands part | 27.3-32.7 the tune alone, slow; it stops when he looks at the picture | 32.75-41 it finds its feet, no triumph | 41-43.5 nothing, then a
-light | 43.5-49.7 wonder: the tune, wide and slow | 49.75-52.75 dread | 53.7-56 the tune, close | 56-60 the ground, the prints, cut. No brass fanfare, no woodwinds, no pizzicato jokes.
+0-1.7 danger | 2-14 the tune, piano and soft strings, 90 to the minute | 14-19.5 supper: the music box, it does not get to finish | 19.5-23 nothing, then a low drone
+23-32 dark: basses, cellos, low drums, clusters, a violin that begs (in 25-26, the shock, it only holds its breath) | 34-37.2 the tune alone, his empty hand | 37.2-40.3 it turns into anger,
+three blows, a climb, and a hole where his scream should be | 40.75 the sky answers with the tune | 43-46.7 what is left of it | 47.75-57 it finds its feet, no triumph | 59.75-66 wonder, wide and slow |
+66-69 dread | 70-73.5 the tune, close, it opens when her face comes out of the ash | 73.5-77.5 the ground, the prints | 77.5 the music box asks a question. cut. No brass fanfare, no woodwinds, no pizzicato jokes.
 Samples: MuseScore General (MIT, parts CC0 / public domain) through fluidsynth. The notes are our own.
 
 needs: apt-get install fluidsynth musescore-general-soundfont-lossless ; pip install mido
@@ -33,9 +34,19 @@ def ch(name):
 
 
 NOTES = []
+MV = [0, 0, 1]                                # a passage written at one time and played at another: (written, played, stretch)
+
+
+def mv(src=0, dst=0, k=1):
+    MV[:] = [src, dst, k]
+
+
+def film(t):
+    return MV[1] + (t - MV[0]) * MV[2]
 
 
 def n(name, t, d, p, v=70, pad=False):
+    t, d = film(t), d * MV[2]
     for q in (p if isinstance(p, (list, tuple)) else [p]):
         NOTES.append([ch(name), int(q), max(0, t), max(0, t) + d, int(max(1, min(127, v))), pad])
 
@@ -105,16 +116,21 @@ def pad(name, t, d, chords, v):
 # chords: (bass, four voices close to each other so that they glide)
 CH4 = dict(F=(41, [57, 60, 65, 69]), Bb=(46, [58, 62, 65, 70]), Gm=(43, [58, 62, 67, 70]), C=(48, [55, 60, 64, 67]), C7=(48, [58, 60, 64, 67]), Dm=(38, [57, 62, 65, 69]), Bbm=(46, [58, 61, 65, 67]), Fm=(44, [56, 60, 65, 68]),
            EbD=(38, [58, 63, 67, 70]), A=(45, [57, 61, 64, 69]), A7=(45, [55, 61, 64, 69]), Asus=(45, [57, 62, 64, 69]), Edim=(40, [55, 58, 61, 67]), BbF=(41, [58, 62, 65, 70]))
-HARM = [(0, "Dm"), (1.0, "Edim"), (1.72, None), (2, "F"), (3, "Bb"), (4, "Gm"), (5, "C7"), (6, "F"), (7, "Bb"), (8, "C7"), (9, "F"), (9.5, "Bb"), (10, "F"),
-        (11, "Bb"), (12, "Gm"), (12.5, "Bbm"), (13.25, "Dm"), (14.5, None), (19, "Dm"), (20, "EbD"), (21, "Dm"), (22, "EbD"), (22.8, "Dm"), (23.95, "Bbm"), (24.55, "Edim"), (25.05, None),
-        (27.3, "Dm"), (28.75, "Gm"), (29.5, "Bb"), (30.3, "A"), (30.72, None), (31.5, "Bb"), (32.25, "C"), (32.75, "Dm"), (34.0, "Bb"), (35.0, "Gm"), (35.75, "A"), (36.25, "F"), (37.0, "C"), (37.5, "Dm"),
-        (38.0, "Bb"), (38.25, "Gm"), (39.25, "A"), (39.9, "Bb"), (40.45, "C"), (41, None), (43.5, "F"), (45.0, "Bb"), (46.5, "Dm"), (47.5, "Bb"), (48.0, "C"), (48.5, "F"), (49.25, "Bbm"), (49.72, None),
-        (53.75, "Bb"), (54.75, "F"), (55.5, "Gm"), (56.0, "Dm"), (57.0, "EbD"), (58.0, "Dm"), (60, None)]
-DYN = [(0, 112), (1.6, 118), (2, 98), (9, 104), (12.5, 92), (14.4, 66), (15, 80), (18.9, 108), (19, 112), (22.0, 118), (25.0, 124), (27.2, 96), (30.7, 88), (32.75, 98), (37.9, 112), (38.4, 92), (39.5, 104), (41, 70), (42, 74), (43.5, 98), (45, 114), (46.5, 120), (48, 104), (49.5, 88), (49.8, 118), (51.4, 110), (52.7, 84), (53.7, 92), (55.9, 98), (56.5, 88), (58, 114), (59.0, 122), (60, 127), (61, 127)]
+_day = [(2, "F"), (3, "Bb"), (4, "Gm"), (5, "C7"), (6, "F"), (7, "Bb"), (8, "C7"), (9, "F"), (9.5, "Bb"), (10, "F")]
+_late = [(31.5, "Bb"), (32.25, "C"), (32.75, "Dm"), (34.0, "Bb"), (35.0, "Gm"), (35.75, "A"), (36.25, "F"), (37.0, "C"), (37.5, "Dm"), (38.0, "Bb"), (38.25, "Gm"), (39.25, "A"), (39.9, "Bb"), (40.45, "C"), (41, None),
+         (43.5, "F"), (45.0, "Bb"), (46.5, "Dm"), (47.5, "Bb"), (48.0, "C"), (48.5, "F"), (49.25, "Bbm"), (49.72, None)]
+HARM = [(0, "Dm"), (1.0, "Edim"), (1.72, None)] + [(round(2 + (t - 2) * 4 / 3, 4), c) for t, c in _day] + [
+    (14, "F"), (15.3333, "Bb"), (16.6667, "Gm"), (17.5, "Bbm"), (18.5, "Dm"), (19.48, None), (23, "Dm"), (24, "EbD"), (25, None), (26, "EbD"), (27, "Dm"), (28, "EbD"), (29, "Dm"), (30.5, "Bbm"), (31.5, "Edim"), (32.0, None),
+    (34.25, "Dm"), (35.75, "Gm"), (36.5, "A"), (37.25, "Dm"), (38.5, "Bbm"), (39.0, "EbD"), (39.5, "Edim"), (40.28, None), (40.75, "Bb"), (41.5, "Gm"), (42.25, "Dm"), (43.0, None),
+    (43.3, "Dm"), (44.75, "Gm"), (45.5, "Bb"), (46.3, "A"), (46.72, None)] + [(t + 16.25, c) for t, c in _late] + [
+    (70, "Bb"), (71.25, "C"), (71.75, "F"), (72.5, "Bb"), (73.0, "C"), (73.5, "Dm"), (74.5, "EbD"), (75.5, "Dm"), (80.25, None)]
+DYN = [(0, 112), (1.6, 118), (2, 98), (11.3, 104), (14, 94), (17.5, 86), (19.4, 64), (20.5, 78), (22.9, 108), (23, 114), (24.9, 118), (25, 84), (25.9, 92), (26, 114), (29.0, 118), (32.0, 125), (33.9, 88), (34.2, 88), (37.2, 96), (38.5, 116),
+       (39.5, 122), (40.25, 127), (40.7, 124), (41.5, 116), (42.8, 92), (43.3, 94), (46.7, 86), (49, 98), (54.15, 112), (54.65, 92), (55.75, 104), (57.25, 70), (58.25, 74), (59.75, 98), (61.25, 114), (62.75, 120), (64.25, 104), (65.75, 88), (66.05, 118), (67.65, 110),
+       (68.95, 84), (69.95, 92), (71.7, 98), (71.8, 116), (73.4, 98), (74, 88), (75.5, 114), (76.5, 122), (77.45, 127), (77.6, 116), (79.2, 108), (80.25, 127), (81.5, 127)]
 
 
 def at(t):
-    return [c for x, c in HARM if x <= t + 1e-6][-1]
+    return [c for x, c in HARM if x <= film(t) + 1e-4][-1]
 
 
 def cresc(name, t0, t1, p, v0, v1, step=.125):
@@ -132,11 +148,11 @@ def compose():
         if not c:
             continue
         bass, up = CH4[c]
-        d, happy, sad = t1 - t0, 2 <= t0 < 14, 27 <= t0 < 32.7
-        dark = 19 <= t0 < 26 or 56 <= t0
+        d, happy, sad = t1 - t0, 2 <= t0 < 19, 34 <= t0 < 37 or 43 <= t0 < 48.9 or 70 <= t0 < 71.7
+        dark = 23 <= t0 < 33 or 37 <= t0 < 40.5 or 73.5 <= t0
         v = 46 if happy else 34 if sad else 52
         cut = d + (.0 if nx is None else .2)
-        if not (sad and t0 < 28):
+        if not (sad and (t0 < 35 or 43 <= t0 < 44.5)):
             n("slow", t0 - .05 if t0 else 0, cut, [q - 12 for q in up[:3]] if dark else up, v, True)
         n("cello", t0, d if nx is None else d + .06, bass + (12 if bass < 43 else 0), v + 4 if not sad else 32, True)
         if not happy and not sad:
@@ -186,50 +202,90 @@ def compose():
     n("tbone", 0, 1.0, [38, 45], 58)
     engine(0, 1.7, 88, 108)
     drum((0, .75, 1.25), 72)
-    # ---- 2-14.5 THE TUNE. it belongs to the three of them: piano, and strings that only breathe
+    # ---- 2-14 THE TUNE. it belongs to the three of them: piano, and strings that only breathe
+    mv(2, 2, 4 / 3)
     thread(2, 11, 38, 44)
     tune("piano", 2, .5, US, 88)
     tune("piano", 6, .5, HOME, 88)
     tune("strings", 6, .5, HOME, 60)
     tune("cello", 6, .5, [(1, 57), (1, 60), (1, 58), (1, 62), (1, 60), (1, 58), (2, 57)], 62)
     n("harp", 9, 1.2, [65, 69, 72], 44)
-    thread(11, 12.4, 40, 32)
-    tune("box", 11, .5, US[:4] + [(1, 80), (.5, 79)], 86)
-    tune("piano", 11, .5, US[:3], 64)
-    n("violin", 12.5, 1.95, 82, 34)                                                         # one thin note that does not belong
-    n("bass", 13.25, 1.2, 38, 44)
-    tune("box", 13.75, .75, [(.5, 77), (.5, 81)], 66)                                       # it does not get to finish
-    # ---- 14.5-19 nothing. then something under the floor
-    n("bass", 15.95, 3.05, [26, 27], 50, True)
-    n("tuba", 16.1, 1.5, 26, 40)
-    n("bowed", 16.4, 2.6, [38, 39], 44)
-    n("trem", 17.55, 1.45, [50, 51, 57], 48)
-    cresc("cello", 17.6, 19, 38, 40, 98, .25)
-    cresc("violin", 18.1, 19, 87, 20, 84, .1)
-    # ---- 19-25.05 no tune, no hope: the half step, the drums, and one violin that begs
-    engine(19, 25.05, 92, 118, True)
-    drum((19, 19.36, 20, 20.36, 20.66, 21, 21.375, 21.75, 22.05, 22.5, 23, 23.5, 23.95, 24.25, 24.55, 24.7, 24.85, 24.95), 96)
-    n("tuba", 19, 1.1, [26, 38], 82)
-    n("trem", 19, 1.0, [50, 57, 62, 65], 100)
-    n("trem", 20, 1.0, [51, 58, 63, 67], 100)
-    n("trem", 21, 1.0, [50, 57, 62, 69], 104)
-    n("trem", 22, .8, [51, 58, 63, 70], 106)
-    n("trem", 22.8, 1.15, [50, 57, 62, 65], 104)
-    n("trem", 23.95, .6, [58, 61, 65], 104)
-    n("trem", 24.55, .5, [52, 58, 61, 67, 70], 118)
-    n("choir", 20, 2.0, [51, 58], 74)
-    n("tbone", 21, 1.0, [38, 45], 70)
-    n("tbone", 22, .8, [39, 46], 74)
-    for t, d, q in ((19.5, .5, 74), (20, 1.0, 75), (21, .5, 77), (21.5, .5, 81), (22.05, .75, 82), (22.8, .65, 81), (23.45, .5, 77), (23.95, .6, 73), (24.55, .5, 76)):
+    n("harp", 10.5, .9, [69, 72, 77], 34)
+    mv()
+    # ---- 14-19.5 supper. the box plays it for them; at the table nobody hears that a note has gone wrong
+    thread(14, 17.4, 36, 32, 1 / 3)
+    tune("box", 14, 2 / 3, US[:8], 88)
+    tune("piano", 14, 2 / 3, US[:5], 60)
+    tune("cello", 14, 2 / 3, [(2, 57), (2, 58), (1.3, 58)], 50)
+    n("violin", 17.5, 1.98, 82, 36)                                                         # one thin note that does not belong
+    n("bass", 17.5, 1.98, 38, 44)
+    tune("box", 18.55, .9, [(.5, 77), (.5, 81)], 62)                                        # it does not get to finish
+    # ---- 19.5-23 nothing. then something under the floor
+    n("bass", 20.7, 2.3, [26, 27], 54, True)
+    n("tuba", 20.85, 2.1, 26, 44)
+    n("bowed", 21.0, 2.0, [38, 39], 48)
+    n("trem", 21.75, 1.25, [50, 51, 57], 50)
+    cresc("cello", 21.5, 23, 38, 36, 100, .25)
+    cresc("violin", 21.9, 23, 87, 18, 88, .1)
+    # ---- 23-32 no tune, no hope: the half step, the drums, and one violin that begs
+    engine(23, 25, 96, 112, True)
+    engine(26, 32, 96, 120, True)
+    drum((23, 23.5, 23.75, 24.12, 24.5, 26, 26.36, 26.66, 27, 27.36, 27.75, 28.1, 28.5, 29, 29.5, 29.75, 30.5, 31, 31.5, 31.66, 31.82, 31.92), 96)
+    n("tuba", 23, 1.9, [26, 38], 84)
+    n("trem", 23, 1.0, [50, 57, 62, 65], 98)
+    n("trem", 24, 1.0, [51, 58, 63, 67], 106)
+    n("choir", 24.1, .9, [51, 58, 63], 88)
+    n("violin", 25, 1.0, [86, 87], 52)                                                       # the shock: everything stops but this
+    n("bowed", 25, 1.0, [38, 45], 40)
+    n("trem", 26, 1.0, [51, 58, 63, 67], 100)
+    n("trem", 27, 1.0, [50, 57, 62, 69], 104)
+    n("trem", 28, 1.0, [51, 58, 63, 70], 106)
+    n("trem", 29, 1.5, [50, 57, 62, 65], 104)
+    n("trem", 30.5, 1.0, [58, 61, 65], 104)
+    n("trem", 31.5, .5, [52, 58, 61, 67, 70], 118)
+    n("choir", 26, 2.0, [51, 58], 74)
+    n("tbone", 27, 1.0, [38, 45], 70)
+    n("tbone", 28.1, .9, [39, 46], 76)
+    for t, d, q in ((24.1, .85, 74), (26, 1.0, 75), (27, .5, 77), (27.5, .6, 81), (28.1, .9, 82), (29, .75, 81), (29.75, .75, 77), (30.5, 1.0, 73), (31.5, .5, 76)):
         n("solo", t, d * 1.05, q, 92)
         n("strings", t, d * 1.05, q - 12, 76)
-    cresc("violin", 24.55, 25.05, 88, 60, 120, .07)
-    # ---- 25.05-27.3 only the night, then only rain. 27.3-30.7 the tune alone, slower, in the dark
+    cresc("violin", 31.5, 32.0, 88, 60, 120, .07)
+    # ---- 32-34.25 only the night. 34.25 his empty hand: the tune alone, bent, very slow
+    tune("solocello", 34.25, .75, [(.5, 62), (.5, 65), (1, 69), (1, 67), (1, 64)], 78)
+    tune("piano", 34.25, .75, [(.5, 74), (.5, 77), (1, 81), (1, 79), (1, 76)], 50)
+    n("piano", 34.25, 1.4, [38, 50], 34)
+    n("piano", 35.75, .8, [43, 55], 34)
+    # ---- 37.25 and then it is anger. three blows; it climbs; and where his scream should be there is nothing
+    cresc("trem", 37.25, 38.5, 50, 30, 100, .125)
+    cresc("trem", 37.25, 38.5, 57, 30, 100, .125)
+    engine(37.5, 38.5, 64, 100)
+    for t, c, top in ((38.5, [46, 53, 58, 61, 65], 77), (39.0, [51, 55, 58, 63, 67], 79), (39.5, [52, 58, 61, 64, 67], 82)):
+        n("trem", t, .5 if t < 39.5 else .78, c, 116)
+        n("tbone", t, .4, c[0] - 12, 100)
+        n("tuba", t, .42, c[0] - 24 if c[0] > 50 else c[0] - 12, 100)
+        n("strings", t, .5 if t < 39.5 else .78, [top - 12, top], 112)
+        n("solo", t, .5 if t < 39.5 else .78, top, 104)
+        n("taiko", t, 1.0, 38, 120)
+        n("taiko", t + .25, .6, 41, 70)
+        n("timp", t, .5, c[0] - 12 if c[0] > 50 else c[0], 96)
+    cresc("taiko", 39.75, 40.28, 38, 60, 124, .08)
+    cresc("violin", 39.5, 40.28, 88, 60, 124, .07)
+    # ---- 40.75 the sky answers for him
+    n("taiko", 40.75, 1.6, 36, 124)
+    n("tuba", 40.75, 1.5, [34, 46], 96)
+    n("choir", 40.75, 2.2, [58, 62, 65, 70], 112)
+    for nm, tr, v in (("strings", 0, 118), ("violin", 0, 92), ("strings", -12, 104), ("solo", 0, 96), ("horn", -12, 70)):
+        tune(nm, 40.75, .75, [(1, 86), (1, 82), (1, 81)], v, tr)
+    n("trem", 40.75, .75, [58, 62, 65, 70], 104)
+    n("trem", 41.5, .75, [55, 58, 62, 67], 90)
+    # ---- what is left of it
+    mv(27.3, 43.3)
     tune("piano", 27.35, .75, MIN[:6], 74)
     thread(28.75, 30.5, 22, 26, .375)
     n("solocello", 28.75, 1.6, 55, 46)
     n("solocello", 30.3, .4, 57, 40)
     # ---- 30.72 he looks at the picture. nobody plays. 31.5 he gets up
+    mv(31.5, 47.75)
     tune("solocello", 31.5, .5, [(1.5, 53), (1, 55)], 62)
     n("strings", 32.25, .5, [60, 64], 42)
     # ---- 32.75-41 one thing after the other. it grows, it does not win
@@ -291,12 +347,21 @@ def compose():
         n("cello", 51.5 + .125 * k, .1, 45 if k % 2 else 44, 56 - 3 * k)
     # ---- 52.75 the wolf looks for something. 53.75 the tune, small and close: she was here
     n("solo", 52.8, .9, 74, 30)
-    tune("piano", 53.75, .5, [(.5, 77), (.5, 81), (1, 82), (1.5, 84), (.5, 82), (.5, 82)], 82)
-    tune("solocello", 53.75, .5, [(.5, 65), (.5, 69), (1, 70), (1.5, 72), (1, 70)], 74)
-    thread(54.75, 55.95, 34, 30)
+    mv()
+    tune("piano", 70.0, .5, [(1, 77), (1.5, 81), (1, 79)], 72)
+    tune("solocello", 70.0, .5, [(1, 65), (1.5, 69), (1, 67)], 60)
+    tune("piano", 71.75, .5, [(1.5, 84), (1, 86), (.9, 84)], 92)                             # under the ash, her face
+    tune("strings", 71.75, .5, [(1.5, 84), (1, 86), (.9, 84)], 84)
+    tune("solocello", 71.75, .5, [(1.5, 72), (1, 74), (.9, 72)], 80)
+    tune("cello", 71.75, .5, [(1.5, 57), (1, 58), (.9, 60)], 70)
+    for i, q in enumerate((65, 69, 72, 77, 81)):
+        n("harp", 71.62 + .05 * i, 1.4, q, 46 + 4 * i)
+    n("celesta", 72.5, .8, [94], 40)
+    thread(71.75, 73.4, 40, 34)
+    mv(56, 73.5)
     # ---- 56 the camera leaves them. the ground is not ground
-    n("bass", 56.0, 4.0, 26, 74, True)
-    n("bowed", 56.4, 3.6, [38, 45], 62)
+    n("bass", 56.0, 6.75, 26, 74, True)
+    n("bowed", 56.4, 6.3, [38, 45], 62)
     tune("solo", 56.5, .5, [(1, 81), (1, 79)], 40)                                           # what is left of the tune
     n("tuba", 57.5, 2.5, [26, 38], 92)
     n("tbone", 58.25, 1.75, [38, 45], 90)
@@ -309,6 +374,18 @@ def compose():
     n("tuba", 59.0, 1.0, [27], 100)
     drum((57.0, 57.5, 58.25, 58.62), 86, 38)
     cresc("taiko", 59.0, 60, 38, 46, 120, .1)
+    # ---- 77.5 the words. low and wide, and a music box that asks
+    mv()
+    n("taiko", 77.5, 1.5, 36, 118)
+    n("timp", 77.5, 1.5, 38, 96)
+    n("tuba", 77.5, 2.75, [26, 38], 92)
+    n("choir", 77.5, 2.75, [50, 57, 62], 92)
+    tune("box", 78.1, .5, [(.5, 77), (.5, 81), (3, 82)], 104)
+    tune("celesta", 78.1, .5, [(.5, 77), (.5, 81), (3, 82)], 78)
+    for q, v in ((50, 92), (57, 100), (62, 108)):
+        cresc("trem", 78.6, 80.25, q, 20, v + 14, .12)
+    cresc("violin", 79.0, 80.25, 86, 16, 112, .1)
+    cresc("taiko", 79.4, 80.25, 38, 30, 124, .1)
     for nm in list(CH):
         swell(nm, DYN)
 

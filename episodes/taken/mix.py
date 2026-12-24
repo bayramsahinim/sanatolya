@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 BUILD, SND = os.path.join(ROOT, "build", "taken"), os.path.join(ROOT, "assets", "audio")
 NAME, SR, B = "Just_Needy_Taken_Part_1", 48000, json.load(open(os.path.join(HERE, "beats.json")))
+SC = json.load(open(os.path.join(HERE, "scene.json")))
 FX = .3
 DIRS = {"W_": "mc_taken", "T_": "mc_torch", "E_": "mc_enderman", "M_": "mc_makeup", "R_": "mc_rescue", "S_": "mc_sleep", "G_": "mc_ghast", "C_": "taken_cc0"}
 
@@ -50,9 +51,15 @@ def get(name):
     return x
 
 
+def film(t):
+    """a shot's own clock -> the time on screen (scene.json: where its clock starts, how fast it runs)"""
+    k = max((x for x in SC["at"] if SC["at"][x] <= t + 1e-6 and SC["at"][x] < 100), key=lambda x: SC["at"][x])
+    return B[k] + (t - SC["at"][k]) / SC["rate"].get(k, 1)
+
+
 def plan():
     """(sound, time, gain, pan -1..1, inner). inner sounds are what he hears inside his own head: they stay clear when the world goes under."""
-    b, ev = B, []
+    b, c0, ev = SC["at"], B, []                              # b: the shots' own clocks, warped at the end. c0: time on screen
 
     def step(t0, t1, dt, g, p=0, s="G_Grass_hit"):
         ev.extend((f"{s}{1 + (i * 3) % 4}", t, g * (1 if i % 2 else .75), p) for i, t in enumerate(np.arange(t0, t1, dt)))
@@ -69,7 +76,7 @@ def plan():
     ev += [("W_Nether_portal_ambient@1.0:1.68", 0, .5, .3), ("C_wind_low@2:1.7^.8", 0, .5, 0), ("G_Cloth_dig2", .22, .35, 0), ("T_Gravel_dig1", .45, .25, -.3), ("G_Cloth_dig3", 1.02, .6, 0), ("G_Cloth_dig1", 1.36, .5, 0), ("C_girl_gasp", 1.6, .75, .1, 1)]
     heart((.12, .7, 1.2), .7)
     # 2 the house. every block lands on the beat
-    birds((2.15, 2.4, 3.1, 4.2, 4.95, 6.3, 6.55, 7.7, 8.9, 9.15, 10.6, 11.3, 12.0), .15)
+    birds((2.15, 2.4, 3.1, 4.2, 4.95, 6.3, 6.55, 7.7, 8.9, 9.15, 10.6), .15)
     p = b["place"]
     ev += [("G_Cloth_dig2", b["hands"] + .06, .2, 0), ("G_Wood_dig1", p + .25, .8, -.25), ("G_Wood_hit1", p + .75, .85, .25)]
     paws(b["carry"], b["build"], .11, .4, -.1)
@@ -83,37 +90,17 @@ def plan():
     ev += [("W_Wolf_idle2", b["tiltw"] + .74, .4, 0)]
     t = b["back"]
     ev += [("G_Cloth_dig2", t + .42, .26, 0), ("G_Cloth_dig3", t + .87, .3, .1), ("W_Wolf_panting", t + 1.1, .2, 0)]
-    # 4 a table. the small sounds leave one after the other
-    t = b["table"]
-    ev += [("G_Wood_hit1", t + .5, .28, -.3)]
-    step(t + .7, t + 1.5, .24, .32, -.3)
-    ev += [("W_Nether_portal_ambient@.5:1.1^.8", b["spark"] + .1, .26, .3), ("M_Amethyst_shimmer:.7^.7", b["spark"] + .24, .18, .3)]
-    t = b["growl"]
-    ev += [("W_Wolf_panting:.3", t, .35, 0), ("C_dog_growl1:1.1", t + .5, .4, 0)]
-    t = b["lamp"]
-    ev += [("W_Lantern_place1:.12^1.3", t + .25, .2, -.4), ("W_Lantern_place1:.12^1.1", t + .46, .24, -.4), ("T_Candle_extinguish1:.4", t + .74, .5, -.4)]
-    # ---- nothing. then something that breathes
-    t = b["eyes"]
-    ev += [("C_wind_low@6:4.2^.6", t - .5, .55, 0), ("W_Nether_portal_ambient@.5:3.0^.6", t + .1, .22, .4), ("C_growl_low:2.0^.6", t + .4, .3, .2), ("C_girl_gasp_deep^1.06", t + 1.0, .3, .1)]
-    heart((t + .75, t + 1.25), .5)
-    # 5 flowers
-    t = b["drop"]
-    step(t - .1, t + .24, .2, .36, -.1)
-    ev += [("C_man_gasp^.9", t + .32, .42, 0)]
-    ev += [("G_Grass_hit2", b["floor"] + .25, .5, 0), ("G_Cloth_dig2^1.2", b["floor"] + .3, .3, 0)]
-    heart((t + .55, b["floor"] + .05), .7)
-    step(b["floor"] + .42, b["snatch"], .14, .65)
     # 6 taken
     t = b["snatch"]
-    ev += [("C_growl_rough:1.4^.7", t - .02, .55, .2), ("G_Cloth_dig1", t + .28, .8, 0), ("G_Wood_dig1", t + .34, .8, -.1), ("G_Wood_hit1", t + .5, .6, .3), ("W_Lantern_place1", t + .62, .4, -.3), ("G_Wood_hit1^.8", t + .7, .6, .4), ("C_dog_bark", t + .56, .5, -.5), ("C_dog_bark^1.05", t + .82, .5, -.4), ("W_Nether_portal_ambient@.3:4.6", t + .2, .4, .3)]
+    ev += [("C_growl_rough:1.6^.7", t + .02, .55, .2), ("G_Cloth_dig1", t + .28, .8, 0), ("G_Wood_dig1", t + .34, .8, -.1), ("G_Wood_hit1", t + .5, .6, .3), ("W_Lantern_place1", t + .62, .4, -.3), ("G_Wood_hit1^.8", t + .7, .6, .4), ("C_dog_bark", t + .56, .5, -.5), ("C_dog_bark^1.05", t + .82, .5, -.4)]
     t = b["bite"]
-    paws(t - .3, t + .1, .08, .5, -.2)
+    paws(t + .02, t + .1, .08, .5, -.2)
     ev += [("C_dog_growl1@.4:.75^1.1", t + .02, .6, -.2), ("G_Successful_hit", t + .36, .6, .1), ("C_growl_rough@1.2:.7^.62", t + .38, .5, .3), ("G_Strong_attack1^.8", t + .66, .5, 0), ("W_Wolf_hurt1", t + .72, .5, -.2), ("G_Grass_hit3", t + .95, .7, -.2)]
-    step(b["run"] - .05, b["run"] + .3, .15, .7)
+    step(b["run"] + .01, b["run"] + .3, .15, .7)
     ev += [("G_Grass_hit3^.85", b["run"] + .36, .7, -.1), ("C_man_run1@.35:.95", b["run"] + .02, .5, 0)]
     step(b["run"] + .46, b["grab"] + .06, .13, .75)
     c = b["grab"] + .3
-    ev += [("G_Cloth_dig1", c, .9, 0), ("T_Gravel_dig1", c + .05, .5, 0), ("W_Nether_portal_ambient@1.5:3.1^.8", c, .42, .3, 1), ("C_wind_low@4:3.4^.7", c, .5, 0, 1)]
+    ev += [("G_Cloth_dig1", c, .9, 0), ("T_Gravel_dig1", c + .05, .5, 0), ("W_Nether_portal_ambient@.8:3.9^.8", c, .42, .3, 1), ("C_wind_low@4:4.1^.7", c, .5, 0, 1)]
     ev += [("T_Gravel_dig1^" + str((1, .85, 1.1)[i]), b["feet"] + .02 + .13 * i, .8, (-.2, .2)[i % 2]) for i in range(3)]
     heart((c + .1, c + .66, c + 1.18, c + 1.66, b["her"] + .28, b["her"] + .72), 1.0)                                       # it slows down when she cries
     ev += [("C_man_strain1", c + .1, .5, -.15, 1), ("G_Cloth_dig3^.9", b["tear"] + .14, 1.0, .2), ("G_Cloth_dig1^1.2", b["tear"] + .2, .9, .2), ("C_man_strain2:.9", b["slip"] + .02, .36, -.15, 1), ("C_girl_relief^1.05", b["her"] + .1, .3, .15, 1), ("G_Cloth_dig2", b["apart"] + .1, .6, 0, 1), ("G_Cloth_dig3", b["apart"] + .36, .7, 0, 1)]
@@ -122,8 +109,7 @@ def plan():
     ev += [("W_Beacon_deactivate:1.4^.55", g - .02, .8, 0), ("C_rock_fall1:.9^.5", g + .02, .6, 0), ("E_Teleport1:.5^.6", g + .08, .3, 0), ("G_Grass_hit2^.8", g + .57, .7, 0), ("G_Cloth_dig2", g + 1.0, .24, 0), ("C_man_exhale^.92", g + .82, .24, 0)]
     # 7 rain on the ground, on his jacket, all around
     r = b["rain"]
-    ev += [(f"W_Rain{1 + i % 3}", r - .25 + 1.5 * i, .15, (-.35, .35, 0)[i % 3]) for i in range(4)] + [("C_rain_puddle:6.1", r - .1, .15, .3), ("C_rain_cloth:6.1", r - .1, .13, -.3), ("W_Thunder1:4.5^.8", r + .1, .26, .3)]
-    paws(r + .2, r + .95, .26, .24, -.3)
+    paws(r + .2, r + .95, .2, .24, -.3)
     t = b["find"]
     ev += [("W_Wolf_idle3^.8", t + .15, .22, 0), ("G_Cloth_dig2", t + .5, .36, 0)]
     paws(b["bring"], b["bring"] + .3, .14, .3, -.2)
@@ -173,11 +159,55 @@ def plan():
     paws(t, t + .3, .11, .35, .05)
     ev += [("W_Wolf_idle3", t + .2, .42, .1), ("W_Wolf_idle3^1.1", t + .42, .34, .1), ("C_dog_bark^1.04", t + .74, .4, .1)]
     t = b["scrap"]
-    ev += [("G_Netherrack_step3", t + .02, .45, -.1), ("W_Equip_chain1", t + .06, .24, -.1), ("G_Cloth_dig2", t + .46, .6, -.2), ("G_Cloth_dig3^1.1", t + .85, .24, -.2), ("C_man_exhale:.9^1.04", t + 1.15, .5, -.1, 1), ("W_Wolf_panting:.8", t + 1.4, .18, .3)]
+    ev += [("G_Netherrack_step3", t + .02, .45, -.1), ("W_Equip_chain1", t + .06, .24, -.1), ("G_Item_Frame_add_item1^.9", t + .46, .7, -.2), ("G_Netherrack_step1^1.3", t + .52, .3, -.2)]
+    # he blows, the ash goes, and there she is
+    t = b["photo"]
+    ev += [("G_Cloth_dig2^1.2", t + .02, .3, -.1), ("C_man_exhale:.8^1.15", t + .24, .8, 0, 1), ("C_wind_low@3:.9^1.4", t + .34, .4, 0), ("C_man_gasp:.6^.96", b["smile"] + .06, .26, -.1, 1), ("W_Wolf_panting:.8", b["smile"] + .35, .18, .3)]
     # the ground. they stand up; then it is only wind, lava, and something breathing where the light is
     t = b["foot"]
-    ev += [("W_Equip_chain1", t + .3, .3, 0), ("G_Netherrack_step2", t + .62, .4, 0), ("C_dog_whine4:.4^.9", t + .8, .55, .15), ("C_wind_low@9:3.6^.5", t + .5, .5, 0), ("G_Lava:3.4^.8", t + .9, .3, 0), ("C_rock_crack:1.2^.55", t + 1.3, .3, -.4), ("C_rock_fall2:1.4^.55", t + 2.0, .3, .4)]
+    ev += [("W_Equip_chain1", t + .3, .3, 0), ("G_Netherrack_step2", t + .62, .4, 0), ("C_dog_whine4:.4^.9", t + .8, .55, .15), ("C_wind_low@9:6.2^.5", t + .5, .5, 0), ("G_Lava:3.4^.8", t + .9, .3, 0), ("G_Lava:2.6^.8", t + 4.1, .26, 0), ("C_rock_crack:1.2^.55", t + 1.3, .3, -.4), ("C_rock_fall2:1.4^.55", t + 2.0, .3, .4)]
     ev += [("C_growl_rough:1.6^.5", t + 2.3, .5, .1), ("C_growl_low:1.8^.5", t + 2.9, .85, 0), ("W_Nether_portal_trigger@.8:1.1^.6", t + 2.98, .42, 0), ("C_roar_long@.3:1.2^.55", t + 3.1, .42, 0)]
+    ev = [(e[0], film(e[1]), *e[2:]) for e in ev]
+    # ---- from here on: the new middle, in screen time. supper
+    b = c0
+    t = b["dine"]
+    birds((t + .5, t + 1.7, b["joke"] + .9), .13)
+    ev += [("W_Eat1", t + .55, .34, -.3), ("W_Eat2", t + .85, .3, -.3), ("W_Wolf_panting", t + .2, .16, .1), ("G_Wood_hit1^1.4", t + 1.5, .16, .2), ("W_Eat3", b["joke"] + .82, .32, .2), ("W_Eat1^1.1", b["joke"] + 1.1, .28, .2)]
+    t = b["growl"]
+    ev += [("W_Wolf_panting:.3", t, .3, 0), ("C_dog_growl1:1.1", t + .5, .42, 0), ("W_Nether_portal_ambient@.5:1.4^.7", t + .2, .22, .4)]
+    # he sees it. the lantern goes, then the birds, then his breath
+    t = b["stare"]
+    ev += [("W_Eat2", t + .12, .3, 0), ("W_Eat3^.9", t + .4, .24, 0), ("W_Lantern_place1:.12^1.3", t + .56, .22, .3), ("W_Lantern_place1:.12^1.1", t + .78, .26, .3), ("T_Candle_extinguish1:.4", t + .98, .55, .3),
+           ("C_man_gasp^.92", t + 1.12, .5, 0, 1), ("G_Cloth_dig2^.9", t + 1.62, .34, -.1)]
+    heart((t + 1.3, t + 1.75), .6)
+    t = b["behind"]
+    ev += [("C_wind_low@6:3.4^.6", t - .7, .55, 0), ("W_Nether_portal_ambient@.5:3.4^.6", t + .2, .24, .4), ("C_growl_low:2.2^.55", t + .4, .42, .2), ("C_girl_gasp_deep^1.06", t + 1.95, .34, .1), ("G_Cloth_dig3^.7", t + 1.6, .26, .5)]
+    heart((t + .2, t + .7, t + 1.15, t + 1.55, t + 1.9, t + 2.2), .6)
+    t = b["reach"]
+    ev += [("G_Wood_hit1^.9", t + .12, .7, -.2), ("G_Cloth_dig1", t + .2, .6, -.1), ("C_man_strain1:.55^1.08", t + .22, .55, -.1), ("W_Nether_portal_ambient@.3:4.6", t, .38, .3)]
+    # his hand is still where hers was. he hears only himself
+    t = b["shock"]
+    ev += [("C_man_shaky:.8", t + .16, .5, 0, 1), ("C_dog_bark^1.05", t + .78, .5, .3)]
+    heart((t + .04, t + .5), 1.0)
+    # alone
+    t = b["quiet"]
+    ev += [("C_wind_low@2:8.5^.8", t - .4, .42, 0), ("C_man_exhale:1.1^.88", t + .55, .3, 0), ("G_Cloth_dig2^.8", t + .15, .22, 0)]
+    ev += [("C_man_shaky@.2:1.0^.95", b["palm"] + .12, .34, 0, 1), ("C_man_sob:1.2", b["palm"] + .78, .5, 0, 1)]
+    t = b["rage"]
+    ev += [("C_man_sniff^.85", t + .02, .34, 0, 1), ("G_Cloth_dig1^.8", t + .4, .5, 0), ("C_man_strain2:.7^.9", t + .5, .6, 0, 1)]
+    heart((t + .1, t + .5, t + .9), .8)
+    for i, x in enumerate((.25, .75, 1.25)):
+        h = b["pound"] + x
+        ev += [("G_Strong_attack1^" + str((.8, .75, .7)[i]), h, .8, 0), ("T_Gravel_dig1^.8", h, .7, (-.2, .2, 0)[i]), ("G_Cloth_dig1^.9", h - .14, .5, 0), ("M_Amethyst_shimmer:.6^" + str((.6, .55, .5)[i]), h + .02, .3, 0)]
+    ev += [("C_man_strain1:.42^.95", b["pound"] + .1, .6, 0), ("C_man_strain2:.4^1.02", b["pound"] + .62, .6, 0), ("C_man_strain1@.3:.5^.88", b["pound"] + 1.1, .7, 0)]
+    # he screams and there is no sound. then the sky does it for him
+    t = b["scream"]
+    ev += [("C_man_gasp:.4^.85", t + .02, .5, 0, 1), ("W_Thunder1^.9", t + .74, 1.0, 0), ("W_Thunder1:3.5^.62", t + .78, .8, -.3), ("C_rock_crack:1.2^.8", t + .74, .4, .3)]
+    r0 = t + .9
+    ev += [(f"W_Rain{1 + i % 3}", r0 + 1.5 * i, .15, (-.35, .35, 0)[i % 3]) for i in range(6)] + [("C_rain_puddle:8.0", r0, .15, .3), ("C_rain_cloth:8.0", r0, .13, -.3), ("W_Thunder1:4.0^.7", b["find"] + .3, .16, .4), ("G_Cloth_dig2^.8", t + 1.7, .3, 0)]
+    # the words
+    t = b["text"]
+    ev += [("C_growl_low:2.4^.45", t + .1, .6, 0), ("W_Warden_heartbeat1:.5", t + .9, .7, 0), ("W_Warden_heartbeat1:.5", t + 1.7, .8, 0), ("C_roar_long@.3:1.3^.5", t + 1.5, .34, 0)]
     ev = [(*e, 0) if len(e) == 4 else e for e in ev]
     return sorted((e for e in ev if e[2] > .01), key=lambda e: e[1])
 
@@ -205,8 +235,10 @@ def audio():
         return x + .3 * np.stack([fftconvolve(y[:, c], ir[:, c])[:n] for c in (0, 1)], 1)
     fx = cave(fx, B["arrive"] + .5)
     # he has her hand: the world goes under water, only his heart, his breath and the pull are left
-    a, z = B["grab"] + .36, B["apart"] + .5
+    a, z = B["grab"] + .42, B["apart"] + .56
     k = np.interp(T, [a - .1, a + .12, z - .02, z], [0, 1, 1, 0])[:, None]
+    s0 = B["shock"]                                                             # and in the shock: a second of being deaf
+    k = np.maximum(k, np.interp(T, [s0 - .02, s0 + .06, s0 + .72, s0 + .85], [0, .9, .9, 0])[:, None])
     for x, dull, gain in ((m, 560, .4), (fx, 480, .36)):
         x += k * (sosfiltfilt(butter(2, dull, fs=SR, output="sos"), x, axis=0) * gain - x)
     w = int(.03 * SR)
@@ -222,10 +254,12 @@ def audio():
     hole(m, 1.70, 1.985)
     hole(fx, 1.70, 1.985)                                                       # the grip lost, the first time: her breath is all there is
     own[int(1.985 * SR):int(2.1 * SR)] *= np.linspace(1, 0, int(2.1 * SR) - int(1.985 * SR))[:, None]
-    hole(m, 14.52, 15.9, 0, .3, .12)                                            # the lantern flickers, the tune is not allowed to finish
-    hole(m, B["apart"] + .5, 27.2)
+    hole(m, B["stare"] + .98, B["behind"] + .15, 0, .3, .12)                                            # the lantern flickers, the tune is not allowed to finish
+    hole(m, B["apart"] + .5, B["quiet"] + .2)
     hole(fx, B["apart"] + .5, B["gone"] - .06)                                  # the grip lost, the second time
     hole(own, B["apart"] + .56, B["gone"] + .1)
+    for x in (m, fx):                                                           # his scream has no sound
+        hole(x, B["scream"] + .3, B["scream"] + .72, .0, .01, .05)
     hole(m, B["pic"] + .02, B["fist"] - .02, 0, .1, .5)                         # the picture
     hole(fx, B["pic"] + .15, B["fist"] - .1, .4, .3, .3)
     hole(m, B["arrive"], B["arrive"] + .95, 0, .3, .06)                         # through: the world stops for a breath
@@ -241,7 +275,7 @@ def audio():
     db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
     print("music over effects, dB per 5 s:", [round(db(m[i:i + 5 * SR]) - db((fx + own)[i:i + 5 * SR] * FX)) for i in range(0, n, 5 * SR)])
     mix = m + (fx + own) * FX
-    v = np.interp(T, [0, B["foot"] + 1.4, B["foot"] + 3.0, B["DUR"]], [1, 1, 1.12, 1.35])[:, None]          # it only gets louder, and then the picture is cut
+    v = np.interp(T, [0, B["foot"] + 1.4, B["foot"] + 3.0, B["text"], B["DUR"]], [1, 1, 1.12, 1.2, 1.35])[:, None]          # it only gets louder, and then the picture is cut
     mix = mix * v
     mix[-int(.012 * SR):] *= np.linspace(1, 0, int(.012 * SR))[:, None]
     raw, out = os.path.join(BUILD, "mix_raw.wav"), os.path.join(BUILD, "mix.wav")

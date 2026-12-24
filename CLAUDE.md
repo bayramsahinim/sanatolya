@@ -110,15 +110,18 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   User verdict, 24 Dec 2026: "genel olarak wow olmadım". Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
-- **Newest silent episode: `episodes/taken/` ("Taken, part 1", new Nether finale, 60 s, 24 Dec 2026, verdict not in yet).** Built to the user's own briefs (v2 fccc9cd,
-  v3 407a0c9). The user's rules for this series: teens and adults, believable and cinematic, not childish; 55-60 s; **no subscribe screen, no cheerful outro, no white flash,
-  no text at all, not even "to be continued", no black at the end**: the picture is cut at its strongest point. Faces large **but whole** (user, 24 Dec 2026: "çok yakından… bazı şeyler ekrana sığmıyor"): hair, bow, both
-  arms and the wolf fit in the frame; `WIDE` in `world/shots.js` sets the step back per shot; hook = the grip that
-  fails, then a match cut to the same two hands on a happy morning. Recurring things: her pink bow (on his arm from the tying shot on), the torn piece of her dress (its tearing is
-  shown), the family portrait, the wolf (hears danger first, finds things, jumps first). **The finale must stay simple** (user, 24 Dec 2026:
-  "Final çok karışık ya… Nether'a girince bir büyülensinler… çok korksunlar… kıza ait bir ipucu bulsunlar, bölüm orada bitsin"): they come out of the portal, wonder (long shots of the
-  Nether, `world/vale.js` `ledge`), one ghast scares them, the wolf finds the torn cloth, first smile, and one single take rises: straight from above they stand in a giant footprint rimmed with lava (`plain`; without the glowing rim muted viewers did not see it was a print), then the prints lead to a
-  fortress where one purple window lights up. The purple giant, the girl in its palm and the red-eyed one it fears are **not** in part 1; they are kept for part 2 (old version: commit 87edda2).
+- **Newest silent episode: `episodes/taken/` ("Taken, part 1", 80 s, 24 Dec 2026). User verdict on the 60 s version: "aşırı beğendim… çok aşırı beğendim".** This is the
+  reference for silent episodes. Rules for this series: teens and adults, believable and cinematic, not childish; no subscribe screen, no cheerful outro, no white flash, no black at the end.
+  Faces large **but whole** (hair, bow, both arms and the wolf fit in the frame; `WIDE` in `world/shots.js` sets the step back per shot).
+  **The end must say that a part 2 is coming** (user, 24 Dec 2026: "İnsanlar Part 2 olduğunu anlamalı"): "TO BE CONTINUED / PART 2 COMING SOON" over the last picture (`title()`); no other text in the film.
+  **Not everything at once** (user: "Her şey bir anda oluyor. İlk başta da"): the happy part runs at 3/4 speed, and big moments get their own beats: supper face to face, he sees the eyes
+  behind her before she does, she is taken in front of him, his frozen hand (shock), then alone in the frame, his empty palm, the anger (three blows on the ground), a scream with **no sound**, and
+  thunder answers. Emotion scenes like this are what the user asked for.
+  **A clue must be big and clearly hers**: the framed picture of the two of them (`photo()`; on the supper table, in her pocket at the gate, under ash in the Nether, he blows the ash away). The torn cloth was "çok küçük, anlayamadım".
+  Hook = the grip that fails, then a match cut to the same two hands on a happy morning. Recurring things: her pink bow (on his arm from the tying shot on), the family portrait, the wolf (hears danger first,
+  finds things, jumps first). The finale stays simple: they come out of the portal, wonder (`world/vale.js` `ledge`), one ghast scares them, the wolf finds the picture, and one take rises: straight from above they
+  stand in a giant footprint rimmed with lava (`plain`), then the prints lead to a fortress where one purple window lights up. The purple giant, the girl in its palm and the red-eyed one it fears are kept for part 2 (commit 87edda2).
+  **Time:** `beats.json` = when a shot is on screen; `scene.json` = each shot's own clock (`at`) and how fast it runs (`rate`). `shots.js` and the older half of `mix.py` use the shot clock, `film()` converts it; `score.py` is in screen time (`mv()` moves written passages).
   Part 2 only when the user asks.
   **Voices:** no Minecraft "player breathe" loops (user: repeating "Ah/Hah" sounds fake). Real CC0 breaths, whines, rain, rock and roars are in `assets/audio/taken_cc0/`
   (`SOURCE.txt`), one breath per feeling, no two alike in a scene. Gemini TTS cannot make breaths (it reads the instructions aloud). Cut new ones from Freesound (CC0 only).
