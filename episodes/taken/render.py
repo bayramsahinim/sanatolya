@@ -1,4 +1,4 @@
-"""Final compositing of Taken (1080x1920, 30 fps): the picture stays clean, the only text comes after the cut to black, for less than half a second.
+"""Final compositing of Taken (1080x1920, 30 fps): the picture stays clean, no text, no black at the end.
 
 usage: node episodes/taken/world/render.mjs --workers=3 --worker=K      (K = 0..2, resumable)
        python -m episodes.taken.render video
@@ -9,7 +9,6 @@ import os
 import subprocess
 import sys
 
-import cairo
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -19,31 +18,8 @@ B = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bea
 DUR = B["DUR"]
 
 
-def draw_line(cx, t):
-    """to be continued: small, at the bottom, like the captions of the other films"""
-    k = 1 if t > B["black"] + .05 else 0
-    if k <= 0:
-        return
-    cx.select_font_face("Jersey 10", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-    cx.set_font_size(74)
-    s = "to be continued"
-    x = W / 2 - cx.text_extents(s).x_advance / 2
-    for d, v in ((5, .2), (0, 1)):
-        cx.move_to(x + d, 1556 + d)
-        cx.set_source_rgba(v, v, v, k)
-        cx.show_text(s)
-
-
 def frame_img(t, world):
-    im = Image.open(world).convert("RGB")
-    if t < B["black"]:
-        return im
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
-    draw_line(cairo.Context(s), t)
-    s.flush()
-    ov = Image.frombuffer("RGBa", (W, H), bytes(s.get_data()), "raw", "BGRa", 0, 1).convert("RGBA")
-    im.paste(ov, (0, 0), ov)
-    return im
+    return Image.open(world).convert("RGB")
 
 
 def _render(n):

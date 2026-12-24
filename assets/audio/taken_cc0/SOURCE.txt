@@ -1,0 +1,25 @@
+Real recordings from freesound.org, all under Creative Commons 0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/).
+The licence line on every sound page was read on 24 Dec 2026. Page: https://freesound.org/s/<id>/ . Cut from the site's HQ mp3 previews, high-passed, faded.
+
+girl_gasp            826714  Woman Gasping, by Soundjougi
+girl_gasp_deep, girl_relief, man_shaky   234335  Breath, by mcroce
+girl_fast            844097  heavy_breathing_female, by perspektywa_tn
+man_run1 / man_run2  716947, 716948  Guy_RunAndBreath1/2, by vadersfear
+man_strain1/2, man_exhale   843335  Breathe Running, by SPAudiobooks
+man_gasp             318077  Whimper_Gasp_1_Male, by Drkvixn91
+man_sob              481763  R21-33-Man Sobs, by craigsmith
+man_sniff            170306  Running Nose, by unfa
+dog_whine1-4         742053  Dog whine, by T_saurus
+dog_growl1           461518  dog_growling 2, by 15GPanskaBokstefflova_Nicola
+dog_growl2           401820  dog_growling_mono_4824, by Mystikuum
+dog_bark             625501  Animal Dog Bark And Growl 01, by abhisheky948
+rain_cloth           497151  Rain Underneath Umbrella, by TariqMK
+rain_puddle          556320  rain falling into small puddle, by jsoccer99
+rock_crack           489904  RockCrack02, by falcospizaetus
+rock_fall1/2         675741  S10-20 Heavy stone falling onto stone, by craigsmith
+wind_low             826179  Wind ambient, by Gamexplosion
+lava_bed             883450  Lava Ambience, by IENBA
+roar_long            345736  NPX Deep Roar Echo 1, by noahpardo
+roar_rise            469123  Demon_Lion_Monster_Growl_Roar, by Manim8
+growl_low            874627  slow pitch growl, by duhduhduh
+growl_rough          366837  Growl and Roar, by Jofae

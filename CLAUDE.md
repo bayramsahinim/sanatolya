@@ -110,21 +110,22 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   User verdict, 24 Dec 2026: "genel olarak wow olmadım". Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
-- **Newest silent episode: `episodes/taken/` ("Taken, part 1", v3, 57 s, 24 Dec 2026, verdict not in yet).** Built to the user's own 12-scene brief, which
-  replaced v2 (v2 is commit fccc9cd). The user's rules for this series: teens and adults, believable and cinematic, not childish; 55-58 s; **no subscribe
-  screen, no cheerful outro, no white flash**, no text except at most .5 s "to be continued"; faces large; hook = the grip that fails, then a match cut to
-  the same two hands on a happy morning. Recurring things: her pink bow (on his arm from the tying shot on), the torn piece of her dress (not the bow), the family
-  portrait, the wolf (hears danger first, finds things, jumps first). The purple giant is afraid of **the red-eyed one: never explained in part 1**.
-  Part 2 only when the user asks.
-  **Music for silent episodes** (v1 was "cok kesik kesik ve uyumsuz"): one tune (`US`/`HOME`, the family), one tempo, one harmony line (`HARM`); happy on piano, then it loses
-  its warmth, runs in minor, comes back alone and slow, and drives. Check that every tune note fits its chord. `write_notes()` ties held chord tones.
-  Three real silences: the grip lost, the lantern out, before the red eyes. `mix.py`: `^0.6` after a sound name plays it deeper and slower.
-  `world/shots.js`: extra props of v3 stand after `// ---- what this part needs`; every camera move that passes behind somebody must keep them in frame
-  (check strips of 3 frames). Same commands as `last_torch` with `taken` as the name; edited shots: delete their `build/taken/world/fNNNNN.jpg` and
-  rerun the 3 workers. The score also needs `apt-get install musescore-general-soundfont-lossless`. Keep the mp4 under 100 MB (GitHub limit).
+- **Newest silent episode: `episodes/taken/` ("Taken, part 1", final revision, 57.5 s, 24 Dec 2026, verdict not in yet).** Built to the user's own briefs (v2 fccc9cd,
+  v3 407a0c9). The user's rules for this series: teens and adults, believable and cinematic, not childish; 55-60 s; **no subscribe screen, no cheerful outro, no white flash,
+  no text at all, not even "to be continued", no black at the end**: the last frame is the red eyes, the roar is cut at its strongest point. Faces large; hook = the grip that
+  fails, then a match cut to the same two hands on a happy morning. Recurring things: her pink bow (on his arm from the tying shot on), the torn piece of her dress (its tearing is
+  shown), the family portrait, the wolf (hears danger first, finds things, jumps first). The purple giant is afraid of **the red-eyed one: never explained in part 1**; its horned
+  black shape (`loom`) rises behind him when she points, because muted viewers took the red eyes for the purple giant's. Part 2 only when the user asks.
+  **Voices:** no Minecraft "player breathe" loops (user: repeating "Ah/Hah" sounds fake). Real CC0 breaths, whines, rain, rock and roars are in `assets/audio/taken_cc0/`
+  (`SOURCE.txt`), one breath per feeling, no two alike in a scene. Gemini TTS cannot make breaths (it reads the instructions aloud). Cut new ones from Freesound (CC0 only).
+  **Music:** one tune (`US`/`HOME`, the family), one tempo, one harmony line (`HARM`), a new colour per part; the abduction has **no** cheerful tune, brass fanfare, woodwinds or
+  pizzicato, only low strings, low drums, clusters. Check that every tune note fits its chord. `write_notes()` ties held chord tones. Real silences: the grip lost (twice), the lantern
+  out, the picture, before the red eyes. `mix.py`: `^0.6` after a sound name plays it deeper and slower; the 5th value 1 = inside his head (stays clear while the world goes dull).
+  `world/shots.js`: every camera move that passes behind somebody must keep them in frame (check strips). Same commands as `last_torch` with `taken` as the name; edited shots: delete their
+  `build/taken/world/fNNNNN.jpg` and rerun the 3 workers. The score also needs `apt-get install musescore-general-soundfont-lossless`. Keep the mp4 under 100 MB (GitHub limit).
 - **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
   <name>` asks about story, sound and pacing. It sees the picture and hears the sound, but it also invents things: check each claim
-  against `mix.py` and the frames. Focus now: these silent Minecraft animations (user, 24 Dec 2026).
+  against `mix.py` and the frames. Also ask it about a **muted** copy: that shows where the story does not read. Focus now: these silent Minecraft animations (user, 24 Dec 2026).
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
   `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;
   `python3 -m episodes.ghast_cat.mix audio`, then `final`; `python3 -m episodes.ghast_cat.cover`. Install the fonts from
