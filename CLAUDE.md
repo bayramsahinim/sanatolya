@@ -114,9 +114,9 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   reference for silent episodes. Rules for this series: teens and adults, believable and cinematic, not childish; no subscribe screen, no cheerful outro, no white flash, no black at the end.
   Faces large **but whole** (hair, bow, both arms and the wolf fit in the frame; `WIDE` in `world/shots.js` sets the step back per shot).
   **The end must say that a part 2 is coming** (user, 24 Dec 2026: "İnsanlar Part 2 olduğunu anlamalı"): "TO BE CONTINUED / PART 2 COMING SOON" over the last picture (`title()`); no other text in the film.
-  **A few spoken words, only at the biggest moments** (user, 24 Dec 2026: "çok az diyalog… çok minimal, çok önemli yerlerde sadece… duyguyu hissettir"): "Don't let go!" (hook, then again at the gate), "NOOO!" (she is taken),
-  "Whoa…" (the Nether opens), "I'm coming." (the picture). The scream at the sky stays silent. Clips in `assets/audio/taken_voice/`, lip movement with `say()`, music ducked in `mix.py`. For a man's shout use a low voice
-  (Algenib; Fenrir screams come out high and sound like a woman). Bracketed directions like "[deep, hoarse]" are sometimes read aloud: cut the clip by Whisper times.
+  **Voices: never TTS** (user, 24 Dec 2026, on five Gemini lines: "Hiç beğenmedim… hiç uyumamış"). Only real recordings (CC0), very few, at the biggest moments. The big "NOOO!" belongs to
+  the shot where **he looks up at the sky** (`scream`), not to the supper table. The user picks by ear from a short numbered reel laid over the real scene; I cannot hear and the AI judge contradicts itself.
+  Clips: `assets/audio/taken_voice/` (`V_No`, `V_Girl` in `mix.py`, own bus, music ducked).
   **Not everything at once** (user: "Her şey bir anda oluyor. İlk başta da"): the happy part runs at 3/4 speed, and big moments get their own beats: supper face to face, he sees the eyes
   behind her before she does, she is taken in front of him, his frozen hand (shock), then alone in the frame, his empty palm, the anger (three blows on the ground), a scream with **no sound**, and
   thunder answers. Emotion scenes like this are what the user asked for.
