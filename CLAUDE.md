@@ -102,12 +102,14 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
 - **How to series, part 2: `episodes/sleep/`** (23 Dec 2026, user: "beğendim ama sadece sesi beğenmedim"). The first voice was the fallback
   model `gemini-2.5-flash-preview-tts`: **don't use it for Minecraft episodes, wait for the next day's quota**. Adds night mobs (`world/mobs.js`: zombie,
   skeleton, spider, sheep, woolly creeper), a double bed with a blanket, a dirt hut that builds itself.
-- **Series without a narrator: `episodes/rescue/`** (23 Dec 2026, the user's idea: "anlatımsız video, video konuşsun… part part"). The hero
-  tries to rescue the girl; every way out leads into the next trouble, fast, but with one quiet moment before the last third. No
-  captions, only the button and "To be continued...". All cut times are in `beats.json` (read by `world/shots.js`, `render.py`
-  and `mix.py`), so no `voice` or `env` step: stills, full render, `render video`, `mix audio`, `mix final`, `cover a`.
-  `world/wild.js` has the ravine, dark wood, pumpkin patch, portals, nether, `Ender`. Story: 1 taken (done), 2 nether,
-  3 castle (ends on a scream), 4 the screams are the monsters': she has them clean ("HERS" sign).
+- **Videos without a narrator: `episodes/last_torch/`** (24 Dec 2026). The first try, `episodes/rescue/` ("The Rescue, part 1"), was
+  **rejected** by the user ("çok anlamsız ve saçma… hiç beğenmedim"): trouble after trouble, nobody to care about. Don't continue it.
+  The new recipe: one rule the picture teaches in 5 s (light keeps monsters away), one want, one hard choice (he throws her his only
+  light), a payoff, then one dry joke (there was a bridge all along). `beats.json` holds all times. `world/rig.js` is the actor rig
+  (bending limbs, planted feet, gaze, brows, tears, hair and scarf that follow), `world/set.js` the set, `score.py` the music.
+  Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
+  `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
+  `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
   `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;
   `python3 -m episodes.ghast_cat.mix audio`, then `final`; `python3 -m episodes.ghast_cat.cover`. Install the fonts from
