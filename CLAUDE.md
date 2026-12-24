@@ -110,6 +110,9 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   Delivered 24 Dec 2026, user verdict not in yet. Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
+- **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
+  <name>` asks about story, sound and pacing. It sees the picture and hears the sound, but it also invents things: check each claim
+  against `mix.py` and the frames. Focus now: these silent Minecraft animations (user, 24 Dec 2026).
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
   `--workers=3 --worker=0|1|2` for all frames (about 4 min, resumable); `python3 -m episodes.ghast_cat.render video`;
   `python3 -m episodes.ghast_cat.mix audio`, then `final`; `python3 -m episodes.ghast_cat.cover`. Install the fonts from
