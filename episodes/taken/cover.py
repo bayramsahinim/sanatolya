@@ -1,7 +1,7 @@
 """Shorts / Reels cover of Taken (2160x3840), from the same block world. Title and faces stay inside the middle 4:5
 (y 285-1635 of 1920) that YouTube and the Instagram grid keep.
 
-usage: node episodes/taken/world/render.mjs --cover=a && python -m episodes.taken.cover
+usage: node episodes/taken/world/render.mjs --cover=b && python -m episodes.taken.cover b   (a = the old one: sword and wolf at the gate)
 """
 import os
 import sys
@@ -12,7 +12,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 from episodes.taken.render import BUILD, ROOT, H, W
 
 LINES = [("TAKEN", 1.0, (1, 1, 1)), ("PART 1", 0.42, (0.93, 0.62, 1.0))]
-TOP = {"a": 432}   # baseline of the first line
+TOP = {"a": 432, "b": 462}   # baseline of the first line
 
 
 def title(c, y, width=600):
@@ -38,7 +38,7 @@ def main(ks):
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 2 * W, 2 * H)
         c = cairo.Context(s)
         c.scale(2, 2)
-        title(c, TOP[k])
+        title(c, TOP[k], 560 if k == "b" else 600)
         t = Image.frombuffer("RGBa", (2 * W, 2 * H), bytes(s.get_data()), "raw", "BGRa", 0, 1).convert("RGBA")
         soft = t.getchannel("A").resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(9)).resize((2 * W, 2 * H)).point(lambda v: min(150, int(v * 0.9)))
         im.paste((8, 6, 16, 255), (0, 0), soft)
@@ -49,4 +49,4 @@ def main(ks):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "a")
+    main(sys.argv[1] if len(sys.argv) > 1 else "b")
