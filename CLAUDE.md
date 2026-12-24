@@ -135,6 +135,8 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   `build/taken/world/fNNNNN.jpg` and rerun the 3 workers. The score also needs `apt-get install musescore-general-soundfont-lossless`. Keep the mp4 under 100 MB (GitHub limit).
 - **`episodes/one_last_throw/` ("One Last Throw", 55 s, 24 Dec 2026; the user's verdict is not in yet).** Made from the user's own script (PDF) after a set of reference videos
   from a professional Minecraft animation channel; techniques only, no stories, frames or music from there. No text at all on screen.
+  **v2 (user's revision, 24 Dec 2026):** "hook kötü, video normal düz başlasın": it now opens on the sunny morning with human Steve, told in order; no zombie prologue, no riddle. The user will lay a song (Duncan Laurence, Arcade)
+  over it: cues in `MUSIC.md` (0-13 calm, 13-24 tension, 24-40 rise, 40-45.87 no music, iron at 45.87, chorus at 46.0, the hug at 51.17). The delivered file has effects only: `mix sfx`, then `mix nomusic`. `score.py` still fits the old cut.
   The **best acting rig so far**: `world/rig.js` (rubber limbs, planted feet through `steps()`, brows, lids, iris, tears, mouth), `world/wolf.js` (ears, tail, paws, neck, jaw, tongue move on their own; the ears
   turn before the body does), `world/props.js` (helmet with ring and scratch, bracelet, branch), `world/set.js` (one place, four lights: night, pre-dawn, dawn, day). Copy this for new acting-heavy stories.
   Lessons: one object carries the story (joke, then armour, then rescue), with the **same metal sound** each time (`iron()` in `mix.py`); the music is cut at 40.0 s and returns only when we see who saved him;

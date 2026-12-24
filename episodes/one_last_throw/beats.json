@@ -1,10 +1,10 @@
 {
   "DUR": 55.0,
-  "come": 0.0, "wait": 2.3, "hand": 3.15,
-  "pat": 4.0, "throw1": 5.45, "find": 7.0, "gift": 8.6, "wear": 10.0, "laugh": 11.5,
-  "lift": 13.0, "night": 13.65, "two": 15.0, "first": 16.25, "leap": 17.45, "knock": 18.4, "roll": 19.0,
+  "come": 0.0, "wait": 2.3, "hand": 3.0,
+  "pat": 3.65, "throw1": 4.95, "find": 6.5, "gift": 8.1, "wear": 9.5, "laugh": 10.95,
+  "lift": 12.35, "night": 13.0, "two": 14.7, "first": 16.25, "leap": 17.45, "knock": 18.4, "roll": 19.0,
   "bite": 20.0, "mark": 21.15, "leave": 23.0,
   "again": 24.0, "wrist": 25.5, "eyes": 27.3, "known": 30.5,
   "light": 32.0, "last": 33.7, "gone": 36.05, "alone": 37.5,
-  "sun": 40.0, "rim": 46.0, "who": 47.6, "smile": 49.2, "home": 50.7
+  "sun": 40.0, "rim": 46.85, "who": 48.25, "smile": 49.5, "home": 50.75
 }

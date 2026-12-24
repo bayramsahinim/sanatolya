@@ -2,7 +2,8 @@
 Every paw is taken from the animation itself (build/one_last_throw/steps.json <- render.mjs --steps=1). The helmet has ONE voice (iron()): the joke, the blow
 at night and the rescue ring with the same metal. The music is cut at 40.0 and only comes back once we know who dropped the helmet.
 
-usage: python -m episodes.one_last_throw.mix audio | final
+usage: python -m episodes.one_last_throw.mix audio | final   (with score.py)
+       python -m episodes.one_last_throw.mix sfx | nomusic     (effects only: the user lays a song over it; cues in MUSIC.md)
 """
 import json
 import os
@@ -18,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 BUILD, NAME = os.path.join(ROOT, "build", "one_last_throw"), "Just_Needy_One_Last_Throw"
 B, FX = json.load(open(os.path.join(HERE, "beats.json"))), .32
-CLANG = B["sun"] + 4.12
+CLANG, FIRE = B["sun"] + 5.87, B["sun"] + 1.6
 
 
 def plan():
@@ -43,28 +44,30 @@ def plan():
 
     def birds(ts, g):
         ev.extend((f"W_Parrot_idle{1 + i % 2}^{(1.0, 1.15, .92)[i % 3]}", t, g * (1, .7, .85)[i % 3], (-.7, .6, .2, -.4)[i % 4]) for i, t in enumerate(ts))
-    # 1 before dawn
-    ev += [("C_wind_low@2:4.2^.8", 0, .3, 0), ("S_Zombie_idle1", .04, .62, -.25)]
+    # 1 an ordinary morning
+    birds((.25, 1.3, 2.5, 4.2, 5.6, 7.1, 8.7, 8.95, 10.5, 12.4), .13)
     for t in (.0, .07, .2, .27, .4, .47):
         ev.append((f"W_Wolf_step{1 + int(t * 100) % 2}", t, .55, .5 - t))
     ev += [("W_Wolf_step1", .74, .6, .1), ("G_Wood_hit1^1.25", 1.24, .5, -.1), ("G_Wood_hit1^1.4", 1.38, .22, -.1), ("G_Cloth_dig2^.9", 1.62, .26, .1), ("W_Wolf_panting:1.0", 1.95, .24, .1)]
-    tail(1.75, 3.1, .11)
-    ev += [("S_Zombie_idle2^.92", 2.25, .4, -.3), ("G_Cloth_dig3^.8", 3.2, .24, -.1)]
+    tail(1.75, 2.95, .11)
+    ev += [("W_Wolf_idle3", 1.55, .3, .1), ("G_Cloth_dig3^.9", 2.95, .2, -.1)]
     # 2 the game
-    birds((4.15, 5.0, 6.1, 7.6, 9.2, 9.45, 11.0, 12.9), .13)
     t = b["pat"]
     ev += [("G_Cloth_dig2", t + .04, .34, 0), ("G_Cloth_dig2^1.1", t + .62, .28, 0), ("W_Wolf_idle1", t + .75, .24, .1)]
     r = b["throw1"] + .92
-    ev += [("G_Cloth_dig3", r - .3, .34, -.2), ("G_Cloth_dig1^1.25", r - .02, .46, -.1), ("W_Wolf_idle2^1.1", r + .08, .3, .1)]
-    feet(6.57, 7.32, .5, .1, .8, (r + .2, 7.0))
-    feet(6.7, 7.62, .55, -.6, 0, (7.0, 9))
-    ev += [("G_Wood_hit1^1.3", 7.14, .4, .5), ("G_Grass_hit2", 7.4, .35, 0), ("W_Wolf_idle3", 7.72, .34, .1), ("M_Equip_iron1", 8.2, .62, .3), ("W_Metal_hit1^1.2", 8.4, .2, .3)]
-    feet(8.35, 9.45, .4, .7, .2, (8.6, 9.5))
-    ev += [("W_Equip_iron2^1.1", 8.95, .16, .3), ("W_Equip_iron2", 9.25, .15, .2), ("G_Cloth_dig2^.9", 9.5, .22, .3)]
-    tail(9.4, 9.95, .11)
-    ev += [("W_Equip_iron2", 10.4, .3, 0)]
-    iron(10.74, .62)                                             # over the eyes
-    ev += [("G_Cloth_dig2^1.3", 10.98, .2, 0), ("W_Wolf_idle1^1.15", 11.2, .36, .1)]
+    ev += [("G_Wood_hit1^1.45", b["throw1"] + .02, .26, -.1), ("G_Cloth_dig3", r - .3, .34, -.2), ("G_Cloth_dig1^1.25", r - .02, .46, -.1), ("W_Wolf_idle2^1.1", r + .08, .3, .1)]
+    d = b["find"]
+    feet(r + .2, r + .95, .5, .1, .8, (r + .2, d))
+    feet(d - .3, d + .62, .55, -.6, 0, (d, 99))
+    ev += [("G_Wood_hit1^1.3", d + .14, .4, .5), ("G_Grass_hit2", d + .4, .35, 0), ("W_Wolf_idle3", d + .72, .34, .1), ("M_Equip_iron1", d + 1.2, .62, .3), ("W_Metal_hit1^1.2", d + 1.4, .2, .3)]
+    d = b["gift"]
+    feet(d - .25, d + .85, .4, .7, .2, (d, 99))
+    ev += [("W_Equip_iron2^1.1", d + .35, .16, .3), ("W_Equip_iron2", d + .65, .15, .2), ("G_Cloth_dig2^.9", d + .9, .22, .3)]
+    tail(d + .8, d + 1.35, .11)
+    d = b["wear"]
+    ev += [("W_Equip_iron2", d + .4, .3, 0)]
+    iron(d + .74, .62)                                           # over the eyes
+    ev += [("G_Cloth_dig2^1.3", d + .98, .2, 0), ("W_Wolf_idle1^1.15", d + 1.2, .36, .1)]
     for p in (.62, .96):                                         # pat, pat
         ev += [("W_Metal_hit1^1.45", b["laugh"] + p, .24, .1), ("G_Cloth_dig2^1.1", b["laugh"] + p, .3, .1)]
     ev += [("W_Wolf_panting:1.2", b["laugh"] + .1, .2, .2), ("M_Equip_iron1^1.05", b["lift"] + .1, .5, .1)]
@@ -72,7 +75,7 @@ def plan():
     t = b["night"]
     ev += [("C_wind_low@5:6.3^.7", t - .02, .42, 0), ("M_Equip_iron1", t + .66, .8, 0), ("W_Equip_chain1", t + .8, .3, 0), ("C_dog_growl1:1.0", t + .75, .34, .4)]
     ev += [("S_Zombie_idle3", b["two"] + .05, .66, .5), ("S_Zombie_idle1^.88", b["two"] + .6, .5, .7), ("C_dog_growl2:1.0", b["two"] + .15, .5, -.1)]
-    feet(14.6, 16.5, .4, .7, .4, (15.0, 16.25))
+    feet(b["two"] - .4, b["two"] + 1.5, .4, .7, .4, (b["two"], b["first"]))
     feet(15.75, 16.67, .45, .5, .2, (16.25, 17))
     h = b["first"] + .52
     ev += [("C_man_strain1:.5", h - .1, .5, -.1), ("G_Strong_attack1", h, .62, .1), ("T_Zombie_hurt1", h + .03, .6, .2), ("G_Grass_hit2^.75", h + .47, .7, .4), ("G_Cloth_dig1^.8", h + .5, .45, .4), ("C_dog_bark", h + .02, .36, -.4), ("C_dog_bark^1.05", h + .32, .36, -.4)]
@@ -105,16 +108,16 @@ def plan():
     feet(35.85, 37.45, .36, .3, .8, (36.05, 37.5))
     ev += [("G_Wood_hit1^1.3", 36.82, .16, .7), ("G_Cloth_dig1^.8", 38.05, .36, -.1), ("G_Grass_hit1^.8", 38.45, .34, -.1), ("C_man_exhale^.88", 39.0, .3, 0)]
     # 7 no music. a small fire, and then, from far away, paws
-    ev += [("C_wind_low@4:7.6^.9", 39.9, .3, 0), ("G_Fire:2.62", 41.5, .11, 0), ("C_man_sniff^.88", 40.55, .22, 0), ("C_man_strain2:.3^.85", 41.95, .22, 0)]
-    birds((40.9, 45.3), .07)
-    for i, x in enumerate(np.arange(42.0, 42.7, .145)):
-        ev.append((f"W_Wolf_step{1 + i % 2}", x, .1 + .035 * i, .8))
+    ev += [("C_wind_low@4:7.6^.9", 39.9, .3, 0), ("C_man_sniff^.88", 40.55, .26, 0), ("C_man_strain2:.3^.85", FIRE + .4, .22, 0), ("C_man_exhale^.85", 43.75, .2, 0)]
+    birds((40.9,), .07)
+    for i, x in enumerate(np.arange(CLANG - 2.55, CLANG - 1.42, .145)):
+        ev.append((f"W_Wolf_step{1 + i % 2}", x, .08 + .03 * i, .8))
     for s in json.load(open(os.path.join(BUILD, "steps.json"))):
         if abs(s["ta"] - (CLANG - 1.5)) < .03:
-            ev += [(f"W_Wolf_step{1 + i % 2}", t, .28 + .62 * ((t - 42.6) / 1.1) ** 1.4, .8 - .55 * (t - 42.6)) for i, (t, _, _) in enumerate(s["hits"])]
+            ev += [(f"W_Wolf_step{1 + i % 2}", t, .28 + .62 * (max(0, t - CLANG + 1.52) / 1.1) ** 1.4, .8 - .55 * (t - CLANG + 1.52)) for i, (t, _, _) in enumerate(s["hits"])]
     ev += [("G_Wood_hit1^.95", CLANG - .15, .5, .25)]
     iron(CLANG, 1.15)
-    ev += [("C_man_gasp:.5^.92", CLANG + .5, .34, 0), ("W_Wolf_step1", CLANG + .42, .2, .3), ("W_Wolf_step2", CLANG + .55, .18, .3)]
+    ev += [("C_man_gasp:.5^.92", CLANG + .5, .3, 0), ("W_Wolf_step1", CLANG + .42, .2, .3), ("W_Wolf_step2", CLANG + .55, .18, .3)]
     t = b["rim"]
     ev += [("G_Cloth_dig2^.9", t + .2, .28, -.2), ("W_Equip_iron2", t + .5, .44, 0), ("C_man_exhale:1.1", t + 1.0, .26, 0)]
     ev += [("W_Wolf_idle1", b["who"] + .55, .5, 0), ("W_Wolf_panting:1.3", b["who"] + .8, .24, 0)]
@@ -129,7 +132,7 @@ def plan():
     return sorted((e for e in ev if e[1] < B["DUR"]), key=lambda e: e[1])
 
 
-def audio():
+def audio(music=True):
     n = int(B["DUR"] * SR)
     fx = np.zeros((n + 14 * SR, 2))
     for name, t, g, p in plan():
@@ -137,6 +140,17 @@ def audio():
         fx[i:i + len(x), 0] += x * g * min(1, 1 - p * .7)
         fx[i:i + len(x), 1] += x * g * min(1, 1 + p * .7)
     fx = fx[:n]
+    x, a, z = get("G_Fire"), int((FIRE - .05) * SR), int(CLANG * SR)      # the fire: the game's own, looped without a seam; it grows, and dies the instant the iron touches
+    w = int(.45 * SR)
+    x = x[:int(1.75 * SR)].copy()
+    x[:w] *= np.linspace(0, 1, w) ** .5
+    x[-w:] *= np.linspace(1, 0, w) ** .5
+    fire = np.zeros(z - a + 2 * len(x))
+    for i in range(0, z - a, len(x) - w):
+        fire[i:i + len(x)] += x
+    fire = fire[:z - a] * np.linspace(.15, .42, z - a)
+    fire[-240:] *= np.linspace(1, 0, 240)
+    fx[a:z] += fire[:, None]
     m, _ = sf.read(os.path.join(BUILD, "score.wav"))
     m = np.pad(m, ((0, max(0, n - len(m))), (0, 0)))[:n]
 
@@ -149,7 +163,6 @@ def audio():
     hole(m, 10.72, 11.5, 0, .03, .01)                            # over the eyes
     hole(m, 18.54, 19.98, 0, .02, .03)                           # the blow: only iron
     hole(m, 40.0, B["who"], 0, .05, .05)                         # the script: no music from 40 s on
-    hole(fx, 41.5 + 2.6, CLANG - .004, .9, .01, .002)
     act = np.abs(m).max(1) > .004
     e = np.sqrt(np.convolve((m ** 2).mean(1)[::480], np.ones(180) / 180, "same") + 1e-9)
     ref = np.percentile(e, 80)                                   # ride the fader: the quiet parts must be heard on a phone
@@ -160,6 +173,13 @@ def audio():
     print("music dB per 2.5 s:  ", [round(db(m[i:i + SR * 5 // 2])) for i in range(0, n, SR * 5 // 2)])
     print("effects dB per 2.5 s:", [round(db(fx[i:i + SR * 5 // 2] * FX)) for i in range(0, n, SR * 5 // 2)])
     mix = m + fx * FX
+    if not music:                                                # the song is laid over it later: the effects keep the level they have in the full mix
+        out = os.path.join(BUILD, "sfx.wav")
+        x = fx * FX * 10 ** (2.7 / 20)
+        x[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None]
+        print("peak", np.abs(x).max())
+        x = np.tanh(x / .79) * .79 if np.abs(x).max() > .79 else x
+        return sf.write(out, x.astype(np.float32), SR, subtype="PCM_24") or print(out)
     mix[-int(.35 * SR):] *= (np.linspace(1, 0, int(.35 * SR)) ** .7)[:, None]
     raw, out = os.path.join(BUILD, "mix_raw.wav"), os.path.join(BUILD, "mix.wav")
     sf.write(raw, mix.astype(np.float32), SR, subtype="FLOAT")
@@ -177,11 +197,11 @@ def audio():
     print(out, f"gain {gain:.1f} dB, {-14 - err:.1f} LUFS, {len(plan())} sounds")
 
 
-def final():
-    o = os.path.join(ROOT, "output", NAME + ".mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(BUILD, "video_silent.mp4"), "-i", os.path.join(BUILD, "mix.wav"), "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", o], check=True)
+def final(wav="mix.wav", tag=""):
+    o = os.path.join(ROOT, "output", NAME + tag + ".mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(BUILD, "video_silent.mp4"), "-i", os.path.join(BUILD, wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", o], check=True)
     print(o, os.path.getsize(o) // 1024 // 1024, "MB")
 
 
 if __name__ == "__main__":
-    audio() if sys.argv[1] == "audio" else final()
+    {"audio": audio, "final": final, "sfx": lambda: audio(False), "nomusic": lambda: final("sfx.wav", "_NO_MUSIC")}[sys.argv[1]]()
