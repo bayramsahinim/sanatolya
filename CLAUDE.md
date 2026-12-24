@@ -110,7 +110,7 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   User verdict, 24 Dec 2026: "genel olarak wow olmadım". Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
-- **Newest silent episode: `episodes/taken/` ("Taken, part 1", 80 s, 24 Dec 2026). User verdict on the 60 s version: "aşırı beğendim… çok aşırı beğendim".** This is the
+- **Newest silent episode: `episodes/taken/` ("Taken, part 1", 80 s, 24 Dec 2026). User verdict on the 60 s version: "aşırı beğendim… çok aşırı beğendim" (the 80 s version: verdict not in yet).** This is the
   reference for silent episodes. Rules for this series: teens and adults, believable and cinematic, not childish; no subscribe screen, no cheerful outro, no white flash, no black at the end.
   Faces large **but whole** (hair, bow, both arms and the wolf fit in the frame; `WIDE` in `world/shots.js` sets the step back per shot).
   **The end must say that a part 2 is coming** (user, 24 Dec 2026: "İnsanlar Part 2 olduğunu anlamalı"): "TO BE CONTINUED / PART 2 COMING SOON" over the last picture (`title()`); no other text in the film.
