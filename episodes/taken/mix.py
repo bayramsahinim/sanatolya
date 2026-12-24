@@ -19,7 +19,7 @@ BUILD, SND = os.path.join(ROOT, "build", "taken"), os.path.join(ROOT, "assets", 
 NAME, SR, B = "Just_Needy_Taken_Part_1", 48000, json.load(open(os.path.join(HERE, "beats.json")))
 SC = json.load(open(os.path.join(HERE, "scene.json")))
 FX = .3
-DIRS = {"W_": "mc_taken", "T_": "mc_torch", "E_": "mc_enderman", "M_": "mc_makeup", "R_": "mc_rescue", "S_": "mc_sleep", "G_": "mc_ghast", "C_": "taken_cc0"}
+DIRS = {"W_": "mc_taken", "T_": "mc_torch", "E_": "mc_enderman", "M_": "mc_makeup", "R_": "mc_rescue", "S_": "mc_sleep", "G_": "mc_ghast", "C_": "taken_cc0", "V_": "taken_voice"}
 
 
 @functools.lru_cache(None)
@@ -44,6 +44,10 @@ def get(name):
         h = SR // 20
         e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1))
         x = np.tanh(x * .3 / (np.percentile(e, 90) + 1e-6) * .8) / .8
+    if n.startswith("V_"):                                       # words: the same loudness for all, the feeling stays in the voice
+        on = np.abs(x) > .05
+        x = np.tanh(x * .34 / np.sqrt((x[on] ** 2).mean()) * 1.1) / 1.1
+        return x
     k = min(len(x) // 4, int(.05 * SR))
     x[-k:] *= np.linspace(1, 0, k)
     if skip:
@@ -103,7 +107,7 @@ def plan():
     ev += [("G_Cloth_dig1", c, .9, 0), ("T_Gravel_dig1", c + .05, .5, 0), ("W_Nether_portal_ambient@.8:3.9^.8", c, .42, .3, 1), ("C_wind_low@4:4.1^.7", c, .5, 0, 1)]
     ev += [("T_Gravel_dig1^" + str((1, .85, 1.1)[i]), b["feet"] + .02 + .13 * i, .8, (-.2, .2)[i % 2]) for i in range(3)]
     heart((c + .1, c + .66, c + 1.18, c + 1.66, b["her"] + .28, b["her"] + .72), 1.0)                                       # it slows down when she cries
-    ev += [("C_man_strain1", c + .1, .5, -.15, 1), ("G_Cloth_dig3^.9", b["tear"] + .14, 1.0, .2), ("G_Cloth_dig1^1.2", b["tear"] + .2, .9, .2), ("C_man_strain2:.9", b["slip"] + .02, .36, -.15, 1), ("C_girl_relief^1.05", b["her"] + .1, .3, .15, 1), ("G_Cloth_dig2", b["apart"] + .1, .6, 0, 1), ("G_Cloth_dig3", b["apart"] + .36, .7, 0, 1)]
+    ev += [("C_man_strain1", c + .1, .5, -.15, 1), ("G_Cloth_dig3^.9", b["tear"] + .14, 1.0, .2), ("G_Cloth_dig1^1.2", b["tear"] + .2, .9, .2), ("G_Cloth_dig2", b["apart"] + .1, .6, 0, 1), ("G_Cloth_dig3", b["apart"] + .36, .7, 0, 1)]
     # ---- the hands part: nothing. then the frame shuts
     g = b["gone"]
     ev += [("W_Beacon_deactivate:1.4^.55", g - .02, .8, 0), ("C_rock_fall1:.9^.5", g + .02, .6, 0), ("E_Teleport1:.5^.6", g + .08, .3, 0), ("G_Grass_hit2^.8", g + .57, .7, 0), ("G_Cloth_dig2", g + 1.0, .24, 0), ("C_man_exhale^.92", g + .82, .24, 0)]
@@ -162,7 +166,7 @@ def plan():
     ev += [("G_Netherrack_step3", t + .02, .45, -.1), ("W_Equip_chain1", t + .06, .24, -.1), ("G_Item_Frame_add_item1^.9", t + .46, .7, -.2), ("G_Netherrack_step1^1.3", t + .52, .3, -.2)]
     # he blows, the ash goes, and there she is
     t = b["photo"]
-    ev += [("G_Cloth_dig2^1.2", t + .02, .3, -.1), ("C_man_exhale:.8^1.15", t + .24, .8, 0, 1), ("C_wind_low@3:.9^1.4", t + .34, .4, 0), ("C_man_gasp:.6^.96", b["smile"] + .06, .26, -.1, 1), ("W_Wolf_panting:.8", b["smile"] + .35, .18, .3)]
+    ev += [("G_Cloth_dig2^1.2", t + .02, .3, -.1), ("C_man_exhale:.8^1.15", t + .24, .8, 0, 1), ("C_wind_low@3:.9^1.4", t + .34, .4, 0), ("W_Wolf_panting:.5", b["smile"] + .9, .14, .3)]
     # the ground. they stand up; then it is only wind, lava, and something breathing where the light is
     t = b["foot"]
     ev += [("W_Equip_chain1", t + .3, .3, 0), ("G_Netherrack_step2", t + .62, .4, 0), ("C_dog_whine4:.4^.9", t + .8, .55, .15), ("C_wind_low@9:6.2^.5", t + .5, .5, 0), ("G_Lava:3.4^.8", t + .9, .3, 0), ("G_Lava:2.6^.8", t + 4.1, .26, 0), ("C_rock_crack:1.2^.55", t + 1.3, .3, -.4), ("C_rock_fall2:1.4^.55", t + 2.0, .3, .4)]
@@ -184,7 +188,7 @@ def plan():
     ev += [("C_wind_low@6:3.4^.6", t - .7, .55, 0), ("W_Nether_portal_ambient@.5:3.4^.6", t + .2, .24, .4), ("C_growl_low:2.2^.55", t + .4, .42, .2), ("C_girl_gasp_deep^1.06", t + 1.95, .34, .1), ("G_Cloth_dig3^.7", t + 1.6, .26, .5)]
     heart((t + .2, t + .7, t + 1.15, t + 1.55, t + 1.9, t + 2.2), .6)
     t = b["reach"]
-    ev += [("G_Wood_hit1^.9", t + .12, .7, -.2), ("G_Cloth_dig1", t + .2, .6, -.1), ("C_man_strain1:.55^1.08", t + .22, .55, -.1), ("W_Nether_portal_ambient@.3:4.6", t, .38, .3)]
+    ev += [("G_Wood_hit1^.9", t + .12, .7, -.2), ("G_Cloth_dig1", t + .2, .6, -.1), ("W_Nether_portal_ambient@.3:4.6", t, .38, .3)]
     # his hand is still where hers was. he hears only himself
     t = b["shock"]
     ev += [("C_man_shaky:.8", t + .16, .5, 0, 1), ("C_dog_bark^1.05", t + .78, .5, .3)]
@@ -208,18 +212,21 @@ def plan():
     # the words
     t = b["text"]
     ev += [("C_growl_low:2.4^.45", t + .1, .6, 0), ("W_Warden_heartbeat1:.5", t + .9, .7, 0), ("W_Warden_heartbeat1:.5", t + 1.7, .8, 0), ("C_roar_long@.3:1.3^.5", t + 1.5, .34, 0)]
+    # the few words of the film (user, 24 Dec 2026: "çok az diyalog, çok önemli yerlerde sadece")
+    ev += [("V_Dont1", .1, .65, .1, 1), ("V_No", b["reach"] + .2, .85, -.05, 1), ("V_Dont2", b["slip"] + .08, .55, .1, 1), ("V_Whoa", b["awe"] + .85, .5, .1), ("V_Coming", b["smile"] + .22, .55, -.05, 1)]
     ev = [(*e, 0) if len(e) == 4 else e for e in ev]
     return sorted((e for e in ev if e[2] > .01), key=lambda e: e[1])
 
 
 def audio():
     n = int(B["DUR"] * SR)
-    bus = np.zeros((2, n + 14 * SR, 2))
+    bus = np.zeros((3, n + 14 * SR, 2))                                          # the world, his own head, words
     for name, t, g, p, inner in plan():
+        inner = 2 if name.startswith("V_") else inner
         x, i = get(name), max(0, int((t - .008) * SR))
         bus[inner, i:i + len(x), 0] += x * g * min(1, 1 - p * .7)
         bus[inner, i:i + len(x), 1] += x * g * min(1, 1 + p * .7)
-    fx, own = bus[0, :n], bus[1, :n]
+    fx, own, vo = bus[0, :n], bus[1, :n], bus[2, :n]
     m, _ = sf.read(os.path.join(BUILD, "score.wav"))
     m = np.pad(m, ((0, max(0, n - len(m))), (0, 0)))[:n]
     T = np.arange(n) / SR
@@ -233,7 +240,7 @@ def audio():
         ir /= np.sqrt((ir ** 2).sum(0))
         y = x * (T >= t0)[:, None]
         return x + .3 * np.stack([fftconvolve(y[:, c], ir[:, c])[:n] for c in (0, 1)], 1)
-    fx = cave(fx, B["arrive"] + .5)
+    fx, vo = cave(fx, B["arrive"] + .5), cave(vo, B["arrive"] + .5)
     # he has her hand: the world goes under water, only his heart, his breath and the pull are left
     a, z = B["grab"] + .42, B["apart"] + .56
     k = np.interp(T, [a - .1, a + .12, z - .02, z], [0, 1, 1, 0])[:, None]
@@ -274,7 +281,14 @@ def audio():
     m *= 10 ** ((-19.5 - 20 * np.log10(np.sqrt((m[act] ** 2).mean()))) / 20)
     db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
     print("music over effects, dB per 5 s:", [round(db(m[i:i + 5 * SR]) - db((fx + own)[i:i + 5 * SR] * FX)) for i in range(0, n, 5 * SR)])
-    mix = m + (fx + own) * FX
+    duck = np.zeros(n)                                                         # the music makes room for a word, and comes back
+    for e in plan():
+        if e[0].startswith("V_"):
+            a, z = e[1] - .06, e[1] + len(get(e[0])) / SR
+            duck = np.maximum(duck, np.interp(T, [a - .1, a, z, z + .35], [0, 1, 1, 0]))
+    for x, d in ((m, 4), (fx, 3), (own, 2)):
+        x *= (10 ** (-d * duck / 20))[:, None]
+    mix = m + (fx + own) * FX + vo
     v = np.interp(T, [0, B["foot"] + 1.4, B["foot"] + 3.0, B["text"], B["DUR"]], [1, 1, 1.12, 1.2, 1.35])[:, None]          # it only gets louder, and then the picture is cut
     mix = mix * v
     mix[-int(.012 * SR):] *= np.linspace(1, 0, int(.012 * SR))[:, None]
