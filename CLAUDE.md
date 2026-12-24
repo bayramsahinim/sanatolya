@@ -107,7 +107,7 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   The new recipe: one rule the picture teaches in 5 s (light keeps monsters away), one want, one hard choice (he throws her his only
   light), a payoff, then one dry joke (there was a bridge all along). `beats.json` holds all times. `world/rig.js` is the actor rig
   (bending limbs, planted feet, gaze, brows, tears, hair and scarf that follow), `world/set.js` the set, `score.py` the music.
-  Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
+  Delivered 24 Dec 2026, user verdict not in yet. Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
 - **Run.** `python3 -m episodes.ghast_cat.voice`; `node episodes/ghast_cat/world/render.mjs --stills=mid` to look;
