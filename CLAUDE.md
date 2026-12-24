@@ -112,7 +112,8 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
 - **Newest silent episode: `episodes/taken/` ("Taken, part 1", final revision, 57.5 s, 24 Dec 2026, verdict not in yet).** Built to the user's own briefs (v2 fccc9cd,
   v3 407a0c9). The user's rules for this series: teens and adults, believable and cinematic, not childish; 55-60 s; **no subscribe screen, no cheerful outro, no white flash,
-  no text at all, not even "to be continued", no black at the end**: the last frame is the red eyes, the roar is cut at its strongest point. Faces large; hook = the grip that
+  no text at all, not even "to be continued", no black at the end**: the last frame is the red eyes, the roar is cut at its strongest point. Faces large **but whole** (user, 24 Dec 2026: "çok yakından… bazı şeyler ekrana sığmıyor"): hair, bow, both
+  arms and the wolf fit in the frame; `WIDE` in `world/shots.js` sets the step back per shot; hook = the grip that
   fails, then a match cut to the same two hands on a happy morning. Recurring things: her pink bow (on his arm from the tying shot on), the torn piece of her dress (its tearing is
   shown), the family portrait, the wolf (hears danger first, finds things, jumps first). The purple giant is afraid of **the red-eyed one: never explained in part 1**; its horned
   black shape (`loom`) rises behind him when she points, because muted viewers took the red eyes for the purple giant's. Part 2 only when the user asks.
