@@ -149,42 +149,35 @@ def plan():
     ev += [("C_dog_bark^.98", j + .02, .45, 0), ("E_Teleport2^.8", j + .4, .4, .1)]
     step(j + .86, j + 1.12, .11, .8)
     ev += [("W_Equip_chain1", j + .95, .45, 0), ("G_Portal_teleportation:1.4", j + 1.2, .42, 0)]
-    # 10 below: the lava under everything, wind in the cave, things far away
-    t = b["vista"]
-    ev += [("C_lava_bed:13.4", t, .22, 0), ("C_wind_low@5:14^.7", t, .3, 0), ("W_Nether_wastes_mood1:7.5", t, .34, 0), ("G_Lava:5.2", t, .26, -.4), ("W_Equip_chain1", t + .3, .35, 0), ("G_Ghast_idle2:2.0^.7", t + .35, .22, .6), ("C_growl_rough:1.6^.5", t + .6, .12, -.6)]
-    ev += [("G_Lava_pop", t + x, g, p) for x, g, p in ((.5, .45, -.4), (1.05, .35, .5), (1.9, .4, -.6), (2.6, .35, .5), (4.4, .3, -.5), (5.3, .26, .6), (7.0, .24, -.4))]
-    t = b["bridge"]
-    ev += [(f"G_Netherrack_step{1 + i % 4}", t + .13 * i, .75, (-.1, .1)[i % 2]) for i in range(10)] + [("W_Equip_chain1", t + .26 * i, .24, 0) for i in range(5)]
-    ev += [("C_rock_crack:1.3", t + .1, .6, .1), ("C_rock_crack@1.2:1.2^.8", t + .7, .55, -.2), ("C_rock_fall2:1.4^.8", t + .5, .4, -.3), ("C_rock_fall1:1.2^.7", b["side"] + .16, .5, .3), ("C_dog_bark", t + .56, .3, .3), ("C_man_run2:1.15", t + .06, .45, 0)]
-    ev += [(f"G_Netherrack_break{(1, 3)[i % 2]}^{(.8, .7, .9)[i % 3]}", t + .2 + .24 * i, .4 + .06 * i, (-.4, .4, .1)[i % 3]) for i in range(6)]
-    c = b["cross"] + .42
-    ev += [("G_Netherrack_step1^.8", c, .9, 0), ("W_Equip_iron2", c + .02, .7, 0), ("G_Netherrack_break1^.6", c + .05, .5, .3), ("C_rock_fall2@.3:1.2^.6", c + .1, .3, -.2)]
+    # 10 the other side: the portal goes quiet behind them, one second of only their steps, then the place opens up
+    t = b["arrive"]
+    ev += [("W_Nether_portal_ambient@.3:1.1^.8", t, .16, 0), ("C_lava_bed:13.4", t + .55, .17, 0), ("C_lava_bed@1:12^.86", b["fear"], .13, .1), ("C_wind_low@5:9^.7", t + .6, .24, 0), ("C_wind_low@2:9^.6", b["ghast"], .3, 0)]
+    ev += [(f"G_Netherrack_step{1 + i % 4}", t + x, .6 - .05 * i, -.1) for i, x in enumerate((.2, .45, .72, 1.0))] + [("W_Equip_chain1", t + .3, .3, -.1)]
+    paws(t + .4, t + 1.15, .14, .3, .3)
+    ev += [("C_man_gasp:.8^.96", t + 1.55, .3, -.1, 1), ("W_Wolf_idle2", t + 2.0, .22, .3)]
+    ev += [("G_Lava_pop", t + x, g, p) for x, g, p in ((1.3, .3, .5), (2.4, .3, -.5), (3.6, .34, .5), (4.5, .3, -.6), (5.9, .4, .4), (6.9, .34, -.4), (8.1, .22, .5), (13.4, .2, -.5))]
+    # far away they almost sing
+    ev += [("G_idle1^.62", b["awe"] + .7, .26, -.6), ("G_idle5^.7", b["awe"] + 2.0, .22, .6), ("G_idle6^.66", b["look"] + .7, .36, -.35), ("G_Lava:3.2", b["look"], .22, .2)]
+    ev += [("C_man_exhale^.94", b["wonder"] + .3, .36, -.1), ("W_Wolf_idle1", b["wonder"] + .5, .2, .3), ("W_Wolf_shake:.35^1.2", b["wonder"] + .95, .34, .3)]
+    # 11 then one of them opens its eyes
+    t = b["ghast"]
+    ev += [("C_dog_whine1:.4^.9", t + .2, .34, .3), ("C_growl_low:1.0^.5", t + .05, .42, 0), ("G_charge^.72", t + .6, 1.0, 0), ("G_hurt1^.6", t + .66, .8, .15), ("C_roar_rise@.95:1.1^.95", t + .62, .4, -.1), ("C_man_strain1:.5^.95", t + .66, .8, -.3)]
+    ev += [("C_rock_fall1:1.2^.8", t + .75, .42, -.5), ("C_rock_fall2:1.2^.8", t + 1.0, .38, .5), ("W_Equip_iron2", t + .68, .5, -.2)]
+    ev += [(f"G_Netherrack_break{(1, 3)[i % 2]}^{(.8, .95, .7)[i % 3]}", t + .8 + .17 * i, .3, (-.5, .5, .1)[i % 3]) for i in range(4)]
+    t = b["fear"]                                                           # his armour shakes. nothing else moves
+    ev += [("M_Equip_iron1", t + .12, .6, -.3), ("C_man_shaky@.1:1.1^1.06", t + .25, .42, -.1, 1), ("C_dog_whine3:.5^.94", t + .55, .8, .2), ("G_idle5^.55", t + .5, .16, .6)]
+    ev += [("W_Equip_chain1^1.25", t + .3 + .15 * i, .12 + .05 * (i % 2), -.2) for i in range(6)]
+    paws(t + .12, t + .5, .13, .3, .2)
+    # 12 he smells her
     t = b["sniff"]
-    ev += [("W_Wolf_idle3", t + .1, .42, .1), ("W_Wolf_idle3^1.1", t + .28, .34, .1), ("C_dog_bark^1.04", t + .5, .4, .1), ("G_Netherrack_step3", t + .72, .45, -.2)]
-    ev += [("G_Cloth_dig2", b["scrap"] + .3, .6, 0), ("C_man_exhale", b["scrap"] + .72, .32, 0)]
-    t = b["shadow"]
-    ev += [("W_Ravager_step1^.6", t + .02, .8, 0), ("G_Netherrack_step2", t + .28, .5, .3), ("W_Ravager_step3^.55", t + .46, .9, 0)]
-    # 11 how big it is
-    t = b["reveal"]
-    ev += [("C_rock_fall2^.6", t + .05, .6, -.4), ("G_Netherrack_break3^.6", t + .5, .6, .4), ("C_growl_low:2.2^.5", t + .4, .75, 0), ("W_Warden_nearby_close1:1.6^.6", t + .7, .6, 0), ("C_dog_growl1@.6:1.2", t + .6, .3, .3)]
-    t = b["she"]
-    ev += [("G_Netherrack_step4^.6", t + .06, .5, 0), ("C_girl_relief", t + .66, .5, .1)]
-    t = b["hope"]
-    ev += [("M_Equip_iron1", t + .32, .8, -.2)]
-    # she stops breathing first
-    ev += [("C_girl_gasp_deep", b["no"] + .42, .62, .1), ("G_Cloth_dig3", b["no"] + .66, .4, .1), ("G_Cloth_dig1", b["point"] + .14, .5, .1), ("C_wind_low@9:4.6^.5", b["no"] + .3, .4, 0)]
-    ev += [("W_Ravager_step1^.5", b["point"] + .64, .95, .1), ("C_growl_low@.3:1.0^.5", b["point"] + .64, .6, 0), ("C_rock_fall1^.55", b["point"] + .8, .45, .4)]              # behind him
-    # 12 not him
-    t = b["huh"]
-    ev += [("W_Equip_chain1", t + .22, .35, 0), ("C_dog_growl1@.2:.62", t - .02, .45, .2), ("C_dog_whine4:.45^.9", t + .72, .5, .2)]
-    ev += [(f"W_Wolf_step{1 + i % 2}", t + .62 + .14 * i, .45, .2) for i in range(3)]
-    t = b["fear"]
-    ev += [("C_growl_low:.9^.75", t + .02, .55, 0), ("W_Ravager_step1^.55", t + .5, .9, -.2), ("C_rock_fall1^.6", t + .54, .5, .4)]
-    # ---- 54.5-56.1 nothing. his breath, a chain, an ember
-    t = b["turn"]
-    ev += [("W_Equip_chain1", t + .22, .16, -.1, 1), ("G_Netherrack_step2", t + .5, .3, 0, 1), ("C_man_exhale:.6^.88", t + .1, .26, 0, 1), ("C_man_gasp^.88", b["face"] + .32, .42, 0, 1), ("C_wind_low@9:2.0^.5", t, .22, 0, 1)]
-    t = b["roar"]
-    ev += [("C_growl_low:2.6^.7", b["red"] - .1, .8, 0), ("C_roar_rise@.95:3^.85", t - .1, 1.3, 0), ("C_roar_long@.3:2.0^.72", t + .1, 1.2, -.15), ("W_Warden_roar1@.2:1.5^.6", t + .1, 1.2, .15), ("C_rock_fall2^.5", t + .35, .5, .4), ("W_Ravager_roar1@.25:1.0^.55", t + .45, 1.0, -.1)]
+    paws(t, t + .3, .11, .35, .05)
+    ev += [("W_Wolf_idle3", t + .2, .42, .1), ("W_Wolf_idle3^1.1", t + .42, .34, .1), ("C_dog_bark^1.04", t + .74, .4, .1)]
+    t = b["scrap"]
+    ev += [("G_Netherrack_step3", t + .02, .45, -.1), ("W_Equip_chain1", t + .06, .24, -.1), ("G_Cloth_dig2", t + .46, .6, -.2), ("G_Cloth_dig3^1.1", t + .85, .24, -.2), ("C_man_exhale:.9^1.04", t + 1.15, .5, -.1, 1), ("W_Wolf_panting:.8", t + 1.4, .18, .3)]
+    # the ground. they stand up; then it is only wind, lava, and something breathing where the light is
+    t = b["foot"]
+    ev += [("W_Equip_chain1", t + .3, .3, 0), ("G_Netherrack_step2", t + .62, .4, 0), ("C_dog_whine4:.4^.9", t + .8, .55, .15), ("C_wind_low@9:3.6^.5", t + .5, .5, 0), ("G_Lava:3.4^.8", t + .9, .3, 0), ("C_rock_crack:1.2^.55", t + 1.3, .3, -.4), ("C_rock_fall2:1.4^.55", t + 2.0, .3, .4)]
+    ev += [("C_growl_rough:1.6^.5", t + 2.3, .5, .1), ("C_growl_low:1.8^.5", t + 2.9, .85, 0), ("W_Nether_portal_trigger@.8:1.1^.6", t + 2.98, .42, 0), ("C_roar_long@.3:1.2^.55", t + 3.1, .42, 0)]
     ev = [(*e, 0) if len(e) == 4 else e for e in ev]
     return sorted((e for e in ev if e[2] > .01), key=lambda e: e[1])
 
@@ -210,7 +203,7 @@ def audio():
         ir /= np.sqrt((ir ** 2).sum(0))
         y = x * (T >= t0)[:, None]
         return x + .3 * np.stack([fftconvolve(y[:, c], ir[:, c])[:n] for c in (0, 1)], 1)
-    fx = cave(fx, B["vista"])
+    fx = cave(fx, B["arrive"] + .5)
     # he has her hand: the world goes under water, only his heart, his breath and the pull are left
     a, z = B["grab"] + .36, B["apart"] + .5
     k = np.interp(T, [a - .1, a + .12, z - .02, z], [0, 1, 1, 0])[:, None]
@@ -235,8 +228,9 @@ def audio():
     hole(own, B["apart"] + .56, B["gone"] + .1)
     hole(m, B["pic"] + .02, B["fist"] - .02, 0, .1, .5)                         # the picture
     hole(fx, B["pic"] + .15, B["fist"] - .1, .4, .3, .3)
-    hole(m, B["turn"], B["roar"] - .06, 0, .02, .05)                            # he turns round
-    hole(fx, B["turn"] + .06, B["red"] - .1, .1, .1, .12)
+    hole(m, B["arrive"], B["arrive"] + .95, 0, .3, .06)                         # through: the world stops for a breath
+    hole(fx, B["ghast"] - .12, B["ghast"] - .02, .25, .05, .08)
+    hole(m, B["ghast"] + .54, B["ghast"] + .61, 0, .02, .04)                    # it breathes in
     act = np.abs(m).max(1) > .004                                # ride the fader: quiet scenes must still be heard on a phone
     e = np.sqrt(np.convolve((m ** 2).mean(1)[::480], np.ones(180) / 180, "same") + 1e-9)
     ref = np.percentile(e, 80)
@@ -247,7 +241,7 @@ def audio():
     db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
     print("music over effects, dB per 5 s:", [round(db(m[i:i + 5 * SR]) - db((fx + own)[i:i + 5 * SR] * FX)) for i in range(0, n, 5 * SR)])
     mix = m + (fx + own) * FX
-    v = np.interp(T, [0, B["roar"], B["roar"] + .5, B["DUR"]], [1, 1, 1.25, 1.6])[:, None]          # it only gets louder, and then the picture is cut
+    v = np.interp(T, [0, B["foot"] + 1.4, B["foot"] + 3.0, B["DUR"]], [1, 1, 1.12, 1.35])[:, None]          # it only gets louder, and then the picture is cut
     mix = mix * v
     mix[-int(.012 * SR):] *= np.linspace(1, 0, int(.012 * SR))[:, None]
     raw, out = os.path.join(BUILD, "mix_raw.wav"), os.path.join(BUILD, "mix.wav")

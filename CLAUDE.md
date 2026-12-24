@@ -110,18 +110,21 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   User verdict, 24 Dec 2026: "genel olarak wow olmadım". Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
-- **Newest silent episode: `episodes/taken/` ("Taken, part 1", final revision, 57.5 s, 24 Dec 2026, verdict not in yet).** Built to the user's own briefs (v2 fccc9cd,
+- **Newest silent episode: `episodes/taken/` ("Taken, part 1", new Nether finale, 60 s, 24 Dec 2026, verdict not in yet).** Built to the user's own briefs (v2 fccc9cd,
   v3 407a0c9). The user's rules for this series: teens and adults, believable and cinematic, not childish; 55-60 s; **no subscribe screen, no cheerful outro, no white flash,
-  no text at all, not even "to be continued", no black at the end**: the last frame is the red eyes, the roar is cut at its strongest point. Faces large **but whole** (user, 24 Dec 2026: "çok yakından… bazı şeyler ekrana sığmıyor"): hair, bow, both
+  no text at all, not even "to be continued", no black at the end**: the picture is cut at its strongest point. Faces large **but whole** (user, 24 Dec 2026: "çok yakından… bazı şeyler ekrana sığmıyor"): hair, bow, both
   arms and the wolf fit in the frame; `WIDE` in `world/shots.js` sets the step back per shot; hook = the grip that
   fails, then a match cut to the same two hands on a happy morning. Recurring things: her pink bow (on his arm from the tying shot on), the torn piece of her dress (its tearing is
-  shown), the family portrait, the wolf (hears danger first, finds things, jumps first). The purple giant is afraid of **the red-eyed one: never explained in part 1**; its horned
-  black shape (`loom`) rises behind him when she points, because muted viewers took the red eyes for the purple giant's. Part 2 only when the user asks.
+  shown), the family portrait, the wolf (hears danger first, finds things, jumps first). **The finale must stay simple** (user, 24 Dec 2026:
+  "Final çok karışık ya… Nether'a girince bir büyülensinler… çok korksunlar… kıza ait bir ipucu bulsunlar, bölüm orada bitsin"): they come out of the portal, wonder (long shots of the
+  Nether, `world/vale.js` `ledge`), one ghast scares them, the wolf finds the torn cloth, first smile, and one single take rises: straight from above they stand in a giant footprint rimmed with lava (`plain`; without the glowing rim muted viewers did not see it was a print), then the prints lead to a
+  fortress where one purple window lights up. The purple giant, the girl in its palm and the red-eyed one it fears are **not** in part 1; they are kept for part 2 (old version: commit 87edda2).
+  Part 2 only when the user asks.
   **Voices:** no Minecraft "player breathe" loops (user: repeating "Ah/Hah" sounds fake). Real CC0 breaths, whines, rain, rock and roars are in `assets/audio/taken_cc0/`
   (`SOURCE.txt`), one breath per feeling, no two alike in a scene. Gemini TTS cannot make breaths (it reads the instructions aloud). Cut new ones from Freesound (CC0 only).
   **Music:** one tune (`US`/`HOME`, the family), one tempo, one harmony line (`HARM`), a new colour per part; the abduction has **no** cheerful tune, brass fanfare, woodwinds or
   pizzicato, only low strings, low drums, clusters. Check that every tune note fits its chord. `write_notes()` ties held chord tones. Real silences: the grip lost (twice), the lantern
-  out, the picture, before the red eyes. `mix.py`: `^0.6` after a sound name plays it deeper and slower; the 5th value 1 = inside his head (stays clear while the world goes dull).
+  out, the picture, the first second behind the portal. `mix.py`: `^0.6` after a sound name plays it deeper and slower; the 5th value 1 = inside his head (stays clear while the world goes dull).
   `world/shots.js`: every camera move that passes behind somebody must keep them in frame (check strips). Same commands as `last_torch` with `taken` as the name; edited shots: delete their
   `build/taken/world/fNNNNN.jpg` and rerun the 3 workers. The score also needs `apt-get install musescore-general-soundfont-lossless`. Keep the mp4 under 100 MB (GitHub limit).
 - **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
