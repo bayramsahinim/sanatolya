@@ -110,7 +110,10 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   User verdict, 24 Dec 2026: "genel olarak wow olmadım". Run: stills with `render.mjs --stills=t1,t2`; `render.mjs --workers=3 --worker=0|1|2` (about 13 min for 51 s); `render video`; `score`;
   `mix audio`; `mix final`; `render.mjs --cover=a` then `cover`. The score needs
   `apt-get install fluidsynth fluid-soundfont-gm` and `pip install mido`.
-- **Newest silent episode: `episodes/taken/` ("Taken, part 1", 24 Dec 2026, user verdict not in yet).** Built to the user's own outline: a more
+- **Newest silent episode: `episodes/taken/` ("Taken, part 1", v2, 24 Dec 2026, v2 verdict not in yet).** User on v1: "büyük ölçüde beğendim… hikaye güzel", but
+  "şarkılar çok kesik kesik ve uyumsuz". v2 shows the kidnapping itself, the ribbon as a gift (match cut into the flashback), the dead frame, and the girl alive at the end.
+  **Music for silent episodes:** one tune, one tempo, one harmony line (`HARM`), one piano figure that never stops; instruments only join it. No new
+  piece per shot. `write_notes()` ties held chord tones (overlapping equal notes used to cut each other off). Effects stay 10-20 dB under the music. Built to the user's own outline: a more
   cinematic start, the couple happy in the house they built, she is suddenly taken, he grieves, then drive, he gears up and jumps into the
   Nether; light humour; the end must leave the viewer curious (he is standing in a giant hand). The pet is a **wolf** (no creeper).
   Same commands as `last_torch` with `taken` as the name; edited shots: delete their `build/taken/world/fNNNNN.jpg` and rerun the 3 workers.
