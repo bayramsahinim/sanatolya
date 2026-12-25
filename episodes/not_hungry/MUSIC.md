@@ -1,17 +1,16 @@
-# Müzik zamanlaması (56 sn, 30 fps)
+# Müzik zamanlaması (49 sn, 30 fps)
 
-Şarkı: **Coldplay, "Fix You"** (albüm versiyonu, 4:56). Şarkının **0:41** noktasından başlar, 56 sn çalar.
+Şarkı: **Coldplay, "Fix You"** (albüm versiyonu, 4:56). Şarkının **0:48** noktasından başlar, 49 sn çalar.
 Şarkı videonun içinde yok; YouTube uygulamasında eklenir. Zamanlar eşzamanlı söz dosyasından (lrclib) alındı, yarım saniye oynayabilir.
 
 | Video | Şarkıda | Resim |
 |---|---|---|
-| 0.7 | dördüncü dize (gözyaşı) | Boş sandık, üç çocuk; baba yanlarına çöker |
-| 7.8 | "yerine koyamayacağın şey" dizesi | Baba koluna bakar, kolunu çıkarır (9.92), fırına koyar, üç tabak |
-| 14.9 | sevgi dizesi | "Ben tokum"; kışlar geçer, çocuklar büyür, baba eksilir |
-| 21.4 | kıtanın son dizesi | Gece: bacağını çıkarır (24.9), en küçük görür ve anlar |
-| **30.8** | **nakarat** | Üç tabak babaya itilir (29.4-30.4), koşup sarılırlar (32.1) |
-| 38.0 | nakaratın ikinci dizesi | Büyümüş çocuklar birer parçalarını verir (38.55 / 38.95 / 39.35) |
-| **45.4** | **nakaratın son dizesi (şarkının adı)** | Sabah: baba uyanır, kolunu görür |
-| 47.6 | uzayan ses | Kırmızı, sarı, mavi |
-| 52.4 | dize biter, müzik sakinler | Dört kişi, dört tabak; ilk karedeki boş sandık artık dolu |
-| 56.0 | biter | |
+| 0.8 | "yerine koyamayacağın şey" dizesi | Baba kolunu çıkarır (0.94), fırına koyar; çocuklar boş sandığa bakar |
+| 7.9 | sevgi dizesi | Üç tabak, "ben tokum"; kışlar geçer, çocuklar büyür |
+| 14.4 | kıtanın son dizesi | Gece: tencere boş; bacağını çıkarır (17.9), en küçük görür ve anlar |
+| **23.8** | **nakarat** | Üç tabak babaya itilir (22.4-23.4), koşup sarılırlar (25.1) |
+| 31.0 | nakaratın ikinci dizesi | Büyümüş çocuklar birer parçalarını verir (31.55 / 31.95 / 32.35) |
+| **38.4** | **nakaratın son dizesi (şarkının adı)** | Sabah: baba uyanır, kolunu görür |
+| 40.6 | uzayan ses | Kırmızı, sarı, mavi |
+| 45.4 | dize biter, müzik sakinler | Dört kişi, dört tabak; boş sandık artık dolu |
+| 49.0 | biter | |

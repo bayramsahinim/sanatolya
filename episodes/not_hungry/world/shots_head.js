@@ -16,8 +16,6 @@ sunL.castShadow = true; sunL.shadow.mapSize.set(Q < 1 ? 1024 : 2560, Q < 1 ? 102
 const W = build(scene), dad = new Dad(scene), KID = [0, 1, 2].map(i => new Kid(scene, i)), [kR, kY, kB] = KID, P = new Pool(scene);
 const A = { arm: limbItem(dad.mat), leg: limbItem(dad.mat, 1), c0: cube(0), c1: cube(1), c2: cube(2), d0: cube(0), d1: cube(1), d2: cube(2), m0: meat(), m1: meat(), m2: meat(), p0: plate(), p1: plate(), p2: plate(), p3: plate(), b0: bread(), b1: bread(), b2: bread(), b3: bread(), k0: carrot(), k1: carrot(), k2: carrot(), k3: carrot(), pot: pot(), crate: crate(), s0: stool(), s1: stool(), s2: stool(), s3: stool(), chair: chair() }; for (const k in A) scene.add(A[k]);
 const people = [dad, ...KID];
-// a leg that is off and stands in the corner; the cloak on the floor
-const heap = new THREE.Group(); { const c = phong({ map: px('#8a5a34', .07, 3) }), w = phong({ map: px('#d8c9ae', .08, 5) }); bx(heap, c, 0, 1, 0, 14, 2, 10, [0, .3, 0]); bx(heap, c, 2, 2.4, 1, 9, 1.6, 8, [.1, -.3, .1]); bx(heap, w, -5, 2.2, 0, 2, 2, 9, [0, .35, 0]); heap.scale.setScalar(U); heap.traverse(o => { o.castShadow = o.receiveShadow = true; }); scene.add(heap); }
 // ---------------------------------------------------------------- light
 const L0 = { bloom: .6, rays: 0, sat: 1.12, ct: .3, lo: [.004, 0, .012], hi: [.02, .008, -.016] };
 const MOOD = { // out: what one sees through the window; snow: how much of it falls
