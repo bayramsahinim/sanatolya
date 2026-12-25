@@ -157,6 +157,7 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   (`drum(n)`, n bites gone, light inside), wide mouth, teeth close, the head tears it off, crumbs, full chewing cheeks (`puff()`), the bitten side turns to the lens. The same leg of meat (`meat()`) is used in every shot.
   **v5 (user):** the talk at the table after the night scene was "saçma"; go straight on: the smallest sees it, the brothers come and see it too (`others`), all three run and throw their arms round dad (`hug`, `group`: same room, same night),
   then one of them has an idea: a light bulb made of blocks over his head (`idea`, `bulb()`), and they do it that same night. No years pass before the gift. When feelings are high, no explaining scene in between: see, run, hug, idea, act.
+  Cover: `render.mjs --cover=a --scale=2` (`SH.cover` in `shots_tail.js`), then `python3 -m episodes.not_hungry.cover`: the happy eating children, dad smiling through tears, one empty sleeve; it asks a question and does not give the ending away.
 - **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
   <name>` asks about story, sound and pacing. It sees the picture and hears the sound, but it also invents things: check each claim
   against `mix.py` and the frames. Also ask it about a **muted** copy: that shows where the story does not read. Focus now: these silent Minecraft animations (user, 24 Dec 2026).
