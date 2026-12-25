@@ -1,10 +1,10 @@
-// shots.js — "Dad's Not Hungry", 56 s, no words, cut to a song the user adds (Fix You, from 0:41). Every shot is a pure function of time.
+// shots.js — "Dad's Not Hungry", 58 s, no words, cut to a song the user adds (Fix You, from 0:41). Every shot is a pure function of time.
 // Joined by ../build.sh.  Cut times: ../beats.json   Checks for animation errors: audit.js
 import { T, canvas, texOf, THREE, TAU, clamp, prog, lerp, smooth, easeOut, hash, SP, loadImages, makeTextures, makeSprites, Pool } from '../../ghast_cat/world/kit.js';
 import { Film } from '../../last_torch/world/post.js';
 import { loadLook } from '../../last_torch/world/look.js';
 import { loadSkins, key, pose, mixF, face as f, steps, walk2, TWO, U, V, E, add, phong } from './rig.js';
-import { Dad, Kid, limbItem, cube, meat, bread, carrot, grill, crust, joint, drum, plate, pot, crate, stool, chair, COL, bx, px } from './cast.js';
+import { Dad, Kid, limbItem, cube, meat, bread, carrot, grill, crust, joint, drum, bulb, plate, pot, crate, stool, chair, COL, bx, px } from './cast.js';
 import { build, TAB, FUR, DOOR, WIN, LAMP, OUT } from './set.js';
 import { audit } from './audit.js';
 const B = await (await fetch('/episodes/not_hungry/beats.json')).json(), DUR = B.DUR, Q = +new URLSearchParams(location.search).get('s') || 1, W0 = Math.round(1080 * Q / 2) * 2, H0 = Math.round(1920 * Q / 2) * 2;
@@ -14,7 +14,7 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1080 / 19
 const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1), fill = new THREE.DirectionalLight(0xffffff, 1), rim = new THREE.DirectionalLight(0xffffff, 1), lampL = new THREE.PointLight('#ffcf98', 0, 9, 1.3), fireL = new THREE.PointLight('#ff8a3c', 0, 7, 1.4), sunL = new THREE.DirectionalLight(0xffffff, 1); scene.add(hemi, fill, fill.target, rim, rim.target, lampL, fireL, sunL, sunL.target);
 sunL.castShadow = true; sunL.shadow.mapSize.set(Q < 1 ? 1024 : 2560, Q < 1 ? 1024 : 2560); sunL.shadow.bias = -.0005; sunL.shadow.normalBias = .02; sunL.shadow.radius = 3;
 const W = build(scene), dad = new Dad(scene), KID = [0, 1, 2].map(i => new Kid(scene, i)), [kR, kY, kB] = KID, P = new Pool(scene);
-const A = { arm: limbItem(dad.mat), leg: limbItem(dad.mat, 1), c0: cube(0), c1: cube(1), c2: cube(2), d0: cube(0), d1: cube(1), d2: cube(2), m0: meat(), m1: meat(), m2: meat(), p0: plate(), p1: plate(), p2: plate(), p3: plate(), b0: bread(), b1: bread(), b2: bread(), b3: bread(), k0: carrot(), k1: carrot(), k2: carrot(), k3: carrot(), pot: pot(), crate: crate(), s0: stool(), s1: stool(), s2: stool(), s3: stool(), chair: chair(), fire: grill(new THREE.MeshBasicMaterial({ fog: false }), new THREE.MeshBasicMaterial({ fog: false })), crust: crust(), joint: joint(), dr0: drum(0), dr1: drum(1), dr2: drum(2), dr3: drum(3) }; for (const k in A) scene.add(A[k]);
+const A = { arm: limbItem(dad.mat), leg: limbItem(dad.mat, 1), c0: cube(0), c1: cube(1), c2: cube(2), d0: cube(0), d1: cube(1), d2: cube(2), m0: meat(), m1: meat(), m2: meat(), p0: plate(), p1: plate(), p2: plate(), p3: plate(), b0: bread(), b1: bread(), b2: bread(), b3: bread(), k0: carrot(), k1: carrot(), k2: carrot(), k3: carrot(), pot: pot(), crate: crate(), s0: stool(), s1: stool(), s2: stool(), s3: stool(), chair: chair(), fire: grill(new THREE.MeshBasicMaterial({ fog: false }), new THREE.MeshBasicMaterial({ fog: false })), crust: crust(), joint: joint(), dr0: drum(0), dr1: drum(1), dr2: drum(2), dr3: drum(3), bulb: bulb() }; for (const k in A) scene.add(A[k]);
 const people = [dad, ...KID];
 // ---------------------------------------------------------------- light
 const L0 = { bloom: .6, rays: 0, sat: 1.12, ct: .3, lo: [.004, 0, .012], hi: [.02, .008, -.016] };
@@ -23,7 +23,8 @@ const MOOD = { // out: what one sees through the window; snow: how much of it fa
   grey: { hemi: ['#d9dfea', '#6b5a50', 1.35], sun: ['#e6ecff', 1.7], dir: [.25, .8, .6], fill: ['#cfdcf4', .55], rim: ['#cfe0ff', 1.4], lamp: 1.2, fire: .5, out: '#b9cbe2', snow: 1, lk: { ...L0, sat: 1.04, lo: [0, .002, .016], hi: [.008, .004, -.002] } },
   storm: { hemi: ['#dbe6f8', '#7a828f', 1.55], sun: ['#e2ecff', 1.6], dir: [-.8, .6, .2], fill: ['#c6d6f0', .6], rim: ['#ffffff', 1.4], lamp: .7, fire: .3, out: '#c9d6e8', snow: 2, lk: { ...L0, sat: 1.0, lo: [0, .002, .02], hi: [0, .002, .006] } },
   night: { hemi: ['#7f9cd0', '#3a3a52', 1.5], sun: ['#8fb0ee', 1.15], dir: [.1, .75, -.55], fill: ['#8ea9dc', .6], rim: ['#a8c6ff', 1.5], lamp: 0, fire: 1.7, out: '#2a4674', snow: 1, lk: { ...L0, bloom: .9, sat: 1.1, lo: [-.002, .002, .022], hi: [.02, .006, -.014] } },
-  soft: { hemi: ['#aab8dc', '#5a4a50', 1.45], sun: ['#c6d6fa', 1.2], dir: [.2, .75, .5], fill: ['#a6bae4', .5], rim: ['#ffc48a', 1.5], lamp: .0, fire: 1.4, out: '#34548a', snow: 0, green: 1, lk: { ...L0, bloom: .85, sat: 1.1, lo: [0, .001, .02], hi: [.02, .008, -.014] } },
+  soft: { hemi: ['#aab8dc', '#5a4a50', 1.45], sun: ['#c6d6fa', 1.2], dir: [.2, .75, .5], fill: ['#a6bae4', .5], rim: ['#ffc48a', 1.5], lamp: .0, fire: 1.4, out: '#2f4d80', snow: 1, lk: { ...L0, bloom: .85, sat: 1.1, lo: [0, .001, .02], hi: [.02, .008, -.014] } },
+  dawn: { hemi: ['#ffeccf', '#8a6a4c', 1.45], sun: ['#ffdca0', 2.5], dir: [.45, .55, .7], fill: ['#ffe6c4', .5], rim: ['#ffd488', 2.0], lamp: 0, fire: 0, out: '#a9cdf0', snow: 0, lk: { ...L0, bloom: .85, sat: 1.13, lo: [.01, .003, .008], hi: [.026, .012, -.022] } },
   morn: { hemi: ['#ffeccf', '#8a6a4c', 1.45], sun: ['#ffdca0', 2.5], dir: [.45, .55, .7], fill: ['#ffe6c4', .5], rim: ['#ffd488', 2.0], lamp: 0, fire: 0, out: '#79b4ea', snow: 0, green: 1, lk: { ...L0, bloom: .85, sat: 1.15, lo: [.01, .003, .008], hi: [.026, .012, -.022] } } };
 const c1 = new THREE.Color(), c2 = new THREE.Color(), mixC = (a, b, k) => c1.set(a).lerp(c2.set(b), k).clone(), blend = (a, b, k) => { const o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[n] ?? 0, y = b[n] ?? 0; o[n] = Array.isArray(x) ? x.map((v, i) => typeof v === 'string' ? mixC(v, y[i], k) : lerp(v, y[i], k)) : typeof x === 'string' ? mixC(x, y, k) : typeof x === 'object' ? blend(x, y, k) : lerp(x, y, k); } return o; };
 const VIG = g2.createRadialGradient(W0 / 2, H0 * .49, H0 * .33, W0 / 2, H0 * .5, H0 * .66); VIG.addColorStop(0, 'rgba(6,2,0,0)'); VIG.addColorStop(1, 'rgba(6,2,0,.38)');

@@ -45,24 +45,26 @@ def plan():
     add("night", (.02, "W_Furnace_fire_crackle1:2.0", .22, .5), (.10, "W_Metal_hit1^.8", .24, .1), (.56, "W_Equip_iron2^1.2", .20, .1), (1.45, "C_man_exhale:.5", .22, .1))
     add("take", (.62, "C_man_strain2:.3", .28, .1), (1.0, "G_Pop^.75", .60, .1), (1.10, "C_girl_gasp:.4^1.05", .30, -.5))
     add("know", (1.62, "G_Wood_hit1^.9", .40, 0), (1.85, "C_girl_gasp_deep:.5^1.1", .26, 0))
-    # 5 no
-    add("stop", (.06, "W_Eat2^1.05", .20, -.4), (.24, "W_Eat3^1.1", .18, .4), (.30, "G_Cloth_dig3^1.3", .30, .4), (.95, "G_Cloth_dig2^1.35", .20, .3), (1.42, "C_man_shaky:.6", .22, 0), (2.28, "C_girl_gasp_deep:.5^.95", .32, -.1),
-        (2.70, "G_Wood_hit1^1.35", .44, -.1), (3.33, "G_Wood_hit1^1.45", .34, .4))
-    for i in range(6):
-        add("hug", (.28 + .14 * i, f"G_Grass_hit{1 + i % 4}^1.2", .28, (-.4, .3)[i % 2]))
-    add("hug", (.05, "C_man_sob:.7", .30, 0), (1.12, "G_Cloth_dig1^.8", .62, 0), (1.22, "G_Cloth_dig3^.9", .40, .2), (1.62, "G_Wood_hit1^.7", .26, 0))
-    add("group", (.35, "C_man_sniff", .22, 0), (1.25, "C_man_exhale:.6", .20, 0))
+    # 5 the brothers come, see it, and run
+    for i in range(5):
+        add("others", (.08 + .17 * i, f"G_Wood_hit1^{(1.5, 1.6, 1.45, 1.62, 1.5)[i]}", .09, (-.4, .3)[i % 2]))
+    add("others", (.55, "G_Cloth_dig3^1.35", .20, .1), (1.18, "C_man_shaky:.7", .26, .3), (1.02, "C_girl_gasp:.4", .22, .2), (2.30, "C_girl_gasp_deep:.5^.95", .30, -.2))
+    for i in range(9):
+        add("hug", (.10 + .10 * i, f"G_Wood_hit1^{(1.3, 1.45, 1.36)[i % 3]}", .13 + .014 * i, (-.5, .2, -.2)[i % 3]))
+    add("hug", (.40, "C_man_gasp:.4", .26, .1), (1.02, "G_Cloth_dig1^.8", .66, 0), (1.10, "G_Cloth_dig3^.9", .42, .2), (1.18, "G_Pop^.7", .26, .4), (1.55, "C_man_sob:.7", .32, 0))
+    add("group", (.55, "C_man_sniff", .22, 0), (1.55, "C_man_exhale:.6", .22, 0))
     # 6 three pieces
-    add("asleep", (.55, "C_man_exhale:.6^.85", .16, 0), (1.45, "G_Cloth_dig2^1.3", .16, 0))
-    for i, d in enumerate((.55, .95, 1.35)):
-        add("piece", (d, f"G_Pop^{(.95, 1.07, 1.2)[i]}", .52, (-.4, .4, 0)[i]))
+    # the idea: two bright notes, nothing more
+    add("idea", (.18, "G_Cloth_dig3^1.4", .18, .3), (1.05, "G_Cloth_dig2^1.5", .16, .4), (2.0, "G_Note_block_pling^1.0", .34, .3), (2.09, "G_Note_block_pling^1.5", .40, .3), (2.06, "C_girl_gasp:.35^1.12", .24, .3), (2.62, "G_Cloth_dig2^1.5", .16, .3))
+    for i, d in enumerate((.55, 1.0, 1.4)):
+        add("piece", (d, f"G_Pop^{(1.2, .95, 1.07)[i]}", .52, (0, -.4, .4)[i]))
     for i in range(3):
         add("piece", (1.98 + .06 * i, f"G_Pop^{(1.0, 1.12, 1.25)[i]}", .30, (-.4, .4, 0)[i]))
     for i, d in enumerate((.34, .74, 1.14, 1.54, 1.78, 2.02)):
         add("build", (d, f"G_Wood_hit1^{1.1 + .06 * i:.2f}", .40, .2), (d, f"G_Note_block_harp^{(1.0, 1.26, 1.5, 1.0, 1.26, 1.5)[i]}", .0, 0))
     add("fix", (.38, "M_Amethyst_shimmer", .34, .1), (.92, "G_Cloth_dig2^.9", .26, .2))
     # 7 the morning
-    ev.extend((f"W_Parrot_idle{1 + i % 2}^{(1.0, 1.15, .92)[i % 3]}", t, .10, (-.7, .6, .2)[i % 3]) for i, t in enumerate((45.7, 47.3, 49.9, 52.9, 54.6)))
+    ev.extend((f"W_Parrot_idle{1 + i % 2}^{(1.0, 1.15, .92)[i % 3]}", t, .10, (-.7, .6, .2)[i % 3]) for i, t in enumerate((54.4, 55.6, 56.9)))
     add("wake", (.35, "C_man_exhale:.8^.9", .26, 0), (1.42, "C_man_gasp:.4", .28, 0))
     add("colors", (.3, "G_Cloth_dig2^1.4", .18, .2), (1.20, "G_Wood_hit1^1.5", .24, .1))
     add("theirs", (.45, "G_Cloth_dig3^1.4", .18, .1), (1.75, "C_man_sob:.5^1.1", .20, 0))
@@ -77,8 +79,8 @@ def sfx():
         x, i = get(name), max(0, int((t - .008) * SR))
         fx[i:i + len(x), 0] += x * g * min(1, 1 - p * .7)
         fx[i:i + len(x), 1] += x * g * min(1, 1 + p * .7)
-    # the winter outside, very low, until the hug
-    env = np.interp(np.arange(n) / SR, [0, .5, B["asleep"] - 1, B["asleep"]], [.03, .035, .03, 0])
+    # the winter outside, very low, until the morning
+    env = np.interp(np.arange(n) / SR, [0, .5, B["wake"] - 1, B["wake"]], [.03, .035, .03, 0])
     fx[:n] += (np.resize(get("C_wind_low"), n) * env)[:, None]
     x = fx[:n] * FX
     x[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None]
