@@ -13,5 +13,5 @@
 | 38.0 | nakaratın ikinci dizesi | Büyümüş çocuklar birer parçalarını verir (38.55 / 38.95 / 39.35) |
 | **45.4** | **nakaratın son dizesi (şarkının adı)** | Sabah: baba uyanır, kolunu görür |
 | 47.6 | uzayan ses | Kırmızı, sarı, mavi |
-| 52.4 | dize biter, müzik sakinler | Dört kişi, dört tabak |
+| 52.4 | dize biter, müzik sakinler | Dört kişi, dört tabak; ilk karedeki boş sandık artık dolu |
 | 56.0 | biter | |
