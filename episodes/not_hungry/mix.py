@@ -1,4 +1,4 @@
-"""Sound of Dad's Not Hungry: effects only. The user lays "Fix You" (from 0:48 of the song) over it in the YouTube app; cues in MUSIC.md.
+"""Sound of Dad's Not Hungry: effects only. The user lays "Fix You" (from 0:45 of the song) over it in the YouTube app; cues in MUSIC.md.
 Only the game's own sounds and a few real CC0 breaths. Sparse: something is heard where something happens, nothing else.
 
 usage: python -m episodes.not_hungry.mix sfx | final [silent video] [output]
@@ -29,7 +29,11 @@ def plan():
     add("chest", (.02, "M_Chest_open", .50, 0), (1.05, "C_girl_gasp_deep:.4^1.15", .14, 0))
     # 1 the arm
     add("give", (.05, "G_Cloth_dig1", .30, 0), (.34, "G_Cloth_dig3^.9", .28, .1), (.66, "C_man_strain1:.3", .32, 0), (.94, "G_Pop^.8", .66, .1), (1.02, "C_man_exhale:.6^.95", .30, 0))
-    add("cook", (.36, "G_Cloth_dig2^.8", .30, .1), (.44, "W_Furnace_fire_crackle1:1.4", .40, .1), (.86, "G_Pop^1.3", .40, .1), (1.35, "C_man_shaky:.6^1.05", .20, 0))
+    add("cook", (.02, "W_Furnace_fire_crackle1:3.1", .30, 0), (.34, "W_Equip_iron2^.9", .30, 0), (.62, "C_man_shaky:.6^1.05", .22, 0), (.88, "G_Cloth_dig2^.8", .22, 0), (1.82, "G_Pop^.9", .50, 0), (2.10, "C_man_sniff", .22, 0),
+        (2.52, "G_Wood_hit1^1.3", .30, 0), (2.56, "G_Pop^1.2", .40, -.3), (2.62, "G_Pop^1.35", .40, .3))
+    for i in range(3):
+        for k, d in enumerate((.16, .46)):
+            add("eat", (.66 * i + d, f"W_Eat{1 + (i + k) % 3}^{(.95, 1.05, 1.18)[i]}", .52, 0))
     for i, d in enumerate((.16, .50, .84)):
         add("plates", (d, f"G_Wood_hit1^{(1.25, 1.35, 1.45)[i]}", .38, (-.4, .4, -.1)[i]))
     add("full", (.10, "W_Eat1", .24, -.5), (.62, "G_Cloth_dig2^1.3", .20, .1), (1.02, "W_Eat2^1.1", .24, .5))
@@ -57,7 +61,7 @@ def plan():
         add("build", (d, f"G_Wood_hit1^{1.1 + .06 * i:.2f}", .40, .2), (d, f"G_Note_block_harp^{(1.0, 1.26, 1.5, 1.0, 1.26, 1.5)[i]}", .0, 0))
     add("fix", (.38, "M_Amethyst_shimmer", .34, .1), (.92, "G_Cloth_dig2^.9", .26, .2))
     # 7 the morning
-    ev.extend((f"W_Parrot_idle{1 + i % 2}^{(1.0, 1.15, .92)[i % 3]}", t, .10, (-.7, .6, .2)[i % 3]) for i, t in enumerate((38.7, 40.3, 42.9, 45.9, 47.6)))
+    ev.extend((f"W_Parrot_idle{1 + i % 2}^{(1.0, 1.15, .92)[i % 3]}", t, .10, (-.7, .6, .2)[i % 3]) for i, t in enumerate((41.7, 43.3, 45.9, 48.9, 50.6)))
     add("wake", (.35, "C_man_exhale:.8^.9", .26, 0), (1.42, "C_man_gasp:.4", .28, 0))
     add("colors", (.3, "G_Cloth_dig2^1.4", .18, .2), (1.20, "G_Wood_hit1^1.5", .24, .1))
     add("theirs", (.45, "G_Cloth_dig3^1.4", .18, .1), (1.75, "C_man_sob:.5^1.1", .20, 0))

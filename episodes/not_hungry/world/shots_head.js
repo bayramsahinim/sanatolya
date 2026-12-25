@@ -4,7 +4,7 @@ import { T, canvas, texOf, THREE, TAU, clamp, prog, lerp, smooth, easeOut, hash,
 import { Film } from '../../last_torch/world/post.js';
 import { loadLook } from '../../last_torch/world/look.js';
 import { loadSkins, key, pose, mixF, face as f, steps, walk2, TWO, U, V, E, add, phong } from './rig.js';
-import { Dad, Kid, limbItem, cube, meat, bread, carrot, plate, pot, crate, stool, chair, COL, bx, px } from './cast.js';
+import { Dad, Kid, limbItem, cube, meat, bread, carrot, grill, crust, joint, plate, pot, crate, stool, chair, COL, bx, px } from './cast.js';
 import { build, TAB, FUR, DOOR, WIN, LAMP, OUT } from './set.js';
 import { audit } from './audit.js';
 const B = await (await fetch('/episodes/not_hungry/beats.json')).json(), DUR = B.DUR, Q = +new URLSearchParams(location.search).get('s') || 1, W0 = Math.round(1080 * Q / 2) * 2, H0 = Math.round(1920 * Q / 2) * 2;
@@ -14,7 +14,7 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1080 / 19
 const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1), fill = new THREE.DirectionalLight(0xffffff, 1), rim = new THREE.DirectionalLight(0xffffff, 1), lampL = new THREE.PointLight('#ffcf98', 0, 9, 1.3), fireL = new THREE.PointLight('#ff8a3c', 0, 7, 1.4), sunL = new THREE.DirectionalLight(0xffffff, 1); scene.add(hemi, fill, fill.target, rim, rim.target, lampL, fireL, sunL, sunL.target);
 sunL.castShadow = true; sunL.shadow.mapSize.set(Q < 1 ? 1024 : 2560, Q < 1 ? 1024 : 2560); sunL.shadow.bias = -.0005; sunL.shadow.normalBias = .02; sunL.shadow.radius = 3;
 const W = build(scene), dad = new Dad(scene), KID = [0, 1, 2].map(i => new Kid(scene, i)), [kR, kY, kB] = KID, P = new Pool(scene);
-const A = { arm: limbItem(dad.mat), leg: limbItem(dad.mat, 1), c0: cube(0), c1: cube(1), c2: cube(2), d0: cube(0), d1: cube(1), d2: cube(2), m0: meat(), m1: meat(), m2: meat(), p0: plate(), p1: plate(), p2: plate(), p3: plate(), b0: bread(), b1: bread(), b2: bread(), b3: bread(), k0: carrot(), k1: carrot(), k2: carrot(), k3: carrot(), pot: pot(), crate: crate(), s0: stool(), s1: stool(), s2: stool(), s3: stool(), chair: chair() }; for (const k in A) scene.add(A[k]);
+const A = { arm: limbItem(dad.mat), leg: limbItem(dad.mat, 1), c0: cube(0), c1: cube(1), c2: cube(2), d0: cube(0), d1: cube(1), d2: cube(2), m0: meat(), m1: meat(), m2: meat(), p0: plate(), p1: plate(), p2: plate(), p3: plate(), b0: bread(), b1: bread(), b2: bread(), b3: bread(), k0: carrot(), k1: carrot(), k2: carrot(), k3: carrot(), pot: pot(), crate: crate(), s0: stool(), s1: stool(), s2: stool(), s3: stool(), chair: chair(), fire: grill(new THREE.MeshBasicMaterial({ fog: false }), new THREE.MeshBasicMaterial({ fog: false })), crust: crust(), joint: joint() }; for (const k in A) scene.add(A[k]);
 const people = [dad, ...KID];
 // ---------------------------------------------------------------- light
 const L0 = { bloom: .6, rays: 0, sat: 1.12, ct: .3, lo: [.004, 0, .012], hi: [.02, .008, -.016] };
