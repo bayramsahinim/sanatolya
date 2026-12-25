@@ -42,23 +42,27 @@ def plan():
 
     def wag(t0, t1, g):
         ev.extend(("G_Cloth_dig2:.09^1.5", t, g, .25) for t in np.arange(t0, t1, .21))
-    # 1 it asks. he says no. slow and quiet: the song carries this
-    birds((.5, 3.2, 6.3, 9.6), .08)
-    add(b["beg"], (.9, "C_man_sniff^1.5", .16, 0), (1.62, "W_Wolf_step1", .4, .1), (1.78, "C_dog_whine1:.6", .30, 0), (2.36, "G_Cloth_dig2^.9", .4, .1))
-    add(b["no"], (.30, "M_Villager_deny1", .42, 0), (1.06, "M_Villager_deny2^.95", .46, 0), (1.10, "G_Cloth_dig3", .26, .3))
-    add(b["sign"], (.2, "G_Cloth_dig2^1.4", .16, .3), (1.18, "C_dog_whine3:.6", .32, -.2))
-    add(b["sad"], (.62, "C_dog_whine4:.7^.95", .30, 0), (1.52, "G_Wood_hit1^1.2", .20, 0), (1.62, "G_Cloth_dig2^.8", .26, 0))
-    feet(8.8, 10.22, 4, .42, 0, 0, (9.3, 10.3))
-    feet(10.82, 11.7, 4, .36, 0, 0, (10.8, 11.3))
-    add(b["leave"], (.05, "C_wind_low@3:4.6^.8", .18, 0), (1.05, "W_Wolf_whine^1.05", .20, 0))
-    # 2 evening: behind his back
-    add(b["take"], (.05, "T_Campfire_crackle1:1.9", .22, -.3), (.42, "W_Wolf_step2", .34, .1), (1.02, "W_Eat1^.85", .36, .1), (1.12, "G_Cloth_dig3^1.2", .3, .1), (1.58, "M_Villager_accept2^.9", .34, -.2))
-    add(b["drop"], (.16, "G_Grass_hit2^.8", .5, .1), (.9, "W_Wolf_whine^1.05", .24, .1), (1.34, "W_Lantern_place1", .3, .3), (1.7, "W_Wolf_idle3", .3, .1))
+    # 1 the paw, the hand, the tug of war. he says no
+    birds((.3, 3.2, 6.3, 9.0), .08)
+    add(b["beg"], (.10, "W_Wolf_panting:.4", .24, 0), (.42, "W_Wolf_step1", .4, .1), (.62, "G_Cloth_dig2^.75", .26, .1), (1.02, "G_Wood_hit1^.95", .36, .2), (1.26, "W_Eat1^.85", .42, 0), (1.40, "C_dog_whine1:.4^.85", .22, 0), (1.72, "G_Cloth_dig3^1.1", .34, 0), (2.06, "G_Cloth_dig3^1.2", .38, 0), (2.42, "G_Cloth_dig1^1.2", .5, .2))
+    add(b["no"], (.12, "W_Wolf_step2", .36, -.2), (.42, "W_Wolf_step1", .4, -.2), (.54, "W_Wolf_step2^1.1", .34, -.2), (.66, "M_Villager_deny1", .44, .1), (.84, "W_Wolf_step1^1.1", .4, -.2), (1.16, "M_Villager_deny2^.95", .46, .1))
+    add(b["sign"], (.03, "G_Wood_hit1^1.4", .30, .1), (.92, "G_Cloth_dig2^1.4", .14, -.2), (1.42, "C_dog_whine3:.5", .30, -.2))
+    add(b["sad"], (.50, "C_dog_whine4:.6^.95", .28, 0), (1.22, "W_Wolf_idle1^1.2", .30, 0), (1.74, "G_Cloth_dig2^.8", .34, 0), (1.80, "W_Wolf_step1", .36, 0))
+    # 2 it pulls him by the trousers, the loaf flies, it waits for him, he wonders
+    for d in (.14, .50, .84):
+        add(b["pull"], (d, "G_Cloth_dig1^1.15", .42, 0), (d + .10, "G_Grass_hit2^.85", .40, -.1))
+    add(b["pull"], (.18, "M_Villager_deny1^1.1", .32, -.2), (1.04, "C_man_gasp:.4", .28, -.2), (1.52, "G_Grass_hit3^.8", .55, .1))
+    feet(10.9, 11.92, 4, .46, 0, 0, (11.3, 12.0))
+    add(b["come"], (.03, "G_Cloth_dig2^1.1", .3, .1), (.94, "W_Wolf_idle1^1.1", .36, .1), (1.10, "W_Wolf_step1", .4, .1), (1.34, "W_Wolf_step2", .4, .1))
+    feet(12.74, 13.6, 4, .42, .1, .1, (12.7, 13.2))
+    add(b["why"], (.06, "G_Cloth_dig3^1.5", .20, -.2), (.30, "G_Cloth_dig3^1.6", .18, -.2), (.46, "M_Villager_accept2^.82", .34, 0), (.84, "W_Lantern_place1", .42, .3))
+    feet(14.0, 16.1, 2, .36, .2, .1, (14.5, 15.6))
+    add(b["follow"], (.10, "W_Wolf_step1", .22, -.3), (.34, "W_Wolf_step2", .22, -.3), (.62, "W_Wolf_idle3^1.15", .24, -.3))
     # 3 the storm
     add(b["rain"], (.02, "W_Thunder1:4.0", .42, 0))
     feet(15.1, 17.8, 2, .34, .2, .1, (15.6, 17.2))
     feet(15.1, 17.8, 4, .36, -.2, -.1, (15.6, 17.2))
-    add(b["hide"], (.32, "G_Cloth_dig1", .45, .3), (.36, "W_Lantern_place1^1.1", .3, .3), (.45, "C_man_gasp:.4^.92", .22, .2))
+    add(b["hide"], (.30, "C_man_exhale:.5", .28, .3), (.62, "C_man_exhale:.4^1.1", .20, .3), (.82, "W_Wolf_step1", .30, -.4), (1.04, "W_Wolf_idle1^1.1", .26, -.4), (1.20, "M_Villager_accept2^.9", .24, .3))
     feet(18.35, 18.95, 4, .5, -.1, -.1, (18.85, 19))
     add(b["stream"], (.54, "G_Grass_hit3^.9", .5, -.1), (1.04, "G_Grass_hit1^.75", .55, .2), (1.06, "W_Lantern_place1^.9", .45, .2))
     # 4 the hole
