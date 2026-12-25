@@ -142,6 +142,13 @@ stickers on paper "çok durağan") and not the yumurta engine. Copy it to start 
   Lessons: one object carries the story (joke, then armour, then rescue), with the **same metal sound** each time (`iron()` in `mix.py`); the music is cut at 40.0 s and returns only when we see who saved him;
   hold a held face for 5-6 s; camera pulls out only when they touch; the limb `hint` is the side the limb FOLDS to; an arm in front of a face: lean the body away (`LEAN`), lower the arm; foreground grass is hidden near the lens.
   Run: `render.mjs --steps=1` (paw times for the sound), `score`, `render.mjs --workers=3 --worker=0|1|2` (about 35 min), `render`, `mix audio`, `mix final`. `--stills=t1,t2 --scale=.4` to look, `--turn` for model turntables.
+- **`episodes/bread_thief/`: rejected** (24 Dec 2026, user: "ben bu hikayeyi hiç beğenmedim… İğrenç bir hikaye"). It was not clear why the baker chased the dog or what the prop business meant. Lessons: every cause
+  must be seen on screen, one simple want, no unclear prop business, large sharp faces, clear gestures, and the user approves the story before anything is built.
+- **`episodes/not_hungry/` ("Dad's Not Hungry", 56 s, 25 Dec 2026; the user approved the story, the verdict on the video is not in yet).** Poor hut, three little Steves (red, yellow, blue jumper); dad secretly takes off his own arm
+  (no blood, no knife, it comes off like a block), cooks it, says "I'm full"; the smallest sees him take off his leg; nobody eats, they hug; grown up, each gives a block of himself and dad's arm and leg are complete
+  again in red, yellow, blue. No text. The user lays Coldplay's "Fix You" (from 0:41) over it: `MUSIC.md`; the file has effects only. The user wants no question mark in the viewer's head: show everything, make them feel it, gestures.
+  `world/shots.js` is joined from `shots_head/a/b/c/tail.js` by `build.sh` (edit the parts, never `shots.js`). `rig.js` adds body size `sc`, `noArm`/`noLeg`, patched limbs `alt`, greying hair `old`. A limb that has come off is
+  held **across** the body (`laid()`), never upright, or it looks as if it were still on. Preview: `render.mjs --scale=.4 --dir=preview --workers=3 --worker=0|1|2` (about 6 min); `mix sfx`, `mix final [silent] [out]`.
 - **Gemini watches the videos** (the user allowed this for The Last Torch and later videos, 24 Dec 2026): `python3 -m episodes.watch <mp4 | YouTube link>
   <name>` asks about story, sound and pacing. It sees the picture and hears the sound, but it also invents things: check each claim
   against `mix.py` and the frames. Also ask it about a **muted** copy: that shows where the story does not read. Focus now: these silent Minecraft animations (user, 24 Dec 2026).
