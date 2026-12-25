@@ -133,7 +133,7 @@ for k in range(70):
 model('spray_paint_bottles',(-.2,-.55,0),.4,1.3);model('wooden_crate_01',(6.9,-.75,0),.3)
 # utility pole and wires
 wm=bpy.data.materials.new('wood');p=[x for x in wm.node_tree.nodes if x.type=='BSDF_PRINCIPLED'][0];p.inputs['Base Color'].default_value=(.045,.035,.028,1);p.inputs['Roughness'].default_value=.9
-bpy.ops.mesh.primitive_cylinder_add(radius=.13,depth=9,location=(2.9,-5.1,4.5),vertices=24);bpy.context.object.data.materials.append(wm);box(1.85,3.95,-5.2,-5.05,6.1,6.25,wm)
+bpy.ops.mesh.primitive_cylinder_add(radius=.13,depth=9,location=(4.7,-5.1,4.5),vertices=24);bpy.context.object.data.materials.append(wm);box(3.65,5.75,-5.2,-5.05,6.1,6.25,wm)
 for k,(x0,y0,z0,x1,y1,z1) in enumerate(((-12,-1.2,5.2,16,-1.6,5.5),(-12,-1.6,5.7,16,-1.0,5.2),(-12,-2.2,4.95,16,-1.2,6.0))):
     cu=bpy.data.curves.new('w','CURVE');cu.dimensions='3D';cu.bevel_depth=.012;q=cu.splines.new('POLY');q.points.add(24)
     for i in range(25):a=i/24;q.points[i].co=(x0+(x1-x0)*a,y0+(y1-y0)*a,z0+(z1-z0)*a-1.0*4*a*(1-a)*.45,1)
@@ -156,7 +156,7 @@ for loc,sz,e_ in(((.6,-4.2,3.9),(3.2,.55),5.),((-2.2,-3.2,1.4),(.35,2.4),3.),((3
     m=bpy.data.materials.new('sb');m.use_nodes=True;N=m.node_tree.nodes;q=N.new('ShaderNodeEmission');q.inputs[0].default_value=(.95,.97,1,1);q.inputs[1].default_value=e_;m.node_tree.links.new(q.outputs[0],[x for x in N if x.type=='OUTPUT_MATERIAL'][0].inputs[0]);o,V=grid('sb%d'%int(loc[0]*10),1,1);o.data.materials.append(m);o.location=loc;o.scale=(sz[0],1,sz[1]);o.rotation_euler=((Vector((.6,0,1.2))-Vector(loc)).to_track_quat('Y','Z')).to_euler();o.visible_camera=o.visible_diffuse=o.visible_shadow=False
 # ---------- one camera
 cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);sc.collection.objects.link(cam);sc.camera=cam;cd.lens=32;cd.dof.use_dof=True;cd.dof.aperture_fstop=1.6
-KC=[(0,(-.75,-2.15,1.62),(-.8,0,1.74),-.05,32),(.30,(-.32,-2.95,1.72),(-.08,0,1.82),-.02,32),(.95,(.36,-3.45,1.66),(.24,0,1.74),.012,32),(1.55,(.66,-3.62,1.60),(.36,0,1.66),.03,32),(2.12,(3.1,-8.6,1.75),(1.7,0,2.35),-.03,27),(2.62,(3.8,-7.1,1.75),(2.6,0,2.44),-.012,28),(3.2,(3.72,-5.0,1.95),(3.4,0,2.5),.012,30),(3.72,(4.2,-4.7,1.95),(4.2,0,2.22),.02,30),(4.7,(4.42,-4.15,2.0),(4.45,0,2.17),-.006,31)]
+KC=[(0,(-.75,-2.15,1.62),(-.8,0,1.74),-.05,32),(.30,(-.32,-2.95,1.72),(-.08,0,1.82),-.02,32),(.95,(.36,-3.45,1.66),(.24,0,1.74),.012,32),(1.55,(.66,-3.62,1.60),(.36,0,1.66),.03,32),(2.12,(3.1,-8.6,1.75),(1.7,0,2.35),-.03,27),(2.62,(3.7,-6.4,1.78),(2.9,0,2.5),-.012,28),(3.2,(3.72,-4.6,1.95),(3.5,0,2.55),.012,30),(3.72,(4.2,-4.7,1.95),(4.2,0,2.22),.02,30),(4.36,(4.42,-4.15,2.0),(4.45,0,2.17),-.006,31),(4.58,(8.4,-3.8,1.95),(9.8,0,2.05),.03,31)]
 from scipy.interpolate import PchipInterpolator as PI
 T=np.array([k[0] for k in KC]);PP=PI(T,np.array([k[1] for k in KC]));TT=PI(T,np.array([k[2] for k in KC]));RR=PI(T,[k[3] for k in KC]);LL=PI(T,[k[4] for k in KC]);prev=None
 hits=[(.12,1.),(.36,.35),(.70,.4),(1.06,.8),(1.5,.35),(1.79,.5),(2.41,.5),(2.7,.25),(3.72,1.1),(4.05,.4)]
