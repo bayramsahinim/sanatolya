@@ -42,26 +42,18 @@ def plan():
 
     def wag(t0, t1, g):
         ev.extend(("G_Cloth_dig2:.09^1.5", t, g, .25) for t in np.arange(t0, t1, .21))
-    # 1 the thief
-    add(0, (.04, "G_Cloth_dig3^1.1", .4, .1), (.46, "G_Wood_hit1^1.15", .75, 0), (.47, "M_Sweep_attack1^1.1", .22, 0), (.52, "M_Villager_deny1", .5, -.2))
-    feet(.72, 1.75, 4, .6, .1, .6, (0, 1.6))
-    birds((1.0, 3.5, 6.1), .09)
-    feet(1.3, 3.4, 4, .6, 0, 0, (1.6, 3.1))
-    feet(1.3, 3.4, 2, .5, 0, 0, (1.6, 3.1))
-    feet(2.8, 3.26, 4, .6, 0, 0, (3.1, 9))
-    add(b["fence"], (.16, "G_Cloth_dig1^1.2", .3, 0), (.74, "G_Grass_hit2^.9", .5, .2), (.74, "G_Wood_hit1^.95", .8, 0), (.82, "M_Villager_deny2^.95", .5, 0))
-    for i, d in enumerate((.12, .46, .78)):
-        add(b["nail"], (d, f"G_Wood_hit1^{1.35 + .06 * i:.2f}", .75, -.1))
-    add(b["nail"], (.92, "W_Wolf_idle2^1.1", .26, .4))
-    for d in (.22, .62, 1.02):
-        add(b["tug"], (d, "G_Cloth_dig2^.95", .45, .1))
-    add(b["tug"], (.30, "C_dog_whine2:.4", .30, .2), (1.08, "C_dog_whine1:.35", .24, .2))
-    add(b["shoo"], (.12, "M_Villager_deny1^1.05", .5, -.2), (.2, "G_Cloth_dig3", .3, 0), (.94, "G_Cloth_dig1^1.2", .4, .2), (1.12, "W_Wolf_step1", .5, .4))
-    # 2 it limps
-    feet(8.9, 11.6, 4, .42, -.1, .1, (9.3, 11.2))
-    add(b["limp"], (.4, "C_wind_low@3:5.2^.8", .16, 0), (1.06, "C_dog_whine3:.5", .34, .1))
-    add(b["drop"], (.16, "G_Grass_hit2^.8", .5, .1), (.9, "W_Wolf_whine^1.05", .24, .1), (1.5, "W_Wolf_idle3", .3, .1))
-    add(b["see"], (.3, "M_Villager_accept1^.9", .26, -.1), (1.45, "W_Lantern_place1", .5, .2))
+    # 1 it asks. he says no. slow and quiet: the song carries this
+    birds((.5, 3.2, 6.3, 9.6), .08)
+    add(b["beg"], (.9, "C_man_sniff^1.5", .16, 0), (1.62, "W_Wolf_step1", .4, .1), (1.78, "C_dog_whine1:.6", .30, 0), (2.36, "G_Cloth_dig2^.9", .4, .1))
+    add(b["no"], (.30, "M_Villager_deny1", .42, 0), (1.06, "M_Villager_deny2^.95", .46, 0), (1.10, "G_Cloth_dig3", .26, .3))
+    add(b["sign"], (.2, "G_Cloth_dig2^1.4", .16, .3), (1.18, "C_dog_whine3:.6", .32, -.2))
+    add(b["sad"], (.62, "C_dog_whine4:.7^.95", .30, 0), (1.52, "G_Wood_hit1^1.2", .20, 0), (1.62, "G_Cloth_dig2^.8", .26, 0))
+    feet(8.8, 10.22, 4, .42, 0, 0, (9.3, 10.3))
+    feet(10.82, 11.7, 4, .36, 0, 0, (10.8, 11.3))
+    add(b["leave"], (.05, "C_wind_low@3:4.6^.8", .18, 0), (1.05, "W_Wolf_whine^1.05", .20, 0))
+    # 2 evening: behind his back
+    add(b["take"], (.05, "T_Campfire_crackle1:1.9", .22, -.3), (.42, "W_Wolf_step2", .34, .1), (1.02, "W_Eat1^.85", .36, .1), (1.12, "G_Cloth_dig3^1.2", .3, .1), (1.58, "M_Villager_accept2^.9", .34, -.2))
+    add(b["drop"], (.16, "G_Grass_hit2^.8", .5, .1), (.9, "W_Wolf_whine^1.05", .24, .1), (1.34, "W_Lantern_place1", .3, .3), (1.7, "W_Wolf_idle3", .3, .1))
     # 3 the storm
     add(b["rain"], (.02, "W_Thunder1:4.0", .42, 0))
     feet(15.1, 17.8, 2, .34, .2, .1, (15.6, 17.2))
@@ -113,7 +105,7 @@ def sfx():
     # rain: soft, only while it rains, closer when the camera is near the ground
     a, z, w = int((B["rain"] - .15) * SR), int((B["light"] + .1) * SR), int(.3 * SR)
     rain = np.concatenate([get(f"W_Rain{k}") for k in (1, 2, 3)])
-    rain = np.resize(rain, z - a) * .15
+    rain = np.resize(rain, z - a) * .13
     rain[:w] *= np.linspace(0, 1, w)
     rain[-w:] *= np.linspace(1, 0, w)
     fx[a:z] += rain[:, None]

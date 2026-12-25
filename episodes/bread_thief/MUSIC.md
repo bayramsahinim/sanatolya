@@ -4,8 +4,8 @@
 
 | Video | Şarkıda | Resim |
 |---|---|---|
-| 0.0 | ilk dize | Kurt ekmeği kapar, kaçar; çarpı işaretli ilan |
-| 9.3 | ikinci dize | Topallar, aç ama ekmeği yemez; fırıncı feneri alır |
+| 0.0 | ilk dize | Kurt ekmek ister, fırıncı vermez, çarpı işaretli ilanı gösterir; kurt üzülür |
+| 9.3 | ikinci dize | Eli boş gider, dönüp bakar; akşam ekmeği usulca alır ama yemez; fırıncı feneri alır |
 | 15.6 | "I need somebody" | Yağmurda takip |
 | 20.5 | "Somebody to have" | Ekmeği kayaların arasına iter |
 | 24.8 | müzik yükselmeye başlar | Kayaların içinden bir el çıkar |
