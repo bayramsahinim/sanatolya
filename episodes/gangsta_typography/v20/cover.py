@@ -32,6 +32,18 @@ def compton():
     g=np.where(Q[...,1]>.02,Q[...,0],0);e=np.clip(a-cv2.warpAffine(G(a,26),f32([[1,0,0],[0,1,26]]),(W,H),borderMode=cv2.BORDER_REPLICATE),0,1);a=a[...,None];c=g[...,None]*WHT+(e*.35)[...,None]*RED;F=F*(1-a)+c*a;k=np.clip((y-2960)/330,0,1);F=F*(1-k*k*(3-2*k))[...,None]
     cx,cy=X+650*s,Y+392*s;d=np.hypot(x-cx,y-cy);l=np.exp(-(d/46)**1.2)*.9+np.exp(-np.abs(y-cy)/4-np.abs(x-cx)/300)*.7+np.exp(-np.abs(x-cx)/4-np.abs(y-cy)/170)*.55
     return finish(F+l[...,None]*f32([1.,.98,.96]),O+'Gangsta_kapak_Eazy_Compton_9x16.png')
+def pac():
+    "white bandana, and only the chain keeps its gold"
+    p=cv2.imread('g5/pacB.png')[...,:3].astype(f32)/255;a=np.load('g5/pacB_a.npy').astype(f32);h,w=a.shape;q=h/1200;l=p@f32([.18,.50,.32]);v,u=np.mgrid[:h,:w].astype(f32)/q
+    b=((u>592)&(u<690)&(v>520)&(v<640))|((u>150)&(u<247)&(v>585)&(v<775)&(u<330-.24*(v-590)));b=G(b.astype(f32),3.);dark=1-np.clip((G(l,1.2)-.10)/.14,0,1);a=np.clip(a*(1-b*dark),0,1);r=((u>560)&(u<690)&(v>425)&(v<585)).astype(f32);a=np.maximum(a,G(r,3.)*np.clip((G(l,1.)-.16)/.22,0,1))
+    lo,hi=np.percentile(l[a>.8],[1.,99.4]);g=np.clip((l-lo)/(hi-lo),0,1)**.60;g=.55*g+.45*g*g*(3-2*g);g=np.clip(g+.45*(g-G(g,2.2))+.22*(g-G(g,14)),0,1)
+    m=np.zeros((h,w),np.uint8)
+    for c in ([(266,776),(262,830),(275,890),(300,960),(330,1040),(365,1110),(398,1155),(406,1199)],[(544,790),(530,870),(505,945),(480,1010),(455,1080),(425,1140),(408,1165)]):cv2.polylines(m,[np.int32(np.array(c)*q)],False,255,int(26*q),cv2.LINE_AA)
+    m=G(m.astype(f32)/255,3.)*np.clip((G(l,1.)-np.where((u<330)&(v<915),.46,.26))/.14,0,1);e=np.clip((l-G(l,5.))*2.2+l*.95,0,1);gold=np.clip(e[...,None]*f32([.24,.62,.92])*1.12+np.clip(e-.80,0,1)[...,None]*f32([1.6,.9,.3]),0,1);P=g[...,None]*WHT;P=P*(1-m[...,None])+gold*m[...,None]
+    s=1.525;X=1080-748*s;Y=950-570*s;F=sun(room(),1080,1430,840);Q=place(np.dstack([P,a]).astype(f32),s,X,Y);al=np.clip(Q[...,3],0,1);sh=cv2.warpAffine(soft(al,80),f32([[1,0,-40],[0,1,44]]),(W,H),borderMode=cv2.BORDER_REPLICATE);F=F*(1-.42*sh)[...,None]
+    F=F*(1-al[...,None])+Q[...,:3]*al[...,None];k=np.clip((y-3040)/215,0,1);F=F*(1-k*k*(3-2*k))[...,None]
+    cx,cy=X+458*q*s,Y+745*q*s;d=np.hypot(x-cx,y-cy);t=np.exp(-(d/20)**1.2)*.9+np.exp(-np.abs(y-cy)/3-np.abs(x-cx)/110)*.8+np.exp(-np.abs(x-cx)/3-np.abs(y-cy)/80)*.6
+    return finish(F+t[...,None]*f32([1.,.98,.96]),O+'Gangsta_kapak_2Pac_BUNU_YUKLE.png')
 import sys
-A=dict(table=table,compton=compton)[(sys.argv+['compton'])[1]]();g=A[240:1680];q=A[285:1635]
+A=dict(table=table,compton=compton,pac=pac)[(sys.argv+['compton'])[1]]();g=A[240:1680];q=A[285:1635]
 v=np.full((1920,2100,3),40,np.uint8);v[:,:1080]=A;t=cv2.resize(g,(465,620),interpolation=3);v[40:660,1105:1570]=t;t=cv2.resize(q,(465,581),interpolation=3);v[40:621,1600:2065]=t;v[700:1500,1105:1555]=cv2.resize(A,(450,800),interpolation=3);v[700:1165,1600:2065]=cv2.resize(A[420:1500],(465,465),interpolation=3);cv2.imwrite('g10/cov.jpg',v)
