@@ -171,7 +171,7 @@ def s4(t,words=True):
 def s5p(t,words=True):
     F=room();x=photo('ezB');q=t-9.6;h=1640*(1+.05*q)+14*bt(t);s=h/x.shape[0];r=warp(x,mat(560,h/2-40-40*q,s,s,0,x.shape[1],x.shape[0]))
     if r:r,Q=r;u=(gx_[Q]-C.x)/C.z;k=np.clip((1130-u)/230,0,1)**1.2;F[Q]=F[Q]*(1-k[...,None])+r[...,:3]*k[...,None]
-    if words:line(F,[('oh',9.68)],1230,190,240,t,10.42);red(F,'Yeah',1470,470,820,t,9.98,10.42,depth=16);line(F,[("let's",10.50),('take',10.96),('a',11.14)],1500,330,780,t,11.9)
+    if words:line(F,[('oh',9.68)],1230,190,240,t,10.42);red(F,'Yeah',1470,470,820,t,9.98,10.42,depth=16);line(F,[("let's",10.50),('take',10.90)],1480,330,700,t,11.9)
     return F
 WIN=(75.,560.)
 def s5(t,words=True):
@@ -179,14 +179,14 @@ def s5(t,words=True):
     shot(F,5,t,s,-120,-s*v,fl=0,fr=30,rk=.15,rim=0,shade=.28)
     if words:
         u=t-11.38;red(F,'Trip',1500,480,760,t,11.38,11.86,ang=-.10*math.exp(-max(0,u)*2.2)*math.cos(u*9))
-        line(F,[('just',11.88)],1290,210,330,t,13);blk(F,'Sit',1420,480,520,t,12.22,13,depth=12);red(F,'Back',1510,800,680,t,12.52,13)
+        line(F,[('a',11.18)],1215,215,105,t,11.80);line(F,[('just',11.88)],1290,210,330,t,13);blk(F,'Sit',1420,480,520,t,12.22,13,depth=12);red(F,'Back',1510,800,680,t,12.52,13)
     return F
 def s6(t,words=True):
     on=(cl((t-12.94)/.05)*(1-.35*math.exp(-max(0,t-12.98)*14)*abs(math.sin(t*70)))) if t>12.94 else 0.;F=room(.20+.80*on)
     if on:sun(F,1440,500,mix(8,400,eo(12.93,13.16,t))*(1+.03*bt(t)),op=on)
     if words:
-        line(F,[('and',12.76)],1230,170,240,t,12.90,col=mix(WHT,BLK,on))
-        blk(F,'Light',1440,330,760,t,12.94,13.98,side=DRED*.6,depth=10);line(F,[('a',13.10)],1130,560,90,t,13.98);write(F,'Spliff',1500,600,680,t,13.26,13.98,col=WHT,side=BLK,depth=14);line(F,[('with',13.50),('this',13.72)],1470,900,620,t,13.98)
+        line(F,[('and',12.74)],1190,100,210,t,13.98,col=mix(WHT,BLK,on))
+        blk(F,'Light',1440,375,760,t,12.94,13.98,side=DRED*.6,depth=10);line(F,[('a',13.10)],1130,605,90,t,13.98);write(F,'Spliff',1500,645,680,t,13.26,13.98,col=WHT,side=BLK,depth=14);line(F,[('with',13.50),('this',13.72)],1470,935,600,t,13.98)
     shot(F,6,t,1.40,-10,-120,rim=.5*(1-on),gain=.35+.65*on,rk=.15,fr=20,shade=.2)
     if words:line(F,[('and',14.06),("don't",14.32)],1440,235,520,t,16);blk(F,'Slip',1440,570,640,t,14.56,16,side=WHT,depth=10)
     return F
