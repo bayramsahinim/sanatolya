@@ -8,4 +8,4 @@ Not in this repository: the song, the clip, the photos, the finished film and th
 `v3/`: slow motion with real in-between frames (`rife`, `src`), night sky with a real moon and clouds (`cl`, `cl2`), new passages between the scenes (`movie`).
 Moon surface: NASA / LRO (Scientific Visualization Studio). In-between frames: RIFE (MIT).
 
-The ending (`v3/movie.py: glasses, last`, `v3/snd2.py`): the camera leaves through the glasses it came in by; the band plays one more bar and lands on the home chord.
+The ending (`v3/movie.py: glasses, last`, `v3/snd3.py`): the camera leaves through the glasses it came in by; the song runs on into its own instrumental bars and fades slowly.
