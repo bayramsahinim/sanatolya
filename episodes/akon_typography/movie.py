@@ -115,9 +115,11 @@ def s4(t):
             if b:write(F,L[14],960,545,760,t,8.64,9.40,col=WHT,side=BLK,depth=15)
     if n>0:                                                                        # it cools down to a moon, and he is in it with his head down
         m=disc(x,y,r,2.5)*n;gl=np.exp(-np.clip(np.hypot(wx()-x,wy()-y)-r,0,None)/150)*(1-disc(x,y,r))*.20*n;F+=gl[...,None]*A([.9,.92,1.],f32)
-        P=npy('P3');z=.90*(1.03+.02*(t-9.4));q=np.zeros((H,W),f32);h=warp(P,A([[z*C.z,0,(x-537*z)*C.z+C.x],[0,z*C.z,(y-r-4)*C.z+C.y]]))
-        if h:q[h[1]]=h[0]
-        v=np.clip((wy()-(y-5))/105,0,1);q=q*(1-v)+.02*v;I=q[...,None]*A([.96,.98,1.],f32)*1.02;F=F*(1-m[...,None])+I*m[...,None]
+        g=.60+.05*np.sin(wx()*.019+np.sin(wy()*.016)*2.2)+.03*np.sin(wy()*.043+wx()*.011);g=g*(1-.35*np.clip(np.hypot(wx()-x,wy()-y)/r,0,1)**3);I=g[...,None]*A([1.,.985,.96],f32)
+        P=npy('P5');z=.76*(1+.007*math.sin((t-9.4)*2.6));zz=C.z*z;M=A([[zz,0,(x-615*z)*C.z+C.x],[0,zz,(y+r+4-1064*z)*C.z+C.y]]);h=warp(P,M)      # he sleeps in it; the cushion is the only red
+        if h:
+            q,S=h;a=np.clip(q[...,1],0,1)[...,None];c=np.clip(q[...,2],0,1)[...,None];v=q[...,0][...,None];I[S]=I[S]*(1-a)+a*(v*(1-c)*A([.97,.985,1.],f32)+c*np.clip(v*1.9+.10,0,1.1)*RED)
+        F=F*(1-m[...,None])+I*m[...,None]
         k=ring(x,y,r,5)*n;F+=k[...,None]*.55
     return F
 WIN=[(0,150,215,40,120),(0,250,215,62,112),(0,372,215,40,112),(1,120,150,60,90)]
