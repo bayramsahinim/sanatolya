@@ -7,7 +7,11 @@ _tex=e11.tex
 @lru_cache(None)
 def tex(i):
     "for a still: the real pixels of the clip, only enlarged"
-    x=_tex(i).copy();a=cv2.imread(f'v11/mg/{i:04d}.png');b=cv2.resize(a,(1440,2560),interpolation=cv2.INTER_LANCZOS4).astype(f32);b=b+.35*(b-G(b,2.2));x[...,:3]=np.uint8(np.clip(.8*b+.2*x[...,:3],0,255));return x
+    x=_tex(i).copy();a=cv2.imread(f'v11/mg/{i:04d}.png');b=cv2.resize(a,(1440,2560),interpolation=cv2.INTER_LANCZOS4).astype(f32);b=b+.35*(b-G(b,2.2));x[...,:3]=np.uint8(np.clip(.8*b+.2*x[...,:3],0,255))
+    if i==157:                                                                     # half fingers at the edge of the clip, and the gap between the knees
+        q=np.zeros(x.shape[:2],np.uint8);k=lambda p:np.int32([(u*4/3,v*4/3) for u,v in p]);cv2.fillPoly(q,[k([(1000,940),(1046,1075),(1062,1130),(1078,1200),(1090,1200),(1090,940)])],255);x[...,3]=np.uint8(x[...,3]*(1-G(q.astype(f32)/255,2.)))
+        q[:]=0;cv2.fillPoly(q,[k([(505,1860),(595,1860),(595,1925),(505,1925)])],255);w=G(q.astype(f32)/255,3.)[...,None];x[...,:3]=np.uint8(x[...,:3]*(1-w)+w*8);x[...,3]=np.maximum(x[...,3],np.uint8(w[...,0]*255))
+    return x
 e11.tex=tex
 def ink(F,x0=0):
     "printed look: fine slanted dots in the middle greys and paper grain"
@@ -49,7 +53,7 @@ def pac(i,out,strip):
     L();F=bg();sun(F,540,640 if not strip else 700,470);shot(F,3,6.4,1.5,0,0,rim=0,fl=0,fr=0,rk=.12,shade=.1,i=i)
     k=np.clip((wy()-1250)/600,0,1)[...,None]**1.3*.6;F=F*(1-k)+k*BLK
     if strip:tape(F,.5*(eyes(i)[0]+365)*1.5,eyes(i)[1]*1.5,680,-.055,'Gangsta');plate(F,540,1610,620)
-    else:title(F,540,1270,980);plate(F,540,1540,560)
+    else:title(F,540,1380,1000)
     fin(F,2,out)
 PI=(48,157,372)
 if __name__=='__main__':
