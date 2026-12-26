@@ -1,0 +1,31 @@
+"upright covers 1080x1920, drawn at double size; everything that matters lies inside the 3:4 grid crop"
+import cv2,numpy as np
+f32=np.float32;W,H=2160,3840;RED=f32([.09,.045,.90]);WHT=f32([.955,.965,.975]);y,x=np.mgrid[:H,:W].astype(f32);G=lambda a,s:cv2.GaussianBlur(a,(0,0),s)
+def soft(a,s):return cv2.resize(G(cv2.resize(a,(W//8,H//8),interpolation=3),s/8),(W,H),interpolation=cv2.INTER_CUBIC)
+def photo(k,gm):
+    p=cv2.imread(f'g7/{k}.png').astype(f32)/255;a=np.clip((np.load(f'g7/{k}_m.npy')-.18)/.74,0,1).astype(f32);g=p@f32([.18,.50,.32]);r=np.zeros_like(a)
+    if k=='eP':c=np.load('g7/eP_c.npy').copy();v,u=np.mgrid[:a.shape[0],:a.shape[1]].astype(f32);e=1118-(v-1400)*.128;c[...,0]*=np.where((u>930)&(v>1400),np.clip((e-u)/3+.5,0,1),1);a=a*(1-np.clip((np.arange(a.shape[0])-1640)/8,0,1))[:,None];a=np.maximum(a,c[...,0]);r=c[...,1]
+    lo,hi=np.percentile(g[a>.8],[1.,99.3]);g=np.clip((g-lo)/(hi-lo),0,1)**gm;g=.5*g+.5*g*g*(3-2*g);g=np.clip(g+.45*(g-G(g,2.2))+.25*(g-G(g,14)),0,1);return np.dstack([g,a,r]).astype(f32)
+def room():
+    d=np.hypot((x-W/2)/1.0,(y-H*.42)/1.5);return WHT*(1.02-.20*np.clip(d/1900,0,1)**2)[...,None]
+def sun(F,cx,cy,r):
+    e=np.hypot(x-cx,y-cy);m=np.clip(r-e+.5,0,1)[...,None];h=(np.exp(-np.clip(e-r,0,None)/110)*.12)[...,None];F=F*(1-h)+h*RED;return F*(1-m)+m*RED*(1.12-.24*np.clip((y-cy+r)/(2*r),0,1))[...,None]
+def place(P,s,X,Y):return cv2.warpAffine(P,f32([[s,0,X],[0,s,Y]]),(W,H),flags=cv2.INTER_CUBIC)
+def finish(F,name):
+    g=np.random.default_rng(4).normal(size=(H//2,W//2)).astype(f32);g=G(g,.7);F=cv2.resize(np.clip(F,0,1.2),(W//2,H//2),interpolation=cv2.INTER_AREA)+(.016*g/g.std())[...,None];F=np.uint8(np.clip(F,0,1)*255+.5);cv2.imwrite(name,F,[cv2.IMWRITE_PNG_COMPRESSION,9]);return F
+O='/home/user/sanatolya/output/'
+def table():
+    P=photo('eP',.80);s=1.50;X=1080-697*s;Y=3290-1928*s;yt=Y+1628*s;F=sun(room(),1130,1200,860)
+    Q=place(P,s,X,Y);a=np.clip(Q[...,1],0,1);sh=soft(a,70);sh=cv2.warpAffine(sh,f32([[1,0,-44],[0,1,46]]),(W,H),borderMode=cv2.BORDER_REPLICATE);F=F*(1-.36*sh*(y<yt))[...,None]
+    d=np.clip((y-yt)/(H-yt),0,1);T=(WHT*.90)*(1-.40*d)[...,None]
+    for cu,cv_,rx in((246,1888,134),(938,1880,134)):
+        cx,cy=X+cu*s,Y+cv_*s;T=T*(1-.60*np.exp(-(((x-cx+40)/(rx*s*1.3))**2+((y-cy-4)/62)**2)**1.1))[...,None];k=np.clip(1-np.abs(x-cx)/(rx*s),0,1)**.6*np.clip((y-cy)/20,0,1)*np.clip(1-(y-cy)/330,0,1)**1.3*.42;T=T*(1-k[...,None])+k[...,None]*RED
+    T=T*(1-.40*np.exp(-np.clip(y-yt,0,None)/70)*np.exp(-((x-1100)/980)**4))[...,None];m=np.clip(y-yt+.5,0,1)[...,None];F=F*(1-m)+T*m
+    g=np.where(Q[...,1]>.02,Q[...,0],0)[...,None];r=np.clip(Q[...,2:],0,1);c=g*WHT;c=c*(1-r)+r*(RED*(.40+1.25*g)+np.clip(g-.60,0,1)*.8);a=a[...,None];return finish(F*(1-a)+c*a,O+'Gangsta_kapak_Eazy_9x16.png')
+def close():
+    P=photo('eM',1.0);s=1.70;X=W+150-1600*s;Y=-10;F=sun(room(),760,1290,900);Q=place(P,s,X,Y);a=np.clip(Q[...,1],0,1);sh=cv2.warpAffine(soft(a,80),f32([[1,0,-56],[0,1,50]]),(W,H));F=F*(1-.38*sh)[...,None]
+    g=np.where(Q[...,1]>.02,Q[...,0],0)*.95;a=a[...,None];F=F*(1-a)+g[...,None]*WHT*a;cx,cy=X+705*s,Y+582*s;d=np.hypot(x-cx,y-cy)
+    l=np.exp(-(d/70)**1.2)*.8+np.exp(-np.abs(y-cy)/5-np.abs(x-cx)/420)*.75+np.exp(-np.abs(x-cx)/5-np.abs(y-cy)/230)*.6;F=F+l[...,None]*f32([1.,.98,.96]);F=F*(1-.22*np.clip((y-3000)/840,0,1))[...,None]
+    return finish(F,O+'Gangsta_kapak_Eazy_gozluk_9x16.png')
+A=table();g=A[240:1680];q=A[285:1635]
+v=np.full((1920,2100,3),40,np.uint8);v[:,:1080]=A;t=cv2.resize(g,(450,600),interpolation=3);v[60:660,1120:1570]=t;t=cv2.resize(q,(450,562),interpolation=3);v[60:622,1610:2060]=t;v[720:1620,1120:2060]=A[1000:1900,140:1080];cv2.imwrite('g10/cov.jpg',v)
