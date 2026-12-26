@@ -3,6 +3,7 @@ import sys;sys.path[:0]=['ak3']
 _b=open('ak/movie.py').read();exec(_b[:_b.rindex("if __name__")])
 import src,json
 L=json.load(open('ak/words.json'))
+ZA,ZB,N=25.10,27.88,775;EC=[];_b=_b.replace('.012*(t-23)','.030*(t-23)');exec(_b[_b.index('def pan('):_b.index('def tri(')]);exec(_b[_b.index('def tri('):].split('\ndef ')[0].replace('min(t,26.8)','min(t,26.6)'))
 FT=[0.]
 @lru_cache(10)
 def spq(x):
@@ -262,6 +263,84 @@ def s2(t):
     line(F,[(L[7],3.30),(L[8],3.72)],420,300,560,t,4.36);red(F,L[9],450,600,760,t,4.00,4.52,depth=16)
     line(F,[(L[10],4.50),(L[11],4.62)],420,270,600,t,6.0);blk(F,L[13],480,540,860,t,4.88,5.95,depth=13);line(F,[(L[12],5.40),(L[8],5.72)],290,800,330,t,6.0)
     return F
+# ---------------------------------------------------------------- 7. it was all in his glasses
+LL=np.array([(1032,527),(1075,526),(1120,534),(1172,546),(1196,558),(1205,585),(1200,622),(1186,668),(1172,704),(1155,722),(1120,730),(1075,729),(1044,718),(1033,690),(1027,620),(1027,550)],float)
+LR=np.array([(1275,567),(1318,577),(1375,594),(1399,610),(1401,635),(1390,680),(1372,735),(1359,752),(1325,754),(1306,742),(1285,706),(1266,670),(1257,622),(1262,588)],float)
+W1=(PX+1115*PS,PY+628*PS);SET=1.22;SC=(1420.,430.)
+CUTS=((25.96,20.50),(26.28,13.90),(26.60,10.40),(26.92,7.98))                    # the film runs back, one scene to every half beat
+@lru_cache(12)
+def old(n):
+    c=cv2.VideoCapture('/home/user/sanatolya/output/Akon_Ghetto_v3_16x9.mp4');c.set(cv2.CAP_PROP_POS_FRAMES,n);q,x=c.read();return x[:940].astype(f32)/255
+def glass(F,P,I,sc,cx,cy,dim=1.,shine=0.):
+    "a picture on a lens: sc = size of the picture, centred on the lens"
+    m=np.zeros((H,W),np.uint8);q=np.stack([(PX+P[:,0]*PS)*C.z+C.x,(PY+P[:,1]*PS)*C.z+C.y],1);cv2.fillPoly(m,[np.int32(np.round(np.clip(q,-9000,9000)*16))],255,cv2.LINE_AA,4);m=m.astype(f32)/255
+    h,w=I.shape[:2];J=I if sc>.5 else cv2.resize(I,(int(w*min(1,sc*1.6)),int(h*min(1,sc*1.6))),interpolation=cv2.INTER_AREA);k=J.shape[1]/w
+    J=cv2.warpAffine(J,f32([[sc/k,0,cx-sc*w/2],[0,sc/k,cy-sc*h/2]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    r=max(2.,min(40.,7*C.z));e=cv2.resize(G(cv2.resize(m,(W//2,H//2),interpolation=3),r/2),(W,H));e=mix(1.,np.clip((e-.45)/.5,0,1),.60*dim)[...,None]        # darker towards the rim
+    J=J*e*(1-.06*dim)
+    if shine:
+        d=((gx_-cx)*.80+(gy_-cy)*.60)/(C.z*100);J=J+(np.exp(-((d-shine)/.16)**2)*.55+np.exp(-((d-shine+.42)/.07)**2)*.35)[...,None]
+    F[:]=F*(1-m[...,None])+J*m[...,None]
+def sunset(t):
+    F=full(RED);d=np.hypot(gx_-960,gy_-540);F*=(1.06-.22*np.clip(d/1150,0,1)**2)[...,None];return F
+def his(t):
+    F=room();P=npy('P4');M=A([[PS*C.z,0,PX*C.z+C.x],[0,PS*C.z,PY*C.z+C.y]]);q=warp(P,M)
+    if q:c,S=q;w=warp(once('one4',lambda:np.pad(np.ones((1896,1896),f32),2)),M)[0][...,None];F[S]*=(c*w+1-w)
+    return F
+def glasses(t):
+    e=1-(1-cl((t-ZA)/.80))**3;u=cl((t-27.36)/.50);u=u**2.3;L0=math.log(27.)
+    z=math.exp(L0*(1-e))*SET**e*(1+.045*max(0,t-ZA-.6))*math.exp(math.log(17.)*u);sx,sy=mix(mix(960,SC[0],e*e),960,u),mix(mix(540,SC[1],e*e),540,u);look(z,*W1,sx,sy);F=his(t)
+    if t<CUTS[0][0]:look();I=tri(t);sc=min(1.,.160*z);a=None
+    else:
+        a=[c for c in CUTS if t>=c[0]][-1];sc=.176*z
+        I=old(int(round((a[1]+t-a[0])*FPS))) if t<27.24 else None
+    if I is not None:look(z,*W1,sx,sy)
+    r=ss(27.20,27.30,t)
+    if I is None:I=sunset(t);sc=max(1.,sc)
+    elif r>0:I=I*(1-r)+sunset(t)[:I.shape[0]]*r
+    sh=mix(-1.6,1.9,cl((t-25.62)/.55)) if t<26.3 else mix(-1.6,1.9,cl((t-27.20)/.34)) if t>27.2 else 0.
+    rx,ry=(PX+1332*PS)*z+C.x,(PY+660*PS)*z+C.y;glass(F,LR,I,sc*(.92 if t<27.2 else 1),rx,ry,cl(e*1.2-.2),sh);glass(F,LL,I,sc,*((PX+1115*PS)*z+C.x,(PY+628*PS)*z+C.y),cl(e*1.2-.2)*(1-u),sh)
+    if t>27.2:                                                                    # red light on the white wall
+        x,y=(PX+1115*PS)*z+C.x,(PY+628*PS)*z+C.y;F+=(np.exp(-np.hypot(gx_-x,gy_-y)/(150*z**.7))*.22*ss(27.2,27.34,t))[...,None]*RED
+    k=ss(.80,1.,u)
+    if k>0:F=F*(1-k)+sunset(t)*k
+    zz,cx,cy=C.z,C.x,C.y;look();V=[(25.69,250,RED,BLK),(26.33,525,BLK,RED),(26.97,800,RED,BLK)]
+    if t>25.6:
+        if u<=0:
+            for a_,y,c,d in V:write(F,L[14],430,y,680,t,a_,40.,col=c,side=d,depth=13)
+        elif u<.75:                                                                 # they stay on the wall as we leave
+            Q=once('w3',lambda:words3(V));b=z/(SET*(1+.045*(27.36-ZA-.6)));f=lambda X,p,q:cv2.warpAffine(X,f32([[b,0,sx-b*SC[0]],[0,b,sy-b*SC[1]]]),(W,H));m=f(Q[1],0,0)[...,None];F=F*(1-m)+f(Q[0],0,0)
+    return F
+def words3(V):
+    "the three words as a layer of their own"
+    a,b=full(A([0,0,0.])),full(A([1,1,1.]))
+    for F in(a,b):
+        for a_,y,c,d in V:write(F,L[14],430,y,680,30.,a_,40.,col=c,side=d,depth=13)
+    m=np.clip(1-(b-a).mean(2),0,1);return a.astype(f32),m.astype(f32)
+def last(t):
+    "the red is the last thing left, and the name falls on it with the last stroke"
+    h=t-ZB;look();F=sunset(t);m,px,py,r,w,hh=once('name',name);s=1240./w*(1+.017*h)*(1+.55*math.exp(-h*30)+.02*math.exp(-h*5)*math.sin(h*46));q=math.exp(-h*7);x0,y0=960+9*q*math.sin(h*71),540+13*q*math.sin(h*83+1)
+    d=np.hypot(gx_-x0,gy_-y0);F+=(np.exp(-(d/(560+300*h))**2)*(.05+.40*math.exp(-h*5)))[...,None]*A([.55,.62,1.],f32)
+    for v,wd,g in((2100,46,.75),(1350,18,.35)):R=80+v*h**.8;k=np.exp(-((d-R)/(wd*(1+h)))**2)*math.exp(-h*2.6)*g;F=F*(1-k[...,None])+k[...,None]*WHT
+    look(1.+.05*h,960,540);birds(F,t,ZB-.02,820,690,250,-200,15,44,sz=1.35);birds(F,t,ZB+.05,1160,620,-250,-215,12,9,sz=1.1);look()
+    g=np.random.default_rng(12)                                                   # dust thrown up by the stroke
+    for i in range(70):
+        an,v,z_,ph=g.uniform(0,6.28),g.uniform(150,1250),g.uniform(1.6,6.5),g.uniform(0,6);a=(1-math.exp(-h*3.2))/3.2;x=x0+math.cos(an)*(430+v*a*2.1);y=y0+math.sin(an)*(110+v*a*1.3)+26*h*h+5*math.sin(h*3+ph);o=cl(h/.05)*(1-ss(1.2,2.9,h+.1*ph))*.8
+        if o>0 and -9<x<W+9 and -9<y<H+9:lay(F,WHT if i%3 else BLK,disc(x,y,z_)*o)
+    M=mat(x0,y0,s,s,0,w,hh);sh=np.zeros((H,W),f32);c=warp(m,M)
+    if c:sh[c[1]]=c[0]
+    b=cv2.resize(G(cv2.resize(sh,(W//4,H//4),interpolation=3),6),(W,H));b=np.roll(b,(26,16),(0,1));F*=(1-.42*np.clip(b*1.4,0,1))[...,None]
+    for n in range(11,0,-1):M2=M.copy();M2[:,2]+=[1.0*n,1.75*n];stamp(F,m,M2,BLK)
+    stamp(F,m,M,WHT)
+    k=sum(np.exp(-(((gx_-x0)+(gy_-y0)*.45-mix(-900,900,cl((h-a)/.62)))/60)**2)*g_ for a,g_ in((.62,1.),) if a<h<a+.62)      # one light runs over the letters
+    if isinstance(k,np.ndarray):F=F+(sh*k)[...,None]*.0;F=F*(1-(sh*k*.75)[...,None])+(sh*k*.75)[...,None]*A([.25,.30,1.],f32)
+    x,y=x0+(px-w/2)*s,y0+(py-hh/2)*s;u=[h-a for a in(.6406,1.2813,1.9219) if h>=a];p=math.exp(-u[-1]*7)*.8**(len(u)-1) if u else 0;fall=cl((h-.02)/.16)
+    if h>.02:
+        yy=mix(-60,y,fall**2)-46*abs(math.sin(max(0,h-.18)*11))*math.exp(-max(0,h-.18)*6)*(h>.18)
+        for n in range(9,0,-1):lay(F,A([.02,.02,.02],f32),disc(x+n,yy+1.75*n,r*s*1.06*(1+.35*p)))
+        lay(F,BLK,disc(x,yy,r*s*1.06*(1+.35*p)))
+        for a in u:rr=np.hypot(gx_-x,gy_-y);k=np.exp(-((rr-r*s-330*a**.7)/7)**2)*math.exp(-a*3.4)*.6;F=F*(1-k[...,None])+k[...,None]*WHT
+    return F
 def film(t):
     look()
     if t<2.86:return s1(t)
@@ -288,10 +367,11 @@ def film(t):
     if t<21.74:return blind(s9(t),s8(t),1-ss(21.44,21.72,t))
     if t<23.2:return s9(t)
     if t<ZA:return tri(t)
-    return end(t)
+    if t<ZB:return glasses(t)
+    return last(t)
 def frame(n):
     t=n/FPS;m=1;FT[0]=t
-    for a,b,k in((0,.5,3),(2.9,3.38,12),(4.20,4.62,9),(5.88,6.0,8),(6.0,6.4,4),(6.86,7.42,8),(7.42,8.75,3),(9.2,9.6,3),(9.6,10.2,4),(10.5,11.24,4),(12.94,13.46,12),(13.46,14.78,3),(14.78,15.3,10),(16.16,16.64,10),(17.34,17.45,3),(19.62,20.02,6),(21.44,21.76,6),(23.24,23.48,8),(ZA,ZB,9),(ZB,ZB+.12,3)):
+    for a,b,k in((0,.5,3),(2.9,3.38,12),(4.20,4.62,9),(5.88,6.0,8),(6.0,6.4,4),(6.86,7.42,8),(7.42,8.75,3),(9.2,9.6,3),(9.6,10.2,4),(10.5,11.24,4),(12.94,13.46,12),(13.46,14.78,3),(14.78,15.3,10),(16.16,16.64,10),(17.34,17.45,3),(19.62,20.02,6),(21.44,21.76,6),(23.24,23.48,8),(ZA,ZA+.8,10),(25.9,27.36,3),(27.36,ZB,12),(ZB,ZB+.4,5),(ZB+.4,31,2)):
         if a<=t<b:m=k
     F=sum(film(t+j/m/FPS*.55) for j in range(m))/m;b=1+.010*bt(t,9.);F=cv2.warpAffine(F.astype(f32),f32([[b,0,960*(1-b)],[0,b,540*(1-b)]]),(W,H),borderMode=cv2.BORDER_REPLICATE);mark(F,t);return post(F,n)
 if __name__=='__main__':
