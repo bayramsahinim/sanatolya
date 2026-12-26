@@ -27,5 +27,11 @@ def close():
     g=np.where(Q[...,1]>.02,Q[...,0],0)*.95;a=a[...,None];F=F*(1-a)+g[...,None]*WHT*a;cx,cy=X+705*s,Y+582*s;d=np.hypot(x-cx,y-cy)
     l=np.exp(-(d/70)**1.2)*.8+np.exp(-np.abs(y-cy)/5-np.abs(x-cx)/420)*.75+np.exp(-np.abs(x-cx)/5-np.abs(y-cy)/230)*.6;F=F+l[...,None]*f32([1.,.98,.96]);F=F*(1-.22*np.clip((y-3000)/840,0,1))[...,None]
     return finish(F,O+'Gangsta_kapak_Eazy_gozluk_9x16.png')
-A=table();g=A[240:1680];q=A[285:1635]
-v=np.full((1920,2100,3),40,np.uint8);v[:,:1080]=A;t=cv2.resize(g,(450,600),interpolation=3);v[60:660,1120:1570]=t;t=cv2.resize(q,(450,562),interpolation=3);v[60:622,1610:2060]=t;v[720:1620,1120:2060]=A[1000:1900,140:1080];cv2.imwrite('g10/cov.jpg',v)
+def compton():
+    P=photo('eC',.74);s=2.04;X=1080-733*s;Y=3850-1600*s;F=sun(room(),1080,1190,900);Q=place(P,s,X,Y);a=np.clip(Q[...,1],0,1);sh=cv2.warpAffine(soft(a,80),f32([[1,0,-40],[0,1,44]]),(W,H),borderMode=cv2.BORDER_REPLICATE);F=F*(1-.42*sh)[...,None]
+    g=np.where(Q[...,1]>.02,Q[...,0],0);e=np.clip(a-cv2.warpAffine(G(a,26),f32([[1,0,0],[0,1,26]]),(W,H),borderMode=cv2.BORDER_REPLICATE),0,1);a=a[...,None];c=g[...,None]*WHT*(1-.35*np.clip((y-3250)/590,0,1))[...,None]+(e*.35)[...,None]*RED;F=F*(1-a)+c*a
+    cx,cy=X+650*s,Y+392*s;d=np.hypot(x-cx,y-cy);l=np.exp(-(d/46)**1.2)*.9+np.exp(-np.abs(y-cy)/4-np.abs(x-cx)/300)*.7+np.exp(-np.abs(x-cx)/4-np.abs(y-cy)/170)*.55
+    return finish(F+l[...,None]*f32([1.,.98,.96]),O+'Gangsta_kapak_Eazy_Compton_9x16.png')
+import sys
+A=dict(table=table,compton=compton)[(sys.argv+['compton'])[1]]();g=A[240:1680];q=A[285:1635]
+v=np.full((1920,2100,3),40,np.uint8);v[:,:1080]=A;t=cv2.resize(g,(450,600),interpolation=3);v[60:660,1120:1570]=t;t=cv2.resize(q,(450,562),interpolation=3);v[60:622,1610:2060]=t;v[720:1620,1120:2060]=A[300:1200,140:1080];cv2.imwrite('g10/cov.jpg',v)
