@@ -153,7 +153,7 @@ def s3(t,words=True):
     "Hit 'Em Up room: one take, hands and rings; the strip carries the words that are sung"
     F=room();a=t<6.10;u=ss(5.42,5.70,t);sc=2.70*(1.30/2.70)**u;x0=mix(-8,985,(2.70-sc)/1.40)
     if a:i=min(150,max(128,int(round((t-.06)*25+1))));y=mix(490-2.70*632,-418*1.30,(2.70-sc)/1.40)+6*math.sin(t*4)
-    else:i=float(np.interp(t,[6.10,6.38,6.56],[155,158,157])) if t<=6.56 else int(min(180,176+(t-6.56)*8.4));y=-np.interp(t,[6.10,6.5,6.56,6.9,7.6],[318,300,215,217,232])*1.30
+    else:i=float(np.interp(t,[6.10,6.38,6.56],[156,158,157])) if t<=6.56 else int(min(180,176+(t-6.56)*8.4));y=-np.interp(t,[6.10,6.5,6.56,6.9,7.6],[318,300,215,217,232])*1.30
     s=sc*(1+.025*bt(t)*(t<6.1));x0-=(s-sc)*365*(1-u);y-=(s-sc)*632
     if words:
         blk(F,'N****s',440,330,635,t,5.54,6.02,depth=12)
