@@ -4,3 +4,6 @@
 Built on the engine of `gangsta_typography/v11` and the helpers of `v14`.
 
 Not in this repository: the song, the clip, the photos, the finished film and the sung words (`words.json`).
+
+`v3/`: slow motion with real in-between frames (`rife`, `src`), night sky with a real moon and clouds (`cl`, `cl2`), new passages between the scenes (`movie`).
+Moon surface: NASA / LRO (Scientific Visualization Studio). In-between frames: RIFE (MIT).
