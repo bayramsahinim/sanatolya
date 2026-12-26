@@ -49,11 +49,11 @@ def three():
         a=d(x0,x1,t0,9);h=np.roll(a,(36,14),(0,1));h=cv2.resize(G(cv2.resize(h,(W//4,H//4)),7),(W,H))[...,None];B=B*(1-.45*h);B=B*(1-a[...,None])+a[...,None]*WHT*1.03
         k=np.clip((y-950)/600,0,1)[...,None]**1.2*.70;F=F*(1-k)+k*BLK;a=d(x0,x1,t0,0)[...,None];B=B*(1-a)+F*a
     title(B,540,1215,980);plate(B,540,1490,600,False);fin(B,1,'cov/A.png')
-def pac(i,out,strip):
+def pac(i,out,strip,text=False):
     L();F=bg();sun(F,540,640 if not strip else 700,470);shot(F,3,6.4,1.5,0,0,rim=0,fl=0,fr=0,rk=.12,shade=.1,i=i)
     k=np.clip((wy()-1250)/600,0,1)[...,None]**1.3*.6;F=F*(1-k)+k*BLK
     if strip:tape(F,.5*(eyes(i)[0]+365)*1.5,eyes(i)[1]*1.5,680,-.055,'Gangsta');plate(F,540,1610,620)
-    else:title(F,540,1380,1000)
+    elif text:title(F,540,1380,1000)
     fin(F,2,out)
 PI=(48,157,372)
 if __name__=='__main__':
