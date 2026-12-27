@@ -31,9 +31,14 @@ def grade(n,i):
     h,w=l.shape;s=G(cv2.resize(x,(w//2,h//2),interpolation=3),1.1);mx=s.max(2);hh=(cv2.cvtColor(s,cv2.COLOR_BGR2HSV)[...,0]+180)%360-180;sat=(mx-s.min(2))/(mx+.03)
     a,b=p['h'];k=rp(hh,a-7,a)*rp(hh,b+7,b)*rp(sat,*p.get('s',(.38,.58)))*rp(mx,*p.get('v',(.05,.11)))
     if 'ro' in p:k=np.maximum(k,rp((s[...,2]-.72*s[...,1]-.28*s[...,0])/(mx+.03),*p['ro'])**.9*rp(mx,.04,.09))
+    if 'hy' in p:
+        "loose paint counts only where it hangs together with sure paint; small spots low on the road go"
+        c,L,st,ce=cv2.connectedComponentsWithStats(np.uint8(cv2.morphologyEx(np.uint8(k>.3),cv2.MORPH_CLOSE,np.ones((5,5)))),connectivity=8);sure=np.bincount(L.ravel(),weights=(k*rp(sat,*p['hy'])>.6).ravel(),minlength=c);ok=(sure>40)&~((st[:,4]<1500)&(ce[:,1]>.55*k.shape[0]));ok[0]=True;k=k*ok[L]
     k=cv2.morphologyEx(k.astype(f32),cv2.MORPH_CLOSE,cv2.getStructuringElement(2,(7,7)));k=cv2.resize(k,(w,h),interpolation=1);k=np.clip(guided(l,k,6,2e-3),0,1);k=G(k,2.5) if 'ro' in p else rp(k,.12,.80)
     if 'box' in p:
         B=p['box'];f=[q[0] for q in B];c=[float(np.interp(i,f,[q[j] for q in B])) for j in range(1,5)];m=np.zeros((h//8,w//8),f32);cv2.rectangle(m,(int(c[0]/8),int(c[1]/8)),(int(c[2]/8),int(c[3]/8)),1.,-1);k=k*cv2.resize(G(m,3.),(w,h))
+    for q in p.get('cut',()):
+        if q[0]<=i<=q[1]:k[q[3]:q[5],q[2]:q[4]]=0
     v=rp(x.max(2),lo*.8,hv)**p.get('pg',.72);sp=rp(g,.70,1.)**1.6*rp(x.min(2),.35,.75)
     red=np.stack([.055*v+.9*sp,.02*v+.9*sp,np.clip(.99*v+.1*sp,0,1)],2);k=k[...,None]
     if p.get('fire'):return np.clip(g[...,None]*np.array([.12,.05,1.12],f32)+(np.clip(g-.60,0,1)**1.2*2.2)[...,None],0,1).astype(f32),k
