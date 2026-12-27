@@ -1,0 +1,115 @@
+import sys;sys.path[:0]=['h3']
+import eng,os;from eng import *
+T0=13.09;END=51.0;N=int((END-T0)*FPS)
+K=4/3;PG=A(.972,.978,.98);INK=A(.045,.04,.045);R_=A(.09,.05,.86);W_=A(.97,.98,.985)
+KT=np.array([float(x) for x in open('h2/k.t')]);QT=np.array([float(x) for x in open('h2/q.t')]);OT={k:np.array([float(x) for x in open(f'h2/{k}.t')]) for k in 'abc'}
+@lru_cache(4)
+def pic(n):
+    x=cv2.imread(f'h3/u/{n}.jpg')
+    if x is None:x=cv2.imread(f'h2/u/{n}.jpg')
+    if x is None:x=cv2.imread(f'h2/{n[0]}/{int(n[1:5])+1:04d}.png')
+    if x.shape[1]!=2560:x=cv2.resize(x,(2560,1920),interpolation=2)
+    return x.astype(f32)/255
+def grade(x,k=.80):
+    "black, white and the warm colours: skin, gold, boots, red"
+    g=x@A(.12,.38,.50);g=(cn((g-.03)/.90,0,1)**.92)[...,None];b,m,r=x[...,0],x[...,1],x[...,2];w=np.maximum(ss(0,.10,m-b)*ss(.02,.14,r-m),ss(.25,.45,r-m)*ss(.25,.45,r-b));e=np.ones((11,11),np.uint8);w=(np.minimum(w,G(cv2.dilate(cv2.erode(w,e),np.ones((17,17),np.uint8)),2.5))*k)[...,None];return (g*(1-w)+cn((x-.02)/.95,0,1)*w).astype(f32)
+def near(t):
+    "never a frame from behind the next cut"
+    i=int(np.abs(KT-t).argmin());return f'k{i-any(t<c-.001 and KT[i]>=c-.001 for c in(20.646,30.656,33.742,42.834,43.961)):04d}'
+@lru_cache(4)
+def layer(t):
+    "picture and matte (None: white studio, laid on the page by multiplying)"
+    if 21.897<=t<23.10:return clean(grade(pic(f'q{int(np.abs(QT-(t-16.70)).argmin()):04d}'))),None
+    if 30.650<=t<33.08:return clean(grade(pic(f'q{int(np.abs(QT-(t-20.16)).argmin()):04d}'))),None
+    for t0,t1,k,o in((20.646,21.897,'b',101.25),(33.08,33.7355,'a',30.03),(42.834,43.9605,'c',-38.74)):
+        if t0-.004<=t<t1:return clean(grade(pic(f'{k}{int(np.abs(OT[k]-(t+o)).argmin()):04d}'))),None
+    n=near(t)
+    if t>45.9 and not 46.46<=t<47.085:
+        s=f'h3/x/{t:.4f}.jpg'
+        if os.path.exists(s):return clean(grade(cv2.imread(s).astype(f32)/255)),None
+    kind='hall' if 33.735<=t<35.90 else None
+    if kind is None:return clean(grade(pic(n)),float(ss(-14,25,cam(t)[2]))),None
+    # the corridor stays whole: its pink turns white, its red our red, the man black and white
+    x=pic(n);a=cv2.resize(cv2.imread(f'h2/m/{n[1:]}.png',0),(2560,1920),interpolation=2).astype(f32)/255;a=G(ss(.15,.8,a),1.2)
+    y=G(x,6.5);r=y[...,2];bg=ss(.10,.28,x[...,2]-x[...,1])*ss(.30,.55,x[...,2]);bg=bg*(1-a*ss(1333,1200,np.mgrid[0:1920,0:2560][0].astype(f32)))
+    bg=np.maximum(bg,(1-ss(.0,.3,a))*ss(.05,.2,y[...,2]-y[...,1])*ss(.3,.5,r));p=ss(.42,1.0,y[...,0]/np.maximum(r,.2))[...,None];L=x@A(.12,.38,.5);g=(cn((L-.03)/.88,0,1)**.86)[...,None]
+    red=R_*(.35+.72*(.5*x[...,2]+.5*r)[...,None])+.10*ss(.3,.8,L)[...,None];wh=(.78+.22*ss(.25,.9,.5*L+.5*(y@A(.12,.38,.5))))[...,None]*A(1,1,1)
+    c=g*(1-bg[...,None])+bg[...,None]*(red*(1-p)+wh*p);return clean(cn(c,0,1),0),None
+FT=ss(36,130,np.arange(1920,dtype=f32))[:,None,None]
+def clean(c,top=1):
+    c=cn(c/.955,0,1);c[:27]=c[27:28];c[-8:]=c[-9:-8];c[:, :32]=c[:,32:33];c[:,-35:]=c[:,-36:-35]
+    return 1-(1-c)*(1-top*(1-FT)) if top else c
+# ------------------------------------------------ camera: time, scale, left, top
+CAM=[(12.92,.86,-90,-40),(13.6,.87,-100,-50),(14.5,.87,-60,-165),(14.9,.88,-60,-170),(15.55,.98,-60,-120),(16.25,1.04,-38,160),(17.6,1.06,-58,140),(18.3,1.03,-30,130),(20.645,1.05,-44,130),
+(20.646,.80,-220,10),(21.896,.82,-240,4),(21.897,.90,-90,-90),(23.098,.93,-110,-105),(23.099,1.04,-38,-16),(25.15,1.07,-68,-24),(25.62,1.04,-38,170),(27.7,1.06,-58,150),(28.5,.80,40,-36),(29.3,.80,40,-36),(30.655,.92,-60,-140),
+(30.656,.88,-26,-60),(32.3,.88,-26,-70),(33.079,.92,-26,-70),(33.08,.80,430,-50),(33.735,.82,410,-60),(33.736,1.04,-38,-130),(35.90,1.10,-96,-150),(35.901,1.04,-38,-110),(37.194,1.07,-60,-122),(37.195,1.04,-38,-60),(38.2,1.05,-48,-60),(39.2,1.04,-38,60),(40.2,1.04,-38,130),(42.833,1.06,-50,140),
+(42.834,.96,-340,-296),(43.96,1.0,-380,-330),(43.961,.86,60,-150),(45.1,.86,60,-150),(45.8,.88,-130,-190),(48.42,.98,-230,-330),(49.0,.90,-110,-190),(51.0,.90,-110,-150)]
+def cam(t):
+    j=max(i for i,c in enumerate(CAM) if c[0]<=t+1e-6);a=CAM[j]
+    if j+1==len(CAM):return a[1:]
+    b=CAM[j+1];u=(t-a[0])/(b[0]-a[0]);u=u*u*(3-2*u) if b[0]-a[0]<1.2 else u;return tuple(mix(p,q,u) for p,q in zip(a[1:],b[1:]))
+def film(t):
+    "the end runs in slow motion"
+    if t<45.90:return t
+    if t<48.42:u=(t-45.90)/2.52;return 45.90+.56*u
+    if t<49.05:return 46.46+(t-48.42)
+    return 47.09+(t-49.05)*.17
+def shot(F,t,dx=0,dy=0,z=1.):
+    c=layer(round(t,4))[0];s,x,y=cam(t);k=z*(1+.008*hit(t,BT));x=960+(x-960)*k;y=540+(y-540)*k;s*=k;m=A((s,0,(x+dx)*K),(0,s,(y+dy)*K))
+    if s<.9:q=max(.3,.45*(1/s-1));c=G(c,q)
+    return F*cn(cv2.warpAffine(c,m,(W,H),flags=cv2.INTER_CUBIC,borderMode=0,borderValue=(1,1,1)),0,1)
+BT=[13.11+.6303*k for k in range(-1,54)]
+# one white studio: at a cut the camera runs on to the next men
+RUN=[(20.646,-1,0),(21.897,0,1),(30.656,-1,0),(33.08,0,-1),(33.736,0,1),(42.834,-1,0),(43.961,1,0)]
+def page():return full(PG)
+def base(t0):
+    "the words lie on the page, the men stand in front of them"
+    t=film(t0)
+    for tc,dx,dy in RUN:
+        if tc-.13<=t<tc+.17:
+            n=25;O=0
+            for i in range(n):
+                q=t+(i/(n-1)-.5)/FPS*.8;F=page();u=(q-(tc-.13))/.30;v=u*u*(3-2*u)
+                if v<.97:F=shot(F,min(t,tc-.002),dx*v*2000,dy*v*1500)
+                if v>.03:F=shot(F,max(t,tc+.002),dx*(v-1)*2000,dy*(v-1)*1500)
+                O=O+F/n
+            words(O,t0);return O
+    if 33.735<=t<35.90:F=shot(page(),t);words(F,t0);return F
+    F=page();words(F,t0);return shot(F,t)
+# ------------------------------------------------ the words
+P=[]
+def say(t1,ws,cx,cy,size,wid=None,col=INK,**k):P.append((ws[0][0],t1,ws,cx,cy,size,wid,col,k))
+r=R_
+exec(open('h3/words.py').read())
+def words(F,t,front=0):
+    f=film(t);run=[(tc,dx,dy) for tc,dx,dy in RUN if tc-.13<=f<tc+.17]
+    for t0,t1,ws,cx,cy,size,wid,col,k in P:
+        if max(t0-.03,k.get('v0',0))<=t<t1 and front==k.get('front',0):
+            x=y=0;o=1-ss(t1-.05,t1,t)
+            if 'go' in k:x=float(np.interp(t,*k['go']))-cx
+            if run:
+                tc,dx,dy=run[0];u=(f-(tc-.13))/.30;v=u*u*(3-2*u)
+                if t0<tc-.12:x,y=dx*v*2000,dy*v*1500
+                else:x,y=dx*(v-1)*2000,dy*(v-1)*1500
+            line(F,t,ws,(cx+x)*K,(cy+y)*K,size*K*(1+.02*(t-t0)),col,wid=wid and wid*K,op=o,pop=.18)
+def frame(t):
+    F=base(t);words(F,t,1)
+    if t>=49.05:
+        z=1+.30*math.exp(-(t-49.05)*13);logo(F,1330,560,240*z*(1+.012*(t-49.05)),eo(49.03,49.13,t))
+    elif t<48.42:logo(F,1770,1036,40,.8)
+    return F
+def logo(F,cx,cy,size,op):
+    "no edge around it: black on the page, white where it meets black cloth"
+    cx,cy,size=cx*K,cy*K,size*K;a,b,c=width('godrap',size,'r'),size*.17,width('tv',size,'r');x=cx-(a+b*2+c)/2;s=(slice(max(0,int(cy-size)),min(H,int(cy+size))),slice(max(0,int(x-30)),min(W,int(x+a+b*2+c+30))))
+    q=F[s].mean(2);q=ss(.38,.52,cv2.blur(q,(41,41)))[...,None] if size<100 else 1.;M=np.zeros_like(F);put(M,'godrap',x+a/2,cy,size,A(1,1,1),'r');put(M,'tv',x+a+b*2+c/2,cy,size,A(1,1,1),'r');m=M[s]*op;F[s]=F[s]*(1-m)+m*(INK*q+W_*(1-q));put(F,'.',x+a+b,cy,size,R_,'r',op=op)
+def post(F,t):
+    F=F*(1-.10*(np.hypot((X_-1280)/1467,(Y_-720)/933)**2).clip(0,1.4)*.35)[...,None];k=ss(50.25,50.95,t);F=F*(1-k)
+    return np.uint8(cn(F+((grain(int(t*24)%7)*(.003+.007*ss(.02,.10,F.mean(2))*(1-ss(.55,.9,F.mean(2))))))[...,None],0,1)*255+.5)
+if __name__=='__main__':
+    if sys.argv[1]=='s':
+        for a in sys.argv[2:]:cv2.imwrite(f'h/st/{float(a):.2f}.jpg',cv2.resize(post(frame(float(a)),float(a)),(1280,720),interpolation=3),[1,93])
+    else:
+        import subprocess;a,b=int(sys.argv[2]),int(sys.argv[3]);p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','2560x1440','-r','24000/1001','-i','-','-c:v','libx264','-preset','faster','-crf','9','-pix_fmt','yuv444p',f'h3/r/x{a:04d}.mp4'],stdin=subprocess.PIPE)
+        for i in range(a,b):p.stdin.write(post(frame(T0+i/FPS),T0+i/FPS).tobytes())
+        p.stdin.close()
+        if p.wait()==0:os.replace(f'h3/r/x{a:04d}.mp4',f'h3/r/r{a:04d}.mp4')
