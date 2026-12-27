@@ -376,7 +376,7 @@ def brand(F,col=WHT,op=.62):logo(F,1752,1034,46,col,op)
 def s18(t):
     F=pap(WHT);e=ss(65.43,66.05,t);sun(F,960,mix(500,430,e),mix(430,335,e)*(1+.02*hit(t)*(1-ss(66.5,67.5,t))));i=cl((t-65.43)*FPS/2,0,36.5);n=104+int(i);hf=i-int(i)>.25
     u=t-65.43
-    if u<1.1:T_,al=tlayer();shatter(F,T_/np.maximum(al,.02)[...,None],al,u,A((1.05,0,960-1.05*960),(0,1.05,600-1.05*600)),n=60,seed=11,cx=.5,cy=.59,spd=1000,grav=2600,conc=.30)
+    if u<.72:T_,al=tlayer();shatter(F,T_/np.maximum(al,.02)[...,None],al*(1-ss(.42,.72,u)),u,A((1.05,0,960-1.05*960),(0,1.05,600-1.05*600)),n=60,seed=11,cx=.5,cy=.59,spd=1000,grav=2600,conc=.30)
     g,a=ink(f'e{n:04d}'+('h' if hf else ''),1.,900);nn=n+.5*hf;man(F,g,a,960,846+(1-eo(65.43,65.9,t))*90,(690+14*(t-65.4))/sh_(nn,[972,832,738,644]),standx(nn),standy(nn),op=ss(65.43,65.55,t))
     if t>=66.03:
         k=eo(66.03,66.25,t);z=1+.5*math.exp(-max(0,t-66.05)*14);logo(F,960,966,126*z,BLK,k)
