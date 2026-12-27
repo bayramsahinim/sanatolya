@@ -78,7 +78,8 @@ def p5(t):
     F,_=pho('dr',t,36.3,1.02,.10,.547,.47,sh=1.6);l=F.mean(2,keepdims=True);F=l*A([.16,.10,1.15],f32)+np.clip(l-.55,0,1)*1.2;me(F,'*',t,36.40,960,880,1000,WHT,BLK);return F
 v20,v22=p5,p4
 def go(t):return s13(t-D2)
-def evo2(t):return s6(t-D3)
+_s=open('td/movie.py').read();_s=_s[_s.index('def s6(t):'):];_s=_s[:_s.index('return F')+8].replace('def s6','def s6b').replace('y=600+','y=672+').replace('shad(F,x,892','shad(F,x,948').replace('(x+650,850)','(x+620,908)').replace('(x+60,870)','(x+60,925)').replace('.90*(1+','.86*(1+').replace('sun(F,1010,660','sun(F,1010,700');exec(_s)
+def evo2(t):return s6b(t-D3)
 S=[(0,s1,None,0,0),(2,a1,'spin',.14,.18),(3,s1,'spin-',.15,.18),(4.9,g1,'nest1',.32,.30),(8.7,s2,'zoom',.16,.20),(9.8,lambda t:s2x(t) if t<5.16 else s3(t),None,0,0),(14.8,lambda t:s3(t) if t<7.0 else s5(t),None,0,0),(17,g2,'spin',.16,.22),(19,g3,'zoom',.16,.20),(28,g4,'smk',.34,.30),(35.9,v1,'fld',.35,.35),
  (40,v2,'nest2',.36,.34),(43,g5,'spin-',.16,.22),(47.2,v6,'zoom',.15,.19),(49,v7,'whip',.15,.2),(51,v8,'spin',.15,.2),(52,v9,'whip-',.16,.2),(54,v10,'sun',.22,.10),(55.6,v11,'whipv-',.15,.18),(58,v12,'spin',.15,.22),(59.5,g6,'whip',.16,.2),(62,v14,'smk',.22,.22),(64,p1,'whip',.16,.2),(65.5,p2,'whipv',.13,.13),(67,v16,'fld2',.24,.24),(71,v17,'whipv',.16,.22),
  (76,v19,'whip-',.16,.18),(77,v20,'zoom',.12,.15),(78,v21,'spin-',.13,.16),(79,v22,'zoom',.12,.15),(80,v23,'whip',.12,.12),(81.2,v24,None,0,0),(84,c1,None,0,0),(85.55,g7,'nest3',.32,.30),(87.2,g8,'zoom',.15,.18),(90.2,c3,'sun',.13,.22),(92.9,c4,'whip',.17,.2),(95.4,p3,'spin',.14,.2),(96.9,go,'whip',.15,.2),(98.6,evo2,'whip',.15,.2),

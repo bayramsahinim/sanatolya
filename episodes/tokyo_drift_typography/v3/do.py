@@ -6,7 +6,10 @@ def rules(k,i):
     "by hand, frame by frame: where the coloured car is, and how pale it may be in the smoke"
     if k=='K':
         a,b=(float(np.interp(i,(6517,6519,6527,6535,6543),v)) for v in((92,88,104,82,74),(345,342,294,288,284)));y0=68 if i<6540 else 76;return (lambda x,y:ramp(x,a-4,a+3)*(1-ramp(x,b-3,b+4))*ramp(y,y0-3,y0+4)),(.34,.56,0.)
-    if k=='C' and 2937<=i<=2972:return None,(.72,.9,0.)
+    if k=='C' and i<=2972:
+        w_=float(np.interp(i,(2889,2912,2918,2940,2950),(0,0,1,1,0)));o_=(.72,.9,0.) if i>=2937 else (.36,.56,0.);lm=None
+        if 2913<=i<=2935:X0,Y0=(float(np.interp(i,(2917,2922,2926,2929,2932),v)) for v in((182,178,143,131,107),(119,124,140,146,152)));lm=lambda x,y:ramp(np.hypot((x-X0)/30,(y-Y0)/17),.85,1.25)
+        return lm,o_+(.15-.075*w_,.42-.19*w_,.035-.02*w_,24+10*w_)
     if k=='D':
         g=float(ramp(i,4922,4927)*(1-ramp(i,4942,4947)));y0=float(np.interp(i,(4924,4928,4932,4936,4940,4944),(122,124,119,115,122,126)));fade=1-float(ramp(i,4967,4977));return (lambda x,y:(1-g+g*ramp(y,y0-4,y0+5))*fade),(.9,.95,0.)+tuple(float(np.interp(i,(4946,4954,4962),v)) for v in((.15,.13,.07),(.42,.38,.22),(.03,.022,.010),(24,30,60)))+(g*.95,)
     if k!='A':return None,None
@@ -22,6 +25,7 @@ for k,(a,b) in SH.items():
         if q%n!=j or (FR and not FR[0]<=i<FR[1]):continue
         lo,hi=max(0,q-3),min(len(I),q+4);c=car[i]
         if ar[q]<.75*np.median(ar[lo:hi]):c=np.maximum(c,car[I[lo+int(np.argmin(abs(ar[lo:hi]-np.median(ar[lo:hi]))))]])
-        if k=='C' and 2937<=i<=2972:c=np.full_like(c,255)   # the car fills the picture here
+        if k=='C' and 2937<=i<=2950:c=c.copy();c[int(c.shape[0]*.24):,int(c.shape[1]*.62):]=255
+        elif k=='C' and 2950<i<=2972:c=np.full_like(c,255)   # the car fills the picture here
         y,_=paint(cv2.imread(f'td3/hi/{i:05d}.jpg'),c,k,w[q],*rules(k,i));cv2.imwrite(f'td3/g/{i:05d}.jpg',np.uint8(np.clip(cv2.resize(y,(1920,800),interpolation=cv2.INTER_AREA if y.shape[1]>1920 else cv2.INTER_CUBIC),0,1)*255),[1,95])
     if j==0:print(k,'car area',np.round(ar[::max(1,len(ar)//10)],2).tolist(),flush=True)
