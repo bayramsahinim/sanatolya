@@ -9,7 +9,7 @@ def pos(k,t):
     if k=='W':
         a,b=fi(70.85),fi(72.35);p=24*7+(i-a)*4 if i<b else 24*7+(b-a)*4+(i-b)*8;return min(max(p,24*7),24*21)
     if k=='O':return 24*min(max(i-fi(62.80),4),45)
-    t0,t1,p0,n=SH[k];top=dict(M=47,U=25,V=25,S=15,H=18,E=55,X=18)[k];return int(min(max(p0*24+(i-fi(t0))*24//n,0),24*top))
+    t0,t1,p0,n=SH[k];top=dict(M=45,U=25,V=25,S=15,H=18,E=55,X=18)[k];return int(min(max(p0*24+(i-fi(t0))*24//n,0),24*top))
 def need():
     "all in-between pictures, those of one shot together"
     L=[]
