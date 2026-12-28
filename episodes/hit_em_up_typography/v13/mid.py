@@ -275,7 +275,20 @@ def base(t0):
 # *: the medallion on his chest, and through it into the next shot
 @lru_cache(None)
 def medal():
-    a=alpha('z').copy();z=np.zeros(a.shape,np.uint8);cv2.fillPoly(z,[np.int32(np.array([(845,535),(960,528),(985,600),(965,690),(900,690),(850,665)])*2*1.031)],255);a=np.maximum(a,G(z.astype(f32)/255,3.));a=cn(a,0,1);q=np.dstack([photo('z')*a[...,None],a]).astype(f32)[:3300];return cv2.resize(q,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),q
+    "the mask of the photograph, its shoulders drawn after the brightened original (pixels as sent)"
+    def curve(P,n=14):
+        P=np.array(P,float);P=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]);L=[]
+        for a,b,c,d in zip(P,P[1:],P[2:],P[3:]):
+            for u in np.linspace(0,1,n,endpoint=False):L.append(.5*((2*b)+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u**3))
+        return [tuple(q) for q in L]+[tuple(P[-2])]
+    a=alpha('z').copy();k=a.shape[1]/852
+    def area(p,q=3.2):z=np.zeros(a.shape,np.uint8);cv2.fillPoly(z,[np.int32(np.array(p)*k*16)],255,cv2.LINE_AA,4);return ss(.30,.70,G(z.astype(f32)/255,q))
+    lf=curve([(355,338),(347,347),(338,362),(324,377),(302,387),(272,393),(244,395),(226,392),(214,394),(204,404),(194,421),(186,443),(179.5,465)])
+    rt=curve([(588,363),(604,363),(626,365),(650,370),(670,380),(685,394),(695,412),(701,435),(703,460),(702,482),(702,500),(703,516),(708,532),(716,548)])
+    hd=curve([(545,266),(550,280),(555,300),(560,318),(566,334),(575,350),(588,363)])
+    a=a*(1-area(lf+[(120,465),(120,300),(355,300)]))*(1-area(hd+rt+[(800,548),(800,240),(545,240)]))*(1-area([(609.5,607),(601.5,622),(592.5,637),(588.5,645),(622,645),(618.5,636),(614.5,628),(611.8,619)],1.8))
+    for p in(lf+[(300,470),(420,470),(420,346),(380,340)],rt+[(690,540),(640,450),(622,405),(612,384)],[(436,278),(492,274),(508,312),(502,360),(522,400),(560,470),(538,462),(470,392),(440,345)],[(216,612),(226,640),(200,690),(184,740),(166,800),(156,830),(120,830),(135,785),(156,738),(176,698),(194,650),(206,620)]):a=np.maximum(a,area(p))
+    a=cn(a,0,1);x=cv2.imread('h7/p/z2.png').astype(f32)/255;x=cn(warm(x**.80,.9)*1.06,0,1);q=np.dstack([x*a[...,None],a]).astype(f32)[:3300];return cv2.resize(q,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),q
 MX2,MY2=1652,1972
 def jw(t):
     F=page();v=float(ss(30.46,30.90,t));s=math.exp(mix(math.log(.485+.03*(t-30.2)),math.log(.74),v));x,y=mix(790,770,v),mix(868,820,v);j=int(s>.62);d=(2,1)[j]
