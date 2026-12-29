@@ -124,8 +124,8 @@ def s_more(t):
     tx(F,t,((56.58,'*'),(56.86,'*')),400,105,175,W_,680);tx(F,t,((57.30,'*'),(57.80,'*')),400,270,175,W_,680);return F
 def w_rain(F,t,a,b,c,d,e,f,g,h,col=INK,c2=None):
     c2=R_ if c2 is None else c2
-    if t<e-.05:tx(F,t,((a,'IT'),(b,'RAINS',c2)),390,400,215,col,680);tx(F,t,((c,'IT'),(d,'POURS',c2)),390,640,215,col,680)
-    else:tx(F,t,((e,'IT'),(f,'RAINS',c2)),390,400,215,col,680);tx(F,t,((g,'IT'),(h,'POURS',c2)),390,640,215,col,680)
+    if t<e-.05:tx(F,t,((a,'*'),(b,'*',c2)),390,400,215,col,680);tx(F,t,((c,'*'),(d,'*',c2)),390,640,215,col,680)
+    else:tx(F,t,((e,'*'),(f,'*',c2)),390,400,215,col,680);tx(F,t,((g,'*'),(h,'*',c2)),390,640,215,col,680)
 def s_rain1(t):
     F=s_wet(t);y=lerpk(t,(59.62,1180),(60.05,900),(60.75,820),(61.12,-60));return floodtext(F,t,y,lambda Q,a,b:w_rain(Q,t,58.06,58.56,59.00,59.30,59.62,60.12,60.52,60.86,a,b))
 def s_crew(t):
