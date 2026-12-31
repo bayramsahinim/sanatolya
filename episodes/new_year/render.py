@@ -243,8 +243,10 @@ def monitor(c, t):
 
 
 FIRE_COLS = [(1, 0.83, 0.22), (1, 0.4, 0.55), (0.45, 0.85, 1.0), (0.6, 1, 0.5), (1, 1, 1)]
-BURSTS = [(M + 0.02, 50, 810, 0), (M + 0.45, 190, 790, 1), (M + 0.9, 110, 860, 2), (M + 1.35, 220, 840, 3),
-          (M + 1.75, 30, 780, 4)]
+FW_SEG = (16.0, 2.35)   # the real fireworks recording (BigSoundBank 0831) under 00:00:00-00:00:01
+_FW_ON = [0.08, 0.64, 0.98, 1.5, 1.9]   # its bangs (episodes.my_new_year.sfx.onsets); bursts go off on them
+BURSTS = [(M + o, x, y, k) for o, (x, y, k) in zip(_FW_ON, ((50, 810, 0), (190, 790, 1), (110, 860, 2),
+                                                             (220, 840, 3), (30, 780, 4)))]
 
 
 def fireworks(c, t):

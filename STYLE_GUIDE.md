@@ -70,6 +70,8 @@ It replaces any title pop at 0. Never a boom or whoosh instead of it.
   recordings**, not synthesised: take them from BigSoundBank (CC0, credit not required) and note each file in that
   folder's README. Synthetic is only OK for UI-style tones (the opening "ting", soft pops, light glass ticks).
 - When fireworks are on screen, drive the bursts from the recording's bangs so picture and sound hit together.
+- Gemini TTS takes end (and sometimes start) with a short loud hiss burst: always pass every take through
+  `cinecode.tts.dehiss()` after trimming, and scan the final mix for noise-like frames before delivering.
 
 ## Graphics and motion (measured: 10 refs vs our emoji Short)
 

@@ -1,6 +1,7 @@
-"""Sound for "Me on New Year's Eve": no music (like our How-to videos), the voice and a few soft effects: the
-opening "ting", quiet typing, a soft pop when the hat lands, the party blower, sparkles, far-away firework crackle
-and a small distant cheer at midnight, then a hard cut to silence at 00:00:01 (the joke). No boom, whoosh, thud.
+"""Sound for "Me on New Year's Eve": no music, the voice and real recordings only (owner, 31 Dec 2026: no
+synthetic noise, no static hiss, ever): real keyboard typing, a real party horn, real fireworks heard from far
+off (the on-screen bursts follow its bangs) and a far-away crowd, then a hard cut to silence at 00:00:01 (the
+joke). Tones only for the opening "ting", the hat's soft pop and the sparkle. Recordings: BigSoundBank, CC0.
 
 usage: python -m episodes.new_year.mix audio   -> build/new_year/mix.wav
        python -m episodes.new_year.mix final   -> output/Just_Needy_New_Years_Eve.mp4 + .en.srt
@@ -14,6 +15,7 @@ import soundfile as sf
 
 from cinecode import audio as au
 from episodes.how_to_deodorant.mix import lufs
+from episodes.my_new_year import sfx as SFX
 from episodes.new_year import render as R
 
 SR = au.SR
@@ -21,58 +23,28 @@ BUILD = R.BUILD
 OUT_DIR = os.path.join(R.ROOT, "output")
 NAME = "Just_Needy_New_Years_Eve"
 TARGET = -14.0
+TYPING = ("1734", 4.7)   # BigSoundBank quick keyboard, a busy stretch
 
 
-def key(seed):
-    """One soft key press: a short low click, no hiss."""
-    d = 0.04
-    t = au.t_arr(d)
-    x = au.bp(au.noise(d, 300 + seed), 900, 3200) * np.exp(-t * 160)
-    return au.norm(x, 0.9)
-
-
-def typing(t0, t1, seed=0):
-    rnd = np.random.default_rng(seed)
-    out = []
-    t = t0
-    while t < t1:
-        out.append((key(int(rnd.integers(0, 50))), t, float(rnd.uniform(0.05, 0.09))))
-        t += float(rnd.uniform(0.07, 0.15))
-    return out
-
-
-def blower(d=0.62):
-    """Party blower: a nasal reed buzz that rises a little as the paper unrolls, then flutters out."""
-    t = au.t_arr(d)
-    f = 420 * (1 + 0.18 * np.minimum(1, t / 0.15)) * (1 + 0.012 * np.sin(2 * np.pi * 9 * t))
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    x = sum(np.sin(k * ph) / k ** 0.8 for k in range(1, 14))
-    x = au.bp(x, 500, 3800) * (1 + 0.25 * np.sin(2 * np.pi * 31 * t))
-    env = np.minimum(1, t / 0.025) * np.clip((d - t) / 0.12, 0, 1)
-    return au.norm(x * env, 0.9)
-
-
-def crackle(d=0.7, seed=0):
-    """Far-away firework crackle: sparse soft pops, high-passed, no low end (no boom)."""
-    rnd = np.random.default_rng(seed)
-    n = int(d * SR)
-    x = np.zeros(n)
-    for _ in range(int(d * 45)):
-        i = int(rnd.uniform(0, n - 400))
-        x[i:i + 400] += au.noise(400 / SR, int(rnd.integers(0, 999))) * np.exp(-np.arange(400) / 60) * rnd.uniform(0.3, 1)
-    x = au.hp(x, 1800)
-    return au.norm(x * np.exp(-np.linspace(0, 2.5, n)), 0.9)
+def typing(t0, t1, off=0.0):
+    x = SFX.segment(TYPING[0], TYPING[1] + off, t1 - t0)
+    f = int(0.02 * SR)
+    x[:f] *= np.linspace(0, 1, f)
+    x[-f:] *= np.linspace(1, 0, f)
+    return x
 
 
 def cues():
     c = [(au.get_sfx("hook_chime"), 0.0, 0.19)]          # the opening "ting" = the title
-    c += typing(0.0, 0.18, 1)
+    c.append((typing(0.0, 0.18), 0.0, 0.10))
     c.append((au.get_sfx("pop"), R.HAT_ON - 0.03, 0.30))   # hat lands on the head
-    c.append((blower(), R.BLOW[0], 0.62))                  # 00:00:00
+    horn = SFX.load("1554")
+    on = int(np.argmax(np.abs(horn) > 0.05 * np.abs(horn).max()))
+    horn = horn[on: on + int((R.BLOW[1] - R.BLOW[0] + 0.12) * SR)].copy()   # as long as the paper is out
+    horn[-int(0.1 * SR):] *= np.linspace(1, 0, int(0.1 * SR))
+    c.append((horn, R.BLOW[0], 0.55))                      # 00:00:00: real party horn
     c.append((au.get_sfx("sparkle"), R.M + 0.02, 0.30))
-    for t0, *_ in R.BURSTS:
-        c.append((crackle(0.8, int(t0 * 10)), t0 + 0.05, 0.16))
-    c += typing(R.TYPE_AGAIN + 0.05, R.DUR - 0.1, 2)
+    c.append((typing(R.TYPE_AGAIN + 0.05, R.DUR - 0.1, 3.0), R.TYPE_AGAIN + 0.05, 0.10))
     return c
 
 
@@ -89,12 +61,14 @@ def build_audio():
         x = np.asarray(x, np.float64)
         x = x / (np.abs(x).max() + 1e-9) * g
         au.add(fx, x, max(0.0, t0))
-    # a small distant cheer under midnight, cut dead at 00:00:01
-    ch = au.sfx_cheer(3.0)
-    ch = au.lp(np.asarray(ch, np.float64), 2500)
+    # far-away real fireworks and a far crowd under midnight, cut dead at 00:00:01
     i0, i1 = int(R.M * SR), int(R.S1 * SR)
-    seg = ch[: i1 - i0] / (np.abs(ch).max() + 1e-9) * 0.13
-    seg *= np.minimum(1, np.arange(len(seg)) / (0.1 * SR))
+    fw = SFX.segment("0831", R.FW_SEG[0], (i1 - i0) / SR)
+    fw = au.lp(au.hp(fw, 90), 3000) / (np.abs(SFX.load("0831")).max() + 1e-9) * 0.9
+    crowd = SFX.segment("0812", 0.5, (i1 - i0) / SR)
+    crowd = au.lp(au.hp(crowd, 200), 1800) / (np.abs(crowd).max() + 1e-9) * 0.08
+    seg = fw + crowd
+    seg *= np.minimum(1, np.arange(len(seg)) / (0.03 * SR))
     fx[i0:i0 + len(seg)] += seg
     fx[i1:i1 + int(0.25 * SR)] *= 0  # 00:00:01: everything stops at once
     mixd = v / (np.abs(v).max() + 1e-9) * 0.8 + fx * 0.6

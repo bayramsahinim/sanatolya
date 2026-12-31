@@ -52,6 +52,7 @@ def main():
     for lid, text, how, t0 in LINES:
         a = tts.synth(f"{how} {text}", os.path.join(TAKES, f"{lid}_v1.wav"), MODEL, VOICE)
         a = _trim(a, sr)
+        a = tts.dehiss(a, sr)
         i = int(t0 * sr)
         out[i:i + len(a)] += a[: len(out) - i]
         timing["lines"][lid] = {"start": t0, "end": t0 + len(a) / sr, "text": text}

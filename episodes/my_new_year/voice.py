@@ -55,6 +55,7 @@ def main():
         if lid in CUT_FROM:
             a = a[int(CUT_FROM[lid] * sr):]
         a = _trim(a, sr) if lid not in CUT_FROM else _edges(a, sr)
+        a = tts.dehiss(a, sr)
         i = int(t0 * sr)
         tracks[tr][i:i + len(a)] += a[: len(tracks[tr]) - i]
         timing["lines"][lid] = {"start": t0, "end": t0 + len(a) / sr, "text": text, "track": tr}
