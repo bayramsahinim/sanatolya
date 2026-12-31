@@ -332,6 +332,22 @@ def sfx_ding():
     return norm(x, 0.5)
 
 
+def sfx_hook_chime():
+    """The soft "ting" every How-to video opens on (measured from the owner's Answer a Phone Call video, Dec 2026):
+    one bell note on E5 (660 Hz) with its octave, a faint third partial and a whisper of bell shimmer,
+    3 ms attack, gone in about half a second, a long quiet tail. Gentle: no click, nothing above 4 kHz to sting."""
+    d = 1.4
+    t = t_arr(d)
+    f = 659.25
+    x = (np.sin(2 * np.pi * f * t) * np.exp(-t * 5.0)
+         + 0.62 * np.sin(2 * np.pi * 2 * f * t + 0.4) * np.exp(-t * 7.5)
+         + 0.10 * np.sin(2 * np.pi * 3 * f * t + 1.1) * np.exp(-t * 11)
+         + 0.05 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t * 14)
+         + 0.18 * np.sin(2 * np.pi * f * t) * np.exp(-t * 1.6))  # the soft tail
+    x *= np.minimum(1, t / 0.003)
+    return norm(fade(lp(x, 4000), 0.0, 0.3), 0.5)
+
+
 def sfx_sparkle():
     d = 1.0
     t = t_arr(d)
@@ -506,7 +522,7 @@ SFX = {
     "growl": sfx_growl, "beep": sfx_beep, "beep2": sfx_beep2, "click": sfx_click, "zap": sfx_zap,
     "poof": sfx_poof, "rewind": sfx_rewind, "scratch": sfx_scratch, "freeze": sfx_freeze,
     "clank": sfx_clank, "bite": sfx_bite, "chew": sfx_chew, "dishes": sfx_dishes,
-    "crash_wood": sfx_crash_wood, "creak": sfx_creak, "ding": sfx_ding, "sparkle": sfx_sparkle,
+    "crash_wood": sfx_crash_wood, "creak": sfx_creak, "ding": sfx_ding, "hook_chime": sfx_hook_chime, "sparkle": sfx_sparkle,
     "thunder": sfx_thunder, "slide_down": sfx_slide_down, "slide_up": sfx_slide_up, "gulp": sfx_gulp,
     "cart": sfx_cart, "crickets": sfx_crickets, "heartbeat": sfx_heartbeat, "flashlight": sfx_flashlight,
     "portal": sfx_portal, "suck": sfx_suck, "tada": sfx_ta_da, "wah": sfx_wah, "dun": sfx_dun,

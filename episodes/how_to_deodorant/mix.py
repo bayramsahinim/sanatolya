@@ -55,7 +55,7 @@ def cues():
     """(sound, time, peak level)."""
     c = []
     c.append((buzz(1.45), 0.0, 0.16))                          # the fly on the opening frames
-    c.append((au.get_sfx("pop"), 0.02, 0.45))                  # title pops
+    c.append((au.get_sfx("hook_chime"), 0.0, 0.19))            # the soft opening "ting" (channel rule)
     for l in ("one", "two", "three", "four", "five", "six", "seven", "eight"):
         c.append((tick(), R.S(l) - 0.06, 0.35))                # STEP badge
     c.append((au.get_sfx("pop"), R.T_INS1, 0.35))              # into the close-up

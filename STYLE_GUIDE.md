@@ -56,6 +56,12 @@
   scream word. Peaks stay under the oversampled limiter so YouTube's loudness normalisation doesn't sink the rest.
 - Just Needy wears topic gear when it fits (Minecraft: Steve shirt / leather tunic + diamond pickaxe; no hats).
 
+### Opening "ting" (owner rule, Dec 2026: "yeni videolarda yapalım")
+Every new video opens on one soft bell "ting" at 0.00 s: `au.get_sfx("hook_chime")` (E5 660 Hz + octave, gone in
+~0.5 s, measured from the owner's Answer a Phone Call video). Keep it quiet: in the final mix its 660 Hz band sits
+around -22 dBFS RMS over the first 0.2 s, 6-8 dB under the voice (deodorant mix: peak level 0.19 before mastering).
+It replaces any title pop at 0. Never a boom or whoosh instead of it.
+
 ## Graphics and motion (measured: 10 refs vs our emoji Short)
 
 | | References | Our emoji Short |
