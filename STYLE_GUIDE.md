@@ -62,6 +62,15 @@ Every new video opens on one soft bell "ting" at 0.00 s: `au.get_sfx("hook_chime
 around -22 dBFS RMS over the first 0.2 s, 6-8 dB under the voice (deodorant mix: peak level 0.19 before mastering).
 It replaces any title pop at 0. Never a boom or whoosh instead of it.
 
+## Real sound only (owner, 31 Dec 2026)
+
+- **Never** any TV-static / "karıncalanma" hiss, noise sweep or white-noise bed, in transitions or anywhere else,
+  in any video. The owner does not want to hear it again.
+- Sound effects that stand for a real thing (fireworks, party horn, crowd, doors, steps...) must be **real
+  recordings**, not synthesised: take them from BigSoundBank (CC0, credit not required) and note each file in that
+  folder's README. Synthetic is only OK for UI-style tones (the opening "ting", soft pops, light glass ticks).
+- When fireworks are on screen, drive the bursts from the recording's bangs so picture and sound hit together.
+
 ## Graphics and motion (measured: 10 refs vs our emoji Short)
 
 | | References | Our emoji Short |

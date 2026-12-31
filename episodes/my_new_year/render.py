@@ -22,6 +22,7 @@ import numpy as np
 from episodes.how_to_deodorant import art as A
 from episodes.how_to_deodorant.render import W, H, FPS, clamp, ease, ramp, pop, lerp, lerp2, text_shadowed, vignette
 from episodes.new_year import render as NY  # night room, blower, fit()
+from episodes.my_new_year import sfx as SFX
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, "build", "my_new_year")
@@ -42,6 +43,7 @@ S = 0.8               # Just Needy's scale in the room shots
 SEAT_Y = 1350
 LIE_FEET = (262.0, 1318.0)
 LIE_ROT = -math.pi / 2 + 0.06
+BEND = -1
 SIT_X = -170.0
 SIT_FEET = (SIT_X, SEAT_Y + 75 + 256)  # hips sink into the seat
 BLOWER_SEAT = (-10.0, SEAT_Y + 40)
@@ -58,8 +60,21 @@ def bursts(t0, t1, seed, every=0.42):
     return out
 
 
-WIN_BURSTS = bursts(FLIP + 0.05, T_OUT, 3, 0.38) + bursts(T_IN3, DUR, 4, 0.55)
-SKY_BURSTS = bursts(T_OUT - 0.1, T_IN3, 5, 0.33)
+# the real fireworks recording (BigSoundBank 0831): segment A under midnight inside, B from the outside cut on
+FW_A = (119.5, T_OUT - FLIP)          # file start, length; plays from FLIP
+FW_B = (146.0, DUR - T_OUT)           # plays from T_OUT
+
+
+def _from_onsets(t_start, seg, seed):
+    rnd = random.Random(seed)
+    return [(t_start + o, rnd.random(), rnd.random(), rnd.randrange(len(FIRE_COLS)), rnd.uniform(0.8, 1.2))
+            for o in SFX.onsets("0831", seg[0], round(seg[1], 2))]
+
+
+ALL_A = _from_onsets(FLIP, FW_A, 3)
+ALL_B = _from_onsets(T_OUT, FW_B, 5)
+WIN_BURSTS = [b for b in ALL_A if b[0] >= T_IN2 - 0.3] + [b for b in ALL_B if b[0] >= T_IN3 - 0.3]
+SKY_BURSTS = [b for b in ALL_B if b[0] < T_IN3]
 
 
 def burst(c, x, y, rr_max, k, col, a0=1.0):
@@ -256,20 +271,62 @@ def room_surface():
 
 
 def lying_needy(c, t, look, kind, phone_up=True):
+    """Lying on his back, head on the pillow, phone held up in front of his face with one hand (as people do on
+    a sofa): screen turned to him, eyes on the screen, its cold light on his face; a thumb flick now and then."""
+    cr, sr = math.cos(LIE_ROT), math.sin(LIE_ROT)
+
+    def to_world(lx, ly):
+        return LIE_FEET[0] + lx * cr - ly * sr, LIE_FEET[1] + lx * sr + ly * cr
+
+    def to_local(wx, wy):
+        dx, dy = wx - LIE_FEET[0], wy - LIE_FEET[1]
+        return dx * cr + dy * sr, -dx * sr + dy * cr
+
+    P0 = A.body_points(0, 0, S)
+    hx, hy = to_world(*P0["head"])
+    hy -= 12
+    r = P0["r"]
+    flick = 3 * max(0.0, math.sin(t * 2.3)) ** 8   # a thumb flick every ~2.7 s
+    ph = (hx + r * 0.25, hy - r * 1.55 - flick)    # phone centre: above his face, an arm's bend away
+    hand = (ph[0] + 10, ph[1] + 42)
     c.save()
     c.translate(*LIE_FEET)
     c.rotate(LIE_ROT)
-    scroll = math.sin(t * 5) * 4 if phone_up else 0
-    hand_r = (178, -598 + scroll) if phone_up else None
-    pr = (lambda c_, x, y, s: phone(c_, x, y, 0.9 * s)) if phone_up else None
-    P = A.needy(c, 0, 0, S, kind=kind, look=look, hand_l=(60, -330), hand_r=hand_r, prop_r=pr, shadow=False,
-                head_on=False)
+    A.needy(c, 0, 0, S, kind=kind, look=look, hand_l=(60, -330), hand_r=to_local(*hand), shadow=False,
+            head_on=False, bends={1: BEND})
     c.restore()
-    lx, ly = P["head"]
-    cr, sr = math.cos(LIE_ROT), math.sin(LIE_ROT)
-    hx, hy = LIE_FEET[0] + lx * cr - ly * sr, LIE_FEET[1] + lx * sr + ly * cr
-    # the head stays upright on the pillow so the face reads
-    A.head(c, hx, hy - 12, P["r"], kind, look, -0.28, 1.0 if any(b <= t < b + 0.12 for b in (1.4, 4.9)) else 0.0)
+    blink = 1.0 if any(b <= t < b + 0.12 for b in (1.4, 4.9)) else 0.0
+    A.head(c, hx, hy, r, kind, look, -0.22, blink)
+    # the screen's light on his face
+    c.save()
+    A.circle(c, hx, hy, r)
+    c.clip()
+    g = cairo.RadialGradient(ph[0], ph[1], 10, ph[0], ph[1], r * 2.2)
+    g.add_color_stop_rgba(0, 0.65, 0.85, 1.0, 0.28)
+    g.add_color_stop_rgba(1, 0.65, 0.85, 1.0, 0)
+    c.set_source(g)
+    c.paint()
+    c.restore()
+    # the phone, tilted toward his face: we see its back and the glow round its edge
+    c.save()
+    c.translate(*ph)
+    c.rotate(-0.2)
+    g = cairo.RadialGradient(0, 40, 5, 0, 40, 110)
+    g.add_color_stop_rgba(0, 0.7, 0.88, 1.0, 0.35)
+    g.add_color_stop_rgba(1, 0.7, 0.88, 1.0, 0)
+    c.set_source(g)
+    A.circle(c, 0, 40, 110)
+    c.fill()
+    A.rrect(c, -24, -46, 48, 92, 11)
+    A.fill_stroke(c, (0.12, 0.12, 0.16), 6)
+    A.circle(c, -10, -32, 5)
+    A.rgb(c, (0.3, 0.3, 0.36))
+    c.fill()
+    c.restore()
+    # thumb on the edge of the phone (the hand dot, redrawn over the phone)
+    A.circle(c, hand[0] - 2, hand[1] - 16, 10)
+    A.rgb(c, A.INK)
+    c.fill()
 
 
 def sitting_needy(c, t):
@@ -341,10 +398,10 @@ def draw_inside(c, t):
     sofa(c)
     if t < T_OUT:
         pillow(c)
-        look, kind = (0.75, -0.6), "deadpan"
-        if T_IN2 + 0.35 <= t < T_IN2 + 1.25:
-            look, kind = (0.9, -0.9), "neutral"   # glances at the window...
-        lying_needy(c, t, look, kind)            # ...and back to the phone
+        kind = "neutral"
+        if T_IN2 + 0.5 <= t < T_IN2 + 1.6:
+            kind = "smile"                       # something funny on the phone; the fireworks don't matter
+        lying_needy(c, t, (0.5, -2.3), kind)  # face turned up to the phone
     else:
         sitting_needy(c, t)
     tv(c, t)

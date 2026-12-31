@@ -1,7 +1,8 @@
-"""Sound for "My New Year". No music. The TV host's countdown sounds like a TV (band-limited, a bit of room), a
-TV crowd after "Happy New Year!". Inside after midnight the party outside is muffled through the wall; outside it
-is open: the neighbours laughing, a cheer, firework crackle and soft mid "pok"s (no boom, no whoosh, no thud).
-Back inside: the muffled party, a weak little blower, fade out.
+"""Sound for "My New Year". No music, and NO synthetic noise of any kind (owner, 31 Dec 2026: no TV-static hiss in
+transitions, ever; real sound effects only). The TV host's countdown sounds like a TV. The fireworks are a real
+recording (BigSoundBank 0831, CC0) and the on-screen bursts follow its bangs: heard through the window inside,
+open outside (sub rumble filtered off), through the wall again back inside. The weak party blower is a real party
+horn (BigSoundBank 1553, CC0). The neighbours' laughs are voices. Fade out with the picture.
 
 usage: python -m episodes.my_new_year.mix audio   -> build/my_new_year/mix.wav
        python -m episodes.my_new_year.mix final   -> output/Just_Needy_My_New_Year.mp4 + .en.srt
@@ -15,8 +16,8 @@ import soundfile as sf
 
 from cinecode import audio as au
 from episodes.how_to_deodorant.mix import lufs
-from episodes.new_year.mix import crackle, blower
 from episodes.my_new_year import render as R
+from episodes.my_new_year import sfx as SFX
 
 SR = au.SR
 BUILD = R.BUILD
@@ -34,22 +35,6 @@ def load(name, af):
     return np.pad(x, (0, max(0, n - len(x))))[:n].astype(np.float64)
 
 
-def pok(seed):
-    """A firework far off: a short mid-frequency pop, nothing under 300 Hz."""
-    d = 0.18
-    t = au.t_arr(d)
-    x = au.bp(au.noise(d, 700 + seed), 350, 2200) * np.exp(-t * 28)
-    return au.norm(x, 0.9)
-
-
-def weak_blower():
-    """The sad little blow: a short, soft reed buzz that runs out of air."""
-    x = blower(0.5)
-    t = au.t_arr(0.5)
-    x = x * np.exp(-t * 3.5) * np.linspace(1, 0.2, len(t))
-    return au.norm(au.lp(x, 2200), 0.9)
-
-
 def build_audio():
     n = int(R.DUR * SR)
     tv = load("voice_tv.wav", "highpass=f=260,lowpass=f=5200,acompressor=threshold=-22dB:ratio=4:attack=4:"
@@ -62,38 +47,32 @@ def build_audio():
         au.add(fx, x / (np.abs(x).max() + 1e-9) * g, max(0.0, t0))
 
     add(au.get_sfx("hook_chime"), 0.0, 0.19)
-    # TV crowd after "Happy New Year!" (through the TV), up to the outside cut
-    ch = au.bp(np.asarray(au.sfx_cheer(3.0), np.float64), 300, 4500)
-    add(ch[: int((R.T_IN2 - R.FLIP) * SR)] * np.minimum(1, np.arange(int((R.T_IN2 - R.FLIP) * SR)) / (0.15 * SR)),
-        R.FLIP + 0.15, 0.10)
-    # clock card
-    add(au.get_sfx("pop"), R.T_CARD, 0.30)
-    add(au.get_sfx("pop"), R.FLIP, 0.45)
+    add(au.get_sfx("pop"), R.T_CARD, 0.30)          # clock card in
+    add(au.get_sfx("pop"), R.FLIP, 0.45)            # 23:59 -> 00:00
     add(au.get_sfx("sparkle"), R.FLIP + 0.02, 0.30)
-    # fireworks: muffled inside, open outside
-    for t0, *_ in R.WIN_BURSTS:
-        add(au.lp(pok(int(t0 * 10)), 900), t0, 0.10)
-    for t0, *_ in R.SKY_BURSTS:
-        if R.T_OUT <= t0 < R.T_IN3:
-            add(pok(int(t0 * 10)), t0, 0.22)
-            add(crackle(0.7, int(t0 * 13)), t0 + 0.12, 0.13)
-    # the party outside: open outside, through the wall inside
-    party = np.zeros(n)
-    c4 = np.asarray(au.sfx_cheer(4.0), np.float64)
-    seg = np.tile(c4, int(np.ceil(n / len(c4))))[:n]
-    party += seg / (np.abs(seg).max() + 1e-9)
+    # the real fireworks: A from midnight (through the window), B from the outside cut
     tt = np.arange(n) / SR
-    open_ = ((tt >= R.T_OUT) & (tt < R.T_IN3)).astype(float)
-    muff = (((tt >= R.T_IN2) & (tt < R.T_OUT)) | (tt >= R.T_IN3)).astype(float)
-    sm = int(0.04 * SR)
-    k = np.ones(sm) / sm
-    open_, muff = np.convolve(open_, k, "same"), np.convolve(muff, k, "same")
-    fx += au.bp(party, 300, 5000) * open_ * 0.10 + au.lp(party, 700) * muff * 0.07
-    # sparkler hiss outside
-    hiss = au.bp(au.noise(R.T_IN3 - R.T_OUT, 77), 4000, 9000) * 0.012
-    au.add(fx, hiss, R.T_OUT)
-    # the sad blower
-    add(weak_blower(), R.GAG + 0.6, 0.30)
+    fw = np.zeros(n)
+    a = SFX.segment("0831", R.FW_A[0], R.FW_A[1] + 0.3)
+    b = SFX.segment("0831", R.FW_B[0], R.FW_B[1])
+    i0 = int(R.FLIP * SR)
+    fw[i0:i0 + len(a)] += a[: n - i0] * np.minimum(1, np.arange(min(len(a), n - i0)) / (0.03 * SR))
+    j0 = int(R.T_OUT * SR)
+    m = min(len(b), n - j0)
+    fw_b = np.zeros(n)
+    fw_b[j0:j0 + m] = b[:m]
+    k = int(0.03 * SR)
+    win = np.ones(k) / k
+    open_ = np.convolve(((tt >= R.T_OUT) & (tt < R.T_IN3)).astype(float), win, "same")
+    inside_a = np.convolve((tt < R.T_OUT).astype(float), win, "same")
+    fw = fw * inside_a + fw_b
+    peak = np.abs(SFX.load("0831")).max()
+    fw /= peak
+    fw_open = au.hp(fw, 90) * open_
+    fw_in = au.lp(au.hp(fw, 90), 2000) * (1 - open_)
+    fx += fw_open * 0.55 + fw_in * 1.3
+    # the sad blower: the short, weak real party horn
+    add(SFX.load("1553"), R.GAG + 0.6, 0.32)
     mixd = tv / (np.abs(tv).max() + 1e-9) * 0.62 + out / (np.abs(out).max() + 1e-9) * 0.55 + fx * 0.6
     # fade out with the picture
     f0, f1 = int(R.FADE[0] * SR), n

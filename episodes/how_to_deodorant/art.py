@@ -515,7 +515,7 @@ def _hood_path(c, x, top, s, side):
 
 
 def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None, bob=0.0, tilt=0.0, blink=0.0,
-          prop_r=None, prop_l=None, shadow=True, squash=1.0, legs=True, head_on=True):
+          prop_r=None, prop_l=None, shadow=True, squash=1.0, legs=True, head_on=True, bends=None):
     """Just Needy standing, feet at (x, y), drawn after the owner's character sheet: hood rolled thick round the
     neck behind the head, white V of the neck under the chin, drawstrings, rounded shoulders, ribbed hem, darker
     blue folds; stick arms come out of the hoodie's sides (as in the phone-call video).
@@ -549,7 +549,7 @@ def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None,
     hx, hy = P["head"]
     if head_on:
         head(c, hx, hy, P["r"], kind, look, tilt, blink, squash)
-    _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r)
+    _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r, bends)
     return P
 
 
@@ -661,7 +661,7 @@ def _hoodie_parts(c, x, top, hip, s, lw):
         fill_stroke(c, HOOD_LT, 4 * s)
 
 
-def _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r):
+def _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r, bends=None):
     g = GEOM
     # arms: black sticks out of the hoodie's sides
     hands = {}
@@ -672,6 +672,8 @@ def _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r):
         # elbow always bends outward, away from the face and the body
         cands = [_ik(sx, sy, tgt[0], tgt[1], g["upper"] * s, g["lower"] * s, bend) for bend in (1, -1)]
         (ex, ey), (hx2, hy2) = max(cands, key=lambda q: side * q[0][0])
+        if bends and side in bends:  # a pose that needs the elbow the other way (lying down)
+            (ex, ey), (hx2, hy2) = cands[0] if bends[side] > 0 else cands[1]
         lin(c, [(sx, sy), (ex, ey), (hx2, hy2)], lw * 0.95)
         circle(c, hx2, hy2, 11 * s)
         rgb(c, INK)
