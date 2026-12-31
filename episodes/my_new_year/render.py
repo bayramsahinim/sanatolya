@@ -41,9 +41,16 @@ FADE = (14.8, DUR)
 
 S = 0.8               # Just Needy's scale in the room shots
 SEAT_Y = 1350
-LIE_FEET = (262.0, 1318.0)
-LIE_ROT = -math.pi / 2 + 0.06
-BEND = -1
+LIE_ROT = -1.30                 # slumped: neck up by the pillow, hips sunk in the seat
+_HIP_W = (-40.0, 1395.0)        # where his hips sit
+_HIP_L = A.body_points(0, 0, S)["hip"]
+LIE_FEET = (_HIP_W[0] + _HIP_L * math.sin(LIE_ROT), _HIP_W[1] - _HIP_L * math.cos(LIE_ROT))
+_SH = A.body_points(0, 0, S)["shoulder_r"]
+_ARM = (A.GEOM["upper"] + A.GEOM["lower"]) * S
+REST_R = (_SH[0] - 30, _SH[1] + _ARM * 0.995)   # the free arm lies limp along his side
+LEG_UP = (232.0, 1262.0)        # shoe on the armrest
+LEG_DOWN = (150.0, 1596.0)      # shoe on the floor
+BEND = 1
 SIT_X = -170.0
 SIT_FEET = (SIT_X, SEAT_Y + 75 + 256)  # hips sink into the seat
 BLOWER_SEAT = (-10.0, SEAT_Y + 40)
@@ -271,8 +278,9 @@ def room_surface():
 
 
 def lying_needy(c, t, look, kind, phone_up=True):
-    """Lying on his back, head on the pillow, phone held up in front of his face with one hand (as people do on
-    a sofa): screen turned to him, eyes on the screen, its cold light on his face; a thumb flick now and then."""
+    """Slumped on the sofa like the reference: head propped on the pillow, body sagging diagonally into the seat,
+    one foot up on the armrest, the other leg hanging to the floor. Phone held up at eye level in front of his
+    face, eyes on it, worn out (heavy lids, red bags, mouth turned down); its cold light on his face."""
     cr, sr = math.cos(LIE_ROT), math.sin(LIE_ROT)
 
     def to_world(lx, ly):
@@ -284,19 +292,26 @@ def lying_needy(c, t, look, kind, phone_up=True):
 
     P0 = A.body_points(0, 0, S)
     hx, hy = to_world(*P0["head"])
-    hy -= 12
     r = P0["r"]
+    breath = 2.0 * math.sin(t * 1.6)
+    hy += breath * 0.5
     flick = 3 * max(0.0, math.sin(t * 2.3)) ** 8   # a thumb flick every ~2.7 s
-    ph = (hx + r * 0.25, hy - r * 1.55 - flick)    # phone centre: above his face, an arm's bend away
-    hand = (ph[0] + 10, ph[1] + 42)
+    ph = (hx + r * 1.55, hy - r * 0.42 - flick)    # phone centre: in front of his face, at eye level
+    hand = (ph[0] - 2, ph[1] + 42)
+    # legs: one foot up on the armrest, the other hanging off the seat to the floor
+    hip = to_world(0, P0["hip"])
+    A.lin(c, [hip, (hip[0] + 150, hip[1] - 52), LEG_UP], 9 * S)
+    A._shoe(c, LEG_UP[0], LEG_UP[1], S, 1)
+    A.lin(c, [hip, (hip[0] + 120, hip[1] + 40), LEG_DOWN], 9 * S)
+    A._shoe(c, LEG_DOWN[0], LEG_DOWN[1], S, 1)
     c.save()
     c.translate(*LIE_FEET)
     c.rotate(LIE_ROT)
-    A.needy(c, 0, 0, S, kind=kind, look=look, hand_l=(60, -330), hand_r=to_local(*hand), shadow=False,
-            head_on=False, bends={1: BEND})
+    A.needy(c, 0, 0, S, kind=kind, look=look, hand_l=to_local(*hand), hand_r=REST_R,
+            shadow=False, head_on=False, legs=False, bob=breath, bends={-1: BEND})
     c.restore()
-    blink = 1.0 if any(b <= t < b + 0.12 for b in (1.4, 4.9)) else 0.0
-    A.head(c, hx, hy, r, kind, look, -0.22, blink)
+    blink = 1.0 if any(b <= t < b + 0.22 for b in (1.4, 4.9)) else 0.0   # slow, heavy blinks
+    A.head(c, hx, hy, r, kind, look, 0.10, blink)
     # the screen's light on his face
     c.save()
     A.circle(c, hx, hy, r)
@@ -330,7 +345,7 @@ def lying_needy(c, t, look, kind, phone_up=True):
 
 
 def sitting_needy(c, t):
-    p = dict(kind="deadpan", look=(0.55, 0.65))
+    p = dict(kind="tired", look=(0.55, 0.65))
     P0 = A.body_points(SIT_X, SIT_FEET[1], S)
     top = P0["top"]
     hand_l = (SIT_X - 120, SEAT_Y + 50)
@@ -398,10 +413,10 @@ def draw_inside(c, t):
     sofa(c)
     if t < T_OUT:
         pillow(c)
-        kind = "neutral"
-        if T_IN2 + 0.5 <= t < T_IN2 + 1.6:
-            kind = "smile"                       # something funny on the phone; the fireworks don't matter
-        lying_needy(c, t, (0.5, -2.3), kind)  # face turned up to the phone
+        kind = "tired"
+        if T_IN2 + 0.4 <= t < T_IN2 + 1.3:
+            kind = "tired_open"                  # the bangs make him open his eyes a bit; still miserable
+        lying_needy(c, t, (1.0, -0.1), kind)     # eyes on the phone
     else:
         sitting_needy(c, t)
     tv(c, t)
@@ -486,7 +501,7 @@ def draw_outside(c, t):
     c.clip()
     c.rectangle(wx + ww / 2 - 48, wy + 120, 96, 120)
     A.fill_stroke(c, A.HOOD, 6)
-    A.head(c, wx + ww / 2, wy + 88, 52, "deadpan", (0.0, 0.3))
+    A.head(c, wx + ww / 2, wy + 88, 52, "tired", (0.0, 0.3))
     c.restore()
     c.rectangle(wx, wy, ww, wh)
     A.stroke(c, 10, (0.95, 0.92, 0.85))

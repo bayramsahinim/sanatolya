@@ -356,7 +356,7 @@ def body_points(x, y, s=1.0, bob=0.0):
 
 def face(c, r, kind="neutral", look=(0.0, 0.0), blink=0.0):
     """Face of Just Needy in a head of radius r centred on (0, 0). kind: neutral, smile, smug, wide, shock, angry,
-    focus, oops, proud, deadpan, disgust."""
+    focus, oops, proud, deadpan, disgust, tired, tired_open."""
     lx, ly = look[0] * r * 0.10, look[1] * r * 0.08
     ex, ey = r * 0.25, -r * 0.04
     ew, eh = r * 0.12, r * 0.33
@@ -372,6 +372,7 @@ def face(c, r, kind="neutral", look=(0.0, 0.0), blink=0.0):
         "smug": ((0.0, 0.05), (0.0, -0.06)), "wide": ((0.0, -0.1), (0.0, -0.1)), "shock": ((0.0, -0.14), (0.0, -0.14)),
         "angry": ((0.1, 0.0), (-0.1, 0.0)), "focus": ((0.07, 0.02), (-0.07, 0.02)), "oops": ((-0.08, -0.04), (0.08, -0.04)),
         "proud": ((0.0, -0.04), (0.0, -0.04)), "deadpan": ((0.0, 0.04), (0.0, 0.04)), "disgust": ((0.08, 0.03), (-0.02, -0.05)),
+        "tired": ((0.05, 0.08), (0.05, 0.08)), "tired_open": ((0.04, 0.02), (0.04, 0.02)),
     }[kind]
     for side, (tilt, lift) in zip((-1, 1), brow):
         bx, by = side * ex, ey - r * 0.5 + lift * r
@@ -387,6 +388,32 @@ def face(c, r, kind="neutral", look=(0.0, 0.0), blink=0.0):
             c.new_path()
             c.arc(x0, y0 + eh * 0.25, ew * 1.3, math.pi * 1.15, math.pi * 1.85)
             stroke(c, bw * 1.1)
+        elif kind in ("tired", "tired_open"):
+            # worn out: puffy reddish bags, heavy lids half way down (a little higher when "open")
+            lid = 0.02 if kind == "tired" else -0.38
+            c.save()
+            c.rectangle(x0 - ew * 3, y0 + eh * 0.25, ew * 6, eh * 3)
+            c.clip()
+            ellipse(c, x0, y0 + eh * 0.28, ew * 1.75, eh * 0.98)
+            c.set_source_rgba(0.86, 0.42, 0.52, 0.50 if kind == "tired" else 0.62)
+            c.fill()
+            c.restore()
+            c.new_path()
+            c.move_to(x0 - ew * 1.6, y0 + eh * 1.0)
+            c.curve_to(x0 - ew * 0.6, y0 + eh * 1.32, x0 + ew * 0.6, y0 + eh * 1.32, x0 + ew * 1.6, y0 + eh * 1.0)
+            stroke(c, bw * 0.6)
+            c.save()
+            ellipse(c, x0, y0, ew, eh)
+            c.clip()
+            c.rectangle(x0 - ew * 2, y0 + eh * lid, ew * 4, eh * 2)
+            rgb(c, INK)
+            c.fill()
+            c.restore()
+            c.new_path()
+            c.move_to(x0 - side * ew * 1.7, y0 + eh * (lid - 0.08))
+            c.curve_to(x0 - side * ew * 0.5, y0 + eh * (lid - 0.16), x0 + side * ew * 0.6, y0 + eh * (lid - 0.1),
+                       x0 + side * ew * 1.7, y0 + eh * (lid + 0.14))   # the outer end droops
+            stroke(c, bw * 1.05)
         elif kind in ("smug", "deadpan"):
             c.save()
             ellipse(c, x0, y0, ew, eh)
@@ -425,6 +452,10 @@ def face(c, r, kind="neutral", look=(0.0, 0.0), blink=0.0):
         stroke(c, bw)
     elif kind == "deadpan":
         lin(c, [(-r * 0.12, r * 0.44), (r * 0.12, r * 0.44)], bw)
+    elif kind in ("tired", "tired_open"):
+        c.move_to(-r * 0.15, r * 0.50)
+        c.curve_to(-r * 0.06, r * 0.43, r * 0.06, r * 0.43, r * 0.15, r * 0.50)
+        stroke(c, bw)
     elif kind in ("wide", "shock"):
         mr = r * (0.09 if kind == "wide" else 0.13)
         ellipse(c, 0, r * 0.46, mr, mr * 1.25)
