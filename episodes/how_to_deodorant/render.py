@@ -176,7 +176,7 @@ def pose(t):
             k = (t - s0) / 0.22
             if 0 <= k < 1:
                 osc = math.sin(k * math.pi * 2) * 1.0
-        tgt = (APL[0] + 78, APL[1] + 6 + osc * 34)
+        tgt = (APL[0] + 58, APL[1] + 6 + osc * 34)
         hand_r = lerp2((FX + 175, TOP + 120), tgt, reach)
         deo_rot = -math.pi / 2 * reach
     if t >= LOWER1:
@@ -208,12 +208,12 @@ def pose(t):
             k = (t - s0) / 0.22
             if 0 <= k < 1:
                 osc = math.sin(k * math.pi * 2)
-        tgt = (APR[0] - 78, APR[1] + 6 + osc * 34)
+        tgt = (APR[0] - 58, APR[1] + 6 + osc * 34)
         hand_l = lerp2((FX - 165, TOP + 140), tgt, reach)
         deo_rot = math.pi / 2 * reach
-    if t >= T_INS2_END:
+    if t >= T_INS2_END - 0.3:
         # the end: arms up, proud, deodorant high in the right hand
-        k = ramp(t, T_INS2_END, 0.25)
+        k = ramp(t, T_INS2_END - 0.3, 0.25)  # settles while the close-up is still on screen
         hand_r = lerp2((FX + 165, TOP + 140), (FX + 205, TOP - 175), k)
         hand_l = lerp2((FX - 165, TOP + 140), (FX - 215, TOP - 150), k)
         deo_hand = "r"
@@ -311,8 +311,8 @@ def draw_world(c, t):
                 blink=p["blink"], prop_r=deo if p["deo_hand"] == "r" else None,
                 prop_l=deo if p["deo_hand"] == "l" else None)
     # stink lines beside the armpits (outside the head)
-    A.stink(c, FX - 185, P["top"] + 95, 1.0 * max(1, p["st_l"]) ** 0.5, t, clamp(p["st_l"]), seed=1, side=-1)
-    A.stink(c, FX + 185, P["top"] + 95, 1.0, t + 0.4, clamp(p["st_r"]), seed=2, side=1)
+    A.stink(c, FX - 122, P["top"] + 135, 1.0 * max(1, p["st_l"]) ** 0.5, t, clamp(p["st_l"]), seed=1, side=-1, drift=80)
+    A.stink(c, FX + 122, P["top"] + 135, 1.0, t + 0.4, clamp(p["st_r"]), seed=2, side=1, drift=80)
     # sparkles on each swipe
     for sw, ap in ((SWIPES1, APL), (SWIPES2, APR)):
         for i, s0 in enumerate(sw):

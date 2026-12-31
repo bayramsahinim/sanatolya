@@ -278,9 +278,21 @@ def _ik(sx, sy, hx, hy, l1, l2, bend):
 GEOM = dict(r=148, body_w=300, body_h=375, leg=285, upper=125, lower=125, lw=9)
 
 
+OUTFIT = "tube"  # "tube": plain blue body as in the phone-call video (owner, Dec 2026: no hoodie); "hoodie"
+TUBE = dict(leg=320, body_h=380, w_top=214, w_bot=192)
+
+
 def body_points(x, y, s=1.0, bob=0.0):
     """Key points of Just Needy standing with feet at (x, y)."""
     g = GEOM
+    if OUTFIT == "tube":
+        hip = y - TUBE["leg"] * s + bob
+        top = hip - TUBE["body_h"] * s
+        hw = TUBE["w_top"] / 2 * s
+        return dict(hip=hip, top=top,
+                    shoulder_l=(x - hw + 6 * s, top + 118 * s), shoulder_r=(x + hw - 6 * s, top + 118 * s),
+                    armpit_l=(x - hw - 4 * s, top + 138 * s), armpit_r=(x + hw + 4 * s, top + 138 * s),
+                    head=(x, top - 58 * s), r=g["r"] * s)
     hip = y - g["leg"] * s + bob
     top = hip - g["body_h"] * s
     return dict(
@@ -481,6 +493,56 @@ def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None,
         lx = x + side * 44 * s
         lin(c, [(lx, hip - 10 * s), (lx, y - 6 * s)], lw)
         _shoe(c, lx, y - 6 * s, s, side)
+    if OUTFIT == "tube":
+        _tube_body(c, x, top, hip, s, lw)
+    else:
+        _hoodie_parts(c, x, top, hip, s, lw)
+    # head (over the body)
+    hx, hy = P["head"]
+    head(c, hx, hy, P["r"], kind, look, tilt, blink, squash)
+    _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r)
+    return P
+
+
+def _tube_body(c, x, top, hip, s, lw):
+    """The plain blue body of the phone-call video: a soft tube, a little narrower at the hem, shaded on the
+    right, a soft highlight on the left."""
+    wt, wb = TUBE["w_top"] / 2 * s, TUBE["w_bot"] / 2 * s
+    rt, rb = 70 * s, 40 * s
+    c.new_path()
+    c.move_to(x - wt, top + rt)
+    c.curve_to(x - wt, top + rt * 0.3, x - wt + rt * 0.3, top, x - wt + rt, top)
+    c.line_to(x + wt - rt, top)
+    c.curve_to(x + wt - rt * 0.3, top, x + wt, top + rt * 0.3, x + wt, top + rt)
+    c.curve_to(x + wt + 4 * s, hip - 200 * s, x + wb + 2 * s, hip - 80 * s, x + wb, hip - rb)
+    c.curve_to(x + wb, hip - rb * 0.3, x + wb - rb * 0.3, hip, x + wb - rb, hip)
+    c.line_to(x - wb + rb, hip)
+    c.curve_to(x - wb + rb * 0.3, hip, x - wb, hip - rb * 0.3, x - wb, hip - rb)
+    c.curve_to(x - wb - 2 * s, hip - 80 * s, x - wt - 4 * s, hip - 200 * s, x - wt, top + rt)
+    c.close_path()
+    path = c.copy_path()
+    rgb(c, HOOD)
+    c.fill_preserve()
+    c.save()
+    c.clip()
+    c.new_path()
+    ellipse(c, x - 52 * s, top + 160 * s, 150 * s, 330 * s)
+    c.rectangle(x - 400 * s, top - 200 * s, 800 * s, 900 * s)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    rgb(c, HOOD_SH, 0.6)
+    c.fill()
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    c.new_path()
+    c.move_to(x - wt + 30 * s, top + 150 * s)
+    c.curve_to(x - wt + 22 * s, top + 220 * s, x - wt + 24 * s, hip - 110 * s, x - wb + 34 * s, hip - 50 * s)
+    stroke(c, 14 * s, HOOD_LT, 0.45)
+    c.restore()
+    c.new_path()
+    c.append_path(path)
+    stroke(c, lw)
+
+
+def _hoodie_parts(c, x, top, hip, s, lw):
     # body
     _hoodie_path(c, x, top, hip, s)
     rgb(c, HOOD)
@@ -548,16 +610,19 @@ def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None,
             stroke(c, w_, col)
         circle(c, sx + side * 4 * s, top + 211 * s, 10 * s)
         fill_stroke(c, HOOD_LT, 4 * s)
-    # head (over the hood)
-    hx, hy = P["head"]
-    head(c, hx, hy, P["r"], kind, look, tilt, blink, squash)
+
+
+def _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r):
+    g = GEOM
     # arms: black sticks out of the hoodie's sides
     hands = {}
     for side, tgt, prop in ((-1, hand_l, prop_l), (1, hand_r, prop_r)):
         sx, sy = P["shoulder_l"] if side < 0 else P["shoulder_r"]
         if tgt is None:
             tgt = (sx + side * 36 * s, sy + 220 * s)
-        (ex, ey), (hx2, hy2) = _ik(sx, sy, tgt[0], tgt[1], g["upper"] * s, g["lower"] * s, -side)
+        # elbow always bends outward, away from the face and the body
+        cands = [_ik(sx, sy, tgt[0], tgt[1], g["upper"] * s, g["lower"] * s, bend) for bend in (1, -1)]
+        (ex, ey), (hx2, hy2) = max(cands, key=lambda q: side * q[0][0])
         lin(c, [(sx, sy), (ex, ey), (hx2, hy2)], lw * 0.95)
         circle(c, hx2, hy2, 11 * s)
         rgb(c, INK)
@@ -566,7 +631,6 @@ def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None,
         if prop:
             prop(c, hx2, hy2, s)
     P["hands"] = hands
-    return P
 
 
 # ------------------------------------------------------------------ props
@@ -631,8 +695,8 @@ def deodorant(c, x, y, s=1.0, cap=0.0, stick=0.15, rot=0.0, cap_rot=0.0, dial=0.
     c.restore()
 
 
-def stink(c, x, y, s, t, a=1.0, seed=0, side=1):
-    """Green wavy stink lines rising from (x, y)."""
+def stink(c, x, y, s, t, a=1.0, seed=0, side=1, drift=0.0):
+    """Green wavy stink lines rising from (x, y), drifting outward by `drift` px over their height."""
     if a <= 0.01:
         return
     for k in range(3):
@@ -643,7 +707,7 @@ def stink(c, x, y, s, t, a=1.0, seed=0, side=1):
         for i in range(12):
             q = i / 11
             yy = y - (ph * 90 + q * 120) * s
-            xx = bx + math.sin(q * 6 + t * 7 + k) * 14 * s
+            xx = bx + math.sin(q * 6 + t * 7 + k) * 14 * s + side * (ph * 0.4 + q * 0.6) * drift * s
             if i == 0:
                 c.move_to(xx, yy)
             else:
