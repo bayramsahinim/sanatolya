@@ -94,6 +94,39 @@ def font(c, size, weight="ExtraBold"):
 
 
 # ------------------------------------------------------------------ the room
+NIGHT = False  # the New Year video: dark sky in the window
+
+
+def _night_window(c, wx, wy, ww, wh):
+    """Night sky: stars, a small moon, dark rooftops on the hill."""
+    rnd = random.Random(9)
+    for _ in range(40):
+        circle(c, wx + rnd.uniform(0, ww), wy + rnd.uniform(0, wh * 0.6), rnd.uniform(1.5, 3.5))
+        rgb(c, (1, 1, 0.9), rnd.uniform(0.4, 0.9))
+        c.fill()
+    circle(c, wx + ww * 0.78, wy + 70, 26)
+    rgb(c, (1, 0.97, 0.85))
+    c.fill()
+    circle(c, wx + ww * 0.78 + 11, wy + 62, 22)
+    rgb(c, (0.05, 0.07, 0.18))
+    c.fill()
+    c.new_path()
+    c.move_to(wx - 20, wy + wh * 0.76)
+    c.curve_to(wx + ww * 0.3, wy + wh * 0.62, wx + ww * 0.7, wy + wh * 0.68, wx + ww + 30, wy + wh * 0.74)
+    c.line_to(wx + ww + 30, wy + wh + 10)
+    c.line_to(wx - 20, wy + wh + 10)
+    c.close_path()
+    rgb(c, (0.05, 0.08, 0.10))
+    c.fill()
+    for x0, w0, h0 in ((10, 60, 70), (95, 50, 95), (190, 70, 60)):
+        c.rectangle(wx + x0, wy + wh - h0, w0, h0)
+        rgb(c, (0.03, 0.04, 0.07))
+        c.fill()
+        c.rectangle(wx + x0 + w0 * 0.35, wy + wh - h0 + 18, 12, 14)
+        rgb(c, (1, 0.8, 0.35), 0.9)
+        c.fill()
+
+
 def _room_vector(c, t=0.0):
     W0, H0 = WX1 - WX0, WY1 - WY0
     # ceiling band
@@ -127,11 +160,19 @@ def _room_vector(c, t=0.0):
     rgb(c, (0.62, 0.50, 0.38))
     c.fill()
     c.rectangle(wx, wy, ww, wh)
-    c.set_source(grad(0, wy, 0, wy + wh, [(0, (0.26, 0.58, 0.92)), (1, (0.62, 0.82, 0.98))]))
+    sky = [(0, (0.03, 0.05, 0.14)), (1, (0.10, 0.12, 0.30))] if NIGHT else [(0, (0.26, 0.58, 0.92)), (1, (0.62, 0.82, 0.98))]
+    c.set_source(grad(0, wy, 0, wy + wh, sky))
     c.fill()
     c.save()
     c.rectangle(wx, wy, ww, wh)
     c.clip()
+    if NIGHT:
+        _night_window(c, wx, wy, ww, wh)
+        c.restore()
+        c.rectangle(wx + ww / 2 - 9, wy, 18, wh)
+        rgb(c, (0.62, 0.50, 0.38))
+        c.fill()
+        return _room_rest(c, t)
     c.new_path()
     c.move_to(wx - 20, wy + wh * 0.72)
     c.curve_to(wx + ww * 0.3, wy + wh * 0.55, wx + ww * 0.7, wy + wh * 0.62, wx + ww + 30, wy + wh * 0.7)
@@ -149,6 +190,13 @@ def _room_vector(c, t=0.0):
         c.rectangle(wx + ww * k / 2 - 9, wy, 18, wh)
         rgb(c, (0.62, 0.50, 0.38))
         c.fill()
+    _room_rest(c, t)
+
+
+def _room_rest(c, t=0.0):
+    W0, H0 = WX1 - WX0, WY1 - WY0
+    rnd = random.Random(4)
+    wx, wy, ww, wh = -40, 740, 290, 360
     c.rectangle(wx, wy + wh / 2 - 9, ww, 18)
     rgb(c, (0.62, 0.50, 0.38))
     c.fill()
