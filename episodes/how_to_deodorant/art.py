@@ -515,7 +515,7 @@ def _hood_path(c, x, top, s, side):
 
 
 def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None, bob=0.0, tilt=0.0, blink=0.0,
-          prop_r=None, prop_l=None, shadow=True, squash=1.0):
+          prop_r=None, prop_l=None, shadow=True, squash=1.0, legs=True, head_on=True):
     """Just Needy standing, feet at (x, y), drawn after the owner's character sheet: hood rolled thick round the
     neck behind the head, white V of the neck under the chin, drawstrings, rounded shoulders, ribbed hem, darker
     blue folds; stick arms come out of the hoodie's sides (as in the phone-call video).
@@ -537,7 +537,7 @@ def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None,
         c.restore()
     top, hip = P["top"], P["hip"]
     # legs
-    for side in (-1, 1):
+    for side in ((-1, 1) if legs else ()):
         lx = x + side * 44 * s
         lin(c, [(lx, hip - 10 * s), (lx, y - 6 * s)], lw)
         _shoe(c, lx, y - 6 * s, s, side)
@@ -547,7 +547,8 @@ def needy(c, x, y, s=1.0, kind="neutral", look=(0, 0), hand_l=None, hand_r=None,
         _hoodie_parts(c, x, top, hip, s, lw)
     # head (over the body)
     hx, hy = P["head"]
-    head(c, hx, hy, P["r"], kind, look, tilt, blink, squash)
+    if head_on:
+        head(c, hx, hy, P["r"], kind, look, tilt, blink, squash)
     _arms(c, P, x, s, lw, hand_l, hand_r, prop_l, prop_r)
     return P
 

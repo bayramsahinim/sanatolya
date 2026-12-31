@@ -1,0 +1,630 @@
+"""Picture for "My New Year" (the owner's reference reel redone in our look): Just Needy lies on the sofa on his
+phone while the TV counts down, the clock card flips to 00:00 / 1 January 2027, fireworks go off in the window,
+outside the neighbours laugh and cheer in party hats (his bored face in the lit window), and back inside he sits
+alone staring at the TV; his one party blower half unrolls and droops. Fade out.
+
+Our look: the warm blurred room at night, the blue tube-body Just Needy, Poppins, plum pills and cards.
+
+usage: python -m episodes.my_new_year.render still 0.5 3.5 ...  -> build/my_new_year/stills/
+       python -m episodes.my_new_year.render sheet              -> build/my_new_year/sheet.png
+       python -m episodes.my_new_year.render video              -> build/my_new_year/video.mp4
+"""
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+
+import cairo
+import numpy as np
+
+from episodes.how_to_deodorant import art as A
+from episodes.how_to_deodorant.render import W, H, FPS, clamp, ease, ramp, pop, lerp, lerp2, text_shadowed, vignette
+from episodes.new_year import render as NY  # night room, blower, fit()
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BUILD = os.path.join(ROOT, "build", "my_new_year")
+TM = json.load(open(os.path.join(BUILD, "timing.json")))
+DUR = TM["duration"]
+L = TM["lines"]
+
+# scenes
+T_CARD = 2.1          # clock card in
+FLIP = L["hny"]["start"]  # 23:59 -> 00:00
+T_IN2 = 3.95          # back on the sofa: fireworks
+T_OUT = 6.0           # outside: the neighbours
+T_IN3 = 10.4          # inside: alone
+GAG = 12.0            # the sad blower
+FADE = (14.8, DUR)
+
+S = 0.8               # Just Needy's scale in the room shots
+SEAT_Y = 1350
+LIE_FEET = (262.0, 1318.0)
+LIE_ROT = -math.pi / 2 + 0.06
+SIT_X = -170.0
+SIT_FEET = (SIT_X, SEAT_Y + 75 + 256)  # hips sink into the seat
+BLOWER_SEAT = (-10.0, SEAT_Y + 40)
+
+FIRE_COLS = [(1, 0.83, 0.22), (1, 0.4, 0.55), (0.45, 0.85, 1.0), (0.6, 1, 0.5), (1, 1, 1), (1, 0.6, 0.2)]
+
+
+def bursts(t0, t1, seed, every=0.42):
+    rnd = random.Random(seed)
+    out, t = [], t0
+    while t < t1:
+        out.append((t, rnd.random(), rnd.random(), rnd.randrange(len(FIRE_COLS)), rnd.uniform(0.75, 1.2)))
+        t += every * rnd.uniform(0.6, 1.3)
+    return out
+
+
+WIN_BURSTS = bursts(FLIP + 0.05, T_OUT, 3, 0.38) + bursts(T_IN3, DUR, 4, 0.55)
+SKY_BURSTS = bursts(T_OUT - 0.1, T_IN3, 5, 0.33)
+
+
+def burst(c, x, y, rr_max, k, col, a0=1.0):
+    """One firework at age k (s)."""
+    if not 0 <= k < 1.2:
+        return
+    rr = rr_max * (0.25 + 0.75 * ease(clamp(k / 0.55)))
+    a = a0 * (1 - clamp((k - 0.35) / 0.85))
+    g = cairo.RadialGradient(x, y, 0, x, y, rr * 1.35)
+    g.add_color_stop_rgba(0, col[0], col[1], col[2], 0.33 * a)
+    g.add_color_stop_rgba(1, col[0], col[1], col[2], 0)
+    A.circle(c, x, y, rr * 1.35)
+    c.set_source(g)
+    c.fill()
+    n = 16
+    for j in range(n):
+        ang = j / n * 2 * math.pi + x
+        px, py = x + math.cos(ang) * rr, y + math.sin(ang) * rr + k * k * rr_max * 0.35
+        A.lin(c, [(x + math.cos(ang) * rr * 0.6, y + math.sin(ang) * rr * 0.6 + k * k * rr_max * 0.2), (px, py)],
+              rr_max * 0.035, col, a * 0.7)
+        A.circle(c, px, py, rr_max * 0.05)
+        A.rgb(c, col, a)
+        c.fill()
+
+
+def flash(t, bl):
+    """Colour and strength of the firework light on the room right now."""
+    best = None
+    for t0, _, _, ci, _ in bl:
+        k = t - t0
+        if 0 <= k < 0.45:
+            v = 1 - k / 0.45
+            if best is None or v > best[1]:
+                best = (FIRE_COLS[ci], v)
+    return best
+
+
+# ---------------------------------------------------------------- props
+
+def sofa(c):
+    sx, sy = -480, 1150
+    line = (0.04, 0.05, 0.1)
+    A.rrect(c, sx, sy, 700, 260, 40)
+    A.fill_stroke(c, (0.10, 0.17, 0.38), 7, line)
+    for k in range(2):
+        A.rrect(c, sx + 30 + k * 290, sy + 30, 270, 170, 30)
+        A.rgb(c, (0.13, 0.22, 0.46))
+        c.fill()
+    A.rrect(c, sx - 10, sy + 200, 740, 210, 36)
+    A.fill_stroke(c, (0.12, 0.20, 0.43), 7, line)
+    A.lin(c, [(sx + 360, sy + 214), (sx + 360, sy + 330)], 5, line, 0.6)
+    A.rrect(c, sx + 600, sy + 120, 150, 300, 40)
+    A.fill_stroke(c, (0.11, 0.18, 0.40), 7, line)
+    # little legs
+    for lx in (sx + 20, sx + 690):
+        c.rectangle(lx, sy + 410, 26, 34)
+        A.fill_stroke(c, (0.25, 0.16, 0.09), 5)
+
+
+def pillow(c):
+    c.save()
+    c.translate(-420, 1290)
+    c.rotate(-0.25)
+    A.rrect(c, -70, -55, 140, 110, 40)
+    A.fill_stroke(c, (0.95, 0.78, 0.36), 7)
+    c.restore()
+
+
+def tv(c, t):
+    x0, y0, w, h = 40, 1690, 330, 200
+    # the glow of the screen spilling round the edges (it faces him)
+    f = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 5.3)
+    g = cairo.RadialGradient(x0 + w / 2, y0 + 40, 40, x0 + w / 2, y0 + 40, 330)
+    g.add_color_stop_rgba(0, 0.55, 0.75, 1.0, 0.30 * f)
+    g.add_color_stop_rgba(1, 0.55, 0.75, 1.0, 0)
+    A.circle(c, x0 + w / 2, y0 + 40, 330)
+    c.set_source(g)
+    c.fill()
+    A.rrect(c, x0, y0, w, h, 16)
+    A.fill_stroke(c, (0.07, 0.07, 0.09), 8)
+    A.rrect(c, x0 + 70, y0 + 40, w - 140, h - 80, 12)
+    A.rgb(c, (0.12, 0.12, 0.15))
+    c.fill()
+    c.rectangle(x0 + w / 2 - 16, y0 + h, 32, 60)
+    A.fill_stroke(c, (0.07, 0.07, 0.09), 7)
+    A.rrect(c, x0 + w / 2 - 110, y0 + h + 52, 220, 24, 10)
+    A.fill_stroke(c, (0.07, 0.07, 0.09), 7)
+
+
+def phone(c, x, y, s):
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    A.rrect(c, -22, -44, 44, 88, 10)
+    A.fill_stroke(c, (0.10, 0.10, 0.14), 6)
+    c.restore()
+
+
+def party_hat(c, x, y, s, rot, col, col2):
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    c.scale(s, s)
+    c.new_path()
+    c.move_to(-62, 0)
+    c.line_to(0, -170)
+    c.line_to(62, 0)
+    c.close_path()
+    p = c.copy_path()
+    A.rgb(c, col)
+    c.fill_preserve()
+    c.save()
+    c.clip()
+    for k in range(-3, 4):
+        c.new_path()
+        c.move_to(k * 50 - 40, 10)
+        c.line_to(k * 50 + 60, -190)
+        A.stroke(c, 16, col2)
+    c.restore()
+    c.new_path()
+    c.append_path(p)
+    A.stroke(c, 7)
+    A.circle(c, 0, -172, 20)
+    A.fill_stroke(c, (1, 0.83, 0.22), 6)
+    c.restore()
+
+
+def laugh_mouth(c, x, y, r, tilt, open_=1.0):
+    c.save()
+    c.translate(x, y)
+    c.rotate(tilt)
+    h = r * (0.22 + 0.16 * open_)
+    c.new_path()
+    c.move_to(-r * 0.34, r * 0.22)
+    c.line_to(r * 0.34, r * 0.22)
+    c.curve_to(r * 0.30, r * 0.22 + h * 1.2, -r * 0.30, r * 0.22 + h * 1.2, -r * 0.34, r * 0.22)
+    c.close_path()
+    p = c.copy_path()
+    A.rgb(c, (0.35, 0.03, 0.06))
+    c.fill_preserve()
+    c.save()
+    c.clip()
+    A.ellipse(c, 0, r * 0.22 + h * 0.95, r * 0.2, r * 0.12)
+    A.rgb(c, (0.95, 0.45, 0.5))
+    c.fill()
+    c.rectangle(-r * 0.3, r * 0.22, r * 0.6, r * 0.07)
+    A.rgb(c, (1, 1, 1))
+    c.fill()
+    c.restore()
+    c.new_path()
+    c.append_path(p)
+    A.stroke(c, r * 0.05)
+    c.restore()
+
+
+def neighbour(c, x, y, s, t, col, ph, hat, sparkler=False):
+    """A laughing neighbour in our style (tube body in another colour), bouncing, arms up."""
+    keep = (A.HOOD, A.HOOD_SH, A.HOOD_LT)
+    A.HOOD, A.HOOD_SH, A.HOOD_LT = col
+    bob = -abs(math.sin(t * 9 + ph)) * 26 * s
+    tilt = 0.12 * math.sin(t * 6 + ph)
+    P = A.body_points(x, y, s, bob)
+    top = P["top"]
+    wave = math.sin(t * 11 + ph) * 24 * s
+    hl = (x - 230 * s, top - 120 * s + wave)
+    hr = (x + 230 * s, top - 120 * s - wave)
+    props = {}
+    if sparkler:
+        def spk(c, hx, hy, s_):
+            A.lin(c, [(hx, hy), (hx + 30 * s_, hy - 150 * s_)], 6 * s_, (0.5, 0.5, 0.55))
+            sx, sy = hx + 30 * s_, hy - 150 * s_
+            rnd = random.Random(int(t * 30))
+            for _ in range(16):
+                a = rnd.uniform(0, 2 * math.pi)
+                d = rnd.uniform(10, 60) * s_
+                A.lin(c, [(sx, sy), (sx + math.cos(a) * d, sy + math.sin(a) * d)], 3 * s_, (1, 0.9, 0.5), 0.9)
+            A.circle(c, sx, sy, 10 * s_)
+            A.rgb(c, (1, 1, 0.85))
+            c.fill()
+        props["prop_r"] = spk
+    P = A.needy(c, x, y, s, kind="proud", hand_l=hl, hand_r=hr, bob=bob, tilt=tilt, shadow=False, **props)
+    A.HOOD, A.HOOD_SH, A.HOOD_LT = keep
+    hx, hy = P["head"]
+    laugh_mouth(c, hx, hy, P["r"], tilt, 0.6 + 0.4 * abs(math.sin(t * 14 + ph)))
+    # party hat on top of the head
+    ax, ay = hx + math.sin(tilt) * P["r"] * 0.92, hy - math.cos(tilt) * P["r"] * 0.92
+    party_hat(c, ax, ay, s * 0.95, tilt + hat[2], hat[0], hat[1])
+
+
+# ---------------------------------------------------------------- inside
+
+def room_surface():
+    return NY.room_surface()
+
+
+def lying_needy(c, t, look, kind, phone_up=True):
+    c.save()
+    c.translate(*LIE_FEET)
+    c.rotate(LIE_ROT)
+    scroll = math.sin(t * 5) * 4 if phone_up else 0
+    hand_r = (178, -598 + scroll) if phone_up else None
+    pr = (lambda c_, x, y, s: phone(c_, x, y, 0.9 * s)) if phone_up else None
+    P = A.needy(c, 0, 0, S, kind=kind, look=look, hand_l=(60, -330), hand_r=hand_r, prop_r=pr, shadow=False,
+                head_on=False)
+    c.restore()
+    lx, ly = P["head"]
+    cr, sr = math.cos(LIE_ROT), math.sin(LIE_ROT)
+    hx, hy = LIE_FEET[0] + lx * cr - ly * sr, LIE_FEET[1] + lx * sr + ly * cr
+    # the head stays upright on the pillow so the face reads
+    A.head(c, hx, hy - 12, P["r"], kind, look, -0.28, 1.0 if any(b <= t < b + 0.12 for b in (1.4, 4.9)) else 0.0)
+
+
+def sitting_needy(c, t):
+    p = dict(kind="deadpan", look=(0.55, 0.65))
+    P0 = A.body_points(SIT_X, SIT_FEET[1], S)
+    top = P0["top"]
+    hand_l = (SIT_X - 120, SEAT_Y + 50)
+    hand_r = (SIT_X + 120, SEAT_Y + 52)
+    blow = None
+    g0, g1, g2, g3 = GAG, GAG + 0.45, GAG + 0.6, GAG + 1.55
+    hx, hy = P0["head"]
+    mouth = (hx + P0["r"] * 0.06, hy + P0["r"] * 0.46)
+    if g0 - 0.2 <= t < g0:
+        hand_r = lerp2(hand_r, (BLOWER_SEAT[0] + 22, BLOWER_SEAT[1] + 8), ease((t - g0 + 0.2) / 0.2))
+        blow = ("seat",)
+    elif g0 <= t < g1:
+        k = ease((t - g0) / (g1 - g0))
+        bx, by = lerp2(BLOWER_SEAT, mouth, k)
+        blow = ("air", bx, by, lerp(0.0, -0.1, k), 0.0)
+        hand_r = (bx + 22, by + 10)
+    elif g1 <= t < g3:
+        # one weak blow: it unrolls half way and droops
+        e = 0.45 * ease(clamp((t - g2) / 0.3)) * (1 - 0.35 * ease(clamp((t - g2 - 0.5) / 0.4)))
+        droop = 0.95 * ease(clamp((t - g2 - 0.35) / 0.5))
+        blow = ("air", mouth[0], mouth[1], -0.1 + droop, e)
+        hand_r = (mouth[0] + 22, mouth[1] + 10)
+    elif g3 <= t < g3 + 0.45:
+        k = ease((t - g3) / 0.45)
+        bx, by = lerp2(mouth, BLOWER_SEAT, k)
+        blow = ("air", bx, by, lerp(0.85, 0.0, k), 0.0)
+        hand_r = (bx + 22, by + 10)
+    else:
+        blow = ("seat",)
+    if GAG <= t < g3 + 0.45:
+        p["look"] = (0.2, 0.2)
+    # sitting legs: short thighs splayed toward us, shins down to the floor
+    hip = P0["hip"]
+    for side in (-1, 1):
+        kx = SIT_X + side * 92
+        A.lin(c, [(SIT_X + side * 40, hip - 8), (kx, hip + 30), (kx - side * 6, 1592)], 9 * S)
+        A._shoe(c, kx - side * 6, 1592, S, side)
+    A.needy(c, SIT_X, SIT_FEET[1], S, kind=p["kind"], look=p["look"], hand_l=hand_l, hand_r=hand_r,
+            bob=1.5 * math.sin(t * 1.7), shadow=False, legs=False,
+            blink=1.0 if any(b <= t < b + 0.12 for b in (11.3, 13.9)) else 0.0)
+    if blow[0] == "seat":
+        NY.blower(c, BLOWER_SEAT[0], BLOWER_SEAT[1], 0.75, 0.0, 0.0)
+    else:
+        NY.blower(c, blow[1], blow[2], 0.75, blow[3], blow[4])
+    return P0
+
+
+def window_fireworks(c, t):
+    c.save()
+    c.rectangle(-40, 740, 290, 360)
+    c.clip()
+    for t0, u, v, ci, sz in WIN_BURSTS:
+        burst(c, -20 + u * 250, 770 + v * 170, 70 * sz, t - t0, FIRE_COLS[ci])
+    c.restore()
+
+
+def draw_inside(c, t):
+    c.save()
+    c.translate(A.WX0, A.WY0)
+    c.scale(1 / A.ROOM_SCALE, 1 / A.ROOM_SCALE)
+    c.set_source_surface(room_surface(), 0, 0)
+    c.paint()
+    c.restore()
+    window_fireworks(c, t)
+    sofa(c)
+    if t < T_OUT:
+        pillow(c)
+        look, kind = (0.75, -0.6), "deadpan"
+        if T_IN2 + 0.35 <= t < T_IN2 + 1.25:
+            look, kind = (0.9, -0.9), "neutral"   # glances at the window...
+        lying_needy(c, t, look, kind)            # ...and back to the phone
+    else:
+        sitting_needy(c, t)
+    tv(c, t)
+    fl = flash(t, WIN_BURSTS)
+    if fl:
+        c.rectangle(A.WX0, A.WY0, A.WX1 - A.WX0, A.WY1 - A.WY0)
+        A.rgb(c, fl[0], 0.08 * fl[1])
+        c.fill()
+
+
+def inside_cam(t):
+    if t < T_OUT:
+        k = clamp(t / T_CARD) if t < T_CARD else clamp((t - T_IN2) / (T_OUT - T_IN2))
+        return -100, 1250, 1.3 + 0.05 * k
+    if t < GAG + 1.9:
+        k = clamp((t - T_IN3) / (GAG + 1.9 - T_IN3))
+        return -70, 1240, 1.3 + 0.06 * k
+    k = ease(clamp((t - GAG - 1.9) / (DUR - GAG - 1.9)))
+    return lerp(-70, SIT_X + 20, k), lerp(1240, 1110, k), 1.36 + 0.32 * k
+
+
+# ---------------------------------------------------------------- outside
+
+def draw_outside(c, t):
+    k = t - T_OUT
+    z = 1.0 + 0.04 * k / (T_IN3 - T_OUT)
+    c.save()
+    c.translate(540, 960)
+    c.scale(z, z)
+    c.translate(-540, -960)
+    c.rectangle(-100, -100, W + 200, H + 200)
+    c.set_source(A.grad(0, 0, 0, 1300, [(0, (0.03, 0.04, 0.12)), (1, (0.10, 0.11, 0.26))]))
+    c.fill()
+    rnd = random.Random(2)
+    for _ in range(70):
+        A.circle(c, rnd.uniform(0, W), rnd.uniform(250, 1100), rnd.uniform(1.5, 3.5))
+        A.rgb(c, (1, 1, 0.9), rnd.uniform(0.3, 0.8) * (0.7 + 0.3 * math.sin(t * 3 + rnd.random() * 6)))
+        c.fill()
+    A.circle(c, 900, 360, 56)
+    A.rgb(c, (1, 0.97, 0.85))
+    c.fill()
+    A.circle(c, 924, 344, 48)
+    A.rgb(c, (0.04, 0.05, 0.14))
+    c.fill()
+    for t0, u, v, ci, sz in SKY_BURSTS:
+        burst(c, 130 + u * 820, 480 + v * 230, 125 * sz, t - t0, FIRE_COLS[ci])
+    # lawn
+    c.rectangle(-100, 1230, W + 200, 900)
+    c.set_source(A.grad(0, 1230, 0, 1920, [(0, (0.10, 0.22, 0.13)), (1, (0.05, 0.12, 0.07))]))
+    c.fill()
+    # house
+    A.rrect(c, 250, 760, 580, 500, 8)
+    A.fill_stroke(c, (0.80, 0.66, 0.48), 8)
+    for row in range(8):
+        y = 790 + row * 58
+        off = 40 if row % 2 else 0
+        for x in range(260 + off, 820, 120):
+            A.rrect(c, x, y, 100, 40, 6)
+            A.rgb(c, (0.72, 0.58, 0.41), 0.6)
+            c.fill()
+    c.new_path()
+    c.move_to(200, 790)
+    c.line_to(540, 560)
+    c.line_to(880, 790)
+    c.close_path()
+    A.fill_stroke(c, (0.45, 0.18, 0.14), 8)
+    c.rectangle(700, 600, 70, 120)
+    A.fill_stroke(c, (0.45, 0.18, 0.14), 8)
+    # door
+    A.rrect(c, 600, 1050, 130, 210, 10)
+    A.fill_stroke(c, (0.36, 0.20, 0.12), 8)
+    A.circle(c, 705, 1160, 9)
+    A.rgb(c, (1, 0.83, 0.22))
+    c.fill()
+    # the lit window: him inside, bored
+    wx, wy, ww, wh = 300, 880, 220, 180
+    c.rectangle(wx, wy, ww, wh)
+    c.set_source(A.grad(0, wy, 0, wy + wh, [(0, (1.0, 0.86, 0.5)), (1, (0.95, 0.72, 0.35))]))
+    c.fill()
+    c.save()
+    c.rectangle(wx, wy, ww, wh)
+    c.clip()
+    c.rectangle(wx + ww / 2 - 48, wy + 120, 96, 120)
+    A.fill_stroke(c, A.HOOD, 6)
+    A.head(c, wx + ww / 2, wy + 88, 52, "deadpan", (0.0, 0.3))
+    c.restore()
+    c.rectangle(wx, wy, ww, wh)
+    A.stroke(c, 10, (0.95, 0.92, 0.85))
+    A.lin(c, [(wx + ww / 2, wy), (wx + ww / 2, wy + 34)], 8, (0.95, 0.92, 0.85))
+    # fence
+    for x in range(-20, W + 40, 78):
+        c.new_path()
+        c.move_to(x, 1330)
+        c.line_to(x, 1210)
+        c.line_to(x + 26, 1182)
+        c.line_to(x + 52, 1210)
+        c.line_to(x + 52, 1330)
+        c.close_path()
+        A.fill_stroke(c, (0.88, 0.86, 0.80), 6)
+    c.rectangle(-40, 1240, W + 80, 22)
+    A.fill_stroke(c, (0.80, 0.78, 0.72), 6)
+    # the neighbours
+    neighbour(c, 255, 2240, 1.2, t, ((1.0, 0.55, 0.12), (0.85, 0.38, 0.05), (1.0, 0.72, 0.4)), 0.0,
+              ((0.2, 0.6, 1.0), (1, 1, 1), -0.08))
+    neighbour(c, 830, 2290, 1.2, t, ((0.22, 0.75, 0.38), (0.12, 0.55, 0.25), (0.45, 0.9, 0.55)), 1.7,
+              ((1, 0.35, 0.45), (1, 1, 1), 0.1), sparkler=True)
+    c.restore()
+    if t >= T_OUT:
+        A.confetti(c, t, T_OUT - 0.6, seed=5, n=80)
+
+
+# ---------------------------------------------------------------- the clock card
+
+def draw_card(c, t):
+    c.rectangle(0, 0, W, H)
+    c.set_source(A.grad(0, 0, 0, H, [(0, (0.10, 0.06, 0.12)), (1, (0.05, 0.03, 0.07))]))
+    c.fill()
+    after = t >= FLIP
+    # flip: squash shut, swap, open with a bounce
+    if FLIP - 0.08 <= t < FLIP:
+        sy = 1 - (t - FLIP + 0.08) / 0.08
+    elif after:
+        sy = pop(t, FLIP, 0.26, 0.2)
+    else:
+        sy = pop(t, T_CARD, 0.24, 0.1)
+    sx = 1.0 if t >= T_CARD + 0.24 else pop(t, T_CARD, 0.24, 0.1)
+    c.save()
+    c.translate(540, 900)
+    c.scale(sx, max(1e-3, sy))
+    A.rrect(c, -390, -230, 780, 460, 48)
+    A.rgb(c, (0.17, 0.08, 0.16))
+    c.fill_preserve()
+    A.stroke(c, 8, (0.30, 0.16, 0.28))
+    digits = "00:00" if after else "23:59"
+    colon_on = after or (t * 2) % 1 < 0.6
+    A.font(c, 250)
+    xs = -330
+    for ch in digits:
+        w = 70 if ch == ":" else 165
+        if ch != ":" or colon_on:
+            ext = c.text_extents(ch)
+            c.move_to(xs + w / 2 - ext.x_advance / 2, 60)
+            c.text_path(ch)
+            A.rgb(c, A.YELLOW if after else (1, 1, 1))
+            c.fill()
+        xs += w
+    text_shadowed(c, "1 January 2027" if after else "31 December 2026", 0, 170, 60, (1, 1, 1), shadow=0)
+    c.restore()
+    if after:
+        for i in range(7):
+            a = i / 7 * 2 * math.pi + 0.3
+            k = clamp((t - FLIP) / 0.5)
+            A.sparkle(c, 540 + math.cos(a) * (420 + 60 * k), 900 + math.sin(a) * (270 + 40 * k), 22, 1 - k * 0.6,
+                      A.YELLOW)
+        A.confetti(c, t, FLIP - 0.15, seed=8, n=100)
+
+
+# ---------------------------------------------------------------- text
+
+SUBS = [(l, L[l]["start"], L[l]["end"], L[l]["text"]) for l in ("three", "two", "one", "hny")]
+
+
+def draw_subtitle(c, t):
+    for i, (l, t0, t1, txt) in enumerate(SUBS):
+        nxt = SUBS[i + 1][1] if i + 1 < len(SUBS) else T_IN2
+        if t0 - 0.02 <= t < min(t1 + 0.1, nxt):
+            sc = 1 + 0.12 * (1 - clamp((t - t0) / 0.1))
+            c.save()
+            c.translate(540, 1430)
+            c.scale(sc, sc)
+            text_shadowed(c, txt, 0, 0, 74, (1, 1, 1), outline=6, shadow=8)
+            c.restore()
+            return
+
+
+def pill(c, txt, y, size, col_txt, t0, t, bg=(0.17, 0.08, 0.16)):
+    sc = pop(t, t0, 0.24, 0.12) if t >= t0 else 0
+    if sc <= 0.01:
+        return
+    c.save()
+    c.translate(540, y)
+    c.scale(sc, sc)
+    A.font(c, size)
+    w = c.text_extents(txt).x_advance + size * 1.1
+    h = size * 1.5
+    A.rrect(c, -w / 2, -h / 2, w, h, h / 2)
+    A.rgb(c, bg, 0.92)
+    c.fill()
+    ext = c.text_extents(txt)
+    c.move_to(-ext.x_advance / 2, size * 0.36)
+    c.text_path(txt)
+    A.rgb(c, col_txt)
+    c.fill()
+    c.restore()
+
+
+def draw_labels(c, t):
+    pill(c, "MY NEW YEAR", 150, 62, A.YELLOW, -0.2, t)
+    if T_OUT <= t < T_IN3:
+        pill(c, "THE NEIGHBOURS", 262, 46, (1, 1, 1), T_OUT + 0.05, t)
+    elif t >= T_IN3:
+        pill(c, "ME", 262, 46, (1, 1, 1), T_IN3 + 0.05, t)
+
+
+# ---------------------------------------------------------------- frame
+
+def frame(t):
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+    c = cairo.Context(s)
+    if T_CARD <= t < T_IN2:
+        draw_card(c, t)
+    elif T_OUT <= t < T_IN3:
+        draw_outside(c, t)
+        c.set_source_surface(vignette(), 0, 0)
+        c.paint()
+    else:
+        cx, cy, z = inside_cam(t)
+        c.save()
+        c.translate(W / 2, H / 2)
+        c.scale(z, z)
+        c.translate(-cx, -cy)
+        draw_inside(c, t)
+        c.restore()
+        c.set_source_surface(vignette(), 0, 0)
+        c.paint()
+    draw_labels(c, t)
+    draw_subtitle(c, t)
+    if t >= FADE[0]:
+        c.rectangle(0, 0, W, H)
+        A.rgb(c, (0, 0, 0), ease(clamp((t - FADE[0]) / (FADE[1] - FADE[0] - 0.1))))
+        c.fill()
+    s.flush()
+    return s
+
+
+def still(ts):
+    os.makedirs(os.path.join(BUILD, "stills"), exist_ok=True)
+    for t in ts:
+        fn = os.path.join(BUILD, "stills", f"t{t:05.2f}.png")
+        frame(t).write_to_png(fn)
+        print(fn)
+
+
+def sheet(ts=None):
+    from PIL import Image
+    ts = ts or [0.0, 0.8, 1.6, 2.3, 2.9, 3.1, 3.5, 4.1, 4.6, 5.4, 6.1, 6.8, 7.6, 8.6, 9.8, 10.5, 11.4, 12.1, 12.7,
+                13.3, 14.0, 14.9]
+    ims = []
+    for t in ts:
+        s = frame(t)
+        arr = np.ndarray((H, W, 4), np.uint8, s.get_data(), strides=(s.get_stride(), 4, 1))[:, :, [2, 1, 0]]
+        ims.append(Image.fromarray(arr.copy()).resize((270, 480)))
+    cols = 11
+    rows = (len(ims) + cols - 1) // cols
+    sh = Image.new("RGB", (cols * 270, rows * 480))
+    for i, im in enumerate(ims):
+        sh.paste(im, ((i % cols) * 270, (i // cols) * 480))
+    fn = os.path.join(BUILD, "sheet.png")
+    sh.save(fn)
+    print(fn)
+
+
+def video():
+    out = os.path.join(BUILD, "video.mp4")
+    n = int(round(DUR * FPS))
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+                          "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    for i in range(n):
+        p.stdin.write(bytes(frame(i / FPS).get_data()))
+    p.stdin.close()
+    p.wait()
+    print(out)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    if cmd == "still":
+        still([float(x) for x in sys.argv[2:]])
+    elif cmd == "sheet":
+        sheet([float(x) for x in sys.argv[2:]] or None)
+    elif cmd == "video":
+        video()
