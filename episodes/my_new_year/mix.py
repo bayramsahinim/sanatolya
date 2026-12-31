@@ -51,9 +51,11 @@ def build_audio():
         au.add(fx, x / (np.abs(x).max() + 1e-9) * g, max(0.0, t0))
 
     add(au.get_sfx("hook_chime"), 0.0, 0.19)
-    add(au.get_sfx("pop"), R.T_CARD, 0.30)          # clock card in
-    add(au.get_sfx("pop"), R.FLIP, 0.45)            # 23:59 -> 00:00
-    add(au.get_sfx("sparkle"), R.FLIP + 0.02, 0.30)
+    # the wall clock's alarm at 00:00: short pure-tone beeps on its blinks (a tone, no noise)
+    bt = np.arange(int(0.075 * SR)) / SR
+    beep = np.sin(2 * np.pi * 2600 * bt) * np.minimum(1, bt / 0.004) * np.minimum(1, (0.075 - bt) / 0.01)
+    for k in range(4):
+        add(beep, R.FLIP + k * 0.3, 0.12)
     # the real fireworks: A from midnight (through the window), B from the outside cut
     tt = np.arange(n) / SR
     fw = np.zeros(n)

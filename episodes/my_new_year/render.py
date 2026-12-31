@@ -31,7 +31,7 @@ DUR = TM["duration"]
 L = TM["lines"]
 
 # scenes
-T_CARD = 2.1          # clock card in
+T_CARD = 2.1          # camera pushes in to the wall clock
 FLIP = L["hny"]["start"]  # 23:59 -> 00:00
 T_IN2 = 3.95          # back on the sofa: fireworks
 T_OUT = 6.0           # outside: the neighbours
@@ -411,6 +411,87 @@ def sitting_needy(c, t):
     return P0
 
 
+CLK = (-275.0, 905.0)   # the digital clock on the wall, above the sofa, left of the window
+CLK_W, CLK_H = 300.0, 150.0
+LED = (1.0, 0.20, 0.16)
+_SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc",
+        "7": "abc", "8": "abcdefg", "9": "abcdfg"}
+
+
+def _seven(c, x, y, w, h, ch, on_a, off_a):
+    """One seven-segment digit, top-left (x, y); unlit segments faintly visible as on a real LED clock."""
+    th = w * 0.17
+    segs = {"a": (x + th * 0.6, y, w - th * 1.2, th), "g": (x + th * 0.6, y + h / 2 - th / 2, w - th * 1.2, th),
+            "d": (x + th * 0.6, y + h - th, w - th * 1.2, th),
+            "f": (x, y + th * 0.6, th, h / 2 - th * 0.9), "b": (x + w - th, y + th * 0.6, th, h / 2 - th * 0.9),
+            "e": (x, y + h / 2 + th * 0.3, th, h / 2 - th * 0.9), "c": (x + w - th, y + h / 2 + th * 0.3, th, h / 2 - th * 0.9)}
+    lit = _SEG.get(ch, "")
+    c.save()
+    c.translate(x, y + h)
+    c.transform(cairo.Matrix(1, 0, -0.08, 1, 0, 0))   # LED digits lean a little (the whole digit)
+    c.translate(-x, -y - h)
+    for k, (sx, sy, sw, sh) in segs.items():
+        A.rrect(c, sx, sy, sw, sh, min(sw, sh) / 2)
+        A.rgb(c, LED, on_a if k in lit else off_a)
+        c.fill()
+    c.restore()
+
+
+def wall_clock(c, t):
+    after = t >= FLIP
+    # blinks for a second at midnight, like a clock alarm
+    on = 1.0 if not (FLIP <= t < FLIP + 1.2) or (t - FLIP) % 0.3 < 0.18 else 0.25
+    x0, y0 = CLK[0] - CLK_W / 2, CLK[1] - CLK_H / 2
+    # its red glow on the wall
+    g = cairo.RadialGradient(CLK[0], CLK[1], 20, CLK[0], CLK[1], 300)
+    g.add_color_stop_rgba(0, *LED, 0.20 * on)
+    g.add_color_stop_rgba(1, *LED, 0)
+    A.circle(c, CLK[0], CLK[1], 300)
+    c.set_source(g)
+    c.fill()
+    # soft contact shadow, case, screen
+    A.rrect(c, x0 + 6, y0 + 12, CLK_W, CLK_H, 26)
+    A.rgb(c, (0, 0, 0), 0.30)
+    c.fill()
+    A.rrect(c, x0, y0, CLK_W, CLK_H, 26)
+    A.fill_stroke(c, (0.09, 0.08, 0.09), 6, (0.03, 0.03, 0.04))
+    A.rrect(c, x0 + 16, y0 + 14, CLK_W - 32, CLK_H - 28, 14)
+    A.rgb(c, (0.05, 0.02, 0.03))
+    c.fill()
+    digits = "0000" if after else "2359"
+    dw, dh, gap = 46.0, 82.0, 12.0
+    xs = CLK[0] - (4 * dw + 3 * gap + 22) / 2
+    yd = y0 + 24
+    for i, ch in enumerate(digits):
+        _seven(c, xs, yd, dw, dh, ch, 0.95 * on, 0.07)
+        xs += dw + gap + (22 if i == 1 else 0)
+        if i == 1:   # the colon blinks every second
+            colon = (t % 1.0) < 0.55 or after
+            for cy in (yd + dh * 0.3, yd + dh * 0.7):
+                A.circle(c, xs - gap / 2 - 11, cy, 5)
+                A.rgb(c, LED, (0.95 * on if colon else 0.07))
+                c.fill()
+    A.font(c, 19)
+    txt = "THU 01 JAN 2027" if after else "WED 31 DEC 2026"
+    ext = c.text_extents(txt)
+    c.move_to(CLK[0] - ext.x_advance / 2, y0 + CLK_H - 22)
+    c.text_path(txt)
+    A.rgb(c, LED, 0.8 * on)
+    c.fill()
+    # a glint on the glass
+    c.save()
+    A.rrect(c, x0 + 16, y0 + 14, CLK_W - 32, CLK_H - 28, 14)
+    c.clip()
+    c.move_to(x0 + 40, y0 + 14)
+    c.line_to(x0 + 90, y0 + 14)
+    c.line_to(x0 + 40, y0 + CLK_H - 14)
+    c.line_to(x0 - 10, y0 + CLK_H - 14)
+    c.close_path()
+    A.rgb(c, (1, 1, 1), 0.05)
+    c.fill()
+    c.restore()
+
+
 def window_fireworks(c, t):
     c.save()
     c.rectangle(-40, 740, 290, 360)
@@ -428,6 +509,7 @@ def draw_inside(c, t):
     c.paint()
     c.restore()
     window_fireworks(c, t)
+    wall_clock(c, t)
     sofa(c)
     if t < T_OUT:
         pillow(c)
@@ -438,17 +520,29 @@ def draw_inside(c, t):
     else:
         sitting_needy(c, t)
     tv(c, t)
-    fl = flash(t, WIN_BURSTS)
+    fl = flash(t, WIN_BURSTS + [b for b in ALL_A if b[0] < T_IN2 - 0.3])
     if fl:
         c.rectangle(A.WX0, A.WY0, A.WX1 - A.WX0, A.WY1 - A.WY0)
         A.rgb(c, fl[0], 0.08 * fl[1])
         c.fill()
 
 
+def clock_mix(t):
+    """0 = the sofa shot, 1 = pushed in on the wall clock (end of the countdown and midnight)."""
+    if t < T_CARD - 0.2 or t >= T_OUT:
+        return 0.0
+    if t < T_IN2:
+        return ease(clamp((t - T_CARD + 0.2) / 0.55))
+    return 1 - ease(clamp((t - T_IN2) / 0.55))
+
+
 def inside_cam(t):
     if t < T_OUT:
         k = clamp(t / T_CARD) if t < T_CARD else clamp((t - T_IN2) / (T_OUT - T_IN2))
-        return -100, 1250, 1.3 + 0.05 * k
+        base = (-100.0, 1250.0, 1.3 + 0.05 * k)
+        clock = (CLK[0] - 20, CLK[1] + 90, 2.15 + 0.10 * clamp((t - T_CARD) / (T_IN2 - T_CARD)))
+        m = clock_mix(t)
+        return lerp(base[0], clock[0], m), lerp(base[1], clock[1], m), lerp(base[2], clock[2], m)
     if t < GAG + 1.9:
         k = clamp((t - T_IN3) / (GAG + 1.9 - T_IN3))
         return -70, 1240, 1.3 + 0.06 * k
@@ -548,50 +642,6 @@ def draw_outside(c, t):
 
 # ---------------------------------------------------------------- the clock card
 
-def draw_card(c, t):
-    c.rectangle(0, 0, W, H)
-    c.set_source(A.grad(0, 0, 0, H, [(0, (0.10, 0.06, 0.12)), (1, (0.05, 0.03, 0.07))]))
-    c.fill()
-    after = t >= FLIP
-    # flip: squash shut, swap, open with a bounce
-    if FLIP - 0.08 <= t < FLIP:
-        sy = 1 - (t - FLIP + 0.08) / 0.08
-    elif after:
-        sy = pop(t, FLIP, 0.26, 0.2)
-    else:
-        sy = pop(t, T_CARD, 0.24, 0.1)
-    sx = 1.0 if t >= T_CARD + 0.24 else pop(t, T_CARD, 0.24, 0.1)
-    c.save()
-    c.translate(540, 900)
-    c.scale(sx, max(1e-3, sy))
-    A.rrect(c, -390, -230, 780, 460, 48)
-    A.rgb(c, (0.17, 0.08, 0.16))
-    c.fill_preserve()
-    A.stroke(c, 8, (0.30, 0.16, 0.28))
-    digits = "00:00" if after else "23:59"
-    colon_on = after or (t * 2) % 1 < 0.6
-    A.font(c, 250)
-    xs = -330
-    for ch in digits:
-        w = 70 if ch == ":" else 165
-        if ch != ":" or colon_on:
-            ext = c.text_extents(ch)
-            c.move_to(xs + w / 2 - ext.x_advance / 2, 60)
-            c.text_path(ch)
-            A.rgb(c, A.YELLOW if after else (1, 1, 1))
-            c.fill()
-        xs += w
-    text_shadowed(c, "1 January 2027" if after else "31 December 2026", 0, 170, 60, (1, 1, 1), shadow=0)
-    c.restore()
-    if after:
-        for i in range(7):
-            a = i / 7 * 2 * math.pi + 0.3
-            k = clamp((t - FLIP) / 0.5)
-            A.sparkle(c, 540 + math.cos(a) * (420 + 60 * k), 900 + math.sin(a) * (270 + 40 * k), 22, 1 - k * 0.6,
-                      A.YELLOW)
-        A.confetti(c, t, FLIP - 0.15, seed=8, n=100)
-
-
 # ---------------------------------------------------------------- text
 
 SUBS = [(l, L[l]["start"], L[l]["end"], L[l]["text"]) for l in ("three", "two", "one", "hny")]
@@ -602,8 +652,11 @@ def draw_subtitle(c, t):
         nxt = SUBS[i + 1][1] if i + 1 < len(SUBS) else T_IN2
         if t0 - 0.02 <= t < min(t1 + 0.1, nxt):
             sc = 1 + 0.12 * (1 - clamp((t - t0) / 0.1))
+            # on the clock shot the line sits on the wall just under the clock, clear of him
+            cx, cy, z = inside_cam(t)
+            y = lerp(1430, 960 + (CLK[1] + CLK_H / 2 + 80 - cy) * z, clock_mix(t))
             c.save()
-            c.translate(540, 1430)
+            c.translate(540, y)
             c.scale(sc, sc)
             text_shadowed(c, txt, 0, 0, 74, (1, 1, 1), outline=6, shadow=8)
             c.restore()
@@ -644,9 +697,7 @@ def draw_labels(c, t):
 def frame(t):
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     c = cairo.Context(s)
-    if T_CARD <= t < T_IN2:
-        draw_card(c, t)
-    elif T_OUT <= t < T_IN3:
+    if T_OUT <= t < T_IN3:
         draw_outside(c, t)
         c.set_source_surface(vignette(), 0, 0)
         c.paint()
