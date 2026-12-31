@@ -58,8 +58,7 @@ def cues():
     c.append((au.get_sfx("hook_chime"), 0.0, 0.19))            # the soft opening "ting" (channel rule) = HOW TO
     for t0 in R.TITLE_IN[1:]:
         c.append((tick(), t0, 0.16))                           # APPLY / DEODORANT drop in: quiet ticks
-    for l in ("one", "two", "three", "four", "five", "six", "seven", "eight"):
-        c.append((tick(), R.S(l) - 0.06, 0.35))                # STEP badge
+    # STEP badges change silently (owner, Dec 2026: did not like the tick on every step)
     c.append((au.get_sfx("pop"), R.T_INS1, 0.35))              # into the close-up
     c.append((au.get_sfx("pop"), R.CAP_OFF, 0.7))              # cap off
     for t0 in R.CLICKS:
