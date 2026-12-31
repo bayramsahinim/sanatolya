@@ -445,15 +445,22 @@ def text_shadowed(c, s, x, y, size, col, weight="ExtraBold", anchor="c", outline
     return ext.x_advance
 
 
+TITLE_IN = (0.0, WT("hook", 2) - 0.02, WT("hook", 3) - 0.02)  # HOW TO / APPLY / DEODORANT
+
+
 def draw_title(c, t):
     if t >= T_INS1:
         return
     for i, (txt, size, col, y) in enumerate((("HOW TO", 76, (1, 1, 1), 205), ("APPLY", 150, A.YELLOW, 345),
                                               ("DEODORANT", 108, A.YELLOW, 465))):
-        sc = 1.0 if t < 0.05 else 1.0
-        if i:
-            sc = 1 + 0.05 * math.sin(clamp(t / 0.5) * math.pi)
+        # the lines drop in one by one with the voice: HOW TO on the opening "ting", APPLY and DEODORANT on their word
+        t0 = TITLE_IN[i]
+        if t < t0:
+            continue
+        sc = pop(t, t0, 0.24, 0.05)
+        dy = (1 - ramp(t, t0, 0.2)) * 36  # rises from below, into empty space
         c.save()
+        c.translate(0, dy)
         c.translate(540, y)
         c.scale(sc, sc)
         text_shadowed(c, txt, 0, 0, size, col, shadow=10)
