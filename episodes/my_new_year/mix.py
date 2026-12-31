@@ -1,5 +1,5 @@
 """Sound for "My New Year". No music, and NO synthetic noise of any kind (owner, 31 Dec 2026: no TV-static hiss in
-transitions, ever; real sound effects only). The TV host's countdown sounds like a TV. The fireworks are a real
+transitions, ever; real sound effects only). The TV host's countdown comes out of the TV across the room (tinny speaker + room). The fireworks are a real
 recording (BigSoundBank 0831, CC0) and the on-screen bursts follow its bangs: heard through the window inside,
 open outside (sub rumble filtered off), through the wall again back inside. The weak party blower is a real party
 horn (BigSoundBank 1553, CC0). The neighbours' laughs are voices. Fade out with the picture.
@@ -37,8 +37,12 @@ def load(name, af):
 
 def build_audio():
     n = int(R.DUR * SR)
-    tv = load("voice_tv.wav", "highpass=f=260,lowpass=f=5200,acompressor=threshold=-22dB:ratio=4:attack=4:"
-                              "release=80:makeup=3,aecho=0.8:0.6:24:0.18")
+    # the host comes out of the TV across the room: a small tinny speaker (no lows, no highs, a honky mid
+    # bump), squashed like broadcast audio, then the room around it (a few short reflections)
+    tv = load("voice_tv.wav", "highpass=f=380,highpass=f=380,lowpass=f=3400,lowpass=f=3400,"
+                              "equalizer=f=1700:t=o:w=1.2:g=5,equalizer=f=700:t=o:w=1:g=-3,"
+                              "acompressor=threshold=-24dB:ratio=6:attack=3:release=60:makeup=4,"
+                              "aecho=0.85:0.75:17|33|52|80:0.30|0.20|0.12|0.07")
     out = load("voice_out.wav", "highpass=f=90,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2")
     fx = np.zeros(n)
 
@@ -73,7 +77,7 @@ def build_audio():
     fx += fw_open * 0.55 + fw_in * 1.3
     # the sad blower: the short, weak real party horn
     add(SFX.load("1553"), R.GAG + 0.6, 0.32)
-    mixd = tv / (np.abs(tv).max() + 1e-9) * 0.62 + out / (np.abs(out).max() + 1e-9) * 0.55 + fx * 0.6
+    mixd = tv / (np.abs(tv).max() + 1e-9) * 0.55 + out / (np.abs(out).max() + 1e-9) * 0.55 + fx * 0.6
     # fade out with the picture
     f0, f1 = int(R.FADE[0] * SR), n
     mixd[f0:f1] *= np.linspace(1, 0, f1 - f0) ** 1.5

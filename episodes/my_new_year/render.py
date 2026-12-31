@@ -150,10 +150,28 @@ def pillow(c):
     c.restore()
 
 
+_TV_ENV = None
+
+
+def tv_level(t):
+    """0..1 loudness of the TV host's voice at time t (drives the screen glow)."""
+    global _TV_ENV
+    if _TV_ENV is None:
+        import soundfile as sf
+        x, sr = sf.read(os.path.join(BUILD, "voice_tv.wav"))
+        x = x.mean(1) if x.ndim > 1 else x
+        hop = int(sr / FPS)
+        n = len(x) // hop
+        e = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1))
+        _TV_ENV = np.clip(e / (np.percentile(e, 98) + 1e-9), 0, 1)
+    i = int(t * FPS)
+    return float(_TV_ENV[i]) if 0 <= i < len(_TV_ENV) else 0.0
+
+
 def tv(c, t):
     x0, y0, w, h = 40, 1690, 330, 200
-    # the glow of the screen spilling round the edges (it faces him)
-    f = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 5.3)
+    # the glow of the screen spilling round the edges (it faces him); it jumps with the host's voice
+    f = 0.70 + 0.18 * math.sin(t * 13) * math.sin(t * 5.3) + 0.55 * tv_level(t)
     g = cairo.RadialGradient(x0 + w / 2, y0 + 40, 40, x0 + w / 2, y0 + 40, 330)
     g.add_color_stop_rgba(0, 0.55, 0.75, 1.0, 0.30 * f)
     g.add_color_stop_rgba(1, 0.55, 0.75, 1.0, 0)
